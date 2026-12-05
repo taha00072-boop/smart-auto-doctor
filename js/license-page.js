@@ -31,7 +31,7 @@
     if (r.offline) return;
     const db2 = readDb();
     if (r.ok) { db2.license = Object.assign({}, db2.license, { tier: r.tier, expires: r.expires, checkedAt: r.checkedAt }); }
-    else { db2.license = null; audit(db2, 'License removed by server', r.reason); message = { ok: false, text: T('The server removed this license: ', 'السيرفر ألغى هذا الترخيص: ') + reasonText(r.reason) }; }
+    else { db2.license = null; audit(db2, 'License removed by server', r.reason); message = { ok: false, text: T('This key was stopped: ', 'الكود اتوقف: ') + reasonText(r.reason) }; }
     writeDb(db2); render();
   }
   function el(tag, attrs, kids) {
@@ -55,7 +55,7 @@
       const dl = el('dl', { class: 'kv' });
       row(dl, T('Key', 'الكود'), cur.key);
       row(dl, T('Expires', 'ينتهي'), cur.expires ? fmtDate(cur.expires) : T('never', 'لا ينتهي'));
-      row(dl, T('Verified by', 'التحقق'), cur.provider === 'supabase' ? T('server', 'السيرفر') + (cur.checkedAt ? ' (' + fmtDate(cur.checkedAt) + ')' : '') : T('local (development only)', 'محلي (للتطوير فقط)'));
+      row(dl, T('Last checked', 'آخر تأكيد'), cur.checkedAt ? fmtDate(cur.checkedAt) : T('on this phone', 'على الموبايل ده'));
       card.appendChild(dl);
       const acts = el('div', { class: 'actions' });
       acts.appendChild(el('a', { class: 'btn primary', href: 'index.html#/home', id: 'open-app', text: T('Open the app', 'افتح التطبيق') }));
@@ -89,8 +89,8 @@
       const p = el('p', { class: 'muted' }); if (K.support.url) p.appendChild(el('a', { href: K.support.url, text: K.support.text })); else p.textContent = K.support.text;
       root.appendChild(p);
     }
-    root.appendChild(el('p', { class: 'muted', text: T('Activating needs the internet once. After that this page and the app work offline. Activating here also activates the app on this device and browser.', 'التفعيل يحتاج إنترنت مرة واحدة. بعدها الصفحة والتطبيق يعملان بدون إنترنت. التفعيل هنا يفعّل التطبيق على نفس الجهاز والمتصفح.') }));
-    root.appendChild(el('p', { class: 'muted', text: CL().serverConfigured() ? T('Keys are created and checked on a server. A key works on a limited number of devices and can be revoked.', 'الأكواد تُنشأ وتُفحص على سيرفر. الكود يعمل على عدد محدود من الأجهزة ويمكن إلغاؤه.') : T('No license server is configured in this copy: keys are checked locally (development only).', 'لا يوجد سيرفر تراخيص في هذه النسخة: الأكواد تُفحص محلياً (للتطوير فقط).') }));
+    root.appendChild(el('p', { class: 'muted', text: T('You need internet the first time. After that this screen and the app work without internet. Activating here activates the app on this phone.', 'أول مرة محتاج نت. بعدها الشاشة والتطبيق شغالين بدون نت. التفعيل هنا بيفعّل التطبيق على الموبايل ده.') }));
+    if (CL().serverConfigured()) root.appendChild(el('p', { class: 'muted', text: T('A key works on a limited number of devices, and can be stopped if it is cancelled.', 'الكود بيشتغل على عدد محدود من الأجهزة، وممكن يتوقف لو اتلغى.') }));
     if (!cur.active) { const k = $('#key'); if (k && !message) k.focus(); }
   }
   $('#lang-btn').addEventListener('click', () => { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem(LANG_KEY, lang); } catch (e) {} render(); });

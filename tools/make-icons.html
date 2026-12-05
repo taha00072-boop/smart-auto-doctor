@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAD icon maker</title>
+<style>body{font:16px system-ui;background:#0e1015;color:#eee;max-width:560px;margin:2rem auto;padding:0 1rem}button{font:inherit;padding:.6rem 1rem;margin:.3rem;background:#d4af37;color:#111;border:0;border-radius:8px;font-weight:700}canvas{background:#222;margin:.3rem;border-radius:8px}</style></head><body>
+<h1>Smart Auto Doctor icons</h1>
+<p>Works offline, no network. Click the button: three PNG files download. Put them in the <code>icons/</code> folder (names must stay the same: icon-192.png, icon-512.png, icon-maskable-512.png).</p>
+<button id="go">Download all 3 icons</button><div id="prev"></div>
+<script>
+function draw(size, maskable) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); const k = size / 32;
+  x.fillStyle = '#0e1015'; x.fillRect(0, 0, size, size);
+  const s = maskable ? 0.62 : 0.86;               // maskable: keep the mark inside the safe zone
+  x.translate(size * (1 - s) / 2, size * (1 - s) / 2); x.scale(s, s);
+  x.lineCap = 'round'; x.lineJoin = 'round';
+  x.strokeStyle = '#d4af37'; x.lineWidth = 2 * k; x.beginPath(); x.arc(16 * k, 16 * k, 14 * k, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = '#2a2412'; x.strokeStyle = '#f0d27a'; x.lineWidth = 1.6 * k;
+  x.beginPath(); x.moveTo(7 * k, 19 * k); x.quadraticCurveTo(8 * k, 13 * k, 12 * k, 12 * k); x.lineTo(20 * k, 12 * k); x.quadraticCurveTo(24 * k, 13 * k, 25 * k, 19 * k); x.lineTo(25 * k, 22 * k); x.lineTo(7 * k, 22 * k); x.closePath(); x.fill(); x.stroke();
+  [12, 20].forEach((cx) => { x.fillStyle = '#0e1015'; x.beginPath(); x.arc(cx * k, 22 * k, 2.4 * k, 0, Math.PI * 2); x.fill(); x.lineWidth = 1.4 * k; x.stroke(); });
+  x.strokeStyle = '#d4af37'; x.lineWidth = 1.6 * k;
+  [[16, 5, 16, 10], [12, 7, 12, 10], [20, 7, 20, 10]].forEach((l) => { x.beginPath(); x.moveTo(l[0] * k, l[1] * k); x.lineTo(l[2] * k, l[3] * k); x.stroke(); });
+  return c;
+}
+const defs = [['icon-192.png', 192, false], ['icon-512.png', 512, false], ['icon-maskable-512.png', 512, true]];
+defs.forEach(([n, s, m]) => { const c = draw(s, m); c.style.width = '120px'; prev.appendChild(c); });
+go.onclick = () => defs.forEach(([n, s, m], i) => setTimeout(() => { const a = document.createElement('a'); a.download = n; a.href = draw(s, m).toDataURL('image/png'); a.click(); }, i * 400));
+</script></body></html>

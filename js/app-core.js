@@ -40,13 +40,12 @@
       if (!s.simulated || s.kind === 'emu') SAD.live.pids = SAD.live.pids.filter((p) => !p.startsWith('X'));
       SAD.live.buf = {}; SAD.live.last = {}; SAD.live.tick = 0;
       await SAD.readCodes(true); SAD.startLive(); SAD.setStatus('on');
-      if (!v.vin && !s.simulated && !(info.vin)) SAD.toast(T('VIN not reported by this car. Fill vehicle details manually in Records.', 'السيارة لم تُبلّغ بالـVIN. اكتب بيانات السيارة يدوياً من السجلات.'));
+      if (!v.vin && !s.simulated && !(info.vin)) SAD.toast(T('The car did not send its chassis number. Type the car details yourself in Records.', 'العربية مش باعتة رقم الشاسيه. اكتب بيانات العربية بإيدك من السجلات.'));
       return true;
     } catch (e) {
       console.warn(e); SAD.session = null; SAD.setStatus('off');
       try { await s.close(); } catch (_) {}
-      const msg = e && e.name === 'NotFoundError' ? T('No device selected.', 'لم يتم اختيار جهاز.') : (e && e.message) || String(e);
-      SAD.toast(T('Connection failed: ', 'فشل الاتصال: ') + msg, 'bad'); return false;
+      SAD.toast(T('I cannot reach the adapter. Check that it is plugged in and on, then try again.', 'مش قادر أتصل بالوصلة. اتأكد إنها متوصلة ومشغولة، وجرّب تاني.'), 'bad'); return false;
     }
   };
   SAD.disconnect = async function (silent) {
@@ -129,7 +128,7 @@
     progress && progress(T('Reading adapter and ECUs...', 'قراءة الوصلة والوحدات...'), 0.1);
     const info = await s.identify(); s.info = info;
     progress && progress(T('Reading fault codes...', 'قراءة أكواد الأعطال...'), 0.3); await SAD.readCodes(true);
-    progress && progress(T('Sampling live data...', 'تجميع البيانات الحية...'), 0.5);
+    progress && progress(T('Reading live data...', 'بيقرأ البيانات...'), 0.5);
     const ids = SAD.livePidList(); const n0 = (SAD.live.buf[ids[0]] || []).length;
     const want = SAD.session.simulated ? 8 : 6; const t0 = Date.now();
     while ((SAD.live.buf[ids[0]] || []).length < n0 + want && Date.now() - t0 < 15000) await SAD.sleep(250);
@@ -147,7 +146,7 @@
   SAD.renderAlerts = function () {
     const host = $('#alertbar'); if (!host) return;
     const all = SAD.allDtcs(); const crit = all.filter((d) => SAD.dtcInfo(d.code).sev >= 3); const live = Object.keys(SAD.live.alerts);
-    if (!SAD.session || (!all.length && !live.length)) { host.className = 'alertbar' + (SAD.session ? ' ok' : ' hidden'); host.innerHTML = SAD.session ? '✔ ' + T('No fault codes reported by the reachable modules. This is not a full guarantee: generic OBD-II reads emission-related modules only.', 'لا توجد أكواد أعطال من الوحدات المتاحة. هذا لا يعني سلامة كاملة: OBD-II العام يقرأ وحدات الانبعاثات فقط.') : ''; return; }
+    if (!SAD.session || (!all.length && !live.length)) { host.className = 'alertbar' + (SAD.session ? ' ok' : ' hidden'); host.innerHTML = SAD.session ? '✔ ' + T('No fault codes in the modules we reached. That does not mean the car is completely healthy.', 'مفيش أكواد أعطال في الوحدات المتاحة. وده مش معناه إن العربية سليمة تماماً.') : ''; return; }
     host.className = 'alertbar ' + (crit.length || live.length ? 'bad' : 'warn');
     host.innerHTML = `<span class="ab-ic">⚠</span><span>${all.length ? T(all.length + ' fault code(s) detected', 'تم اكتشاف ' + all.length + ' كود عطل') + (crit.length ? ' · ' + T(crit.length + ' serious', crit.length + ' خطير') : '') : ''}${live.length ? ' · ' + T('live reading out of range: ', 'قراءة حية خارج الحدود: ') + live.map((i) => SAD.L(SAD.pidById(i))).join(', ') : ''}</span><a href="#/diagnose" class="btn sm">${T('View', 'عرض')}</a>`;
   };
@@ -173,7 +172,7 @@
     SAD.setStatus(SAD.status || 'off'); SAD.renderAlerts(); SAD.updateNavBadges();
     const root = $('#view'); SAD.views._live = null; SAD.views._tick = null;
     const fn = SAD.views[route] || SAD.views.home;
-    try { fn(root, arg); } catch (e) { console.error(e); root.innerHTML = `<div class="card bad">${T('This screen failed to load: ', 'فشل تحميل الشاشة: ')}${esc(e.message)}</div>`; }
+    try { fn(root, arg); } catch (e) { console.error(e); root.innerHTML = `<div class="card bad">${T('Something went wrong on this screen. Go back and open it again.', 'حصلت مشكلة في الشاشة دي. جرّب ترجع وتفتحها تاني.')}</div>`; }
     root.focus && window.scrollTo(0, 0);
   };
   SAD.boot = function () {
@@ -183,7 +182,7 @@
     window.addEventListener('hashchange', SAD.render);
     $('#alertbar').addEventListener('click', () => {});
     SAD.render();
-    const recheck = () => { if (SAD.license && SAD.license.refresh) SAD.license.refresh().then((removed) => { if (removed) { SAD.toast(T('The license was removed by the server.', 'تم إلغاء الترخيص من السيرفر.'), 'bad'); } SAD.render(); }).catch(() => {}); };
+    const recheck = () => { if (SAD.license && SAD.license.refresh) SAD.license.refresh().then((removed) => { if (removed) { SAD.toast(T('The key was stopped.', 'الكود اتوقف.'), 'bad'); } SAD.render(); }).catch(() => {}); };
     recheck(); window.addEventListener('online', recheck);
     if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW', e));
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); SAD.installEvt = e; if (SAD.currentRoute() === 'about') SAD.render(); });

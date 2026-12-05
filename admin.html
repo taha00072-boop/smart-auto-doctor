@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAD key issuer (testing)</title>
+<style>body{font:16px system-ui;background:#0e1015;color:#eee;max-width:640px;margin:2rem auto;padding:0 1rem}input,select,button{font:inherit;padding:.5rem;margin:.2rem;background:#171a21;color:#eee;border:1px solid #444;border-radius:8px}button{background:#d4af37;color:#111;font-weight:700}pre{background:#171a21;padding:1rem;border-radius:8px;direction:ltr;white-space:pre-wrap}.w{border:1px solid #ffb74d;padding:.7rem;border-radius:8px;color:#ffd8a0}</style></head><body>
+<h1>Key issuer (testing)</h1><p class="w">If you use Supabase (server mode), DO NOT use this page: it makes local keys, and the app refuses them (except on localhost). Make real keys in the Supabase SQL editor with generate_license(). Not secure: the checksum salt is public in js/license-keys.js. Anyone can run this page. For real sales, generate keys on your server and store them in Supabase (see docs/supabase.sql). Do not deploy this page publicly.</p>
+<label>Tier <select id="t"><option value="B">Basic</option><option value="P">Pro</option><option value="A">Advanced</option></select></label>
+<label>Valid months (0 = never expires) <input id="m" type="number" value="12" min="0" max="120"></label>
+<label>How many <input id="n" type="number" value="5" min="1" max="200"></label>
+<button id="g">Generate</button> <button id="c">Copy</button> <button id="s">Download SQL insert</button><pre id="o"></pre>
+<script src="js/license-keys.js"></script>
+<script src="js/license-core.js"></script>
+<script>
+const o=document.getElementById('o');let keys=[];
+g.onclick=()=>{keys=[];for(let i=0;i<+n.value;i++)keys.push(SAD.licenseCore.generate(t.value,+m.value));o.textContent=keys.join('\n')};
+c.onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(keys.join('\n'));
+s.onclick=()=>{const tier={B:'basic',P:'pro',A:'advanced'}[t.value];const sql='insert into licenses(key,tier,expires_at) values\n'+keys.map(k=>`('${k}','${tier}',${+m.value?`now() + interval '${+m.value} months'`:'null'})`).join(',\n')+';\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([sql]));a.download='licenses.sql';a.click()};
+</script></body></html>

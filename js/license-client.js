@@ -88,19 +88,19 @@
 
   C.reasonText = function (reason, T) {
     const m = {
-      format: T('wrong format. It looks like SAD-XXXX-XXXX-XXXX', 'صيغة خاطئة. الشكل الصحيح SAD-XXXX-XXXX-XXXX'),
-      checksum: T('checksum mismatch (typo?)', 'الـchecksum غير مطابق (خطأ كتابة؟)'),
+      format: T('the key looks wrong. It should look like SAD-XXXX-XXXX-XXXX.', 'الكود شكله مش صح. المفروض زي SAD-XXXX-XXXX-XXXX.'),
+      checksum: T('the key is typed wrong. Check it and try again.', 'الكود مكتوب غلط. راجعه وجرّب تاني.'),
       unknown: T('key not found. Check the key.', 'الكود غير موجود. راجع الكود.'),
       expired: T('this key has expired', 'الكود منتهي'),
       revoked: T('this key was revoked', 'الكود ملغي'),
       device_limit: T('this key is already used on another device', 'الكود مستخدم بالفعل على جهاز آخر'),
       not_activated: T('this key is not activated on this device', 'الكود غير مفعّل على هذا الجهاز'),
       rate_limited: T('too many wrong attempts. Try again in a few minutes.', 'محاولات خاطئة كثيرة. جرّب بعد دقائق.'),
-      server: T('could not reach the license server. Check the internet and try again.', 'تعذر الوصول لسيرفر التراخيص. تأكد من الإنترنت وجرّب تاني.'),
-      bad_request: T('bad request', 'طلب غير صالح'),
-      tier: T('unknown tier', 'مستوى غير معروف'),
-      grace: T('connect to the internet once to re-verify the license', 'اتصل بالإنترنت مرة واحدة لإعادة التحقق من الترخيص'),
-      server_required: T('keys must now be verified by the server. Activate again with a key from the seller.', 'الأكواد صارت تتحقق من السيرفر. فعّل من جديد بكود من البائع.')
+      server: T('I could not confirm the key. Check the internet and try again.', 'مش قادر أتأكد من الكود. اتأكد من النت وجرّب تاني.'),
+      bad_request: T('something went wrong with the key. Try again or contact the seller.', 'حصلت مشكلة في الكود. جرّب تاني أو كلّم البائع.'),
+      tier: T('something went wrong with the key. Try again or contact the seller.', 'حصلت مشكلة في الكود. جرّب تاني أو كلّم البائع.'),
+      grace: T('open the internet once so we can confirm the key', 'افتح النت مرة واحدة عشان نتأكد من الكود'),
+      server_required: T('activate again with a key from the seller.', 'فعّل من جديد بكود من البائع.')
     };
     return m[reason] || reason;
   };

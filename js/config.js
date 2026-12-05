@@ -4,4 +4,4 @@
    NEVER put the service_role / secret key or the database password here: this file is public.
    Leave both empty to run without a server (local development keys only). Setup: docs/supabase.sql and README section 6. */
 window.SAD = window.SAD || {};
-window.SAD.config = { supabase: { url: '', anonKey: '' } };
+window.SAD.config = { supabase: { url: 'https://jvthqihadfvjsovtqffv.supabase.co', anonKey: 'sb_publishable_Kku3WE0I6iINfqIpv6pHBw_9i2n2eGU' } };

@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "Smart Auto Doctor",
   "short_name": "Auto Doctor",
   "description": "Offline car diagnostics, Arabic and English",
@@ -10,9 +11,14 @@
   "theme_color": "#0e1015",
   "lang": "ar",
   "dir": "auto",
+  "categories": ["automotive", "utilities", "productivity"],
+  "prefer_related_applications": false,
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "License", "short_name": "License", "url": "./license.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }

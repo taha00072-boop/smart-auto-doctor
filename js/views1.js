@@ -1,0 +1,200 @@
+/* Views part 1: home, connect, diagnose, analysis, live. */
+(function () {
+  const SAD = window.SAD, T = SAD.T, $ = SAD.$, esc = SAD.esc, V = SAD.views;
+  const SEV = [['', ''], ['Info', 'معلومة'], ['Caution', 'تنبيه'], ['Warning', 'تحذير'], ['Critical', 'حرج']];
+  const sevName = (n) => T(SEV[n][0], SEV[n][1]);
+  SAD.tagConfirmedCode = () => `<span class="tag conf" title="${esc(T('This code was read from the vehicle. The code itself is a fact; its cause is not.', 'الكود قُرئ من السيارة. الكود نفسه حقيقة، لكن سببه ليس مؤكداً.'))}">✔ ${T('Code read from vehicle', 'كود مقروء من السيارة')}</span>`;
+  SAD.tagProbable = (level, score) => `<span class="tag prob lvl-${level}" title="${esc(T('Probable diagnosis: a ranked hypothesis from rules, not a confirmed fault.', 'احتمال تشخيصي: فرضية مرتبة بالقواعد، وليست عطلاً مؤكداً.'))}">≈ ${T('Probable', 'احتمال')} · ${T({ high: 'High', medium: 'Medium', low: 'Low' }[level], { high: 'ثقة عالية', medium: 'ثقة متوسطة', low: 'ثقة منخفضة' }[level])}${score != null ? ' ' + score + '%' : ''}</span>`;
+  SAD.tagTestConfirmed = () => `<span class="tag conf">✔ ${T('Confirmed by verification test', 'مؤكد باختبار تحقق')}</span>`;
+  SAD.tagSim = () => `<span class="tag sim">${T('SIMULATED', 'محاكاة')}</span>`;
+  SAD.sevBadge = (n) => `<span class="sev s${n}">${sevName(n)}</span>`;
+  const needVehicle = () => `<div class="card empty"><h3>${T('Not connected', 'غير متصل')}</h3><p>${T('Connect to a car or start the demo to use this screen.', 'اتصل بسيارة أو ابدأ وضع التجربة لاستخدام الشاشة.')}</p><a class="btn primary" href="#/connect">${T('Go to Connect', 'اذهب للاتصال')}</a></div>`;
+  const pName = (id) => SAD.L(SAD.pidById(id));
+
+  /* ---------------- HOME ---------------- */
+  V.home = function (root) {
+    const s = SAD.session, v = SAD.vehicle(), all = SAD.allDtcs();
+    const sc = v ? SAD.lastScan(v.id) : null;
+    root.innerHTML = `
+    <section class="hero card"><div><h1>${T('Smart Auto Doctor', 'Smart Auto Doctor')}</h1><p class="slogan">${T('Understand your car before you fix it', 'افهم سيارتك قبل أن تصلحها')}</p>
+      <p class="muted">${T('Read fault codes, watch live data, get a ranked explanation, and keep a file for every car. Works offline, in Arabic and English.', 'اقرأ أكواد الأعطال، وراقب البيانات الحية، واحصل على شرح مرتب، واحتفظ بملف لكل سيارة. يعمل بدون إنترنت بالعربي والإنجليزي.')}</p>
+      <div class="row"><a class="btn primary lg" href="#/connect">${s ? T('Open connection', 'فتح الاتصال') : T('Start demo / Connect', 'ابدأ التجربة أو اتصل')}</a>${s ? `<a class="btn lg" href="#/diagnose">${T('Diagnose', 'التشخيص')}</a>` : ''}</div></div>
+      <svg class="hero-ic" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="r1"/><path d="M30 70 Q34 48 50 44 H72 Q88 48 92 70 V80 H30Z" class="r2"/><circle cx="46" cy="80" r="8" class="r3"/><circle cx="76" cy="80" r="8" class="r3"/><path d="M50 30 v10 M60 26 v14 M70 30 v10" class="r4"/></svg></section>
+    ${s ? `<section class="card"><div class="row between"><div><h2>${esc(SAD.vehicleLabel(v))}</h2><p class="muted">${esc(s.label)}${s.simulated ? ' · ' : ''}${s.simulated ? SAD.tagSim() : ''}</p></div>
+        <div class="stat-row"><div class="stat ${all.length ? 'bad' : 'good'}"><b>${all.length}</b><span>${T('fault codes', 'أكواد أعطال')}</span></div><div class="stat"><b>${SAD.n(SAD.live.last['05'], 0)}</b><span>${T('coolant °C', 'حرارة المياه')}</span></div><div class="stat"><b>${SAD.n(SAD.live.last['42'], 1)}</b><span>${T('volts', 'فولت')}</span></div></div></div>
+        ${all.length ? `<ul class="plain">${all.slice(0, 4).map((d) => `<li><b class="code">${d.code}</b> ${SAD.sevBadge(SAD.dtcInfo(d.code).sev)} ${esc(SAD.L(SAD.dtcInfo(d.code)))}</li>`).join('')}</ul>` : `<p>${T('No fault codes reported.', 'لا توجد أكواد أعطال.')}</p>`}</section>` : ''}
+    <section class="grid3">${[['diagnose', '✚', 'Diagnose', 'التشخيص', 'Codes, causes, tests, repair steps', 'الأكواد والأسباب والاختبارات وخطوات الإصلاح'], ['live', '∿', 'Live data', 'البيانات الحية', 'Gauges, charts, recording', 'عدادات ورسوم وتسجيل'], ['car', '◎', 'Car view', 'هيكل السيارة', 'See which system has the fault', 'حدّد النظام المعطّل'], ['fuel', '⛽', 'Fuel economy', 'استهلاك الوقود', 'L/100 km, trims, trips', 'لتر/100 كم والتصحيحات والرحلات'], ['records', '▤', 'Vehicle records', 'سجل السيارات', 'Scans, repairs, reports', 'الفحوصات والإصلاحات والتقارير'], ['compat', '✓', 'Compatibility', 'التوافق', 'Egyptian market, honest status', 'السوق المصري بحالة صريحة']].map((c) => `<a class="tile card" href="#/${c[0]}"><span class="ti">${c[1]}</span><b>${T(c[2], c[3])}</b><small>${T(c[4], c[5])}</small></a>`).join('')}</section>
+    <section class="card principle"><h3>${T('Our rule', 'مبدأنا')}</h3><p>${T('The app must say exactly what it can read, what it can control, what needs extra equipment, and what it cannot confirm. A code read from the car is a fact. A cause is a probable diagnosis until a test confirms it.', 'يجب أن يوضح التطبيق بدقة ما يستطيع قراءته، وما يستطيع التحكم فيه، وما يحتاج معدات إضافية، وما لا يستطيع تأكيده. الكود المقروء من السيارة حقيقة. أما السبب فهو احتمال تشخيصي إلى أن يؤكده اختبار.')}</p></section>
+    ${sc ? '' : ''}`;
+  };
+
+  /* ---------------- CONNECT ---------------- */
+  V.connect = function (root) {
+    const cap = SAD.capabilities(), s = SAD.session;
+    const why = (k) => ({ ios: T('iPhone/iPad browsers do not support it. Use the demo, or Chrome on Android / desktop.', 'متصفحات الآيفون والآيباد لا تدعمه. استخدم التجربة أو كروم على أندرويد أو الكمبيوتر.'), firefox: T('Firefox does not support it. Use Chrome or Edge.', 'فايرفوكس لا يدعمه. استخدم كروم أو إيدج.'), safari: T('Safari does not support it. Use Chrome or Edge.', 'سفاري لا يدعمه. استخدم كروم أو إيدج.'), insecure: T('Needs HTTPS or localhost. Open the app from your https:// link.', 'يحتاج HTTPS أو localhost. افتح التطبيق من رابط https://.'), unsupported: T('Not available in this browser.', 'غير متاح في هذا المتصفح.') }[k] || '');
+    const capRow = (name, ok, w) => `<li class="${ok ? 'ok' : 'no'}"><b>${ok ? '✔' : '✖'}</b> ${name}: <span>${ok ? T('available in this browser', 'متاح في هذا المتصفح') : why(w)}</span></li>`;
+    root.innerHTML = `<h1>${T('Connect to a vehicle', 'الاتصال بسيارة')}</h1>
+    <section class="card"><h3>${T('What this browser can do', 'ما يقدر عليه هذا المتصفح')}</h3><ul class="caps">
+      <li class="ok"><b>✔</b> ${T('Demo / Simulation: works on every device, no hardware.', 'التجربة / المحاكاة: تعمل على أي جهاز بدون أجهزة.')}</li>
+      ${capRow('Bluetooth LE (Web Bluetooth)', cap.ble, cap.why.ble)}${capRow(T('USB / serial (Web Serial)', 'USB / منفذ تسلسلي (Web Serial)'), cap.serial, cap.why.serial)}</ul>
+      <p class="note">${T('Real connection needs a BLE ELM327 adapter (for example Vgate iCar Pro BLE) with Chrome on Android, or a USB/serial adapter with desktop Chrome/Edge. Cheap classic-Bluetooth or Wi-Fi ELM327 adapters cannot be used from a browser. Generic OBD-II only reaches emission-related modules.', 'الاتصال الحقيقي يحتاج وصلة ELM327 بلوتوث LE (مثل Vgate iCar Pro BLE) مع كروم أندرويد، أو وصلة USB/تسلسلية مع كروم/إيدج على الكمبيوتر. وصلات ELM327 الرخيصة (بلوتوث عادي أو واي فاي) لا تعمل من المتصفح. وOBD-II العام يصل لوحدات الانبعاثات فقط.')}</p></section>
+    ${s ? connectedCard(s) : ''}
+    <section class="card"><h3>${T('Demo vehicles (simulated)', 'سيارات التجربة (محاكاة)')}</h3><p class="muted">${T('Everything is simulated: faults, live data and how faults evolve over time. Nothing here was read from a real car.', 'كل شيء محاكاة: الأعطال والبيانات الحية وتطور الأعطال مع الوقت. لا شيء هنا مقروء من سيارة حقيقية.')}</p>
+      <div class="grid2">${SAD.SIM_VEHICLES.map((d) => `<div class="card inner veh"><b>${esc(d.make + ' ' + d.model + ' ' + d.year)}</b><small>${esc(d.engine)}</small><p>${esc(SAD.L(d.story))}</p><div class="chips">${d.faults.map((f) => `<span class="chip code">${f.code}</span>`).join('')}</div><button class="btn primary" data-sim="${d.simId}">${T('Start demo', 'ابدأ التجربة')}</button></div>`).join('')}</div></section>
+    <section class="card"><h3>${T('Real adapter', 'وصلة حقيقية')}</h3>
+      <div class="row wrap"><button class="btn primary" id="c-ble" ${cap.ble ? '' : 'disabled'}>${T('Connect Bluetooth LE adapter', 'اتصال بوصلة بلوتوث LE')}</button>
+      <span class="row"><select id="baud" aria-label="baud">${[38400, 115200, 9600, 57600].map((b) => `<option>${b}</option>`).join('')}</select><button class="btn" id="c-ser" ${cap.serial ? '' : 'disabled'}>${T('Connect USB / serial', 'اتصال USB / تسلسلي')}</button></span></div>
+      ${SAD.license.can('realTransport') ? '' : `<p class="note warn">${T('Real adapters need an activated license. Demo mode is free.', 'الوصلات الحقيقية تحتاج ترخيص مفعّل. التجربة مجانية.')} <a href="#/license">${T('License', 'الترخيص')}</a></p>`}
+      <p class="note">${T('Real-car support is written to the standards but was NOT tested on physical adapters or cars. Try with the ignition on, engine off first, read-only. Reading codes is read-only; clearing codes is a write action and needs confirmation.', 'دعم السيارات الحقيقية مكتوب حسب المعايير لكنه لم يُختبر على وصلات أو سيارات فعلية. جرّب أولاً والمفتاح على وضع التشغيل والمحرك مطفأ، للقراءة فقط. قراءة الأكواد للقراءة فقط، أما مسحها فأمر كتابة يحتاج إلى تأكيد.')}</p>
+      <details><summary>${T('Protocol test without hardware (ELM327 emulator)', 'اختبار البروتوكول بدون أجهزة (محاكي ELM327)')}</summary><p class="muted">${T('Runs the same ELM327 command code used for real adapters against a built-in emulator. Useful to check the parsing; it is simulated data.', 'يشغّل نفس كود أوامر ELM327 المستخدم للوصلات الحقيقية على محاكي داخلي. مفيد لفحص التحليل؛ والبيانات محاكاة.')}</p><div class="chips">${SAD.SIM_VEHICLES.slice(0, 3).map((d) => `<button class="btn sm" data-emu="${d.simId}">${esc(d.make + ' ' + d.model)}</button>`).join('')}</div></details></section>`;
+    SAD.$$('[data-sim]', root).forEach((b) => b.addEventListener('click', async () => { b.disabled = true; if (await SAD.connect('sim', { def: SAD.SIM_VEHICLES.find((x) => x.simId === b.dataset.sim) })) SAD.go('diagnose'); else b.disabled = false; }));
+    SAD.$$('[data-emu]', root).forEach((b) => b.addEventListener('click', async () => { if (await SAD.connect('emu', { def: SAD.SIM_VEHICLES.find((x) => x.simId === b.dataset.emu) })) SAD.go('diagnose'); }));
+    const bl = $('#c-ble', root); if (bl) bl.addEventListener('click', async () => { if (await SAD.connect('ble')) SAD.go('diagnose'); });
+    const se = $('#c-ser', root); if (se) se.addEventListener('click', async () => { if (await SAD.connect('serial', { baud: +$('#baud', root).value })) SAD.go('diagnose'); });
+    bindDemoPanel(root);
+  };
+  function connectedCard(s) {
+    const i = s.info || {}, v = SAD.vehicle();
+    return `<section class="card ${s.simulated ? '' : 'good'}"><div class="row between"><h3>${T('Connected', 'متصل')}: ${esc(SAD.vehicleLabel(v))} ${s.simulated ? SAD.tagSim() : ''}</h3><button class="btn" id="disc">${T('Disconnect', 'قطع الاتصال')}</button></div>
+    <dl class="kv"><dt>${T('Transport', 'وسيلة الاتصال')}</dt><dd>${esc(s.label)}</dd><dt>${T('Adapter', 'الوصلة')}</dt><dd>${esc(i.adapter || '-')}</dd><dt>${T('Protocol', 'البروتوكول')}</dt><dd>${esc(i.protocol || '-')}</dd><dt>VIN</dt><dd>${esc(i.vin || T('not reported', 'غير مُبلّغ'))}</dd><dt>${T('Supported live PIDs', 'القراءات الحية المدعومة')}</dt><dd>${(i.supported || []).length}</dd></dl>
+    <h4>${T('Modules', 'الوحدات')}</h4><div class="chips">${(i.ecus || []).map((e) => `<span class="chip">${esc(e.module)}${e.simulated ? ' *' : ''}</span>`).join('')}</div>${s.simulated ? `<p class="note">* ${T('simulated module. A real generic OBD-II connection usually answers only from engine / transmission ECUs.', 'وحدة محاكاة. اتصال OBD-II العام الحقيقي غالباً يرد من وحدات المحرك والقير فقط.')}</p>` : ''}
+    ${s.kind === 'sim' ? `<div class="demo-panel" id="demo-panel"><h4>${T('Demo controls', 'تحكم التجربة')}</h4>
+      <div class="row wrap"><span>${T('Driving', 'القيادة')}:</span>${['idle', 'city', 'highway'].map((m) => `<button class="btn sm ${s.car.mode === m ? 'primary' : ''}" data-mode="${m}">${T({ idle: 'Idle (stopped)', city: 'City', highway: 'Highway' }[m], { idle: 'واقفة (دوران هادئ)', city: 'مدينة', highway: 'سريع' }[m])}</button>`).join('')}
+      <button class="btn sm" id="ff">${T('Fast-forward +5 min', 'تقديم 5 دقائق')}</button></div>
+      <div class="row wrap"><span>${T('Inject a fault', 'أضف عطل')}:</span><select id="inj">${['P0300', 'P0171', 'P0128', 'P0420', 'P0562', 'P0741', 'C0035', 'P0455', 'P0113', 'P0335'].map((c) => `<option>${c}</option>`).join('')}</select><button class="btn sm" id="injb">${T('Inject', 'أضف')}</button></div></div>` : ''}</section>`;
+  }
+  function bindDemoPanel(root) {
+    const d = $('#disc', root); if (d) d.addEventListener('click', () => SAD.disconnect());
+    SAD.$$('[data-mode]', root).forEach((b) => b.addEventListener('click', () => { SAD.session.setMode(b.dataset.mode); SAD.render(); }));
+    const ff = $('#ff', root); if (ff) ff.addEventListener('click', () => { SAD.session.advance(300); SAD.toast(T('Demo time advanced by 5 minutes', 'تم تقديم وقت التجربة 5 دقائق')); SAD.readCodes(false); });
+    const ib = $('#injb', root); if (ib) ib.addEventListener('click', () => { const c = $('#inj', root).value; const fx = { P0300: 'misfire', P0171: 'lean', P0128: 'thermo', P0420: 'cat', P0562: 'lowvolt', P0741: 'tcc' }[c] || 'none'; SAD.session.injectFault(c, fx); SAD.readCodes(false); });
+  }
+
+  /* ---------------- DIAGNOSE ---------------- */
+  function snapshotScanForAnalysis() { const sc = SAD.lastScan(); return sc; }
+  V.diagnose = function (root) {
+    if (!SAD.session) { root.innerHTML = `<h1>${T('Diagnose', 'التشخيص')}</h1>` + needVehicle(); return; }
+    const v = SAD.vehicle(), all = SAD.allDtcs(), sc = snapshotScanForAnalysis(); const an = sc ? SAD.engine.analyze(sc) : null;
+    const mil = SAD.dtcs.stored.length > 0;
+    const scans = SAD.scansOf(v.id);
+    root.innerHTML = `<div class="row between wrap"><h1>${T('Diagnose', 'التشخيص')}: ${esc(SAD.vehicleLabel(v))}</h1><div class="row wrap"><button class="btn primary" id="scan">${T('Run full scan', 'فحص شامل')}</button><button class="btn" id="reread">${T('Re-read codes', 'إعادة قراءة الأكواد')}</button><button class="btn danger" id="clear">${T('Clear codes…', 'مسح الأكواد…')}</button></div></div>
+    <div id="scanprog" class="card hidden"></div>
+    <section class="card legend"><span>${SAD.tagConfirmedCode()} ${T('= read from the ECU (fact)', '= مقروء من الكمبيوتر (حقيقة)')}</span><span>${SAD.tagProbable('medium')} ${T('= ranked hypothesis, not a confirmed fault', '= فرضية مرتبة، وليست عطلاً مؤكداً')}</span></section>
+    <section class="stat-row card"><div class="stat ${mil ? 'bad' : 'good'}"><b>${mil ? 'ON' : 'OFF'}</b><span>MIL</span></div><div class="stat"><b>${SAD.dtcs.stored.length}</b><span>${T('stored', 'مخزّنة')}</span></div><div class="stat"><b>${SAD.dtcs.pending.length}</b><span>${T('pending', 'معلّقة')}</span></div><div class="stat"><b>${SAD.dtcs.permanent.length}</b><span>${T('permanent', 'دائمة')}</span></div><div class="stat"><b>${SAD.n(SAD.live.last['0D'], 0)}</b><span>km/h</span></div></section>
+    ${all.length ? all.map((d) => dtcCard(d, an)).join('') : `<div class="card good"><h3>✔ ${T('No fault codes reported', 'لا توجد أكواد أعطال')}</h3><p>${T('The reachable modules reported no codes. Generic OBD-II does not read ABS, airbag or body modules on most cars.', 'الوحدات المتاحة لم تُبلّغ عن أكواد. OBD-II العام لا يقرأ ABS والوسادة الهوائية والجسم في أغلب السيارات.')}</p></div>`}
+    ${SAD.dtcs.errors ? `<p class="note warn">${esc(SAD.dtcs.errors.join(' | '))}</p>` : ''}
+    <section class="card"><h3>${T('Repair workflow', 'مسار الإصلاح')}</h3><p class="muted">${T('1) Verify the probable cause with its test. 2) Repair. 3) Log the repair. 4) Clear codes (confirmation + stationary vehicle). 5) Re-scan and compare before/after.', '1) تحقق من السبب المحتمل بالاختبار. 2) أصلح. 3) سجّل الإصلاح. 4) امسح الأكواد (تأكيد والسيارة واقفة). 5) أعد الفحص وقارن قبل/بعد.')}</p>
+      <div class="row wrap"><button class="btn" id="logrep">${T('Log a repair', 'سجّل إصلاح')}</button><a class="btn" href="#/analysis">${T('Open ranked analysis', 'افتح التحليل المرتب')}</a></div>
+      ${scans.length >= 2 ? beforeAfter(scans[scans.length - 2], scans[scans.length - 1]) : `<p class="muted">${T('Run a scan before and after the repair to see the comparison here.', 'أجرِ فحصاً قبل الإصلاح وبعده لتشاهد المقارنة هنا.')}</p>`}</section>`;
+    $('#scan', root).addEventListener('click', async (e) => {
+      const p = $('#scanprog', root); p.classList.remove('hidden'); e.target.disabled = true;
+      await SAD.runScan((m, f) => { p.innerHTML = `<div class="bar"><i style="width:${Math.round(f * 100)}%"></i></div><p>${esc(m)}</p>`; }); SAD.render();
+    });
+    $('#reread', root).addEventListener('click', async () => { await SAD.readCodes(false); SAD.audit({ action: 'Read DTCs', module: 'all', newValue: SAD.allDtcs().length + ' codes' }); SAD.render(); });
+    $('#clear', root).addEventListener('click', clearFlow);
+    $('#logrep', root).addEventListener('click', logRepair);
+  };
+  function dtcCard(d, an) {
+    const i = SAD.dtcInfo(d.code); const causes = an ? an.causes.filter((c) => c.codes.indexOf(d.code) >= 0).slice(0, 3) : (i.causes || []).slice(0, 3).map(([id, w]) => ({ id, cause: SAD.CAUSES[id], score: null, level: w >= 40 ? 'medium' : 'low' }));
+    const scope = { generic: T('Generic (SAE) code', 'كود عام (SAE)'), common: T('Meaning varies by maker: verify in OEM data', 'المعنى يختلف حسب الشركة: راجع بيانات الشركة'), mfr: T('Manufacturer-specific: ', 'خاص بالشركة: ') + (i.mfr || ''), unknown: T('Not in local database', 'غير موجود في قاعدة البيانات') }[i.scope];
+    return `<details class="card dtc sv${i.sev}" ${i.sev >= 3 ? 'open' : ''}><summary><b class="code">${d.code}</b><span class="dt">${esc(SAD.L(i))}</span>${SAD.sevBadge(i.sev)}<span class="chip">${T({ stored: 'stored', pending: 'pending', permanent: 'permanent' }[d.status], { stored: 'مخزّن', pending: 'معلّق', permanent: 'دائم' }[d.status])}</span>${d.simulated ? SAD.tagSim() : ''}</summary>
+      <div class="dbody"><p>${SAD.tagConfirmedCode()} <span class="chip">${T('Module', 'الوحدة')}: ${esc(d.module || '-')}</span> <span class="chip">${esc(scope)}</span></p><p>${esc(SAD.L(i.desc))}</p>
+      ${causes.length ? `<h4>${T('Likely causes (ranked, probable)', 'الأسباب المحتملة (مرتبة، احتمالية)')}</h4><ol class="causes">${causes.map((c) => `<li>${SAD.tagProbable(c.level, c.score)} ${esc(SAD.L(c.cause))}<br><small class="muted">${T('Verify with', 'تحقق بـ')}: ${esc(SAD.L(c.cause.test))}</small></li>`).join('')}</ol>` : `<p class="note">${T('No causes listed: this code is not in the database. Look it up in manufacturer data.', 'لا توجد أسباب: الكود غير موجود في القاعدة. ارجع لبيانات الشركة.')}</p>`}
+      <p class="muted">${T('Severity guide: ', 'مستوى الخطورة: ')}${sevName(i.sev)}${i.sev >= 4 ? ' · ' + T('Do not drive or charge until checked by a qualified technician.', 'لا تقد ولا تشحن قبل الفحص بواسطة فني مؤهل.') : ''}</p></div></details>`;
+  }
+  function beforeAfter(a, b) {
+    const cmp = SAD.engine.compare(a, b); const chips = (l, cls) => (l.length ? l.map((c) => `<span class="chip code ${cls}">${c}</span>`).join('') : '<span class="muted">-</span>');
+    return `<h4>${T('Before / after', 'قبل / بعد')}: ${SAD.fmtDate(a.ts)} → ${SAD.fmtDate(b.ts)}</h4><dl class="kv"><dt>${T('Fixed (gone)', 'اختفت')}</dt><dd>${chips(cmp.fixed, 'good')}</dd><dt>${T('Still present', 'ما زالت موجودة')}</dt><dd>${chips(cmp.still, 'bad')}</dd><dt>${T('New', 'جديدة')}</dt><dd>${chips(cmp.added, 'warn')}</dd></dl>
+    <div class="tablewrap"><table><thead><tr><th>${T('Reading', 'القراءة')}</th><th>${T('Before', 'قبل')}</th><th>${T('After', 'بعد')}</th><th>Δ</th></tr></thead><tbody>${cmp.rows.filter((r) => ['05', '06', '07', '10', '42', '0C', '14'].indexOf(r.pid) >= 0 || cmp.rows.length < 8).map((r) => `<tr><td>${esc(SAD.L(r.p))}</td><td>${SAD.n(r.before, 1)}</td><td>${SAD.n(r.after, 1)}</td><td class="${Math.abs(r.delta) > 0.5 ? 'hl' : ''}">${r.delta >= 0 ? '+' : ''}${SAD.n(r.delta, 1)} ${esc(r.p.unit)}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  async function clearFlow() {
+    const codes = SAD.allDtcs().map((d) => d.code);
+    const ok = await SAD.confirmWrite({ title: T('Clear fault codes', 'مسح أكواد الأعطال'), confirmLabel: T('Clear codes', 'امسح الأكواد'), bodyHtml: `<p>${T('This sends mode 04: it erases stored codes, freeze-frame data and resets readiness monitors. A real fault will return. Make sure a scan is saved first.', 'هذا يرسل الأمر 04: يمسح الأكواد وبيانات التجميد ويعيد ضبط مراقبات الجاهزية. العطل الحقيقي سيعود. تأكد من وجود فحص محفوظ قبل المسح.')}</p><p><b>${T('Codes', 'الأكواد')}:</b> ${codes.join(', ') || '-'}</p>` });
+    if (!ok) return;
+    if (!SAD.lastScan() || Date.now() - SAD.lastScan().ts > 600000) await SAD.runScan(); // keep a "before" snapshot
+    try {
+      const r = await SAD.session.clearDTCs();
+      SAD.audit({ action: 'Clear DTCs (mode 04)', module: 'ECM (all reachable)', oldValue: codes.join(',') || '(none)', newValue: r.ok ? '(cleared)' : 'no confirmation from ECU', result: r.ok ? 'ok' : 'unconfirmed' });
+      await SAD.readCodes(true); SAD.toast(r.ok ? T('Codes cleared. Re-scan to verify the repair.', 'تم مسح الأكواد. أعد الفحص للتأكد من الإصلاح.') : T('No confirmation from the ECU.', 'لا يوجد تأكيد من الكمبيوتر.'), r.ok ? '' : 'bad');
+    } catch (e) { SAD.audit({ action: 'Clear DTCs (mode 04)', module: 'ECM', oldValue: codes.join(','), newValue: 'error', result: 'error: ' + e.message }); SAD.toast(e.message, 'bad'); }
+    SAD.render();
+  }
+  async function logRepair() {
+    const v = SAD.vehicle(); const codes = SAD.allDtcs().map((d) => d.code);
+    const html = `<label>${T('What was done', 'ما تم عمله')}<input id="r-desc"></label><label>${T('Part replaced (optional)', 'القطعة المستبدلة (اختياري)')}<input id="r-part"></label><label>${T('Cost (optional)', 'التكدورة (اختياري)')}<input id="r-cost" type="number" min="0"></label><label>${T('Odometer km', 'العداد كم')}<input id="r-odo" type="number" value="${esc(v.odo || '')}"></label>
+      ${codes.length ? `<label>${T('Related code', 'الكود المرتبط')}<select id="r-code"><option value="">-</option>${codes.map((c) => `<option>${c}</option>`).join('')}</select></label>` : ''}
+      ${SAD.session.kind === 'sim' ? `<label class="check"><input type="checkbox" id="r-sim" checked> ${T('Simulate this repair on the demo car (removes the fault)', 'نفّذ الإصلاح في سيارة التجربة (يزيل العطل)')}</label>` : ''}`;
+    const p = SAD.modal({ title: T('Log a repair', 'تسجيل إصلاح'), html, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Save', 'حفظ'), value: true, primary: true }] });
+    const ok = await p; if (!ok) return;
+    const F = SAD.modalFields || {}; const g = (id) => F[id] || '';
+    const code = g('r-code'); const sim = { checked: !!F['r-sim'] };
+    SAD.db.repairs.push({ id: SAD.uid(), vehicleId: v.id, ts: Date.now(), desc: g('r-desc'), part: g('r-part'), cost: +g('r-cost') || 0, odo: g('r-odo'), code });
+    if (sim && sim.checked) { if (code) SAD.session.repair(code); else SAD.session.repairAll(); }
+    SAD.audit({ action: 'Repair logged', module: '-', newValue: g('r-desc') + (g('r-part') ? ' / ' + g('r-part') : '') }); SAD.save(); SAD.toast(T('Repair logged', 'تم تسجيل الإصلاح'));
+  }
+
+  /* ---------------- ANALYSIS ---------------- */
+  V.analysis = function (root) {
+    if (!SAD.session && !SAD.lastScan()) { root.innerHTML = `<h1>${T('Analysis', 'التحليل')}</h1>` + needVehicle(); return; }
+    const sc = SAD.lastScan();
+    if (!sc) { root.innerHTML = `<h1>${T('Analysis', 'التحليل')}</h1><div class="card"><p>${T('Run a full scan first. The analysis uses the fault codes together with live data.', 'أجرِ فحصاً شاملاً أولاً. التحليل يستخدم الأكواد مع البيانات الحية.')}</p><a class="btn primary" href="#/diagnose">${T('Go to Diagnose', 'اذهب للتشخيص')}</a></div>`; return; }
+    const an = SAD.engine.analyze(sc);
+    root.innerHTML = `<div class="row between wrap"><h1>${T('Ranked technical analysis', 'التحليل الفني المرتب')}</h1><a class="btn" href="#/report/${sc.id}">${T('Printable report', 'تقرير للطباعة')}</a></div>
+    <section class="card rb"><b>${T('Rule-based analysis, not an AI service.', 'تحليل بالقواعد، وليس خدمة ذكاء اصطناعي.')}</b> ${T('It applies fixed rules to the fault codes and live data on this device. No network, no API keys. It produces probable diagnoses only: a cause becomes "confirmed" only when you mark its verification test as passed.', 'يطبق قواعد ثابتة على الأكواد والبيانات الحية على الجهاز. بدون شبكة أو مفاتيح. ينتج احتمالات تشخيصية فقط: السبب يصبح "مؤكد" فقط عند تحديد اختبار التحقق على أنه نجح.')}</section>
+    <section class="card"><div class="row wrap"><span>${T('Scan', 'الفحص')}: ${SAD.fmtDate(sc.ts)} ${sc.simulated ? SAD.tagSim() : ''}</span><span>${T('Overall confidence', 'الثقة العامة')}: <b>${{ none: T('n/a', 'لا يوجد'), low: T('Low', 'منخفضة'), medium: T('Medium', 'متوسطة'), high: T('High', 'عالية') }[an.overall]}</b></span><span class="muted">${an.hasLive ? T('Live data used', 'استُخدمت البيانات الحية') : T('Codes only: no live data in this scan', 'أكواد فقط: لا بيانات حية في هذا الفحص')}</span></div>
+      ${an.warnings.map((w) => `<p class="note bad">⚠ ${esc(SAD.L(w))}</p>`).join('')}</section>
+    ${an.causes.length ? an.causes.map((c, idx) => `<article class="card cause ${c.status}"><div class="row between wrap"><h3>${idx + 1}. ${esc(SAD.L(c.cause))}</h3>${c.status === 'confirmed' ? SAD.tagTestConfirmed() : SAD.tagProbable(c.level, c.score)}</div>
+      <div class="meter"><i style="width:${c.score}%"></i></div><p class="muted">${T('Related codes', 'الأكواد المرتبطة')}: ${c.codes.map((x) => `<span class="chip code">${x}</span>`).join(' ') || '-'}</p>
+      ${c.evidence.length ? `<h4>${T('Evidence from live data and rules', 'الأدلة من البيانات الحية والقواعد')}</h4><ul>${c.evidence.map((e) => `<li>${e.kind === 'measured' ? '📊' : '📐'} ${esc(SAD.L(e))}</li>`).join('')}</ul>` : `<p class="muted">${T('No supporting live-data evidence: ranking is from the code database only.', 'لا توجد أدلة من البيانات الحية: الترتيب من قاعدة الأكواد فقط.')}</p>`}
+      <h4>${T('Verification test', 'اختبار التحقق')}</h4><p>${esc(SAD.L(c.cause.test))}</p>
+      <div class="row wrap"><span>${T('Test result', 'نتيجة الاختبار')}:</span><button class="btn sm ${c.tested === 'pass' ? 'primary' : ''}" data-t="pass" data-c="${c.id}">${T('Passed (cause confirmed)', 'نجح (السبب مؤكد)')}</button><button class="btn sm ${c.tested === 'fail' ? 'danger' : ''}" data-t="fail" data-c="${c.id}">${T('Failed (ruled out)', 'فشل (مستبعد)')}</button><button class="btn sm" data-t="" data-c="${c.id}">${T('Not tested', 'لم يُختبر')}</button></div>
+      <h4>${T('Repair step', 'خطوة الإصلاح')}</h4><p>${esc(SAD.L(c.cause.fix))}</p><p class="muted">${T('Inspect before replacing parts.', 'افحص قبل استبدال القطع.')}</p></article>`).join('') : `<div class="card good"><p>${T('Nothing to rank: no fault codes in this scan.', 'لا شيء للترتيب: لا توجد أكواد في هذا الفحص.')}</p></div>`}`;
+    SAD.$$('[data-t]', root).forEach((b) => b.addEventListener('click', () => { sc.tests = sc.tests || {}; if (b.dataset.t) sc.tests[b.dataset.c] = b.dataset.t; else delete sc.tests[b.dataset.c]; SAD.save(); SAD.audit({ action: 'Verification test result', module: '-', oldValue: b.dataset.c, newValue: b.dataset.t || 'not tested' }); SAD.render(); }));
+  };
+
+  /* ---------------- LIVE ---------------- */
+  V.live = function (root) {
+    if (!SAD.session) { root.innerHTML = `<h1>${T('Live data', 'البيانات الحية')}</h1>` + needVehicle(); return; }
+    const sup = SAD.session.info && SAD.session.info.supported; const ev = SAD.vehicle().fuel === 'ev';
+    const sim = SAD.session.kind === 'sim';
+    const avail = SAD.PIDS.concat(sim && ev ? SAD.PIDS_EV : []).filter((p) => !sup || sup.indexOf(p.id) >= 0 || (sim && ev && p.id.startsWith('X')));
+    const sel = SAD.livePidList();
+    if (!window._chartSel) window._chartSel = ['0C', '05'];
+    root.innerHTML = `<div class="row between wrap"><h1>${T('Live data', 'البيانات الحية')} ${SAD.session.simulated ? SAD.tagSim() : ''}</h1><div class="row wrap"><button class="btn ${SAD.live.rec ? 'danger' : 'primary'}" id="rec">${SAD.live.rec ? T('Stop recording', 'إيقاف التسجيل') : T('Record', 'تسجيل')}</button></div></div>
+    <section class="gauges" id="gauges">${sel.slice(0, 8).map((id) => SAD.ui.gaugeHTML(id)).join('')}</section>
+    <section class="card"><div class="row between wrap"><h3>${T('Chart', 'الرسم البياني')}</h3><div id="legend" class="legend-lg"></div></div><canvas id="chart" class="chart"></canvas></section>
+    <details class="card"><summary><b>${T('Choose readings', 'اختر القراءات')} (${sel.length})</b></summary><p class="muted">${T('More readings = slower refresh on a real adapter.', 'كلما زادت القراءات كان التحديث أبطأ على الوصلة الحقيقية.')}</p><div class="chips" id="pidpick">${avail.map((p) => `<label class="chip pick"><input type="checkbox" data-p="${p.id}" ${sel.indexOf(p.id) >= 0 ? 'checked' : ''}> ${esc(SAD.L(p))}</label>`).join('')}</div></details>
+    <section class="card"><div class="tablewrap"><table id="ptable"><thead><tr><th>${T('Reading', 'القراءة')}</th><th>${T('Value', 'القيمة')}</th><th>${T('Min', 'أدنى')}</th><th>${T('Max', 'أعلى')}</th><th>${T('Chart', 'رسم')}</th></tr></thead><tbody></tbody></table></div></section>
+    <section class="card"><h3>${T('Recordings and comparison', 'التسجيلات والمقارنة')}</h3>${recList()}</section>`;
+    $('#rec', root).addEventListener('click', () => { if (SAD.live.rec) SAD.stopRecording(); else SAD.startRecording(); SAD.render(); });
+    SAD.$$('#pidpick input', root).forEach((i) => i.addEventListener('change', () => { const id = i.dataset.p; const set = new Set(SAD.live.pids); if (i.checked) set.add(id); else set.delete(id); SAD.live.pids = Array.from(set); SAD.live.extra.delete(id); SAD.render(); }));
+    SAD.$$('[data-rdel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.recordings = SAD.db.recordings.filter((r) => r.id !== b.dataset.rdel); SAD.save(); SAD.render(); }));
+    const cmp = $('#rcmp', root); if (cmp) cmp.addEventListener('click', compareRecs);
+    const draw = () => {
+      const ids = SAD.livePidList(); const g = SAD.$$('.gauge', root);
+      if (g.length !== Math.min(8, ids.length) || g.some((el, i) => el.dataset.pid !== ids[i])) { $('#gauges', root).innerHTML = ids.slice(0, 8).map((id) => SAD.ui.gaugeHTML(id)).join(''); }
+      SAD.$$('.gauge', root).forEach((el) => SAD.ui.gaugeUpdate(el, el.dataset.pid, SAD.live.last[el.dataset.pid]));
+      const cs = window._chartSel.filter((x) => ids.indexOf(x) >= 0); const series = cs.map((id) => ({ name: pName(id) + ' (' + SAD.pidById(id).unit + ')', data: SAD.live.buf[id] || [] }));
+      const cv = $('#chart', root); if (cv) { SAD.ui.chart(cv, series.slice(0, 3), { len: 300 }); $('#legend', root).innerHTML = SAD.ui.legend(series); }
+      $('#ptable tbody', root).innerHTML = ids.map((id) => { const p = SAD.pidById(id), b = (SAD.live.buf[id] || []).filter((x) => x != null), v = SAD.live.last[id]; const bad = SAD.live.alerts[id] != null; return `<tr class="${bad ? 'rowbad' : ''}"><td>${esc(SAD.L(p))}${p.simulated ? ' <small class="muted">(' + T('simulated', 'محاكاة') + ')</small>' : ''}</td><td><b>${SAD.n(v, Math.abs(v) < 100 ? 1 : 0)}</b> ${esc(p.unit)}</td><td>${b.length ? SAD.n(Math.min(...b), 1) : '-'}</td><td>${b.length ? SAD.n(Math.max(...b), 1) : '-'}</td><td><input type="checkbox" data-cs="${id}" ${window._chartSel.indexOf(id) >= 0 ? 'checked' : ''} aria-label="chart"></td></tr>`; }).join('');
+      SAD.$$('[data-cs]', root).forEach((c) => (c.onchange = () => { const id = c.dataset.cs; const s = new Set(window._chartSel); if (c.checked) s.add(id); else s.delete(id); window._chartSel = Array.from(s).slice(-3); draw(); }));
+    };
+    SAD.views._live = draw; draw();
+  };
+  function recList() {
+    const v = SAD.vehicle(); const rs = SAD.db.recordings.filter((r) => r.vehicleId === v.id);
+    if (!rs.length) return `<p class="muted">${T('No recordings yet. Press Record, drive or idle for a while, then stop.', 'لا توجد تسجيلات. اضغط تسجيل، وقُد السيارة أو اترك المحرك دائراً لبعض الوقت، ثم أوقف.')}</p>`;
+    return `<div class="tablewrap"><table><thead><tr><th></th><th>${T('Name', 'الاسم')}</th><th>${T('Samples', 'عينات')}</th><th></th></tr></thead><tbody>${rs.map((r) => `<tr><td><input type="checkbox" data-rc="${r.id}"></td><td>${esc(r.name)} ${r.simulated ? SAD.tagSim() : ''}</td><td>${r.samples.length}</td><td><button class="btn sm" data-rdel="${r.id}">${T('Delete', 'حذف')}</button></td></tr>`).join('')}</tbody></table></div><button class="btn" id="rcmp">${T('Compare selected (pick 2)', 'قارن المحدد (اختر 2)')}</button><div id="rcout"></div>`;
+  }
+  function compareRecs() {
+    const ids = SAD.$$('[data-rc]:checked').map((c) => c.dataset.rc); if (ids.length !== 2) { SAD.toast(T('Select exactly two recordings', 'اختر تسجيلين فقط'), 'bad'); return; }
+    const [a, b] = ids.map((id) => SAD.db.recordings.find((r) => r.id === id)); const common = a.pids.filter((p) => b.pids.indexOf(p) >= 0);
+    const out = $('#rcout'); const pid = window._cmpPid && common.indexOf(window._cmpPid) >= 0 ? window._cmpPid : common[0];
+    const col = (r, id) => r.samples.map((s) => s.v[id]);
+    const st = (arr) => { const x = arr.filter((v) => v != null); return x.length ? { avg: x.reduce((p, q) => p + q, 0) / x.length, min: Math.min(...x), max: Math.max(...x) } : null; };
+    out.innerHTML = `<label>${T('Reading', 'القراءة')}: <select id="cmpsel">${common.map((p) => `<option value="${p}" ${p === pid ? 'selected' : ''}>${esc(pName(p))}</option>`).join('')}</select></label><canvas id="cmpc" class="chart"></canvas><div id="cmpl"></div>
+    <div class="tablewrap"><table><thead><tr><th>${T('Reading', 'القراءة')}</th><th>${esc(a.name)} (avg)</th><th>${esc(b.name)} (avg)</th><th>Δ</th></tr></thead><tbody>${common.map((p) => { const x = st(col(a, p)), y = st(col(b, p)); if (!x || !y) return ''; return `<tr><td>${esc(pName(p))}</td><td>${SAD.n(x.avg, 1)}</td><td>${SAD.n(y.avg, 1)}</td><td>${SAD.n(y.avg - x.avg, 1)}</td></tr>`; }).join('')}</tbody></table></div>`;
+    const draw = (p) => { const series = [{ name: a.name, data: col(a, p) }, { name: b.name, data: col(b, p) }]; SAD.ui.chart($('#cmpc'), series, { len: Math.max(a.samples.length, b.samples.length) }); $('#cmpl').innerHTML = SAD.ui.legend(series); };
+    draw(pid); $('#cmpsel').onchange = (e) => { window._cmpPid = e.target.value; draw(e.target.value); };
+  }
+})();

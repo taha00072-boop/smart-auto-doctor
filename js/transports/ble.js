@@ -1,0 +1,41 @@
+/* Web Bluetooth byte transport for BLE ELM327 adapters (e.g. Vgate iCar Pro BLE, Veepeak/OBDLink BLE types).
+   Works in Chrome / Edge on Android, Windows, macOS, Linux and ChromeOS over HTTPS or localhost.
+   Not available in Safari / iOS browsers or Firefox. Classic-Bluetooth (SPP) ELM327 adapters are NOT visible to Web Bluetooth. */
+(function () {
+  const SAD = (window.SAD = window.SAD || {});
+  const SERVICES = [
+    '0000fff0-0000-1000-8000-00805f9b34fb', '0000ffe0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+    '000018f0-0000-1000-8000-00805f9b34fb', 'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f', '0000fff0-0000-1000-8000-00805f9b34fb'
+  ];
+  class BleTransport {
+    constructor() { this.label = 'Bluetooth LE'; this.onData = null; this.dev = null; this.tx = null; this.rx = null; this.dec = new TextDecoder(); }
+    async open() {
+      if (!navigator.bluetooth) throw new Error('Web Bluetooth is not available in this browser.');
+      this.dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERVICES });
+      this.label = 'Bluetooth LE: ' + (this.dev.name || this.dev.id);
+      const server = await this.dev.gatt.connect();
+      const services = await server.getPrimaryServices();
+      let notify = null, write = null;
+      for (const s of services) {
+        const chars = await s.getCharacteristics();
+        const n = chars.find((c) => c.properties.notify || c.properties.indicate);
+        const w = chars.find((c) => c.properties.write || c.properties.writeWithoutResponse);
+        if (n && w) { notify = n; write = w; break; }
+      }
+      if (!notify || !write) throw new Error('No usable serial-over-BLE characteristics found. This adapter may be classic Bluetooth (not supported by browsers) or use a custom service.');
+      this.rx = notify; this.tx = write;
+      await notify.startNotifications();
+      notify.addEventListener('characteristicvaluechanged', (e) => { if (this.onData) this.onData(this.dec.decode(e.target.value)); });
+      this.dev.addEventListener('gattserverdisconnected', () => window.dispatchEvent(new CustomEvent('sad:transport-lost')));
+    }
+    async write(str) {
+      const bytes = new TextEncoder().encode(str);
+      for (let i = 0; i < bytes.length; i += 20) {
+        const chunk = bytes.slice(i, i + 20);
+        if (this.tx.properties.writeWithoutResponse) await this.tx.writeValueWithoutResponse(chunk); else await this.tx.writeValue(chunk);
+      }
+    }
+    async close() { try { if (this.dev && this.dev.gatt.connected) this.dev.gatt.disconnect(); } catch (e) {} }
+  }
+  SAD.BleTransport = BleTransport;
+})();

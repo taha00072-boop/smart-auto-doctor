@@ -1,0 +1,20 @@
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff!important;color:#000!important;font-size:11pt}
+ header.top,nav#nav,#alertbar,#toasts,.noprint,#modal-host,.btn{display:none!important}
+ #app{display:block}main#view{padding:0;max-width:none}
+ .card{border:0!important;padding:0!important;margin:0!important;background:#fff!important}
+ .report{margin:0;max-width:none}.report h2{break-after:avoid}.report tr,.report li{break-inside:avoid}
+ .tag{border:1px solid #444;color:#000}
+}
+@media print{
+ html,body{width:auto!important;overflow:visible!important;max-width:none!important}
+ main#view{min-width:0!important;width:100%!important}
+ .report{width:100%!important;max-width:100%!important;overflow:visible!important;box-sizing:border-box}
+ .report,.report *{max-width:100%;box-sizing:border-box}
+ .report table{display:table!important;table-layout:fixed!important;width:100%!important}
+ .report th,.report td{overflow-wrap:anywhere;word-break:break-word;font-size:9.5pt}
+ .report dl.kv{grid-template-columns:minmax(0,38%) minmax(0,1fr)!important}
+ .report dl.kv dd,.report dl.kv dt{min-width:0;overflow-wrap:anywhere}
+ .report .wm{position:absolute;inset-inline:0;width:100%;max-width:100%;overflow:hidden}
+}

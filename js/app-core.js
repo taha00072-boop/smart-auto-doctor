@@ -1,0 +1,191 @@
+/* App core: connection manager, live loop, alerts, router, shell. */
+(function () {
+  const SAD = (window.SAD = window.SAD || {});
+  const T = SAD.T, $ = SAD.$, esc = SAD.esc;
+  SAD.views = {};
+  SAD.dtcs = { stored: [], pending: [], permanent: [], at: 0 };
+  SAD.live = { buf: {}, last: {}, timer: null, pids: [], extra: new Set(), tick: 0, busy: false, rec: null, trip: null, alerts: {}, subs: [] };
+  const MAXBUF = 300;
+
+  SAD.allDtcs = function () {
+    const out = [], seen = {};
+    ['stored', 'pending', 'permanent'].forEach((k) => (SAD.dtcs[k] || []).forEach((d) => { const key = d.code; if (seen[key]) { seen[key].also.push(k); return; } const o = Object.assign({ status: k, also: [] }, d); seen[key] = o; out.push(o); }));
+    return out;
+  };
+  SAD.faultSystems = function () {
+    const s = {};
+    SAD.allDtcs().forEach((d) => { const i = SAD.dtcInfo(d.code); i.systems.forEach((sys, idx) => { const e = (s[sys] = s[sys] || { sev: 0, codes: [] }); const sev = idx === 0 ? i.sev : Math.min(i.sev, 2); e.sev = Math.max(e.sev, sev); e.codes.push(d.code); }); });
+    return s;
+  };
+
+  /* ----- connection ----- */
+  SAD.connected = () => !!SAD.session;
+  SAD.connect = async function (kind, opts) {
+    if (SAD.session) await SAD.disconnect(true);
+    if (kind !== 'sim' && kind !== 'emu' && !SAD.license.can('realTransport')) { SAD.toast(T('A license is required for real adapters. Demo mode is free.', 'الاتصال بوصلة حقيقية يحتاج ترخيص. وضع التجربة مجاني.'), 'bad'); SAD.go('license'); return false; }
+    const s = SAD.createSession(kind, opts); SAD.setStatus('connecting');
+    try {
+      await s.open(); const info = await s.identify();
+      SAD.session = s; s.info = info;
+      let v = SAD.db.vehicles.find((x) => (info.vin && x.vin === info.vin) || (opts && opts.def && x.simId === opts.def.simId && s.simulated));
+      if (!v) {
+        if (SAD.db.vehicles.length >= SAD.license.maxVehicles()) { SAD.toast(T('Vehicle limit reached for your license tier.', 'وصلت للحد الأقصى للسيارات في مستوى ترخيصك.'), 'bad'); await s.close(); SAD.session = null; SAD.setStatus('off'); return false; }
+        const d = opts && opts.def;
+        v = { id: SAD.uid(), simId: d ? d.simId : null, make: d ? d.make : '', model: d ? d.model : '', year: d ? d.year : '', engine: d ? d.engine : '', trans: d ? d.trans : '', fuel: d ? d.fuel : 'petrol', vin: info.vin || '', plate: '', owner: '', odo: d ? d.odo : '', notes: d ? 'Demo vehicle (simulated)' : '', createdAt: Date.now(), simulated: !!(d && s.simulated) };
+        SAD.db.vehicles.push(v);
+      }
+      SAD.db.activeVehicleId = v.id; SAD.save();
+      SAD.audit({ action: 'Connect (' + s.label + ')', module: 'adapter', newValue: info.protocol, transport: s.label });
+      SAD.live.pids = (v.fuel === 'ev' ? SAD.EV_CORE_PIDS : SAD.CORE_PIDS).filter((p) => (s.info.supported || []).indexOf(p) >= 0 || !s.info.supported || s.simulated || p.startsWith('X'));
+      if (!s.simulated || s.kind === 'emu') SAD.live.pids = SAD.live.pids.filter((p) => !p.startsWith('X'));
+      SAD.live.buf = {}; SAD.live.last = {}; SAD.live.tick = 0;
+      await SAD.readCodes(true); SAD.startLive(); SAD.setStatus('on');
+      if (!v.vin && !s.simulated && !(info.vin)) SAD.toast(T('VIN not reported by this car. Fill vehicle details manually in Records.', 'السيارة لم تُبلّغ بالـVIN. اكتب بيانات السيارة يدوياً من السجلات.'));
+      return true;
+    } catch (e) {
+      console.warn(e); SAD.session = null; SAD.setStatus('off');
+      try { await s.close(); } catch (_) {}
+      const msg = e && e.name === 'NotFoundError' ? T('No device selected.', 'لم يتم اختيار جهاز.') : (e && e.message) || String(e);
+      SAD.toast(T('Connection failed: ', 'فشل الاتصال: ') + msg, 'bad'); return false;
+    }
+  };
+  SAD.disconnect = async function (silent) {
+    SAD.stopLive(); if (SAD.live.rec) SAD.stopRecording(); if (SAD.live.trip) SAD.stopTrip();
+    if (SAD.session) { SAD.audit({ action: 'Disconnect', module: 'adapter', transport: SAD.session.label }); try { await SAD.session.close(); } catch (e) {} }
+    SAD.session = null; SAD.dtcs = { stored: [], pending: [], permanent: [], at: 0 }; SAD.live.alerts = {};
+    SAD.setStatus('off'); SAD.renderAlerts(); if (!silent) SAD.render();
+  };
+  window.addEventListener('sad:transport-lost', () => { if (SAD.session) { SAD.toast(T('Adapter connection lost.', 'انقطع الاتصال بالوصلة.'), 'bad'); SAD.disconnect(); } });
+
+  SAD.readCodes = async function (quiet) {
+    if (!SAD.session) return null;
+    const prev = new Set(SAD.allDtcs().map((d) => d.code));
+    const r = await SAD.session.readDTCs();
+    SAD.dtcs = { stored: r.stored || [], pending: r.pending || [], permanent: r.permanent || [], at: Date.now(), errors: r.errors };
+    const fresh = SAD.allDtcs().filter((d) => !prev.has(d.code));
+    if (!quiet && fresh.length && prev.size >= 0) fresh.forEach((d) => SAD.toast(T('New fault code: ', 'كود عطل جديد: ') + d.code, 'bad'));
+    SAD.renderAlerts(); SAD.updateNavBadges(); return SAD.dtcs;
+  };
+
+  /* ----- live loop ----- */
+  SAD.livePidList = () => Array.from(new Set(SAD.live.pids.concat(Array.from(SAD.live.extra)))).filter((p) => !p.startsWith('X') || (SAD.session && SAD.session.simulated && SAD.session.kind === 'sim'));
+  SAD.startLive = function () {
+    SAD.stopLive();
+    const every = SAD.session && SAD.session.simulated ? 800 : 1200;
+    SAD.live.timer = setInterval(async () => {
+      if (SAD.live.busy || !SAD.session) return; SAD.live.busy = true;
+      try {
+        const list = SAD.livePidList(); const vals = await SAD.session.readPIDs(list); const t = Date.now();
+        SAD.live.tick++;
+        list.forEach((id) => { (SAD.live.buf[id] = SAD.live.buf[id] || []).push(vals[id]); if (SAD.live.buf[id].length > MAXBUF) SAD.live.buf[id].shift(); SAD.live.last[id] = vals[id]; });
+        SAD.live.lastT = t;
+        if (SAD.live.rec) { SAD.live.rec.samples.push({ t: t - SAD.live.rec.t0, v: Object.assign({}, vals) }); if (SAD.live.rec.samples.length > 900) SAD.stopRecording(); }
+        if (SAD.live.trip) SAD.live.trip.samples.push({ t, v: Object.assign({}, vals) });
+        SAD.checkLiveAlerts(vals);
+        if (SAD.live.tick % (SAD.session.simulated ? 8 : 20) === 0) await SAD.readCodes(false);
+        if (SAD.views._live && SAD.currentRoute() === 'live') SAD.views._live();
+        if (SAD.views._tick) SAD.views._tick();
+      } catch (e) { console.warn('live tick', e); } finally { SAD.live.busy = false; }
+    }, every);
+  };
+  SAD.stopLive = function () { clearInterval(SAD.live.timer); SAD.live.timer = null; };
+  SAD.checkLiveAlerts = function (vals) {
+    const a = {};
+    Object.keys(vals).forEach((id) => { const p = SAD.pidById(id), v = vals[id]; if (!p || !p.warn || v == null) return; if (id === '42' && (vals['0C'] || 0) < 300 && SAD.session.kind !== 'sim') return; if ((p.warn[0] != null && v < p.warn[0]) || (p.warn[1] != null && v > p.warn[1])) a[id] = v; });
+    const changed = Object.keys(a).sort().join() !== Object.keys(SAD.live.alerts).sort().join();
+    Object.keys(a).forEach((id) => { if (!SAD.live.alerts[id]) SAD.toast(T('Reading out of range: ', 'قراءة خارج الحدود: ') + SAD.L(SAD.pidById(id)) + ' ' + SAD.n(a[id], 1), 'bad'); });
+    SAD.live.alerts = a; if (changed) SAD.renderAlerts();
+  };
+  SAD.stats = function (ids, n) {
+    const o = {};
+    ids.forEach((id) => { const arr = (SAD.live.buf[id] || []).filter((x) => x != null).slice(-(n || 40)); if (!arr.length) return; o[id] = { avg: arr.reduce((a, b) => a + b, 0) / arr.length, min: Math.min(...arr), max: Math.max(...arr), n: arr.length }; });
+    return o;
+  };
+
+  /* recording & trip */
+  SAD.startRecording = function (name) { SAD.live.rec = { id: SAD.uid(), name: name || '', t0: Date.now(), pids: SAD.livePidList(), samples: [] }; SAD.toast(T('Recording started', 'بدأ التسجيل')); };
+  SAD.stopRecording = function () {
+    const r = SAD.live.rec; if (!r) return; SAD.live.rec = null;
+    if (r.samples.length > 2) { const v = SAD.vehicle(); SAD.db.recordings.push({ id: r.id, vehicleId: v ? v.id : null, ts: r.t0, name: r.name || SAD.fmtDate(r.t0), pids: r.pids, samples: r.samples, simulated: !!(SAD.session && SAD.session.simulated) }); SAD.save(); SAD.toast(T('Recording saved', 'تم حفظ التسجيل')); }
+  };
+  SAD.startTrip = function () { ['0D', '10', '0C', '05', '06', '07', '5E', '2F'].concat(SAD.vehicle() && SAD.vehicle().fuel === 'ev' ? ['XPWR'] : []).forEach((p) => SAD.live.extra.add(p)); SAD.live.trip = { t0: Date.now(), samples: [] }; };
+  SAD.stopTrip = function () {
+    const tr = SAD.live.trip; SAD.live.trip = null; if (!tr || tr.samples.length < 3) return null;
+    const v = SAD.vehicle(); const ev = v && v.fuel === 'ev'; let dist = 0, fuel = 0, kwh = 0; const sums = { '06': [], '07': [] };
+    for (let i = 1; i < tr.samples.length; i++) {
+      const a = tr.samples[i - 1], b = tr.samples[i]; const dt = (b.t - a.t) / 1000; const spd = b.v['0D'] || 0; dist += (spd * dt) / 3600;
+      if (ev) kwh += ((b.v.XPWR || 0) * dt) / 3600;
+      else { let lph = b.v['5E']; if (lph == null && b.v['10'] != null) { const diesel = v && v.fuel === 'diesel'; lph = (b.v['10'] / ((diesel ? 14.5 : 14.7) * (diesel ? 832 : 745) / 1000)) * 3.6; } fuel += ((lph || 0) * dt) / 3600; }
+      ['06', '07'].forEach((k) => { if (b.v[k] != null) sums[k].push(b.v[k]); });
+    }
+    const dur = (tr.samples[tr.samples.length - 1].t - tr.t0) / 1000; const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+    const rec = { id: SAD.uid(), vehicleId: v ? v.id : null, ts: tr.t0, dur, dist, fuel, kwh, ev, l100: dist > 0.05 ? (ev ? (kwh / dist) * 100 : (fuel / dist) * 100) : null, avgSpeed: dur ? (dist / dur) * 3600 : 0, stft: avg(sums['06']), ltft: avg(sums['07']), simulated: !!(SAD.session && SAD.session.simulated), method: SAD.live.last['5E'] != null ? 'PID 5E' : 'MAF estimate' };
+    SAD.db.trips.push(rec); SAD.save(); return rec;
+  };
+
+  /* ----- scan ----- */
+  SAD.runScan = async function (progress) {
+    const s = SAD.session; if (!s) return null; const v = SAD.vehicle();
+    progress && progress(T('Reading adapter and ECUs...', 'قراءة الوصلة والوحدات...'), 0.1);
+    const info = await s.identify(); s.info = info;
+    progress && progress(T('Reading fault codes...', 'قراءة أكواد الأعطال...'), 0.3); await SAD.readCodes(true);
+    progress && progress(T('Sampling live data...', 'تجميع البيانات الحية...'), 0.5);
+    const ids = SAD.livePidList(); const n0 = (SAD.live.buf[ids[0]] || []).length;
+    const want = SAD.session.simulated ? 8 : 6; const t0 = Date.now();
+    while ((SAD.live.buf[ids[0]] || []).length < n0 + want && Date.now() - t0 < 15000) await SAD.sleep(250);
+    const stats = SAD.stats(ids, want + 4); const flat = {}; Object.keys(stats).forEach((k) => (flat[k] = stats[k]));
+    const prevScans = SAD.db.scans.filter((x) => v && x.vehicleId === v.id);
+    const scan = { id: SAD.uid(), vehicleId: v ? v.id : null, ts: Date.now(), transport: s.label, simulated: !!s.simulated, adapter: info.adapter, protocol: info.protocol, vin: info.vin,
+      dtcs: SAD.allDtcs().map((d) => ({ code: d.code, status: d.status, module: d.module, ecu: d.ecu })), mil: info.status ? info.status.mil : SAD.dtcs.stored.length > 0, stats: flat, tests: {}, ecus: info.ecus };
+    SAD.db.scans.push(scan); SAD.save(); SAD.audit({ action: 'Full scan', module: 'all', newValue: scan.dtcs.length + ' codes' });
+    progress && progress(T('Done', 'تم'), 1); return scan;
+  };
+  SAD.lastScan = (vid) => SAD.db.scans.filter((x) => x.vehicleId === (vid || (SAD.vehicle() || {}).id)).slice(-1)[0] || null;
+  SAD.scansOf = (vid) => SAD.db.scans.filter((x) => x.vehicleId === vid).sort((a, b) => a.ts - b.ts);
+
+  /* ----- alerts / badges ----- */
+  SAD.renderAlerts = function () {
+    const host = $('#alertbar'); if (!host) return;
+    const all = SAD.allDtcs(); const crit = all.filter((d) => SAD.dtcInfo(d.code).sev >= 3); const live = Object.keys(SAD.live.alerts);
+    if (!SAD.session || (!all.length && !live.length)) { host.className = 'alertbar' + (SAD.session ? ' ok' : ' hidden'); host.innerHTML = SAD.session ? '✔ ' + T('No fault codes reported by the reachable modules. This is not a full guarantee: generic OBD-II reads emission-related modules only.', 'لا توجد أكواد أعطال من الوحدات المتاحة. هذا لا يعني سلامة كاملة: OBD-II العام يقرأ وحدات الانبعاثات فقط.') : ''; return; }
+    host.className = 'alertbar ' + (crit.length || live.length ? 'bad' : 'warn');
+    host.innerHTML = `<span class="ab-ic">⚠</span><span>${all.length ? T(all.length + ' fault code(s) detected', 'تم اكتشاف ' + all.length + ' كود عطل') + (crit.length ? ' · ' + T(crit.length + ' serious', crit.length + ' خطير') : '') : ''}${live.length ? ' · ' + T('live reading out of range: ', 'قراءة حية خارج الحدود: ') + live.map((i) => SAD.L(SAD.pidById(i))).join(', ') : ''}</span><a href="#/diagnose" class="btn sm">${T('View', 'عرض')}</a>`;
+  };
+  SAD.updateNavBadges = function () { const n = SAD.allDtcs().length; SAD.$$('[data-badge]').forEach((b) => { b.textContent = n || ''; b.hidden = !n; }); };
+  SAD.setStatus = function (st) {
+    SAD.status = st; const el = $('#status-pill'); if (!el) return;
+    const s = SAD.session; const lab = st === 'connecting' ? T('Connecting...', 'جاري الاتصال...') : st === 'on' && s ? (s.simulated ? T('Demo: connected', 'تجربة: متصل') : T('Connected', 'متصل')) : T('Not connected', 'غير متصل');
+    el.className = 'pill ' + (st === 'on' ? (s && s.simulated ? 'demo' : 'ok') : st === 'connecting' ? 'warn' : 'off'); el.textContent = lab;
+    const vc = $('#veh-chip'); if (vc) vc.textContent = SAD.vehicle() ? SAD.vehicleLabel(SAD.vehicle()) : T('No vehicle', 'لا توجد سيارة');
+  };
+
+  /* ----- shell + router ----- */
+  const NAV = [['home', '⌂', 'Home', 'الرئيسية'], ['connect', '⚡', 'Connect', 'الاتصال'], ['diagnose', '✚', 'Diagnose', 'التشخيص'], ['live', '∿', 'Live data', 'البيانات الحية'], ['analysis', '☰', 'Analysis', 'التحليل'], ['car', '◎', 'Car view', 'هيكل السيارة'], ['fuel', '⛽', 'Fuel', 'الوقود'], ['records', '▤', 'Records', 'السجلات'], ['compat', '✓', 'Compatibility', 'التوافق'], ['license', '🔑', 'License', 'الترخيص'], ['audit', '⌛', 'Audit log', 'سجل العمليات'], ['about', 'ⓘ', 'Settings & help', 'الإعدادات والمساعدة']];
+  SAD.currentRoute = () => (location.hash.replace(/^#\/?/, '').split('/')[0] || 'home');
+  SAD.go = (r) => { location.hash = '#/' + r; };
+  SAD.render = function () {
+    SAD.applyLang();
+    const route = SAD.currentRoute(); const arg = location.hash.replace(/^#\/?/, '').split('/')[1];
+    const nav = $('#nav');
+    nav.innerHTML = NAV.map(([k, ic, en, ar]) => `<a href="#/${k}" class="${route === k || (k === 'records' && route === 'report') ? 'on' : ''}" ${route === k ? 'aria-current="page"' : ''}><span class="ic" aria-hidden="true">${ic}</span><span class="lb">${T(en, ar)}</span>${k === 'diagnose' ? '<b class="badge" data-badge hidden></b>' : ''}</a>`).join('');
+    $('#lang-btn').textContent = SAD.lang === 'ar' ? 'EN' : 'عربي';
+    const lic = SAD.license.current(); $('#lic-chip').textContent = lic.active ? SAD.license.tier().toUpperCase() : T('DEMO LICENSE', 'تجريبي');
+    SAD.setStatus(SAD.status || 'off'); SAD.renderAlerts(); SAD.updateNavBadges();
+    const root = $('#view'); SAD.views._live = null; SAD.views._tick = null;
+    const fn = SAD.views[route] || SAD.views.home;
+    try { fn(root, arg); } catch (e) { console.error(e); root.innerHTML = `<div class="card bad">${T('This screen failed to load: ', 'فشل تحميل الشاشة: ')}${esc(e.message)}</div>`; }
+    root.focus && window.scrollTo(0, 0);
+  };
+  SAD.boot = function () {
+    SAD.applyLang();
+    $('#lang-btn').addEventListener('click', () => SAD.setLang(SAD.lang === 'ar' ? 'en' : 'ar'));
+    window.addEventListener('sad:lang', () => SAD.render());
+    window.addEventListener('hashchange', SAD.render);
+    $('#alertbar').addEventListener('click', () => {});
+    SAD.render();
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW', e));
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); SAD.installEvt = e; if (SAD.currentRoute() === 'about') SAD.render(); });
+    window.addEventListener('online', () => SAD.updateNet()); window.addEventListener('offline', () => SAD.updateNet()); SAD.updateNet();
+  };
+  SAD.updateNet = () => { const n = $('#net-chip'); if (n) { n.textContent = navigator.onLine ? '' : T('Offline', 'بدون إنترنت'); n.hidden = navigator.onLine; } };
+})();

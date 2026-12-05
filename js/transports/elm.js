@@ -1,0 +1,163 @@
+/* ELM327 protocol layer (used by Web Bluetooth, Web Serial and the ELM emulator).
+   A byte transport is any object: { label, async open(), async close(), async write(str), onData: fn(str) }.
+   This class turns AT/OBD text commands into parsed results and exposes the same session interface as the simulator.
+   NOTE: written to the SAE J1979 / ELM327 datasheet behaviour; verified here only against the bundled ELM327 emulator,
+   NOT against physical adapters or cars. Treat real-car use as experimental until tested on your own hardware. */
+(function () {
+  const SAD = (window.SAD = window.SAD || {});
+
+  function hexBytes(s) { const out = []; for (let i = 0; i + 1 < s.length; i += 2) out.push(parseInt(s.substr(i, 2), 16)); return out; }
+  function decodeDTC(b1, b2) {
+    const L = ['P', 'C', 'B', 'U'][b1 >> 6];
+    const d1 = (b1 >> 4) & 3;
+    return L + d1 + (b1 & 15).toString(16).toUpperCase() + ((b2 >> 4) & 15).toString(16).toUpperCase() + (b2 & 15).toString(16).toUpperCase();
+  }
+
+  class ElmSession {
+    constructor(transport, opts) {
+      this.t = transport; this.kind = (opts && opts.kind) || 'elm'; this.label = transport.label || 'ELM327';
+      this.simulated = !!(opts && opts.simulated);
+      this.buf = ''; this.waiter = null; this.queue = Promise.resolve();
+      this.proto = ''; this.canMode = true; this.hdrChars = 3; this.info = null; this.supported = null;
+      this.log = [];
+      transport.onData = (chunk) => { this.buf += chunk; this._check(); };
+    }
+    _check() {
+      if (this.waiter && this.buf.indexOf('>') >= 0) {
+        const raw = this.buf.slice(0, this.buf.indexOf('>')); this.buf = this.buf.slice(this.buf.indexOf('>') + 1);
+        const w = this.waiter; this.waiter = null; clearTimeout(w.timer); w.resolve(raw);
+      }
+    }
+    /* send one command, serialised, resolve with array of non-empty response lines */
+    send(cmd, timeout) {
+      const run = () => new Promise(async (resolve, reject) => {
+        this.buf = '';
+        const timer = setTimeout(() => { this.waiter = null; reject(new Error('Adapter timeout for ' + cmd)); }, timeout || 4000);
+        this.waiter = { resolve, timer };
+        try { await this.t.write(cmd + '\r'); } catch (e) { clearTimeout(timer); this.waiter = null; reject(e); }
+      }).then((raw) => {
+        const lines = raw.split(/[\r\n]+/).map((l) => l.trim()).filter((l) => l && l !== cmd && !/^SEARCHING/i.test(l));
+        this.log.push({ cmd, lines }); if (this.log.length > 200) this.log.shift();
+        return lines;
+      });
+      const p = this.queue.then(run, run); this.queue = p.catch(() => {}); return p;
+    }
+    async open() {
+      await this.t.open();
+      await this.send('ATZ', 6000).catch(() => []);
+      await SAD.sleep(300);
+      for (const c of ['ATE0', 'ATL0', 'ATS0', 'ATH1', 'ATAT1', 'ATSP0']) {
+        const r = await this.send(c, 3000);
+        if (c === 'ATE0' && !r.some((l) => /OK/i.test(l))) { /* some adapters echo; tolerate */ }
+      }
+      const det = await this.send('0100', 12000);
+      const txt = det.join(' ').toUpperCase();
+      if (/UNABLE TO CONNECT|BUS INIT|CAN ERROR|ERROR/.test(txt) && !/41 ?00/.test(txt)) throw new Error('Adapter connected, but the vehicle did not answer (ignition on? protocol supported?). Reply: ' + det.join(' | '));
+      const dp = await this.send('ATDPN', 3000);
+      this.proto = (dp[0] || '').replace(/^A/i, '').trim();
+      this.canMode = /^[6-9A-C]$/i.test(this.proto);
+      this.hdrChars = /^[79]$/.test(this.proto) ? 8 : this.canMode ? 3 : 6;
+      const ati = (await this.send('ATI', 3000))[0] || 'ELM327';
+      const rv = (await this.send('ATRV', 3000))[0] || '';
+      this.adapter = ati; this.adapterVoltage = rv;
+      this.supported = await this.supportedPIDs();
+    }
+    async close() { try { await this.t.close(); } catch (e) {} }
+
+    /* ---- response parsing ---- */
+    parse(lines) {
+      const frames = {};
+      lines.forEach((l) => {
+        const s = l.replace(/\s+/g, '').toUpperCase();
+        if (!/^[0-9A-F]+$/.test(s) || s.length < this.hdrChars + 2) return;
+        const hdr = s.substr(0, this.hdrChars); let bytes = hexBytes(s.substr(this.hdrChars));
+        if (!this.canMode) bytes = bytes.slice(0, -1); // checksum byte
+        (frames[hdr] = frames[hdr] || []).push(bytes);
+      });
+      const out = [];
+      Object.keys(frames).forEach((hdr) => {
+        let data = [];
+        if (this.canMode) {
+          let total = 0;
+          frames[hdr].forEach((b) => {
+            const t = b[0] >> 4;
+            if (t === 0) data = data.concat(b.slice(1, 1 + (b[0] & 15)));
+            else if (t === 1) { total = ((b[0] & 15) << 8) | b[1]; data = data.concat(b.slice(2)); }
+            else if (t === 2) data = data.concat(b.slice(1));
+          });
+          if (total) data = data.slice(0, total);
+        } else frames[hdr].forEach((b) => (data = data.concat(b)));
+        out.push({ ecu: hdr, data });
+      });
+      return out;
+    }
+    ecuName(hdr) {
+      if (hdr.length === 3) { const n = parseInt(hdr, 16) - 0x7e8; return { 0: 'ECM', 1: 'TCM' }[n] || 'ECU ' + hdr; }
+      const a = hdr.slice(-2); return { '10': 'ECM', '18': 'TCM' }[a] || 'ECU ' + a;
+    }
+    async query(cmd, timeout) { return this.parse(await this.send(cmd, timeout)); }
+
+    /* ---- session interface ---- */
+    async supportedPIDs() {
+      const set = new Set();
+      for (const base of ['00', '20', '40', '60']) {
+        let r; try { r = await this.query('01' + base, 6000); } catch (e) { break; }
+        const hit = r.find((x) => x.data[0] === 0x41 && x.data[1] === parseInt(base, 16));
+        if (!hit) break;
+        const mask = hit.data.slice(2, 6); let more = false;
+        mask.forEach((byte, i) => { for (let b = 0; b < 8; b++) if (byte & (0x80 >> b)) { const n = parseInt(base, 16) + i * 8 + b + 1; if (n % 32 === 0) more = true; set.add(n.toString(16).toUpperCase().padStart(2, '0')); } });
+        if (!more) break;
+      }
+      return Array.from(set);
+    }
+    async identify() {
+      let vin = '';
+      try {
+        const r = await this.query('0902', 8000);
+        const hit = r.find((x) => x.data[0] === 0x49 && x.data[1] === 0x02);
+        if (hit) { const body = hit.data.slice(3); vin = body.filter((c) => c >= 32 && c < 127).map((c) => String.fromCharCode(c)).join('').slice(-17); }
+      } catch (e) {}
+      const ecus = [];
+      try { (await this.query('0100', 6000)).forEach((x) => ecus.push({ id: x.ecu, module: this.ecuName(x.ecu), simulated: false })); } catch (e) {}
+      let status = null; try { status = await this.status(); } catch (e) {}
+      this.info = { vin, protocol: 'ELM327 protocol #' + this.proto + (this.canMode ? ' (CAN)' : ''), adapter: this.adapter + (this.adapterVoltage ? ' / ' + this.adapterVoltage : ''), ecus, supported: this.supported, status };
+      return this.info;
+    }
+    async status() {
+      const r = await this.query('0101', 5000);
+      const hit = r.find((x) => x.data[0] === 0x41 && x.data[1] === 0x01);
+      if (!hit) return null;
+      return { mil: !!(hit.data[2] & 0x80), count: hit.data[2] & 0x7f };
+    }
+    async readDTCs() {
+      const out = { stored: [], pending: [], permanent: [] };
+      const modes = [['03', 0x43, 'stored'], ['07', 0x47, 'pending'], ['0A', 0x4a, 'permanent']];
+      for (const [cmd, resp, key] of modes) {
+        let r; try { r = await this.query(cmd, 8000); } catch (e) { out.errors = (out.errors || []).concat(cmd + ': ' + e.message); continue; }
+        r.forEach((x) => {
+          if (x.data[0] !== resp) return;
+          let b = x.data.slice(1); if (this.canMode) b = b.slice(1); // CAN responses carry a DTC count byte
+          for (let i = 0; i + 1 < b.length; i += 2) { if (b[i] === 0 && b[i + 1] === 0) continue; out[key].push({ code: decodeDTC(b[i], b[i + 1]), module: this.ecuName(x.ecu), ecu: x.ecu }); }
+        });
+      }
+      return out;
+    }
+    async readPIDs(list) {
+      const res = {};
+      for (const id of list) {
+        const p = SAD.pidById(id); if (!p || !p.std) continue;
+        let r; try { r = await this.query('01' + id, 3000); } catch (e) { res[id] = null; continue; }
+        const hit = r.find((x) => x.data[0] === 0x41 && x.data[1] === parseInt(id, 16));
+        res[id] = hit ? p.decode(...hit.data.slice(2)) : null;
+      }
+      return res;
+    }
+    async clearDTCs() {
+      const r = await this.query('04', 8000);
+      return { ok: r.some((x) => x.data[0] === 0x44), raw: r };
+    }
+    get supportsBidirectional() { return false; }
+  }
+  SAD.ElmSession = ElmSession;
+  SAD.decodeDTC = decodeDTC;
+})();

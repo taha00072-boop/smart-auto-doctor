@@ -1,13 +1,15 @@
 /* Service worker: precache every asset, cache-first for same-origin GETs. Bump VERSION to refresh caches. */
-const VERSION = 'sad-v1.0.4';
+const VERSION = 'sad-v1.1.0';
 const ASSETS = [
  "./",
  "./css/app.css",
  "./css/print.css",
+ "./icons/icon-180.png",
  "./icons/icon-192.png",
  "./icons/icon-512.png",
  "./icons/icon-maskable-512.png",
  "./index.html",
+ "./license.html",
  "./js/app-core.js",
  "./js/config.js",
  "./js/core.js",
@@ -17,6 +19,8 @@ const ASSETS = [
  "./js/engine.js",
  "./js/i18n.js",
  "./js/license-core.js",
+ "./js/license-keys.js",
+ "./js/license-page.js",
  "./js/license.js",
  "./js/transports/ble.js",
  "./js/transports/elm.js",
@@ -32,5 +36,10 @@ self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then(
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   const r = e.request; if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
-  e.respondWith(caches.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => { const cp = res.clone(); caches.open(VERSION).then((c) => c.put(r, cp)); return res; }).catch(() => r.mode === 'navigate' ? caches.match('./index.html') : Response.error())));
+  e.respondWith(caches.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(VERSION).then((c) => c.put(r, cp)); } return res; }).catch(() => {
+    if (r.mode !== 'navigate') return Response.error();
+    const path = new URL(r.url).pathname; // offline page-load that is not cached: try /name.html, else the app
+    const m = /\/([A-Za-z0-9_-]+)\/?$/.exec(path);
+    return (m ? caches.match('./' + m[1] + '.html') : Promise.resolve(null)).then((h) => h || caches.match('./index.html'));
+  })));
 });

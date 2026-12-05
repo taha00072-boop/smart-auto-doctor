@@ -1,0 +1,152 @@
+/* Smart Auto Doctor - core: namespace, i18n, storage, audit, UI helpers */
+(function () {
+  'use strict';
+  const SAD = (window.SAD = window.SAD || {});
+  SAD.VERSION = '1.0.0';
+  SAD.strings = { en: {}, ar: {} };
+  SAD.addStrings = (lang, obj) => Object.assign(SAD.strings[lang], obj);
+
+  /* ---------- i18n ---------- */
+  let stored = null;
+  try { stored = localStorage.getItem('sad.lang'); } catch (e) {}
+  SAD.lang = stored === 'en' || stored === 'ar' ? stored : 'ar';
+  SAD.t = function (key, vars) {
+    let s = SAD.strings[SAD.lang][key];
+    if (s === undefined) s = SAD.strings.en[key];
+    if (s === undefined) s = key;
+    if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
+    return s;
+  };
+  SAD.L = (o) => (o == null ? '' : typeof o === 'string' ? o : o[SAD.lang] || o.en || '');
+  SAD.isRTL = () => SAD.lang === 'ar';
+  SAD.applyLang = function () {
+    const d = document.documentElement;
+    d.lang = SAD.lang; d.dir = SAD.isRTL() ? 'rtl' : 'ltr';
+    document.title = SAD.t('app.name') + ' - ' + SAD.t('app.tagline');
+  };
+  SAD.setLang = function (l) {
+    SAD.lang = l;
+    try { localStorage.setItem('sad.lang', l); } catch (e) {}
+    SAD.applyLang();
+    window.dispatchEvent(new Event('sad:lang'));
+  };
+  /* number formatting: keep Western digits in both languages for technical data (clear on gauges), localize separators lightly */
+  SAD.n = (v, d = 0) => (v == null || isNaN(v) ? '-' : Number(v).toFixed(d));
+  SAD.fmtDate = (ts) => {
+    try { return new Date(ts).toLocaleString(SAD.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }); }
+    catch (e) { return new Date(ts).toISOString(); }
+  };
+  SAD.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  SAD.uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  SAD.$ = (sel, root) => (root || document).querySelector(sel);
+  SAD.$$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  /* ---------- storage ---------- */
+  const KEY = 'sad.db.v1';
+  const fresh = () => ({
+    v: 1, vehicles: [], activeVehicleId: null, scans: [], repairs: [], recordings: [], trips: [], fills: [],
+    audit: [], compatTests: {}, license: null,
+    settings: { workshop: '', technician: '', phone: '', unitsDist: 'km', writeEnabled: false, fuelPrice: 0, currency: 'EGP' }
+  });
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) { const d = JSON.parse(raw); return Object.assign(fresh(), d, { settings: Object.assign(fresh().settings, d.settings || {}) }); }
+    } catch (e) { console.warn('db load failed', e); }
+    return fresh();
+  }
+  SAD.db = load();
+  SAD.save = function () {
+    try { localStorage.setItem(KEY, JSON.stringify(SAD.db)); return true; }
+    catch (e) {
+      // quota: drop oldest recordings and retry once
+      if (SAD.db.recordings.length > 1) { SAD.db.recordings.shift(); return SAD.save(); }
+      SAD.toast(SAD.t('toast.storageFull'), 'bad'); return false;
+    }
+  };
+  SAD.resetAll = function () { localStorage.removeItem(KEY); SAD.db = fresh(); };
+  SAD.vehicle = () => SAD.db.vehicles.find((v) => v.id === SAD.db.activeVehicleId) || null;
+  SAD.vehicleLabel = (v) => (v ? [v.make, v.model, v.year].filter(Boolean).join(' ') : '-');
+
+  /* ---------- audit log ---------- */
+  SAD.audit = function (e) {
+    const v = e.vehicle === undefined ? SAD.vehicle() : e.vehicle;
+    const rec = {
+      id: SAD.uid(), ts: Date.now(),
+      user: SAD.db.settings.technician || 'local-user',
+      vehicleId: v ? v.id : null, vehicle: v ? SAD.vehicleLabel(v) + (v.vin ? ' / ' + v.vin : '') : '-',
+      module: e.module || '-', action: e.action, oldValue: e.oldValue == null ? '-' : String(e.oldValue),
+      newValue: e.newValue == null ? '-' : String(e.newValue), transport: e.transport || (SAD.session ? SAD.session.label : '-'),
+      result: e.result || 'ok'
+    };
+    SAD.db.audit.push(rec);
+    if (SAD.db.audit.length > 2000) SAD.db.audit.splice(0, SAD.db.audit.length - 2000);
+    SAD.save();
+    return rec;
+  };
+
+  /* ---------- UI helpers ---------- */
+  SAD.toast = function (msg, kind) {
+    const host = SAD.$('#toasts'); if (!host) return;
+    const el = document.createElement('div');
+    el.className = 'toast ' + (kind || '');
+    el.setAttribute('role', 'status');
+    el.textContent = msg; host.appendChild(el);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 3800);
+  };
+  SAD.modal = function ({ title, html, buttons, wide }) {
+    return new Promise((resolve) => {
+      const host = SAD.$('#modal-host');
+      const wrap = document.createElement('div'); wrap.className = 'modal-bg';
+      wrap.innerHTML = `<div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true"><h2>${SAD.esc(title)}</h2><div class="modal-body">${html}</div><div class="modal-actions"></div></div>`;
+      const acts = SAD.$('.modal-actions', wrap);
+      const close = (val) => { wrap.remove(); resolve(val); };
+      (buttons || [{ label: SAD.t('common.ok'), value: true, primary: true }]).forEach((b) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn ' + (b.primary ? 'primary' : '') + (b.danger ? ' danger' : '');
+        btn.textContent = b.label; btn.dataset.val = b.value;
+        btn.addEventListener('click', () => { SAD.modalFields = {}; SAD.$$('input,select,textarea', wrap).forEach((el) => { if (el.id) SAD.modalFields[el.id] = el.type === 'checkbox' ? el.checked : el.value; }); close(b.value); });
+        acts.appendChild(btn);
+      });
+      wrap.addEventListener('click', (ev) => { if (ev.target === wrap) close(false); });
+      host.appendChild(wrap);
+      wrap._close = close;
+      const first = SAD.$('input,button', wrap); if (first) first.focus();
+    });
+  };
+  /* Explicit confirmation required for every write action. */
+  SAD.confirmWrite = async function ({ title, bodyHtml, confirmLabel }) {
+    if (!SAD.db.settings.writeEnabled) {
+      await SAD.modal({ title: SAD.t('safety.locked.title'), html: `<p>${SAD.t('safety.locked.body')}</p>` });
+      return false;
+    }
+    const spd = SAD.live && SAD.live.last ? SAD.live.last['0D'] : null;
+    if (spd != null && spd > 1) {
+      await SAD.modal({ title: SAD.t('safety.moving.title'), html: `<p>${SAD.t('safety.moving.body', { v: SAD.n(spd) })}</p>` });
+      return false;
+    }
+    return new Promise((resolve) => {
+      const host = SAD.$('#modal-host');
+      const wrap = document.createElement('div'); wrap.className = 'modal-bg';
+      wrap.innerHTML = `<div class="modal" role="alertdialog" aria-modal="true"><h2>⚠ ${SAD.esc(title)}</h2>
+        <div class="modal-body">${bodyHtml}
+        <label class="check"><input type="checkbox" id="cw1"> ${SAD.t('safety.chk.stationary')}</label>
+        <label class="check"><input type="checkbox" id="cw2"> ${SAD.t('safety.chk.understand')}</label></div>
+        <div class="modal-actions"><button class="btn" id="cw-no">${SAD.t('common.cancel')}</button>
+        <button class="btn danger" id="cw-yes" disabled>${SAD.esc(confirmLabel || SAD.t('common.confirm'))}</button></div></div>`;
+      const yes = SAD.$('#cw-yes', wrap), upd = () => (yes.disabled = !(SAD.$('#cw1', wrap).checked && SAD.$('#cw2', wrap).checked));
+      SAD.$('#cw1', wrap).onchange = upd; SAD.$('#cw2', wrap).onchange = upd;
+      SAD.$('#cw-no', wrap).onclick = () => { wrap.remove(); resolve(false); };
+      yes.onclick = () => { wrap.remove(); resolve(true); };
+      host.appendChild(wrap);
+    });
+  };
+  SAD.download = function (name, text, mime) {
+    const blob = new Blob([text], { type: mime || 'text/plain' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  };
+  SAD.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  /* seeded RNG for the simulator */
+  SAD.rng = function (seed) { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+})();

@@ -25,6 +25,14 @@ Quick preview without hosting: open `dist/single-file.html` directly (double-cli
 5. Updating: the service worker is cache-first. After changing any file, bump `VERSION` in `sw.js` (e.g. `sad-v1.0.1`) so users get the new files. Add any new file to the `ASSETS` list.
 6. Do not publish `admin.html` / `tools/` to customers if you use the license issuer (see section 6). Delete `admin.html` from the repo and from `ASSETS` in sw.js.
 
+### Deploy on Vercel (no build step)
+
+1. vercel.com > Add New > Project > Import Git Repository > pick `smart-auto-doctor` (authorize GitHub if asked).
+2. Framework Preset: **Other**. Root Directory: `./` (leave default). Build Command: leave EMPTY (toggle Override on, empty). Output Directory: leave EMPTY (toggle Override on, empty; the repo root is served). Install Command: empty. Environment Variables: none.
+3. Click Deploy. The final URL (`https://smart-auto-doctor-xxxx.vercel.app`) shows on the success screen and under Project > Domains.
+4. `vercel.json` only sets headers (sw.js and the HTML are never cached for long, the manifest gets the right content type). All paths are relative, so the same files work on GitHub Pages (`/smart-auto-doctor/`) and on Vercel (`/`).
+5. Pages: app = `/` or `/index.html`, license page = `/license.html`.
+
 ## 3. Install as an app (PWA)
 
 Icons: `icons/*.png` are binary files. If you rebuilt the folder from the text bundle and they are missing, open `tools/make-icons.html` in a browser, click the button, and put the three downloaded PNGs into `icons/`.
@@ -59,6 +67,10 @@ The app lists all nearby BLE devices and looks for a serial-over-BLE service (th
 
 ## 6. Licensing (not secure, read this)
 
+**Where things are:** `js/license-keys.js` is the one file you edit for licensing: checksum salt, hand-written fixed keys, revoked keys, what each tier gets, and an optional "how to buy" line. `js/config.js` is only for Supabase settings. `js/license-core.js` and `js/license.js` are logic, you should not need to edit them.
+
+**License page:** `license.html` (GitHub Pages: `https://USER.github.io/smart-auto-doctor/license.html`, Vercel: `https://YOUR-APP.vercel.app/license.html`) is a separate page. Enter a key, it verifies, saves the activation in the same browser storage as the app, shows tier and expiry, and links back to the app. It works offline once the app was opened once online. The in-app License screen still works and links to this page.
+
 Key format: `SAD-XXXX-XXXX-XXXX`. Tier (B/P/A) and expiry are encoded inside the key and the last characters are a checksum. See `js/license-core.js`.
 
 - Client-side verification only (`js/license.js`) works offline. It is NOT tamper-proof: the code is public, anyone can read the algorithm and generate keys or edit localStorage. It stops casual sharing only.
@@ -77,15 +89,19 @@ Key format: `SAD-XXXX-XXXX-XXXX`. Tier (B/P/A) and expiry are encoded inside the
 ## 8. Folder structure
 
     index.html          app shell
+    license.html        standalone license/activation page
+    vercel.json         Vercel headers (no build step)
     manifest.json       PWA manifest
     sw.js               service worker (cache-first, precache list)
     admin.html          testing key issuer (do not deploy publicly)
     css/app.css         UI (gold on dark, RTL-aware logical properties)
     css/print.css       print stylesheet for PDF reports
-    icons/              192, 512, maskable 512 PNG
+    icons/              180 (Apple), 192, 512, maskable 512 PNG
     js/core.js          helpers, storage, language switch
     js/i18n.js          shared strings
-    js/config.js        settings (Supabase etc.)
+    js/config.js        Supabase settings only
+    js/license-keys.js  YOUR license settings: salt, fixed keys, revoked keys, tier rules
+    js/license-page.js  logic of license.html
     js/data/pids.js     PID definitions and formulas
     js/data/dtc.js      DTC database (codes, system, severity, causes, tests)
     js/data/cars.js     Egyptian-market compat data
@@ -99,6 +115,7 @@ Key format: `SAD-XXXX-XXXX-XXXX`. Tier (B/P/A) and expiry are encoded inside the
     js/views2.js        car schematic, records, reports, fuel, compat, license, audit, about
     dist/single-file.html  one-file preview build (no offline cache, no install). Rebuild: python3 tools/build-single.py
     tools/build-single.py  builds dist/single-file.html
+    tools/build-flat.py    builds the flat folder (no subfolders) for phone uploads: python3 tools/build-flat.py
     tools/keygen.mjs    key generator (Node)
     tools/make-icons.html  offline page that redraws the 3 PNG icons (open it, click the button, move the downloads into icons/)
     docs/supabase.sql   Supabase table + function
@@ -119,3 +136,7 @@ Bilingual toggle with RTL and saved choice. Connect module (Demo, Web Bluetooth,
 - The DTC database has 68 common codes with generic descriptions. Manufacturer-specific codes (P1xxx etc.) mostly show as unknown.
 - The analysis engine is a set of fixed rules. It gives ranked hypotheses, not a diagnosis.
 - Data lives in the browser (localStorage). Clearing site data deletes records. Use Export backup in the About screen.
+
+## 11. Uploading from a phone (flat build)
+
+GitHub's phone uploader cannot upload folders. `smart-auto-doctor-flat/` has the same app with every file at one level (names like `data-dtc.js`, `transport-ble.js`, `icon-192.png`). Upload all its files in one go (Add file > Upload files > select all > Commit). Files with the same name are replaced. Do not mix flat and nested files in one repo. The flat build is generated from the nested source with `python3 tools/build-flat.py`.

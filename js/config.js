@@ -1,4 +1,7 @@
-/* Optional configuration. Leave empty to run fully offline with local license verification.
-   To verify licenses on Supabase later, fill url + anonKey (the PUBLIC anon key only, never the service key). See README and docs/supabase.sql. */
+/* Supabase settings ONLY (licenses are verified on the server when these two are filled).
+   url:     your Project URL, like https://abcdxyz.supabase.co
+   anonKey: the PUBLIC key from Supabase > Project Settings > API (the "anon" key that starts with eyJ, or the "publishable" key sb_publishable_...).
+   NEVER put the service_role / secret key or the database password here: this file is public.
+   Leave both empty to run without a server (local development keys only). Setup: docs/supabase.sql and README section 6. */
 window.SAD = window.SAD || {};
 window.SAD.config = { supabase: { url: '', anonKey: '' } };

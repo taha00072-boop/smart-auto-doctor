@@ -1,0 +1,107 @@
+/* License client, shared by the app (js/license.js) and license.html (js/license-page.js).
+   Server mode (js/config.js has a Supabase url + anonKey): keys are checked ONLY by the server functions
+   activate_license / check_license (docs/supabase.sql). The local checksum is not trusted any more,
+   except for the dev test key on localhost (see allowLocalKeys in js/license-keys.js).
+   Local mode (no Supabase configured): the old offline checksum check, for development only.
+   Offline story: a server-confirmed activation is cached with its expiry. It is re-checked at most every
+   recheckHours when online, and keeps working offline for graceDays since the last good check. */
+(function () {
+  'use strict';
+  const SAD = (window.SAD = window.SAD || {});
+  const cfg = () => (SAD.config && SAD.config.supabase) || {};
+  const keys = () => SAD.licenseKeys || {};
+  const S = () => Object.assign({ graceDays: 30, recheckHours: 24, allowLocalKeys: 'localhost-only' }, keys().server || {});
+  const DAY = 86400000, HOUR = 3600000;
+  const C = (SAD.licenseClient = {});
+
+  C.serverConfigured = () => !!(cfg().url && cfg().anonKey);
+  C.localAllowed = function () {
+    if (!C.serverConfigured()) return true;
+    const m = S().allowLocalKeys;
+    if (m === 'always') return true;
+    if (m === 'never') return false;
+    return ['localhost', '127.0.0.1', '[::1]'].indexOf(location.hostname) >= 0;
+  };
+  C.deviceId = function () {
+    let d = null; try { d = localStorage.getItem('sad.device'); } catch (e) {}
+    if (!d) { d = 'dev-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); try { localStorage.setItem('sad.device', d); } catch (e) {} }
+    return d;
+  };
+
+  /* One RPC call. Returns the parsed JSON ({ok:..., reason:...}) or { net: true } when the server could not be reached
+     or answered with an error (project paused, offline, misconfigured). */
+  C.rpc = async function (fn, key) {
+    const c = cfg();
+    const headers = { 'Content-Type': 'application/json', apikey: c.anonKey };
+    if (/^eyJ/.test(c.anonKey)) headers.Authorization = 'Bearer ' + c.anonKey; // legacy JWT keys; new sb_publishable_ keys use apikey only
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), 10000) : null;
+    try {
+      const res = await fetch(c.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers, body: JSON.stringify({ p_key: key, p_device: C.deviceId() }), signal: ctl ? ctl.signal : undefined });
+      if (!res.ok) return { net: true, status: res.status };
+      const j = await res.json();
+      return j && typeof j === 'object' && 'ok' in j ? j : { net: true };
+    } catch (e) { return { net: true }; } finally { if (timer) clearTimeout(timer); }
+  };
+
+  /* Activate a typed key. Returns { ok:true, record } or { ok:false, reason }. */
+  C.activate = async function (key) {
+    const now = Date.now();
+    if (C.serverConfigured()) {
+      const r = await C.rpc('activate_license', key);
+      if (r.net) return { ok: false, reason: 'server' };
+      if (r.ok) return { ok: true, record: { key: r.key, tier: r.tier, expires: r.expires ? Date.parse(r.expires) : null, activatedAt: now, checkedAt: now, device: C.deviceId(), provider: 'supabase' } };
+      if (r.reason === 'unknown' && C.localAllowed()) { // dev only: the local test keys
+        const v = SAD.licenseCore.validate(key);
+        if (v.ok) return { ok: true, record: { key: v.key, tier: v.tier, expires: v.expires, activatedAt: now, device: C.deviceId(), provider: 'local' } };
+      }
+      return { ok: false, reason: r.reason };
+    }
+    const v = SAD.licenseCore.validate(key);
+    return v.ok ? { ok: true, record: { key: v.key, tier: v.tier, expires: v.expires, activatedAt: now, device: C.deviceId(), provider: 'local' } } : { ok: false, reason: v.reason };
+  };
+
+  /* Offline decision about a stored record (no network). */
+  C.evaluate = function (lic, now) {
+    now = now || Date.now();
+    if (!lic || !lic.key) return { active: false, tier: 'demo' };
+    if (lic.provider === 'supabase') {
+      if (lic.expires && now > lic.expires) return { active: false, tier: 'demo', reason: 'expired' };
+      const age = now - (lic.checkedAt || 0);
+      if (age > S().graceDays * DAY) return { active: false, tier: 'demo', reason: 'grace', needsRecheck: true };
+      return { active: true, tier: lic.tier, expires: lic.expires || null, key: lic.key, provider: 'supabase', checkedAt: lic.checkedAt, needsRecheck: age > S().recheckHours * HOUR };
+    }
+    if (!C.localAllowed()) return { active: false, tier: 'demo', reason: 'server_required' };
+    const v = SAD.licenseCore.validate(lic.key);
+    return v.ok ? { active: true, tier: v.tier, expires: v.expires, key: v.key, provider: 'local' } : { active: false, tier: 'demo', reason: v.reason };
+  };
+
+  /* Re-check a stored server record. { ok:true, tier, expires, checkedAt } | { ok:false, reason } (definitive) | { offline:true }. */
+  C.refresh = async function (lic) {
+    if (!lic || lic.provider !== 'supabase' || !C.serverConfigured()) return { offline: true };
+    const r = await C.rpc('check_license', lic.key);
+    if (r.net) return { offline: true };
+    if (r.ok) return { ok: true, tier: r.tier, expires: r.expires ? Date.parse(r.expires) : null, checkedAt: Date.now() };
+    if (['revoked', 'expired', 'unknown', 'not_activated', 'format'].indexOf(r.reason) >= 0) return { ok: false, reason: r.reason };
+    return { offline: true }; // rate_limited, bad_request, anything else: do not punish the user
+  };
+
+  C.reasonText = function (reason, T) {
+    const m = {
+      format: T('wrong format. It looks like SAD-XXXX-XXXX-XXXX', 'صيغة خاطئة. الشكل الصحيح SAD-XXXX-XXXX-XXXX'),
+      checksum: T('checksum mismatch (typo?)', 'الـchecksum غير مطابق (خطأ كتابة؟)'),
+      unknown: T('key not found. Check the key.', 'الكود غير موجود. راجع الكود.'),
+      expired: T('this key has expired', 'الكود منتهي'),
+      revoked: T('this key was revoked', 'الكود ملغي'),
+      device_limit: T('this key is already used on another device', 'الكود مستخدم بالفعل على جهاز آخر'),
+      not_activated: T('this key is not activated on this device', 'الكود غير مفعّل على هذا الجهاز'),
+      rate_limited: T('too many wrong attempts. Try again in a few minutes.', 'محاولات خاطئة كثيرة. جرّب بعد دقائق.'),
+      server: T('could not reach the license server. Check the internet and try again.', 'تعذر الوصول لسيرفر التراخيص. تأكد من الإنترنت وجرّب تاني.'),
+      bad_request: T('bad request', 'طلب غير صالح'),
+      tier: T('unknown tier', 'مستوى غير معروف'),
+      grace: T('connect to the internet once to re-verify the license', 'اتصل بالإنترنت مرة واحدة لإعادة التحقق من الترخيص'),
+      server_required: T('keys must now be verified by the server. Activate again with a key from the seller.', 'الأكواد صارت تتحقق من السيرفر. فعّل من جديد بكود من البائع.')
+    };
+    return m[reason] || reason;
+  };
+})();

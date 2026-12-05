@@ -183,6 +183,8 @@
     window.addEventListener('hashchange', SAD.render);
     $('#alertbar').addEventListener('click', () => {});
     SAD.render();
+    const recheck = () => { if (SAD.license && SAD.license.refresh) SAD.license.refresh().then((removed) => { if (removed) { SAD.toast(T('The license was removed by the server.', 'تم إلغاء الترخيص من السيرفر.'), 'bad'); } SAD.render(); }).catch(() => {}); };
+    recheck(); window.addEventListener('online', recheck);
     if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW', e));
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); SAD.installEvt = e; if (SAD.currentRoute() === 'about') SAD.render(); });
     window.addEventListener('online', () => SAD.updateNet()); window.addEventListener('offline', () => SAD.updateNet()); SAD.updateNet();

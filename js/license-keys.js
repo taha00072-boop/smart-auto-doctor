@@ -2,9 +2,9 @@
    THIS IS THE FILE YOU EDIT for licensing. You do not need to touch any app code.
    It is loaded by index.html (the app), license.html (the license page) and tools (admin.html, keygen).
 
-   HONEST SECURITY NOTE: everything in this file ships to every browser that opens the app.
-   Anyone can read it. Do not put secrets here. It controls who sees which features,
-   it does not stop a determined person. Real enforcement needs a server (see docs/supabase.sql). */
+   NOTE: with Supabase configured (js/config.js), keys are created and checked on the SERVER (docs/supabase.sql).
+   Then the salt and fixedKeys below are used for local development only. Everything in this file is public:
+   never put secrets here. The tier rules (features, maxVehicles) only decide what the app shows. */
 (function (root) {
   root.SAD = root.SAD || {};
   root.SAD.licenseKeys = {
@@ -33,7 +33,14 @@
       cleanReport: ['basic', 'pro', 'advanced']      // reports without the demo watermark
     },
 
-    /* 5. Optional "how to buy a key" line shown on license.html. Leave empty to hide it. */
+    /* 5. Server mode (used when js/config.js has a Supabase url + anonKey; see docs/supabase.sql).
+          graceDays: how long an activation keeps working offline after its last successful server check.
+          recheckHours: how often the app re-checks the server when online.
+          allowLocalKeys: in server mode, are the old local (salt) keys still accepted?
+            'localhost-only' (default, only for development on your own computer), 'never', or 'always' (not recommended). */
+    server: { graceDays: 30, recheckHours: 24, allowLocalKeys: 'localhost-only' },
+
+    /* 6. Optional "how to buy a key" line shown on license.html. Leave empty to hide it. */
     support: { text: '', url: '' }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.SAD.licenseKeys;

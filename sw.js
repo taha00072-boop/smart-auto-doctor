@@ -1,5 +1,5 @@
 /* Service worker: precache every asset, cache-first for same-origin GETs. Bump VERSION to refresh caches. */
-const VERSION = 'sad-v1.1.0';
+const VERSION = 'sad-v1.2.0';
 const ASSETS = [
  "./",
  "./css/app.css",
@@ -18,6 +18,7 @@ const ASSETS = [
  "./js/data/pids.js",
  "./js/engine.js",
  "./js/i18n.js",
+ "./js/license-client.js",
  "./js/license-core.js",
  "./js/license-keys.js",
  "./js/license-page.js",

@@ -65,22 +65,29 @@ The app lists all nearby BLE devices and looks for a serial-over-BLE service (th
 - ECU programming, coding, key learning and security-access functions are not implemented, on purpose.
 - Bidirectional tests work in Demo mode only. Not validated on a real car.
 
-## 6. Licensing (not secure, read this)
+## 6. Licensing (server-side with Supabase)
 
-**Where things are:** `js/license-keys.js` is the one file you edit for licensing: checksum salt, hand-written fixed keys, revoked keys, what each tier gets, and an optional "how to buy" line. `js/config.js` is only for Supabase settings. `js/license-core.js` and `js/license.js` are logic, you should not need to edit them.
+Two modes:
 
-**License page:** `license.html` (GitHub Pages: `https://USER.github.io/smart-auto-doctor/license.html`, Vercel: `https://YOUR-APP.vercel.app/license.html`) is a separate page. Enter a key, it verifies, saves the activation in the same browser storage as the app, shows tier and expiry, and links back to the app. It works offline once the app was opened once online. The in-app License screen still works and links to this page.
+- **Server mode (use this to sell).** `js/config.js` has your Supabase URL and public key. Keys are created ONLY on the server (a SQL function you run in the Supabase SQL editor), they are random (60 bits, not guessable, not derivable from the public code), one per sale, with a plan and an expiry. The app and `license.html` only call two server functions, `activate_license` and `check_license`. The `licenses` table cannot be read or written with the public key. Each key is bound to 1 device by default (you can allow more). Wrong guesses are throttled. Keys can be revoked, extended or reset in SQL. Old local (salt) keys are refused in server mode, except the dev test key on `localhost`.
+- **Local mode (development only).** No Supabase in `js/config.js`: keys use the offline checksum (`js/license-core.js`, salt in `js/license-keys.js`). Forgeable. The test key `SAD-PAUV-JYWH-TAPL` is for this.
 
-Key format: `SAD-XXXX-XXXX-XXXX`. Tier (B/P/A) and expiry are encoded inside the key and the last characters are a checksum. See `js/license-core.js`.
+**Offline behaviour.** A server-confirmed activation is stored on the device with its plan and expiry. When online the app re-checks at most once a day (a revoked or expired key is removed then). Offline, the activation keeps working until its expiry and for 30 days after the last good check (`server.graceDays` in `js/license-keys.js`); after that one internet check is needed.
 
-- Client-side verification only (`js/license.js`) works offline. It is NOT tamper-proof: the code is public, anyone can read the algorithm and generate keys or edit localStorage. It stops casual sharing only.
-- Generate keys: `node tools/keygen.mjs P 12 10` (tier B/P/A, months valid or 0 for never, count) or open `admin.html` locally (not on the public site). Both are testing tools, with the same public algorithm.
-- Better: server verification with Supabase (free tier).
-  1. Create a Supabase project. In the SQL editor run `docs/supabase.sql` (creates `licenses` table with row-level security and a `verify_license(key, device)` function that binds a key to the first device).
-  2. Put your project URL and anon key in `js/config.js` (`supabase: { url, anonKey }`, the public anon key only, never the service key). Leave empty to stay offline-only.
-  3. Insert issued keys with the SQL from `admin.html` (Download SQL insert) or by hand. Revoke with `update licenses set revoked = true where key = '...'`.
-  4. The app then asks the function when online and caches the answer. The anon key is public by design; the table itself is not readable by anon.
-- Even with Supabase, a determined user can patch the JavaScript. For real protection you need a server that holds the logic, not a static site.
+**Honest limit.** A static website cannot stop someone who edits the JavaScript in their own copy. Server mode stops forged keys, shared keys (device limit), and lets you revoke. It is not DRM.
+
+### Set up (about 10 minutes)
+
+1. supabase.com > Start your project > sign in > New project (name `smart-auto-doctor`, database password saved in your own password manager, nearest region, Free plan). Wait about 2 minutes.
+2. SQL Editor > New query > paste ALL of `docs/supabase.sql` > Run. Expect "Success. No rows returned". Safe to run again.
+3. Project Settings > API: copy the Project URL and the public key (`anon`, starts with `eyJ`, or `sb_publishable_...`). Never the `service_role` / secret key, never the database password.
+4. Put them in `js/config.js` (`supabase: { url: '...', anonKey: '...' }`), bump `VERSION` in `sw.js`, commit.
+5. Make a key for a sale: SQL Editor, run `select * from generate_license('pro', 12, 'Ahmed 0100xxxxxxx');` (plan, months, note; months 0 = never expires; a 4th number = how many devices). Send the key to the buyer.
+6. Test: open `license.html`, enter the key, it activates. The same key on a second device says "already used on another device".
+
+Daily SQL commands are at the bottom of `docs/supabase.sql` (list keys, revoke, restore, extend, free the device slot after a phone change).
+
+Free Supabase projects pause after about a week without activity; the first request after a pause can fail until the project wakes (open the dashboard and press Restore). The app then keeps using the cached activation.
 
 ## 7. Compatibility data
 
@@ -105,7 +112,8 @@ Key format: `SAD-XXXX-XXXX-XXXX`. Tier (B/P/A) and expiry are encoded inside the
     js/data/pids.js     PID definitions and formulas
     js/data/dtc.js      DTC database (codes, system, severity, causes, tests)
     js/data/cars.js     Egyptian-market compat data
-    js/license-core.js  key format, checksum (also used by Node)
+    js/license-core.js  local key format + checksum (development keys; also used by Node)
+    js/license-client.js  server calls (activate/check), offline cache rules, shared by app and license.html
     js/license.js       activation, tiers, optional Supabase check
     js/transports/      elm.js (protocol), sim.js (demo), ble.js, serial.js, session.js
     js/engine.js        rule-based analysis engine (not AI)
@@ -118,11 +126,11 @@ Key format: `SAD-XXXX-XXXX-XXXX`. Tier (B/P/A) and expiry are encoded inside the
     tools/build-flat.py    builds the flat folder (no subfolders) for phone uploads: python3 tools/build-flat.py
     tools/keygen.mjs    key generator (Node)
     tools/make-icons.html  offline page that redraws the 3 PNG icons (open it, click the button, move the downloads into icons/)
-    docs/supabase.sql   Supabase table + function
+    docs/supabase.sql   Supabase tables, key generator, activate/check functions, daily commands
 
 ## 9. Features at a glance
 
-Bilingual toggle with RTL and saved choice. Connect module (Demo, Web Bluetooth, Web Serial, capability detection). Diagnostics with confirmed codes (green tag) kept visually apart from probable diagnoses (dashed tag with confidence level), before/after comparison. Live PIDs with gauges, charts, recording and comparison. Rule-based analysis labelled "not AI". Interactive SVG car schematic (rotate, fault markers per system). Vehicle records with print-to-PDF reports. Fuel economy (MAF or fuel-rate PID, trip recorder, fill-up log). Licensing page. PWA. 68-code DTC database.
+Bilingual toggle with RTL and saved choice. Connect module (Demo, Web Bluetooth, Web Serial, capability detection). Diagnostics with confirmed codes (green tag) kept visually apart from probable diagnoses (dashed tag with confidence level), before/after comparison. Live PIDs with gauges, charts, recording and comparison. Rule-based analysis labelled "not AI". Interactive SVG car schematic (rotate, fault markers per system). Vehicle records with print-to-PDF reports. Fuel economy (MAF or fuel-rate PID, trip recorder, fill-up log). Licensing page (server-verified keys with Supabase). PWA. 68-code DTC database.
 
 ## 10. Limitations (honest)
 
@@ -131,7 +139,7 @@ Bilingual toggle with RTL and saved choice. Connect module (Demo, Web Bluetooth,
 - The ELM327 parser was tested against a built-in emulator and the simulated car only. Nothing here has been tested on a real vehicle.
 - Compat data is unverified general knowledge, see section 7.
 - BYD EV battery and system data use proprietary protocols and are not implemented.
-- Licensing is not tamper-proof.
+- Licensing: server mode stops forged and shared keys, but a person who edits the JavaScript in their own copy can still bypass the check.
 - Bidirectional tests are Demo-only. No ECU programming or coding.
 - The DTC database has 68 common codes with generic descriptions. Manufacturer-specific codes (P1xxx etc.) mostly show as unknown.
 - The analysis engine is a set of fixed rules. It gives ranked hypotheses, not a diagnosis.

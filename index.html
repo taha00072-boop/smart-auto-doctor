@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1015">
+<meta name="description" content="Smart Auto Doctor: offline car diagnostics, Arabic and English">
+<title>Smart Auto Doctor</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/home" aria-label="Smart Auto Doctor"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#d4af37" stroke-width="2"/><path d="M7 19 Q8 13 12 12 H20 Q24 13 25 19 V22 H7Z" fill="#2a2412" stroke="#f0d27a" stroke-width="1.6"/><circle cx="12" cy="22" r="2.4" fill="#0e1015" stroke="#f0d27a" stroke-width="1.4"/><circle cx="20" cy="22" r="2.4" fill="#0e1015" stroke="#f0d27a" stroke-width="1.4"/><path d="M16 5 v5 M12 7 v3 M20 7 v3" stroke="#d4af37" stroke-width="1.6" stroke-linecap="round"/></svg><span>Smart Auto Doctor</span></a>
+  <span id="veh-chip" class="chip"></span><span class="grow"></span>
+  <span id="net-chip" hidden></span><span id="lic-chip" class="chip"></span><span id="status-pill" class="pill off">-</span>
+  <button class="btn sm" id="lang-btn" aria-label="Language / اللغة">EN</button>
+</header>
+<div id="alertbar" class="alertbar hidden" role="status" aria-live="polite"></div>
+<div id="app"><nav id="nav" aria-label="Main"></nav><main id="view" tabindex="-1"></main></div>
+<div id="toasts" aria-live="polite"></div><div id="modal-host"></div>
+<noscript>This app needs JavaScript. / التطبيق يحتاج JavaScript.</noscript>
+<script src="js/core.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/data/pids.js"></script>
+<script src="js/data/dtc.js"></script>
+<script src="js/data/cars.js"></script>
+<script src="js/config.js"></script>
+<script src="js/license-core.js"></script>
+<script src="js/license.js"></script>
+<script src="js/transports/elm.js"></script>
+<script src="js/transports/sim.js"></script>
+<script src="js/transports/ble.js"></script>
+<script src="js/transports/serial.js"></script>
+<script src="js/transports/session.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui-kit.js"></script>
+<script src="js/app-core.js"></script>
+<script src="js/views1.js"></script>
+<script src="js/views2.js"></script>
+<script>SAD.boot();</script>
+</body>
+</html>

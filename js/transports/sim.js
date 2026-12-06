@@ -142,6 +142,13 @@
     }
     async status() { const n = this.car.faults.filter((f) => f.state === 'stored').length; return { mil: n > 0, count: n }; }
     async readDTCs() { await SAD.sleep(180); return { stored: this.car.dtcState('stored'), pending: this.car.dtcState('pending'), permanent: this.car.dtcState('permanent') }; }
+    async readMode06() {
+      await SAD.sleep(250); const codes = this.car.dtcState('stored').concat(this.car.dtcState('pending')).map((d) => d.code);
+      const n = (this.car.def && this.car.def.disp) > 0 && (this.car.def.disp <= 2.2) ? 4 : 6; const tests = []; const supported = [];
+      for (let c = 1; c <= n; c++) { const mid = 0xA0 + c; supported.push(mid); const hit = codes.indexOf('P030' + c) >= 0 || codes.indexOf('P0300') >= 0 && c === 1; const cur = hit ? 38 + c : 0, avg = hit ? 21 + c : 0;
+        [[0x0B, avg], [0x0C, cur]].forEach(([tid, v]) => tests.push({ mid, tid, uas: 0x01, value: v, min: 0, max: 20, raw: [mid, tid, 1, 0, v, 0, 0, 0, 20].map((x) => x.toString(16).toUpperCase().padStart(2, '0')).join(' ') })); }
+      return { supported, tests, simulated: true, answered: true };
+    }
     async readPIDs(list) { await SAD.sleep(15); const v = this.car.values(); const o = {}; list.forEach((id) => (o[id] = v[id] === undefined ? null : v[id])); return o; }
     async supportedPIDs() { return this.car.supported; }
     async clearDTCs() {

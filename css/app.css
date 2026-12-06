@@ -111,3 +111,10 @@ nav#nav a .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-widt
 .zn.warn .zd{fill:var(--warn)}.zn.bad .zd{fill:var(--bad)}.zn.sel .zh{stroke:var(--gold2);stroke-width:2}.zn:focus-visible .zh{stroke:var(--gold2)}
 .scancar{text-align:center}.scanline{fill:var(--gold2);opacity:.85;filter:drop-shadow(0 0 4px var(--gold))}
 .small{font-size:.82rem}
+
+/* cylinders + generic cards */
+.cylc{border:1px solid var(--gold);border-radius:12px;padding:.6rem .8rem;margin:.8rem 0;background:#1b1a12}.cylc h4{margin:.1rem 0 .4rem;color:var(--gold2)}
+ol.steps{padding-inline-start:1.1rem;margin:.3rem 0}ol.steps li{margin:.4rem 0}
+.chip.cost{font-size:.7rem}.chip.cost.c1{border-color:var(--good);color:#a5d6a7}.chip.cost.c2{border-color:var(--info);color:var(--info)}.chip.cost.c3{border-color:var(--warn);color:var(--warn)}.chip.cost.c4{border-color:var(--bad);color:#ffb4b2}
+.acard{border:1px solid var(--line);border-radius:12px;padding:.6rem .7rem;margin:0 0 .55rem;background:var(--card2)}.ac-head{display:flex;flex-wrap:wrap;gap:.4rem .8rem;justify-content:space-between;margin-bottom:.3rem}
+.t-row{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.88rem;color:var(--muted)}.t-row b{color:var(--text)}.t-row .bad{color:#ffb4b2}

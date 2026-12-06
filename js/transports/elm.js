@@ -156,6 +156,27 @@
       const r = await this.query('04', 8000);
       return { ok: r.some((x) => x.data[0] === 0x44), raw: r };
     }
+    /* Mode 06 on-board monitor test results. Raw bytes are kept; values are NOT scaled (the unit table depends on the UAS code and the car). */
+    async readMode06() {
+      const hex2 = (n) => n.toString(16).toUpperCase().padStart(2, '0'); const supported = [];
+      for (let base = 0; base <= 0xE0; base += 0x20) {
+        let r; try { r = await this.query('06' + hex2(base), 6000); } catch (e) { break; }
+        const hit = r.find((x) => x.data[0] === 0x46 && x.data[1] === base); if (!hit) break;
+        const mask = hit.data.slice(2, 6); let more = false;
+        mask.forEach((byte, i) => { for (let b = 0; b < 8; b++) if (byte & (0x80 >> b)) { const n = base + i * 8 + b + 1; if (n % 32 === 0) more = true; else supported.push(n); } });
+        if (!more) break;
+      }
+      supported.sort((a, b) => ((b >= 0xA1 && b <= 0xAC) - (a >= 0xA1 && a <= 0xAC)) || a - b);
+      const tests = [];
+      for (const mid of supported.slice(0, 12)) {
+        let r; try { r = await this.query('06' + hex2(mid), 6000); } catch (e) { continue; }
+        r.forEach((x) => {
+          if (x.data[0] !== 0x46) return; const b = x.data.slice(1);
+          for (let i = 0; i + 8 < b.length; i += 9) tests.push({ mid: b[i], tid: b[i + 1], uas: b[i + 2], value: (b[i + 3] << 8) | b[i + 4], min: (b[i + 5] << 8) | b[i + 6], max: (b[i + 7] << 8) | b[i + 8], raw: b.slice(i, i + 9).map(hex2).join(' ') });
+        });
+      }
+      return { supported, tests, simulated: false, answered: supported.length > 0 };
+    }
     get supportsBidirectional() { return false; }
   }
   SAD.ElmSession = ElmSession;

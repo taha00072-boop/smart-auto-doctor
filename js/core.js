@@ -57,7 +57,7 @@
   const fresh = () => ({
     v: 1, vehicles: [], activeVehicleId: null, scans: [], repairs: [], recordings: [], trips: [], fills: [], vibrations: [], prebuy: {},
     audit: [], compatTests: {}, license: null,
-    settings: { workshop: '', technician: '', phone: '', unitsDist: 'km', writeEnabled: false, fuelPrice: 0, currency: 'EGP' }
+    settings: { workshop: '', technician: '', phone: '', address: '', logo: '', unitsDist: 'km', writeEnabled: false, fuelPrice: 0, currency: 'EGP' }
   });
   function load() {
     try {

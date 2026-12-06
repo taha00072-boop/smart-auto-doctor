@@ -29,6 +29,7 @@ const ASSETS = [
  "./js/gitems.js",
  "./js/gitems2.js",
  "./js/gitems3.js",
+ "./js/workshop.js",
  "./js/vib.js",
  "./js/shell.js",
  "./js/i18n.js",

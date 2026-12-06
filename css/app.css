@@ -122,3 +122,10 @@ ol.steps{padding-inline-start:1.1rem;margin:.3rem 0}ol.steps li{margin:.4rem 0}
 .nw{white-space:nowrap;display:inline-block}
 
 .ign{margin:0 0 .5rem;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+
+/* workshop report */
+.report .whead{display:flex;gap:1rem;align-items:center;border-bottom:2px solid #d4af37;padding-bottom:.6rem;margin-bottom:.6rem}
+.report .whead img{max-height:64px;max-width:120px;object-fit:contain}
+.report .whead h1{margin:0;border:0}
+.report .sign{display:flex;gap:2rem;justify-content:space-between;margin-top:2rem}
+.report .sign span{border-top:1px solid #444;padding-top:.3rem;min-width:40%;color:#444;font-size:.9rem}

@@ -145,3 +145,4 @@ body.route-start main#view{padding-bottom:calc(40px + env(safe-area-inset-bottom
 
 /* WhatsApp buttons are green so they read as WhatsApp */
 .btn.wa{background:#25D366;border-color:#1da851;color:#04210e;font-weight:700}.btn.wa:hover,.btn.wa:focus-visible{background:#2fe272}
+.btn.wa{display:inline-flex;align-items:center;justify-content:center;gap:.5rem}.btn.wa .wa-ic{flex:0 0 auto;display:block}

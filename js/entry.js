@@ -6,6 +6,8 @@
   const CFG_KEY = 'sad.entrycfg.v1';
   /* Contact number used until the panel gives its own. It is the same number published on the privacy page. */
   const DEFAULT_WA = '201115978012';
+  /* The WhatsApp glyph, drawn inline so no image is fetched. */
+  const WA_ICON = '<svg class="wa-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
   if (!SAD.db.entry) SAD.db.entry = { name: '', phone: '', plan: '', pay: '', skip: false };
 
   const cached = () => { try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); return c && c.data ? c : null; } catch (e) { return null; } };
@@ -81,7 +83,7 @@
         ${pays.length ? `<h4>${T('How you pay', 'طريقة الدفع')}</h4><div class="chips">${pays.map((p) => `<label class="chip pick"><input type="radio" name="pay" value="${esc(p.id)}" ${e.pay === p.id ? 'checked' : ''}> ${esc(SAD.lang === 'ar' ? p.ar || p.en || p.id : p.en || p.ar || p.id)}</label>`).join('')}</div>` : ''}`
         : `<p class="note warn">${T('The prices are set in the licensing panel and were not reachable now.', 'الأسعار بتتحدد من لوحة التراخيص، ومش متاحة دلوقتي.')}</p><p class="muted small">${T('Send us a message on WhatsApp and we will tell you the current price and how to pay.', 'كلّمنا على واتساب وهنقولك السعر الحالي وطريقة الدفع.')}</p>`}
       ${cfg ? `<p class="muted small">${T('Prices last updated: ' + rdate(cfg.at).day + ' · ' + rdate(cfg.at).time, 'آخر تحديث للأسعار: ' + rdate(cfg.at).day + ' · ' + rdate(cfg.at).time)}</p>` : ''}
-      <div class="row wrap noprint">${wa ? `<a class="btn wa" href="https://wa.me/${wa}?text=${encodeURIComponent(T('Hello, I want to know the packages and subscriptions.', 'السلام عليكم، عايز أعرف الباقات والاشتراكات.'))}" target="_blank" rel="noopener">${T('WhatsApp: packages and subscriptions', 'واتساب: اعرف الباقات والاشتراكات')}</a>` : `<p class="muted small">${T('The WhatsApp number is set in the panel. Open Support below to reach us.', 'رقم الواتساب بيتحدد من اللوحة. افتح الدعم تحت عشان توصلنا.')}</p>`}</div>
+      <div class="row wrap noprint">${wa ? `<a class="btn wa" href="https://wa.me/${wa}?text=${encodeURIComponent(T('Hello, I want to know the packages and subscriptions.', 'السلام عليكم، عايز أعرف الباقات والاشتراكات.'))}" target="_blank" rel="noopener">${WA_ICON}<span>${T('WhatsApp: packages and subscriptions', 'واتساب: الباقات والاشتراكات')}</span></a>` : `<p class="muted small">${T('The WhatsApp number is set in the panel. Open Support below to reach us.', 'رقم الواتساب بيتحدد من اللوحة. افتح الدعم تحت عشان توصلنا.')}</p>`}</div>
     </section>
 
     <section class="card"><h3>${T('I have an activation code', 'عندي كود تفعيل')}</h3>
@@ -90,7 +92,7 @@
       <p id="amsg" class="muted small"></p></section>
 
     <section class="card"><h3>${T('Support', 'الدعم الفني')}</h3>
-      <div class="row wrap">${supWa ? `<a class="btn wa" href="https://wa.me/${supWa}" target="_blank" rel="noopener">${T('WhatsApp support', 'واتساب الدعم')}</a>` : ''}${support.email ? `<a class="btn" href="mailto:${esc(support.email)}">${esc(support.email)}</a>` : ''}</div>
+      <div class="row wrap">${supWa ? `<a class="btn wa" href="https://wa.me/${supWa}" target="_blank" rel="noopener">${WA_ICON}<span>${T('WhatsApp support', 'واتساب الدعم')}</span></a>` : ''}${support.email ? `<a class="btn" href="mailto:${esc(support.email)}">${esc(support.email)}</a>` : ''}</div>
       ${!supWa && !support.email ? `<p class="muted small">${T('Support contacts are set in the panel.', 'بيانات الدعم بتتحدد من اللوحة.')}</p>` : ''}
       <p class="muted small"><a href="#/about">${T('Settings, install and privacy', 'الإعدادات والتثبيت والخصوصية')}</a></p></section>
 

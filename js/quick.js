@@ -88,7 +88,8 @@
         <p>${T('One card, one answer, before a long trip or when a light comes on: does anything need attention right now?', 'كارت واحد وإجابة واحدة، قبل مشوار طويل أو لما لمبة تولع: فيه حاجة محتاجة نظر دلوقتي؟')}</p>
         <ul class="plain"><li>${T('the stored and pending fault codes', 'الأكواد المخزّنة والمستنية تأكيد')}</li><li>${T('the readiness monitors', 'فحوصات الجاهزية')}</li><li>${T('a few live readings against their normal range', 'كام قراءة حية مقارنة بمداها الطبيعي')}</li><li>${T('the battery voltage', 'جهد البطارية')}</li></ul>
         <div class="row wrap noprint"><button class="btn primary" id="qrun">${T('Run the check', 'ابدأ الفحص')}</button></div>
-        <p class="muted small">${T('It reads; it does not test. A bent chassis, a worn clutch or a noise only you can hear are not on this card.', 'بيقرا؛ مش بيختبر. شاسيه معوّج أو دبرياج متآكل أو صوت إنت بس اللي بتسمعه مش موجودين على الكارت ده.')}</p></section>`;
+        <p class="muted small">${T('It reads; it does not test. A bent chassis, a worn clutch or a noise only you can hear are not on this card.', 'بيقرا؛ مش بيختبر. شاسيه معوّج أو دبرياج متآكل أو صوت إنت بس اللي بتسمعه مش موجودين على الكارت ده.')}</p></section>
+      ${SAD.mascot ? `<div class="intro-mascot">${SAD.mascot(120)}<p class="muted small">${T('I read, I do not guess. If the car does not answer, I will say so.', 'أنا بقرا ومش بخمّن. ولو العربية ما ردّتش، هقولك.')}</p></div>` : ''}`;
       $('#qrun', root).addEventListener('click', () => run(root));
       return;
     }

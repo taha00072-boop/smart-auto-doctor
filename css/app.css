@@ -167,3 +167,8 @@ body.route-start main#view{padding-bottom:calc(40px + env(safe-area-inset-bottom
 /* the step bar and tiles get a small lift on press so a phone feels like it answered */
 .tile,.tiles a,.acard{transition:transform .12s ease,border-color .18s ease}
 .tile:active,.tiles a:active,.acard:active{transform:scale(.985)}
+
+/* the apprentice on an otherwise empty intro screen */
+.intro-mascot{display:flex;flex-direction:column;align-items:center;gap:.5rem;margin:1.6rem auto 0;max-width:22rem;text-align:center}
+.intro-mascot svg{filter:drop-shadow(0 8px 22px #0007)}
+@media(prefers-reduced-motion:reduce){.intro-mascot svg{animation:none!important}}

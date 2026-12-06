@@ -30,12 +30,12 @@
     if (!v) { root.innerHTML = `<h1>${T('Maintenance', 'الصيانة')}</h1><div class="card empty"><p>${T('Pick a car first.', 'اختار عربية الأول.')}</p><a class="btn primary" href="#/connect">${T('Go to Connect', 'روح للاتصال')}</a></div>`; return; }
     const st = (SAD.db.maint && SAD.db.maint[v.id]) || {}; const odo = +v.odo || 0;
     root.innerHTML = `<h1>${T('Maintenance', 'الصيانة')}: ${esc(SAD.vehicleLabel(v))}</h1>
-      <section class="card"><div class="row wrap"><label>${T('Current odometer (km)', 'العداد الحالي (كم)')}<input id="mtodo" inputmode="numeric" value="${odo || ''}" placeholder="120000"></label></div>
+      <section class="card"><div class="row wrap"><label>${T('Current odometer (km)', 'العداد الحالي (كم)')}<input id="mtodo" autocomplete="off" inputmode="numeric" value="${odo || ''}" placeholder="120000"></label></div>
       <p class="muted small">${T('Intervals here are the common ones in Egypt, not a maker schedule. Your manual is the authority: it knows your engine and your driving.', 'المسافات هنا هي الشائعة في مصر، مش جدول الشركة. الكتيب هو المرجع: هو اللي يعرف محركك وسواقتك.')}</p></section>
       <section class="card"><h3>${T('Items', 'البنود')}</h3>${ITEMS.map(([k, en, ar, km, note, noteAr]) => {
         const last = st[k] || ''; const left = odo && last ? km - (odo - +last) : null;
         return `<div class="acard"><div class="ac-head"><span>${esc(T(en, ar))}</span>${left == null ? `<span class="chip">${T('no record', 'مفيش سجل')}</span>` : left <= 0 ? `<span class="chip bad">${T('due now', 'مستحق الآن')}</span>` : `<span class="chip ${left < 1500 ? 'warn' : 'good'}">${T(left + ' km left', 'فاضل ' + left + ' كم')}</span>`}</div>
-          <div class="row wrap"><label>${T('Last done at (km)', 'اتعمل عند (كم)')}<input data-mk="${k}" inputmode="numeric" value="${esc(last)}" placeholder="90000"></label><span class="muted small">${T('every ' + km + ' km', 'كل ' + km + ' كم')}</span></div>
+          <div class="row wrap"><label>${T('Last done at (km)', 'اتعمل عند (كم)')}<input data-mk="${k}" autocomplete="off" inputmode="numeric" value="${esc(last)}" placeholder="90000"></label><span class="muted small">${T('every ' + km + ' km', 'كل ' + km + ' كم')}</span></div>
           ${note ? `<p class="muted small">${esc(T(note, noteAr))}</p>` : ''}</div>`; }).join('')}
       <div class="row wrap noprint"><button class="btn primary" id="mtsave">${T('Save', 'احفظ')}</button></div></section>`;
     $('#mtsave', root).addEventListener('click', () => {

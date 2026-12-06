@@ -37,7 +37,7 @@
   ];
   const A = {
     misfire: [T('Start with the spark plugs and coils, and read the codes: a misfire code names the cylinder.', 'ابدأ بالبوجيهات والكويلات، واقرأ الأكواد: كود الميسفاير بيسمّي الأسطوانة.'), ['P0300', 'P0301', 'P0302', 'P0303', 'P0304']],
-    vacuum: [T('Look for an air leak after the air meter: hoses, intake gasket, brake booster hose. Long fuel trim at idle tells you a lot.', 'دوّر على تسريب هوا بعد حساس الهواء: الخراطيم وجوان المانيفولد وخرطوم السيرفو. تصحيح الوقود الطويل في السلانسيه بيقولك كتير.'), ['P0171', 'P0174']],
+    vacuum: [T('Look for an air leak after the air meter: hoses, intake gasket, brake booster hose. Long fuel trim at idle tells you a lot.', 'دوّر على تسريب هوا بعد حساس الهواء: الخراطيم وجوان المانيفولد وخرطوم السيرفو. تصحيح الوقود الطويل على السلانسيه بيقولك كتير.'), ['P0171', 'P0174']],
     codes: [T('Read the codes first, then work from what the car actually reported.', 'اقرأ الأكواد الأول، وبعدين اشتغل على اللي العربية قالته فعلاً.'), []],
     mounts: [T('If the engine is smooth but the car shakes, look at the engine and gearbox mounts, and at the exhaust touching the body.', 'لو المحرك ناعم والعربية بترجّ، بص على كراسي المحرك والفتيس، وعلى الشكمان لامس الجسم.'), []],
     fuel: [T('Bad fuel or water in the tank shows up as a lean or rich mixture. Finish the tank, fill from a known station, and read the fuel trims.', 'بنزين وحش أو مياه في التنك بيبان كخليط فقير أو غني. خلّص التنك، فوّل من محطة معروفة، واقرأ تصحيحات الوقود.'), ['P0171', 'P0172']],
@@ -48,7 +48,7 @@
     fan: [T('The fan not coming on points at the fan relay, the fan itself or its temperature switch.', 'المراوح مش بتشتغل بيشاور على كتاوت المراوح أو المراوح نفسها أو حساس الحرارة.'), []],
     thermo: [T('If the fan runs and the temperature still climbs, suspect the thermostat, a blocked radiator or a weak pump.', 'لو المراوح شغالة والحرارة لسه بتعلى، شك في الثرموستات أو الردياتير مسدود أو الطرمبة ضعيفة.'), ['P0128']],
     rich: [T('Black smoke or a fuel smell means too much fuel: air filter, air meter, injectors and the purge valve.', 'الدخان الأسود أو ريحة البنزين معناها وقود زيادة: فلتر الهواء وحساس الهواء والبخاخات وصمام التنفيس.'), ['P0172']],
-    air: [T('Check the air filter and the intake for a blockage, and read the air meter reading at idle.', 'افحص فلتر الهواء والسحب لو في سدد، واقرأ حساس الهواء في السلانسيه.'), []],
+    air: [T('Check the air filter and the intake for a blockage, and read the air meter reading at idle.', 'افحص فلتر الهواء والسحب لو في سدد، واقرأ حساس الهواء على السلانسيه.'), []],
     coolant: [T('White smoke that smells sweet is coolant burning: head gasket or a cracked head. Stop driving and pressure-test the cooling system.', 'الدخان الأبيض بريحة حلوة معناها مياه بتتحرق: جوان وش سلندر أو وش مشقوق. وقّف القيادة واعمل اختبار ضغط للتبريد.'), []],
     oil: [T('Blue smoke is oil burning: valve seals, piston rings or the turbo. Watch the oil level weekly.', 'الدخان الأزرق معناها زيت بيتحرق: جلد الصبابات أو الشنابر أو التيربو. راقب مستوى الزيت كل أسبوع.'), []],
     gas: [T('If the compressor runs and the air is warm, the gas charge or the condenser fan is the usual reason. A workshop gauges test settles it.', 'لو الكمبروسر شغال والهوا سخن، الشحنة أو مروحة الكوندنسر هما السبب المعتاد. اختبار بمقاييس في ورشة بيحسم الموضوع.'), []],

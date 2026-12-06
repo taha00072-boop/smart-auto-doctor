@@ -92,8 +92,9 @@
     const a = {};
     Object.keys(vals).forEach((id) => { const p = SAD.pidById(id), v = vals[id]; if (!p || !p.warn || v == null) return; if (id === '42' && (vals['0C'] || 0) < 300 && SAD.session.kind !== 'sim') return; if ((p.warn[0] != null && v < p.warn[0]) || (p.warn[1] != null && v > p.warn[1])) a[id] = v; });
     const changed = Object.keys(a).sort().join() !== Object.keys(SAD.live.alerts).sort().join();
-    Object.keys(a).forEach((id) => { if (!SAD.live.alerts[id]) SAD.toast(T('Reading out of range: ', 'قراءة خارج الحدود: ') + SAD.L(SAD.pidById(id)) + ' ' + SAD.n(a[id], 1), 'bad'); });
-    SAD.live.alerts = a; if (changed) SAD.renderAlerts();
+    /* the out-of-range toast belongs to the live screen; elsewhere it covers content the user is reading */
+    if (SAD.currentRoute() === 'live') Object.keys(a).slice(0, 2).forEach((id) => { if (!SAD.live.alerts[id]) SAD.toast(T('Reading out of range: ', 'قراءة خارج الحدود: ') + SAD.L(SAD.pidById(id)) + ' ' + SAD.n(a[id], 1), 'bad'); });
+    SAD.live.alerts = a; if (changed) { if (a.length) SAD.live.alertsAt = Date.now(); SAD.renderAlerts(); }
   };
   SAD.stats = function (ids, n) {
     const o = {};
@@ -145,7 +146,12 @@
   /* ----- alerts / badges ----- */
   SAD.renderAlerts = function () {
     const host = $('#alertbar'); if (!host) return;
-    const all = SAD.allDtcs(); const crit = all.filter((d) => SAD.dtcInfo(d.code).sev >= 3); const live = Object.keys(SAD.live.alerts);
+    const all = SAD.allDtcs(); const crit = all.filter((d) => SAD.dtcInfo(d.code).sev >= 3);
+    /* a live out-of-range reading is a moment, not a state: it shows on the live screen and clears itself */
+    const fresh = SAD.live.alertsAt && Date.now() - SAD.live.alertsAt < 8000;
+    const live = SAD.currentRoute() === 'live' && fresh ? Object.keys(SAD.live.alerts) : [];
+    clearTimeout(SAD._abTimer);
+    if (SAD.live.alertsAt && fresh) SAD._abTimer = setTimeout(() => { SAD.live.alertsAt = 0; SAD.renderAlerts(); }, 8000 - (Date.now() - SAD.live.alertsAt));
     if (!SAD.session || (!all.length && !live.length)) { host.className = 'alertbar' + (SAD.session ? ' ok' : ' hidden'); host.innerHTML = SAD.session ? '✔ ' + T('No fault codes in the modules we reached. That does not mean the car is completely healthy.', 'مفيش أكواد أعطال في الوحدات المتاحة. وده مش معناه إن العربية سليمة تماماً.') : ''; return; }
     host.className = 'alertbar ' + (crit.length || live.length ? 'bad' : 'warn');
     host.innerHTML = `<span class="ab-ic">⚠</span><span>${all.length ? T(all.length + ' fault code(s) detected', 'تم اكتشاف ' + all.length + ' كود عطل') + (crit.length ? ' · ' + T(crit.length + ' serious', crit.length + ' خطير') : '') : ''}${live.length ? ' · ' + T('live reading out of range: ', 'قراءة حية خارج الحدود: ') + live.map((i) => SAD.L(SAD.pidById(i))).join(', ') : ''}</span><a href="#/diagnose" class="btn sm">${T('View', 'عرض')}</a>`;

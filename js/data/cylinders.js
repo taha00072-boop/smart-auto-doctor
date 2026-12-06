@@ -50,12 +50,12 @@
       return `<div class="cylc"><h4>${where}</h4><p>${T('Problem type: ' + d.what, 'نوع المشكلة: ' + WHAT_AR[d.what])}</p><ol class="steps">
         ${step('Check the sensor plug and wire for heat damage, oil or a rubbed cable.', 'افحص فيشة وسلك الحساس: حرارة أو زيت أو سلك محتك.', 1)}
         ${step('Look for exhaust leaks before the sensor: they feed false air and mislead it.', 'دوّر على تسريب عادم قبل الحساس: بيدخل هوا غلط ويضلل الحساس.', 1)}
-        ${d.heater ? step('Measure the heater resistance and the fuse, compare with the manual.', 'قيس مقاومة السخان والفيوز وقارن بالكتيب.', 2) : step('Watch this sensor on live data: it should swing between low and high at idle (front sensor).', 'راقب الحساس ده في البيانات الحية: المفروض يتأرجح بين واطي وعالي في السلانسيه (الحساس الأمامي).', 1)}
+        ${d.heater ? step('Measure the heater resistance and the fuse, compare with the manual.', 'قيس مقاومة السخان والفيوز وقارن بالكتيب.', 2) : step('Watch this sensor on live data: it should swing between low and high at idle (front sensor).', 'راقب الحساس ده في البيانات الحية: المفروض يتأرجح بين واطي وعالي على السلانسيه (الحساس الأمامي).', 1)}
         ${step('Replace the sensor only after the wiring, the leaks and the heater are cleared.', 'بدّل الحساس بعد ما تتأكد من السلك والتسريب والسخان.', 3)}</ol>${honest}</div>`;
     }
     if (d.kind === 'trim') {
       return `<div class="cylc"><h4>${T('Bank ' + d.bank + (d.lean ? ' · lean mixture' : ' · rich mixture'), 'بنك ' + d.bank + (d.lean ? ' · خليط فقير' : ' · خليط غني'))}</h4><ol class="steps">
-        ${d.lean ? step('Look for an air leak after the air meter: hoses, intake gasket, brake booster hose.', 'دوّر على تسريب هوا بعد حساس الهواء: الخراطيم وجوان المانيفولد وخرطوم السيرفو.', 1) : step('Check the air filter and the air meter reading at idle.', 'افحص فلتر الهواء وقراءة حساس الهواء في السلانسيه.', 1)}
+        ${d.lean ? step('Look for an air leak after the air meter: hoses, intake gasket, brake booster hose.', 'دوّر على تسريب هوا بعد حساس الهواء: الخراطيم وجوان المانيفولد وخرطوم السيرفو.', 1) : step('Check the air filter and the air meter reading at idle.', 'افحص فلتر الهواء وقراءة حساس الهواء على السلانسيه.', 1)}
         ${step('Compare the long fuel trim of both banks: one bank only points to that side, both banks point to something shared (air meter, fuel pressure).', 'قارن تصحيح الوقود الطويل للبنكين: بنك واحد معناها المشكلة في الجنب ده، والاتنين معناها حاجة مشتركة (حساس الهواء أو ضغط البنزين).', 1)}
         ${d.lean ? step('Test fuel pressure and injector flow on the affected bank.', 'اختبر ضغط البنزين وتدفق البخاخات في البنك المتأثر.', 3) : step('Test injectors for leaking on the affected bank and the purge valve.', 'اختبر البخاخات للتنقيط في البنك المتأثر وصمام التنفيس.', 3)}</ol>${honest}</div>`;
     }

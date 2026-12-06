@@ -7,13 +7,13 @@
   const C = {};
   const c = (id, en, ar, tEn, tAr, fEn, fAr) => (C[id] = { id, en, ar, test: { en: tEn, ar: tAr }, fix: { en: fEn, ar: fAr } });
   c('vacuum', 'Vacuum / intake air leak (hoses, intake gasket, PCV)', 'تسريب هواء أو فاكيوم (خراطيم، جوان مانيفولد، PCV)',
-    'Smoke-test the intake or spray carb-cleaner at joints with engine idling (RPM change = leak). Compare long fuel trim at idle vs 2500 rpm: a leak is worse at idle.', 'اختبار دخان للمانيفولد أو رش منظف كاربوريتر على الوصلات والمحرك دائر (تغير الدوران = تسريب). قارن تصحيح الوقود الطويل في السلانسيه وعند 2500 دورة/د: التسريب يكون أسوأ في السلانسيه.',
+    'Smoke-test the intake or spray carb-cleaner at joints with engine idling (RPM change = leak). Compare long fuel trim at idle vs 2500 rpm: a leak is worse at idle.', 'اختبار دخان للمانيفولد أو رش منظف كاربوريتر على الوصلات والمحرك دائر (تغير الدوران = تسريب). قارن تصحيح الوقود الطويل على السلانسيه وعند 2500 دورة/د: التسريب يكون أسوأ على السلانسيه.',
     'Replace cracked hoses / gaskets or reseat loose connections, then clear codes and re-scan.', 'استبدال الخراطيم أو الجوانات المشروخة وإحكام الوصلات ثم مسح الأكواد وإعادة الفحص.');
   c('maf_dirty', 'Dirty or drifting MAF sensor', 'حساس MAF متسخ أو قراءته منحرفة',
-    'Compare MAF g/s at idle with the engine spec (about 2-5 g/s for 1.5-2.0 L). Unplug MAF briefly: if the engine runs better, suspect the sensor.', 'قارن قراءة MAF في السلانسيه بالمواصفات (حوالي 2-5 جم/ث لمحرك 1.5-2.0 لتر). افصل الحساس لحظة: لو المحرك أفضل فالحساس مشبوه.',
+    'Compare MAF g/s at idle with the engine spec (about 2-5 g/s for 1.5-2.0 L). Unplug MAF briefly: if the engine runs better, suspect the sensor.', 'قارن قراءة MAF على السلانسيه بالمواصفات (حوالي 2-5 جم/ث لمحرك 1.5-2.0 لتر). افصل الحساس لحظة: لو المحرك أفضل فالحساس مشبوه.',
     'Clean with MAF-safe cleaner only; replace if readings stay wrong.', 'تنظيف بمنظف مخصص لـ MAF فقط، واستبداله لو القراءة ما زالت خاطئة.');
   c('fuel_press', 'Low fuel pressure (pump, filter, regulator)', 'ضغط وقود منخفض (طلمبة، فلتر، منظم)',
-    'Measure fuel pressure with a gauge at idle and under load against the spec.', 'قياس ضغط الوقود بمانومتر في السلانسيه وتحت الحمل ومقارنته بالمواصفات.',
+    'Measure fuel pressure with a gauge at idle and under load against the spec.', 'قياس ضغط الوقود بمانومتر على السلانسيه وتحت الحمل ومقارنته بالمواصفات.',
     'Replace the filter, then pump or regulator as the measurement shows.', 'تغيير الفلتر ثم الطلمبة أو المنظم حسب نتيجة القياس.');
   c('inj_dirty', 'Clogged or leaking fuel injector', 'بخاخ وقود مسدود أو يسرّب',
     'Injector resistance and balance test; listen with a stethoscope; compare cylinder contribution.', 'قياس مقاومة البخاخ واختبار التوازن والاستماع بسماعة ومقارنة أداء الأسطوانات.',
@@ -40,7 +40,7 @@
     'Compression and leak-down test on the affected cylinder.', 'اختبار ضغط الضغط والتسريب على الأسطوانة المعنية.',
     'Engine repair as indicated by the test.', 'إصلاح المحرك حسب نتيجة الاختبار.');
   c('egr', 'EGR valve or passages clogged / stuck', 'صمام EGR أو مجاريه مسدودة أو عالقة',
-    'Command or vacuum-apply the EGR valve at idle: the engine should stumble. Inspect carbon build-up.', 'شغّل صمام EGR أو طبّق عليه فاكيوم في السلانسيه: يجب أن يتأثر المحرك. افحص الكربون المتراكم.',
+    'Command or vacuum-apply the EGR valve at idle: the engine should stumble. Inspect carbon build-up.', 'شغّل صمام EGR أو طبّق عليه فاكيوم على السلانسيه: يجب أن يتأثر المحرك. افحص الكربون المتراكم.',
     'Clean passages / replace the valve.', 'تنظيف المجاري أو استبدال الصمام.');
   c('thermo', 'Thermostat stuck open', 'ثرموستات عالق مفتوح',
     'Watch coolant temperature on live data: after 10 minutes of driving it should reach about 85-95 °C. If it stays low and the upper hose is warm early, the thermostat is open.', 'راقب حرارة المياه في البيانات الحية: بعد 10 دقائق من القيادة يجب أن تصل إلى حوالي 85-95. إذا بقيت منخفضة والخرطوم العلوي دافئ مبكراً فالثرموستات مفتوح.',
@@ -61,7 +61,7 @@
     'Compare IAT with ambient on a cold engine; they should match within a few degrees.', 'قارن IAT بحرارة الجو والمحرك بارد: يجب أن تتطابق تقريباً.',
     'Replace the sensor / connector.', 'استبدال الحساس أو الفيشة.');
   c('map', 'MAP sensor fault or vacuum line problem', 'حساس MAP معيب أو خط الفاكيوم به مشكلة',
-    'Key-on engine-off MAP should equal barometric pressure (~100 kPa at sea level). At idle expect about 30-45 kPa.', 'المفتاح على وضع التشغيل والمحرك مطفأ: MAP يساوي الضغط الجوي (~100 كيلو باسكال). في السلانسيه حوالي 30-45.',
+    'Key-on engine-off MAP should equal barometric pressure (~100 kPa at sea level). At idle expect about 30-45 kPa.', 'المفتاح على وضع التشغيل والمحرك مطفأ: MAP يساوي الضغط الجوي (~100 كيلو باسكال). على السلانسيه حوالي 30-45.',
     'Replace the sensor or the vacuum line.', 'استبدال الحساس أو خط الفاكيوم.');
   c('tps', 'Throttle body dirty or throttle position sensor fault', 'جسم الخانق متسخ أو حساس الخانق معيب',
     'Watch throttle % on live data: about 0-15 % closed and smooth rise to ~100 %. Look for jumps or dead spots.', 'راقب نسبة الخانق: حوالي 0-15% مقفول وترتفع بنعومة حتى ~100%. ابحث عن قفزات أو نقاط ميتة.',
@@ -76,7 +76,7 @@
     'Measure sensor resistance / output while tapping the block; check torque of the sensor bolt.', 'قِس مقاومة الحساس وخرجه مع الطرق الخفيف على البلوك؛ وتأكد من عزم ربط الحساس.',
     'Replace sensor, tighten properly.', 'استبدال الحساس وربطه بالعزم الصحيح.');
   c('alt', 'Alternator / voltage regulator weak', 'دينامو أو منظم شحن ضعيف',
-    'Measure battery voltage at idle and 2500 rpm with lights on: expect about 13.8-14.7 V. Perform a ripple/diode test.', 'قِس جهد البطارية في السلانسيه وعند 2500 دورة/د والأنوار مشغلة: المتوقع 13.8-14.7 فولت. اختبر الدايودات.',
+    'Measure battery voltage at idle and 2500 rpm with lights on: expect about 13.8-14.7 V. Perform a ripple/diode test.', 'قِس جهد البطارية على السلانسيه وعند 2500 دورة/د والأنوار مشغلة: المتوقع 13.8-14.7 فولت. اختبر الدايودات.',
     'Repair or replace the alternator.', 'إصلاح أو استبدال الدينامو.');
   c('batt', 'Weak battery', 'بطارية ضعيفة',
     'Load-test the battery and measure resting voltage (about 12.6 V when healthy).', 'اختبر البطارية تحت حمل وقِس الجهد وهي مرتاحة (حوالي 12.6 فولت لو سليمة).',
@@ -196,7 +196,7 @@
   d('P0455', 1, ['engine'], 'generic', 'EVAP large leak detected', 'تسريب كبير في نظام EVAP', 'A large leak or the fuel cap is missing / loose.', 'تسريب كبير أو غطاء البنزين ناقص أو مفكوك.', [['cap', 55], ['evap', 40]]);
   d('P0456', 1, ['engine'], 'generic', 'EVAP very small leak detected', 'تسريب صغير جداً في EVAP', 'A very small leak in the fuel vapour system.', 'تسريب صغير جداً في نظام أبخرة الوقود.', [['cap', 50], ['evap', 45]]);
   d('P0500', 2, ['engine', 'abs'], 'generic', 'Vehicle speed sensor malfunction', 'عطل حساس سرعة السيارة', 'Speed signal missing or implausible.', 'إشارة السرعة غائبة أو غير منطقية.', [['vss', 45], ['wheel_sens', 25], ['wiring', 25]]);
-  d('P0505', 2, ['engine'], 'generic', 'Idle control system malfunction', 'عطل نظام التحكم في السلانسيه', 'Idle speed cannot be held at target.', 'لا يمكن ضبط السلانسيه على المطلوب.', [['idle', 40], ['vacuum', 35], ['tps', 25]]);
+  d('P0505', 2, ['engine'], 'generic', 'Idle control system malfunction', 'عطل نظام التحكم على السلانسيه', 'Idle speed cannot be held at target.', 'لا يمكن ضبط السلانسيه على المطلوب.', [['idle', 40], ['vacuum', 35], ['tps', 25]]);
   d('P0562', 3, ['engine', 'ev'], 'generic', 'System voltage low', 'جهد النظام منخفض', 'Battery / charging voltage is below the expected range with the engine running.', 'جهد البطارية أو الشحن أقل من المتوقع والمحرك دائر.', [['alt', 35], ['batt', 30], ['terminal', 30], ['wiring', 5]]);
   d('P0563', 3, ['engine', 'ev'], 'generic', 'System voltage high', 'جهد النظام مرتفع', 'Charging voltage is above the expected range.', 'جهد الشحن أعلى من المتوقع.', [['alt', 70], ['terminal', 15], ['batt', 10]]);
   d('P0571', 1, ['engine'], 'generic', 'Brake switch A circuit', 'دائرة مفتاح الفرامل A', 'Brake switch signal implausible (cruise control may be disabled).', 'إشارة مفتاح الفرامل غير منطقية (قد يتعطل الكروز).', [['brake_sw', 60], ['wiring', 35]]);

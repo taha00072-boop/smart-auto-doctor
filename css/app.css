@@ -120,3 +120,5 @@ ol.steps{padding-inline-start:1.1rem;margin:.3rem 0}ol.steps li{margin:.4rem 0}
 .t-row{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.88rem;color:var(--muted)}.t-row b{color:var(--text)}.t-row .bad{color:#ffb4b2}
 
 .nw{white-space:nowrap;display:inline-block}
+
+.ign{margin:0 0 .5rem;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}

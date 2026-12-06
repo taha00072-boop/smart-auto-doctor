@@ -69,6 +69,7 @@
   SAD.db = load();
   if (!SAD.db.vibrations) SAD.db.vibrations = [];
   if (!SAD.db.prebuy) SAD.db.prebuy = {};
+  if (!SAD.db.maint) SAD.db.maint = {};
   SAD.save = function () {
     try { localStorage.setItem(KEY, JSON.stringify(SAD.db)); return true; }
     catch (e) {

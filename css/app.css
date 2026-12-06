@@ -172,3 +172,29 @@ body.route-start main#view{padding-bottom:calc(40px + env(safe-area-inset-bottom
 .intro-mascot{display:flex;flex-direction:column;align-items:center;gap:.5rem;margin:1.6rem auto 0;max-width:22rem;text-align:center}
 .intro-mascot svg{filter:drop-shadow(0 8px 22px #0007)}
 @media(prefers-reduced-motion:reduce){.intro-mascot svg{animation:none!important}}
+
+/* the car map on the diagnose screen: one drawing, every part a way in */
+.carmap-svg{width:100%;height:auto;display:block;margin:.5rem 0 .2rem}
+.cm-body{fill:var(--card2);stroke:var(--gold);stroke-width:1.6;stroke-linejoin:round}
+.cm-win{fill:#0d1015;stroke:var(--gold);stroke-width:1;opacity:.85}
+.cm-line{stroke:var(--line);stroke-width:1;stroke-dasharray:4 4}
+.cm-wheel{fill:#0d1015;stroke:var(--gold2);stroke-width:1.6}
+.cm-hub{fill:var(--card2);stroke:var(--muted);stroke-width:1}
+.carmap .hot{cursor:pointer}
+.carmap .hot .hit{fill:transparent}
+.carmap .hot .dot{fill:var(--card2);stroke:var(--muted);stroke-width:1.4}
+.carmap .hot .num{font-size:9px;fill:var(--muted);font-weight:700}
+.carmap .hot.warn .dot{fill:#3a2c07;stroke:var(--gold)}
+.carmap .hot.warn .num{fill:var(--gold2)}
+.carmap .hot.bad .dot{fill:#341314;stroke:var(--bad)}
+.carmap .hot.bad .num{fill:#ffb4b4}
+.carmap .hot.on .dot{animation:sad-pulse 2.6s ease-in-out infinite}
+.carmap .hot:focus .dot{stroke-width:3}
+.carmap-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4rem;margin-top:.5rem}
+.cm-item{display:flex;align-items:center;gap:.5rem;min-height:44px;padding:.35rem .6rem;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--text);background:var(--card2)}
+.cm-item.warn{border-color:var(--gold)}
+.cm-item.bad{border-color:var(--bad)}
+.cm-n{font-weight:700;color:var(--gold2);min-width:1rem;text-align:center}
+.cm-t{flex:1;font-size:.86rem}
+@keyframes sad-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.carmap .hot.on .dot{animation:none}}

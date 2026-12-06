@@ -79,6 +79,7 @@
     const scans = SAD.scansOf(v.id);
     root.innerHTML = `<div class="row between wrap"><h1>${T('Diagnose', 'التشخيص')}: ${esc(SAD.vehicleLabel(v))}</h1><div class="row wrap"><button class="btn primary" id="scan">${T('Run full scan', 'فحص شامل')}</button><button class="btn" id="reread">${T('Re-read codes', 'إعادة قراءة الأكواد')}</button><button class="btn danger" id="clear">${T('Clear codes…', 'مسح الأكواد…')}</button><a class="btn" href="#/discover">${T('Fault cards', 'كروت الأعطال')}</a></div></div>
     <div id="scanprog" class="card hidden"></div>
+    <section class="card">${SAD.carMapHtml ? SAD.carMapHtml() : ''}</section>
     <section class="card legend"><span>${SAD.tagConfirmedCode()} ${T('= read from the ECU (fact)', '= مقروء من الكمبيوتر (حقيقة)')}</span><span>${SAD.tagProbable('medium')} ${T('= ranked hypothesis, not a confirmed fault', '= فرضية مرتبة، وليست عطلاً مؤكداً')}</span></section>
     <section class="stat-row card"><div class="stat ${mil ? 'bad' : 'good'}"><b>${mil ? 'ON' : 'OFF'}</b><span>MIL</span></div><div class="stat"><b>${SAD.dtcs.stored.length}</b><span>${T('stored', 'مخزّنة')}</span></div><div class="stat"><b>${SAD.dtcs.pending.length}</b><span>${T('pending', 'معلّقة')}</span></div><div class="stat"><b>${SAD.dtcs.permanent.length}</b><span>${T('permanent', 'دائمة')}</span></div><div class="stat"><b>${SAD.n(SAD.live.last['0D'], 0)}</b><span>km/h</span></div></section>
     ${all.length ? all.map((d) => dtcCard(d, an)).join('') : `<div class="card good"><h3>✔ ${T('No fault codes reported', 'لا توجد أكواد أعطال')}</h3><p>${T('The modules we reached have no faults. Brakes and airbag do not show up on most cars.', 'الوحدات المتاحة مفيش فيها أعطال. الفرامل والوسادة الهوائية مش بتظهر في أغلب السيارات.')}</p></div>`}
@@ -94,6 +95,7 @@
     $('#reread', root).addEventListener('click', async () => { await SAD.readCodes(false); SAD.audit({ action: 'Read DTCs', module: 'all', newValue: SAD.allDtcs().length + ' codes' }); SAD.render(); });
     $('#clear', root).addEventListener('click', clearFlow);
     $('#logrep', root).addEventListener('click', logRepair);
+    if (SAD.carMapWire) SAD.carMapWire(root);
   };
   function dtcCard(d, an) {
     const i = SAD.dtcInfo(d.code); const causes = an ? an.causes.filter((c) => c.codes.indexOf(d.code) >= 0).slice(0, 3) : (i.causes || []).slice(0, 3).map(([id, w]) => ({ id, cause: SAD.CAUSES[id], score: null, level: w >= 40 ? 'medium' : 'low' }));

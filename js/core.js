@@ -33,8 +33,19 @@
   /* number formatting: keep Western digits in both languages for technical data (clear on gauges), localize separators lightly */
   SAD.n = (v, d = 0) => (v == null || isNaN(v) ? '-' : Number(v).toFixed(d));
   SAD.fmtDate = (ts) => {
-    try { return new Date(ts).toLocaleString(SAD.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }); }
-    catch (e) { return new Date(ts).toISOString(); }
+    try {
+      const d = new Date(ts), ar = SAD.lang === 'ar'; const loc = ar ? 'ar-EG' : 'en-GB';
+      const day = d.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
+      const tm = d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' }).replace(/[\s\u202f]+(?=(ص|م|AM|PM|am|pm)$)/, '\u00a0');
+      return day + (ar ? '، ' : ', ') + tm;
+    } catch (e) { return new Date(ts).toISOString(); }
+  };
+
+
+  /* HTML form of a timestamp: the clock and its ص/م stay on one line. */
+  SAD.fmtDateHTML = (ts) => {
+    const o = SAD.fmtDate(ts); const m = /^(.*?)([0-9\u0660-\u0669]{1,2}[:.][0-9\u0660-\u0669]{2}\s*[\u0635\u0645AP]{1,2})$/.exec(o);
+    return m ? m[1] + '<span class="nw">' + m[2] + '</span>' : o;
   };
   SAD.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   SAD.uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);

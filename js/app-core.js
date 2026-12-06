@@ -66,12 +66,13 @@
       /* several new codes in one read are one event: say it once */
       const codes = fresh.map((d) => d.code);
       const n = codes.length, pend = fresh.filter((d) => d.status === 'pending').length, conf = n - pend;
-      const list = codes.join('، ');
+      /* the codes themselves are on the screen below; the toast stays one short line */
+      const few = n <= 2 ? ': ' + codes.join('، ') : '';
       let msg;
-      if (n === 1) msg = pend ? T('New code, waiting for confirmation: ', 'كود جديد مستني تأكيد: ') + codes[0] : T('New fault code: ', 'كود عطل جديد: ') + codes[0];
-      else if (conf === 0) msg = T(n + ' new codes, waiting for confirmation: ', n + ' أكواد جديدة مستنية تأكيد: ') + list;
-      else if (pend === 0) msg = T(n + ' new confirmed codes: ', n + ' أكواد مؤكدة جديدة: ') + list;
-      else msg = T(n + ' new codes, ' + conf + ' of them confirmed: ', n + ' أكواد جديدة، منهم ' + conf + ' مؤكدة: ') + list;
+      if (n === 1) msg = pend ? T('New code, waiting for confirmation', 'كود جديد مستني تأكيد') + few : T('New fault code', 'كود عطل جديد') + few;
+      else if (conf === 0) msg = T(n + ' new codes, waiting for confirmation', n + ' أكواد جديدة مستنية تأكيد') + few;
+      else if (pend === 0) msg = T(n + ' new confirmed codes', n + ' أكواد مؤكدة جديدة') + few;
+      else msg = T(n + ' new codes, ' + conf + ' of them confirmed', n + ' أكواد جديدة، منهم ' + conf + ' مؤكد') + few;
       SAD.toast(msg, 'bad');
     }
     SAD.renderAlerts(); SAD.updateNavBadges(); return SAD.dtcs;

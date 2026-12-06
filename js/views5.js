@@ -18,7 +18,8 @@
         ${r.notReady.length ? `<p class="note warn">${T('A monitor that has not finished is normal after clearing codes or after changing the battery. It only matters when you need the car ready for an emissions or inspection test: drive it through a normal mix of city and highway use, then read again.', 'الفحص اللي ما خلصش عادي بعد مسح الأكواد أو تغيير البطارية. المهم بس لو محتاج العربية جاهزة لفحص انبعاثات أو فحص فني: سوقها مشوار عادي بين المدينة والطريق السريع، وبعدين اقرأ تاني.')}</p>` : `<p class="note">${T('Every monitor the car offers has run. That is what an emissions test looks for first.', 'كل فحص بتقدمه العربية اتعمل. ده أول حاجة فحص الانبعاثات بيبص عليها.')}</p>`}
         <p class="muted small">${T('Monitors are the car testing itself while you drive. This reads their status; it cannot make them run.', 'الفحوصات دي العربية بتختبر نفسها وإنت سايق. التطبيق بيقرا حالتها بس، ومش بيقدر يشغّلها.')}</p>
         <div class="row wrap noprint"><button class="btn" id="rdrun">${T('Read again', 'اقرأ تاني')}</button></div>`;
-    root.innerHTML = `<h1>${h}</h1><section class="card">${body}</section>`;
+    root.innerHTML = `<h1>${h}</h1><section class="card">${body}
+      ${SAD.relLinks([{ r: 'repair', en: 'Before / after sheet', ar: 'ورقة قبل وبعد الإصلاح' }, { r: 'freeze', en: 'Freeze frame', ar: 'إطار التجميد' }, { r: 'diagnose', en: 'Fault codes', ar: 'أكواد الأعطال' }])}</section>`;
     const b = $('#rdrun', root);
     if (b) b.addEventListener('click', async () => { b.disabled = true; try { SAD.readyResult = SAD.session.readReadiness ? await SAD.session.readReadiness() : null; } catch (e) { SAD.readyResult = null; } SAD.audit({ action: 'Readiness read', module: 'ecm', newValue: SAD.readyResult ? SAD.readyResult.raw : 'no answer' }); SAD.render(); });
   };
@@ -34,7 +35,8 @@
         <div class="tablewrap"><table><thead><tr><th>${T('Reading', 'القراءة')}</th><th>${T('Value', 'القيمة')}</th></tr></thead><tbody>${Object.keys(f.values).map((id) => { const p = SAD.pidById(id); const val = f.values[id]; return `<tr><td>${esc(p ? SAD.L(p) : id)}</td><td><bdi>${esc(val == null ? '-' : (Math.abs(val) >= 100 ? val.toFixed(0) : val.toFixed(1)))}</bdi> ${esc(p ? p.unit : '')}</td></tr>`; }).join('')}</tbody></table></div>
         <p class="muted small">${T('The frame is the moment the fault was confirmed, not the moment you are reading it. Use it with the code: a lean code at idle with a low load points somewhere different from the same code at high load.', 'الإطار هو لحظة تأكيد العطل، مش لحظة القراءة. استخدمه مع الكود: كود خليط فقير على السلانسيه وحمل واطي بيشاور على حاجة مختلفة عن نفس الكود على حمل عالي.')}</p>
         <div class="row wrap noprint"><button class="btn" id="ffrun">${T('Read again', 'اقرأ تاني')}</button></div>`;
-    root.innerHTML = `<h1>${h}</h1><section class="card">${body}</section>`;
+    root.innerHTML = `<h1>${h}</h1><section class="card">${body}
+      ${SAD.relLinks([{ r: 'ready', en: 'Readiness monitors', ar: 'جاهزية الفحوصات' }, { r: 'repair', en: 'Before / after sheet', ar: 'ورقة قبل وبعد الإصلاح' }, { r: 'analysis', en: 'Ranked analysis', ar: 'التحليل المرتب' }])}</section>`;
     const b = $('#ffrun', root);
     if (b) b.addEventListener('click', async () => { b.disabled = true; try { SAD.freezeResult = SAD.session.readFreeze ? await SAD.session.readFreeze() : null; } catch (e) { SAD.freezeResult = null; } SAD.render(); });
   };
@@ -70,7 +72,8 @@
       ${CHECKS.map(([k, en, ar]) => `<label class="check"><input type="checkbox" data-pb="${k}" ${st.checks[k] ? 'checked' : ''}> ${esc(T(en, ar))}</label>`).join('')}
       <h4>${T('Notes', 'ملاحظات')}</h4><textarea id="pbnotes" rows="3" placeholder="${T('What you saw and heard', 'اللي شفته وسمعته')}">${esc(st.notes)}</textarea>
       <div class="row wrap noprint"><button class="btn" id="pbsave">${T('Save', 'احفظ')}</button><button class="btn primary" id="pbprint">${T('Print the report', 'اطبع التقرير')}</button></div>
-      <p class="muted small">${T('A scan sees the engine and gearbox computers. It cannot see a bent chassis, a resprayed panel or a worn clutch. That is why the list above exists.', 'الفحص بيشوف كمبيوتر المحرك والفتيس. مش بيشوف شاسيه معوّج ولا صفيحة مرشوشة ولا دبرياج متآكل. عشان كده القايمة اللي فوق موجودة.')}</p></section>
+      <p class="muted small">${T('A scan sees the engine and gearbox computers. It cannot see a bent chassis, a resprayed panel or a worn clutch. That is why the list above exists.', 'الفحص بيشوف كمبيوتر المحرك والفتيس. مش بيشوف شاسيه معوّج ولا صفيحة مرشوشة ولا دبرياج متآكل. عشان كده القايمة اللي فوق موجودة.')}</p>
+      ${SAD.relLinks([{ r: 'ready', en: 'Readiness monitors', ar: 'جاهزية الفحوصات' }, { r: 'freeze', en: 'Freeze frame', ar: 'إطار التجميد' }, { r: 'workshoprep', en: 'Full report', ar: 'التقرير الكامل' }])}</section>
     <div id="pbout"></div>`;
     const save = () => { const c = {}; SAD.$$('[data-pb]', root).forEach((x) => (c[x.dataset.pb] = x.checked)); SAD.db.prebuy[key] = { checks: c, odo: $('#pbodo', root).value, notes: $('#pbnotes', root).value }; SAD.save(); };
     SAD.$$('[data-pb]', root).forEach((x) => x.addEventListener('change', save));

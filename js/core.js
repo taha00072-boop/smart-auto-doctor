@@ -55,7 +55,7 @@
   /* ---------- storage ---------- */
   const KEY = 'sad.db.v1';
   const fresh = () => ({
-    v: 1, vehicles: [], activeVehicleId: null, scans: [], repairs: [], recordings: [], trips: [], fills: [],
+    v: 1, vehicles: [], activeVehicleId: null, scans: [], repairs: [], recordings: [], trips: [], fills: [], vibrations: [], prebuy: {},
     audit: [], compatTests: {}, license: null,
     settings: { workshop: '', technician: '', phone: '', unitsDist: 'km', writeEnabled: false, fuelPrice: 0, currency: 'EGP' }
   });
@@ -67,6 +67,8 @@
     return fresh();
   }
   SAD.db = load();
+  if (!SAD.db.vibrations) SAD.db.vibrations = [];
+  if (!SAD.db.prebuy) SAD.db.prebuy = {};
   SAD.save = function () {
     try { localStorage.setItem(KEY, JSON.stringify(SAD.db)); return true; }
     catch (e) {

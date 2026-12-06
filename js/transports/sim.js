@@ -151,6 +151,18 @@
     }
     async linkStability(n) { n = n || 10; await SAD.sleep(60 * n); if (this.muted) return { asked: n, answered: 0, failed: n, avgMs: null, simulated: true }; const lost = this.flaky ? 3 : 0; return { asked: n, answered: n - lost, failed: lost, avgMs: 38 + (this.flaky ? 90 : 0), simulated: true }; }
     setLink(kind) { this.muted = kind === 'muted'; this.flaky = kind === 'flaky'; }
+    async readReadiness() {
+      await SAD.sleep(120); const codes = this.car.dtcState('stored'); const diesel = /diesel/.test(String(this.car.def && this.car.def.fuel));
+      const A = (codes.length ? 0x80 : 0) | Math.min(codes.length, 0x7f);
+      const B = 0b00000111 | (diesel ? 0b00001000 : 0);
+      const C = diesel ? 0b11101010 : 0b11100111; const D = 0b00000100;
+      const r = SAD.readiness.decode([A, B, C, D]); if (r) r.simulated = true; return r;
+    }
+    async readFreeze() {
+      await SAD.sleep(150); const codes = this.car.dtcState('stored'); if (!codes.length) return { dtc: null, values: {}, supported: [], simulated: true };
+      const v = this.car.values(); const ids = ['04', '05', '06', '07', '0B', '0C', '0D', '0F', '10', '11', '2F', '42']; const values = {}; ids.forEach((id) => { if (v[id] !== undefined) values[id] = v[id]; });
+      return { dtc: codes[0].code, values, supported: ids, simulated: true };
+    }
     async readPIDs(list) { await SAD.sleep(15); const v = this.car.values(); const o = {}; list.forEach((id) => (o[id] = v[id] === undefined ? null : v[id])); return o; }
     async supportedPIDs() { return this.car.supported; }
     async clearDTCs() {

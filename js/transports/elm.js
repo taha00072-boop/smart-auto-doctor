@@ -183,6 +183,23 @@
       for (let i = 0; i < n; i++) { const a = Date.now(); try { const r = await this.query('0100', 3000); if (r.some((x) => x.data[0] === 0x41 && x.data[1] === 0)) { answered++; total += Date.now() - a; } } catch (e) { /* counted as failed */ } }
       return { asked: n, answered, failed: n - answered, avgMs: answered ? Math.round(total / answered) : null, simulated: false, took: Date.now() - t0 };
     }
+    async readReadiness() {
+      const r = await this.query('0101', 5000);
+      const hit = r.find((x) => x.data[0] === 0x41 && x.data[1] === 0x01);
+      return hit ? SAD.readiness.decode(hit.data.slice(2, 6)) : null;
+    }
+    /* Mode 02 freeze frame: the DTC that stored it, then the same PIDs as mode 01 for that frame. */
+    async readFreeze() {
+      let dtc = null;
+      try { const r = await this.query('0202', 5000); const h = r.find((x) => x.data[0] === 0x42 && x.data[1] === 0x02); if (h) { const b = this.canMode ? h.data.slice(3) : h.data.slice(2); if (b[0] || b[1]) dtc = SAD.decodeDTC(b[0], b[1]); } } catch (e) {}
+      const sup = [];
+      try { const r = await this.query('0200', 5000); const h = r.find((x) => x.data[0] === 0x42 && x.data[1] === 0x00);
+        if (h) { const mask = h.data.slice(2, 6); mask.forEach((byte, i) => { for (let b = 0; b < 8; b++) if (byte & (0x80 >> b)) { const n = i * 8 + b + 1; if (n % 32 !== 0) sup.push(n.toString(16).toUpperCase().padStart(2, '0')); } }); } } catch (e) {}
+      const values = {};
+      for (const id of sup.slice(0, 12)) { const p = SAD.pidById(id); if (!p || !p.std) continue;
+        try { const r = await this.query('02' + id, 3000); const h = r.find((x) => x.data[0] === 0x42 && x.data[1] === parseInt(id, 16)); if (h) values[id] = p.decode(...h.data.slice(3)); } catch (e) {} }
+      return { dtc, values, supported: sup, simulated: false };
+    }
     get supportsBidirectional() { return false; }
   }
   SAD.ElmSession = ElmSession;

@@ -6,8 +6,12 @@
   const CFG_KEY = 'sad.entrycfg.v1';
   /* Contact number used until the panel gives its own. It is the same number published on the privacy page. */
   const DEFAULT_WA = '201115978012';
-  /* The WhatsApp glyph, drawn inline so no image is fetched. */
-  const WA_ICON = '<svg class="wa-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
+  /* IANA time zone of the phone, sent with the trial request. */
+  function tz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } }
+  let waN = 0;
+  const WA_ICON_PATHS = { cut: 'M68.772 55.603c-1.378-3.061-2.828-3.123-4.137-3.176l-3.524-.043c-1.226 0-3.218.46-4.902 2.3s-6.435 6.287-6.435 15.332 6.588 17.785 7.506 19.013 12.718 20.381 31.405 27.75c15.529 6.124 18.689 4.906 22.061 4.6s10.877-4.447 12.408-8.74 1.532-7.971 1.073-8.74-1.685-1.226-3.525-2.146-10.877-5.367-12.562-5.981-2.91-.919-4.137.921-4.746 5.979-5.819 7.206-2.144 1.381-3.984.462-7.76-2.861-14.784-9.124c-5.465-4.873-9.154-10.891-10.228-12.73s-.114-2.835.808-3.751c.825-.824 1.838-2.147 2.759-3.22s1.224-1.84 1.836-3.065.307-2.301-.153-3.22-4.032-10.011-5.666-13.647', body: 'M87.184 25.227c-33.733 0-61.166 27.423-61.178 61.13a60.98 60.98 0 0 0 9.349 32.535l1.455 2.313-6.179 22.558 23.146-6.069 2.235 1.324c9.387 5.571 20.15 8.517 31.126 8.523h.023c33.707 0 61.14-27.426 61.153-61.135a60.75 60.75 0 0 0-17.895-43.251 60.75 60.75 0 0 0-43.235-17.928z' };
+  /* The WhatsApp mark, one colour (currentColor), drawn inline so no image is fetched. Each use gets its own mask id. */
+  function waIcon() { const id = 'wa-cut-' + (++waN); return '<svg class="wa-ic" viewBox="21 20 134 134" width="26" height="26" aria-hidden="true" focusable="false"><defs><mask id="' + id + '"><rect x="0" y="0" width="175.216" height="175.552" fill="#fff"/><path fill="#000" d="' + WA_ICON_PATHS.cut + '"/></mask></defs><path fill="currentColor" mask="url(#' + id + ')" d="' + WA_ICON_PATHS.body + '"/></svg>'; }
   if (!SAD.db.entry) SAD.db.entry = { name: '', phone: '', plan: '', pay: '', skip: false };
 
   const cached = () => { try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); return c && c.data ? c : null; } catch (e) { return null; } };
@@ -83,7 +87,7 @@
         ${pays.length ? `<h4>${T('How you pay', 'طريقة الدفع')}</h4><div class="chips">${pays.map((p) => `<label class="chip pick"><input type="radio" name="pay" value="${esc(p.id)}" ${e.pay === p.id ? 'checked' : ''}> ${esc(SAD.lang === 'ar' ? p.ar || p.en || p.id : p.en || p.ar || p.id)}</label>`).join('')}</div>` : ''}`
         : `<p class="note warn">${T('The prices are set in the licensing panel and were not reachable now.', 'الأسعار بتتحدد من لوحة التراخيص، ومش متاحة دلوقتي.')}</p><p class="muted small">${T('Send us a message on WhatsApp and we will tell you the current price and how to pay.', 'كلّمنا على واتساب وهنقولك السعر الحالي وطريقة الدفع.')}</p>`}
       ${cfg ? `<p class="muted small">${T('Prices last updated: ' + rdate(cfg.at).day + ' · ' + rdate(cfg.at).time, 'آخر تحديث للأسعار: ' + rdate(cfg.at).day + ' · ' + rdate(cfg.at).time)}</p>` : ''}
-      <div class="row wrap noprint">${wa ? `<a class="btn wa" href="https://wa.me/${wa}?text=${encodeURIComponent(T('Hello, I want to know the packages and subscriptions.', 'السلام عليكم، عايز أعرف الباقات والاشتراكات.'))}" target="_blank" rel="noopener">${WA_ICON}<span>${T('WhatsApp: packages and subscriptions', 'واتساب: الباقات والاشتراكات')}</span></a>` : `<p class="muted small">${T('The WhatsApp number is set in the panel. Open Support below to reach us.', 'رقم الواتساب بيتحدد من اللوحة. افتح الدعم تحت عشان توصلنا.')}</p>`}</div>
+      <div class="row wrap noprint">${wa ? `<a class="btn wa" href="https://wa.me/${wa}?text=${encodeURIComponent(T('Hello, I want to know the packages and subscriptions.', 'السلام عليكم، عايز أعرف الباقات والاشتراكات.'))}" target="_blank" rel="noopener">${waIcon()}<span>${T('WhatsApp: packages and subscriptions', 'واتساب: الباقات والاشتراكات')}</span></a>` : `<p class="muted small">${T('The WhatsApp number is set in the panel. Open Support below to reach us.', 'رقم الواتساب بيتحدد من اللوحة. افتح الدعم تحت عشان توصلنا.')}</p>`}</div>
     </section>
 
     <section class="card"><h3>${T('I have an activation code', 'عندي كود تفعيل')}</h3>
@@ -92,7 +96,7 @@
       <p id="amsg" class="muted small"></p></section>
 
     <section class="card"><h3>${T('Support', 'الدعم الفني')}</h3>
-      <div class="row wrap">${supWa ? `<a class="btn wa" href="https://wa.me/${supWa}" target="_blank" rel="noopener">${WA_ICON}<span>${T('WhatsApp support', 'واتساب الدعم')}</span></a>` : ''}${support.email ? `<a class="btn" href="mailto:${esc(support.email)}">${esc(support.email)}</a>` : ''}</div>
+      <div class="row wrap">${supWa ? `<a class="btn wa" href="https://wa.me/${supWa}" target="_blank" rel="noopener">${waIcon()}<span>${T('WhatsApp support', 'واتساب الدعم')}</span></a>` : ''}${support.email ? `<a class="btn" href="mailto:${esc(support.email)}">${esc(support.email)}</a>` : ''}</div>
       ${!supWa && !support.email ? `<p class="muted small">${T('Support contacts are set in the panel.', 'بيانات الدعم بتتحدد من اللوحة.')}</p>` : ''}
       <p class="muted small"><a href="#/about">${T('Settings, install and privacy', 'الإعدادات والتثبيت والخصوصية')}</a></p></section>
 
@@ -108,7 +112,7 @@
       if (!e.name || e.phone.replace(/\D/g, '').length < 8) { SAD.toast(T('Write your name and phone first.', 'اكتب اسمك ورقمك الأول.'), 'warn'); return; }
       if (!$('#tok', root).checked) { SAD.toast(T('Tick the trial terms first.', 'علّم على شروط التجربة الأول.'), 'warn'); return; }
       const b = $('#tstart', root); b.disabled = true;
-      const r = await call('start_trial', { p_name: e.name, p_phone: e.phone, p_device: SAD.licenseClient.deviceId() });
+      const r = await call('public_start_trial', { p_name: e.name, p_phone: e.phone, p_device: SAD.licenseClient.deviceId(), p_timezone: tz() });
       b.disabled = false;
       if (!r || !r.ok || !r.key) {
         SAD.toast(T('The trial could not be started now. Use WhatsApp and we will start it for you.', 'التجربة ما اشتغلتش دلوقتي. كلّمنا على واتساب وهنفعّلها لك.'), 'bad');

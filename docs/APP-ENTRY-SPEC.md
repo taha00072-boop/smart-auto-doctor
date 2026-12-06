@@ -28,9 +28,9 @@
 - التطبيق بيخزّن الرد ٦ ساعات ويعرضه أوفلاين، وبيقول آخر تحديث إمتى.
 - لو الرد مش موجود، الشاشة بتقول «الأسعار بتتحدد من لوحة التراخيص» وبتفتح واتساب، ومش بتخترع سعر.
 
-## ٢) `start_trial(p_name text, p_phone text, p_device text)`
+## ٢) `public_start_trial(p_name text, p_phone text, p_device text, p_timezone text)`
 
-`POST /rest/v1/rpc/start_trial` بجسم `{ "p_name": "...", "p_phone": "...", "p_device": "dev-..." }`.
+`POST /rest/v1/rpc/public_start_trial` بجسم `{ "p_name": "...", "p_phone": "...", "p_device": "dev-...", "p_timezone": "Africa/Cairo" }`.
 
 ```json
 { "ok": true, "key": "SAD-XXXX-XXXX-XXXX", "expires": "2026-12-13T00:00:00Z", "trial_days": 7 }

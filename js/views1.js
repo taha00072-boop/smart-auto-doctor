@@ -88,7 +88,7 @@
       ${scans.length >= 2 ? beforeAfter(scans[scans.length - 2], scans[scans.length - 1]) : `<p class="muted">${T('Run a scan before and after the repair to see the comparison here.', 'أجرِ فحصاً قبل الإصلاح وبعده لتشاهد المقارنة هنا.')}</p>`}</section>`;
     $('#scan', root).addEventListener('click', async (e) => {
       const p = $('#scanprog', root); p.classList.remove('hidden'); e.target.disabled = true;
-      await SAD.runScan((m, f) => { p.innerHTML = `<div class="bar"><i style="width:${Math.round(f * 100)}%"></i></div><p>${esc(m)}</p>`; }); SAD.render();
+      await SAD.runScan((m, f) => { p.innerHTML = SAD.scanCarHTML(f, m); }); SAD.render();
     });
     $('#reread', root).addEventListener('click', async () => { await SAD.readCodes(false); SAD.audit({ action: 'Read DTCs', module: 'all', newValue: SAD.allDtcs().length + ' codes' }); SAD.render(); });
     $('#clear', root).addEventListener('click', clearFlow);

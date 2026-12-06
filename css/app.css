@@ -104,3 +104,10 @@ nav#nav a .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-widt
 .tile{min-height:104px;justify-content:flex-start}.tile .ti{width:1.9rem;height:1.9rem;color:var(--gold2);margin-bottom:.25rem}.tile b{font-size:.98rem}.tile small{color:var(--muted);font-size:.78rem;line-height:1.35}
 .hero-ic{width:150px;height:auto}.hero-pulse{animation:hp 2.2s ease-in-out infinite}@keyframes hp{50%{opacity:.35}}
 @media(max-width:560px){.hero{flex-direction:column;align-items:flex-start}.hero-ic{display:block;width:100%;max-width:240px;align-self:center}}
+
+/* body diagram + scan car */
+.bodysvg{width:100%;max-width:420px;display:block;margin:.3rem auto}.shell2{fill:#1c1f27;stroke:var(--gold);stroke-width:2.2;stroke-linejoin:round}.glass2{fill:#10151c;stroke:#3a4150}
+.tyre{fill:#0e1015;stroke:var(--gold2);stroke-width:2.5}.hub{fill:var(--gold)}.zn{cursor:pointer}.zn .zh{fill:transparent;stroke:transparent}.zn .zd{fill:#586073;stroke:#fff3}
+.zn.warn .zd{fill:var(--warn)}.zn.bad .zd{fill:var(--bad)}.zn.sel .zh{stroke:var(--gold2);stroke-width:2}.zn:focus-visible .zh{stroke:var(--gold2)}
+.scancar{text-align:center}.scanline{fill:var(--gold2);opacity:.85;filter:drop-shadow(0 0 4px var(--gold))}
+.small{font-size:.82rem}

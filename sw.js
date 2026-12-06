@@ -32,6 +32,7 @@ const ASSETS = [
  "./js/workshop.js",
  "./js/battery.js",
  "./js/o2wiz.js",
+ "./js/symptoms.js",
  "./js/vib.js",
  "./js/shell.js",
  "./js/i18n.js",

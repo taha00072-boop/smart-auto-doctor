@@ -149,6 +149,8 @@
         [[0x0B, avg], [0x0C, cur]].forEach(([tid, v]) => tests.push({ mid, tid, uas: 0x01, value: v, min: 0, max: 20, raw: [mid, tid, 1, 0, v, 0, 0, 0, 20].map((x) => x.toString(16).toUpperCase().padStart(2, '0')).join(' ') })); }
       return { supported, tests, simulated: true, answered: true };
     }
+    async linkStability(n) { n = n || 10; await SAD.sleep(60 * n); if (this.muted) return { asked: n, answered: 0, failed: n, avgMs: null, simulated: true }; const lost = this.flaky ? 3 : 0; return { asked: n, answered: n - lost, failed: lost, avgMs: 38 + (this.flaky ? 90 : 0), simulated: true }; }
+    setLink(kind) { this.muted = kind === 'muted'; this.flaky = kind === 'flaky'; }
     async readPIDs(list) { await SAD.sleep(15); const v = this.car.values(); const o = {}; list.forEach((id) => (o[id] = v[id] === undefined ? null : v[id])); return o; }
     async supportedPIDs() { return this.car.supported; }
     async clearDTCs() {

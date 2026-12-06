@@ -177,6 +177,12 @@
       }
       return { supported, tests, simulated: false, answered: supported.length > 0 };
     }
+    /* Link stability: ask the same standard question n times and count the answers. */
+    async linkStability(n) {
+      n = n || 10; let answered = 0, total = 0; const t0 = Date.now();
+      for (let i = 0; i < n; i++) { const a = Date.now(); try { const r = await this.query('0100', 3000); if (r.some((x) => x.data[0] === 0x41 && x.data[1] === 0)) { answered++; total += Date.now() - a; } } catch (e) { /* counted as failed */ } }
+      return { asked: n, answered, failed: n - answered, avgMs: answered ? Math.round(total / answered) : null, simulated: false, took: Date.now() - t0 };
+    }
     get supportsBidirectional() { return false; }
   }
   SAD.ElmSession = ElmSession;

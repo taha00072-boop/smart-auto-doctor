@@ -23,6 +23,7 @@ const ASSETS = [
  "./js/sound.js",
  "./js/mode06view.js",
  "./js/scancar.js",
+ "./js/views4.js",
  "./js/shell.js",
  "./js/i18n.js",
  "./js/license-client.js",

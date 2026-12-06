@@ -174,22 +174,18 @@ body.route-start main#view{padding-bottom:calc(40px + env(safe-area-inset-bottom
 @media(prefers-reduced-motion:reduce){.intro-mascot svg{animation:none!important}}
 
 /* the car map on the diagnose screen: one drawing, every part a way in */
-.carmap-svg{width:100%;height:auto;display:block;margin:.5rem 0 .2rem}
-.cm-body{fill:var(--card2);stroke:var(--gold);stroke-width:1.6;stroke-linejoin:round}
-.cm-win{fill:#0d1015;stroke:var(--gold);stroke-width:1;opacity:.85}
-.cm-line{stroke:var(--line);stroke-width:1;stroke-dasharray:4 4}
-.cm-wheel{fill:#0d1015;stroke:var(--gold2);stroke-width:1.6}
-.cm-hub{fill:var(--card2);stroke:var(--muted);stroke-width:1}
+.carmap-svg{width:100%;max-width:520px;height:auto;display:block;margin:.5rem auto .2rem;overflow:visible}
 .carmap .hot{cursor:pointer}
 .carmap .hot .hit{fill:transparent}
-.carmap .hot .dot{fill:var(--card2);stroke:var(--muted);stroke-width:1.4}
-.carmap .hot .num{font-size:9px;fill:var(--muted);font-weight:700}
+.carmap .hot .lead{fill:none;stroke:#6b7280;stroke-width:.8;stroke-dasharray:2 2;opacity:.75}
+.carmap .hot .dot{fill:#1c2433;stroke:#cfd8e6;stroke-width:1.1}
+.carmap .hot .num{font-size:8px;fill:#e6ecf6;font-weight:700}
 .carmap .hot.warn .dot{fill:#3a2c07;stroke:var(--gold)}
 .carmap .hot.warn .num{fill:var(--gold2)}
 .carmap .hot.bad .dot{fill:#341314;stroke:var(--bad)}
 .carmap .hot.bad .num{fill:#ffb4b4}
 .carmap .hot.on .dot{animation:sad-pulse 2.6s ease-in-out infinite}
-.carmap .hot:focus .dot{stroke-width:3}
+.carmap .hot:focus .dot{stroke-width:2.4}
 .carmap-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4rem;margin-top:.5rem}
 .cm-item{display:flex;align-items:center;gap:.5rem;min-height:44px;padding:.35rem .6rem;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--text);background:var(--card2)}
 .cm-item.warn{border-color:var(--gold)}
@@ -198,3 +194,4 @@ body.route-start main#view{padding-bottom:calc(40px + env(safe-area-inset-bottom
 .cm-t{flex:1;font-size:.86rem}
 @keyframes sad-pulse{0%,100%{opacity:1}50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.carmap .hot.on .dot{animation:none}}
+.cm-item .chip{font-size:.7rem;padding:.1rem .4rem;border-radius:999px}

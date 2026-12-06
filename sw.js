@@ -54,6 +54,8 @@ const ASSETS = [
  "./js/ui-kit.js",
  "./js/views1.js",
  "./js/views2.js",
+ "./js/mascot.js",
+ "./js/entry.js",
  "./manifest.json"
 ];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())); });

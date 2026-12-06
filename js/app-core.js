@@ -177,6 +177,7 @@
     const lic = SAD.license.current(); $('#lic-chip').textContent = lic.active ? SAD.license.tier().toUpperCase() : T('DEMO LICENSE', 'تجريبي');
     SAD.setStatus(SAD.status || 'off'); SAD.renderAlerts(); SAD.updateNavBadges();
     const root = $('#view'); SAD.views._live = null; SAD.views._tick = null;
+    if (document.body) document.body.classList.toggle('route-start', route === 'start');
     const fn = SAD.views[route] || SAD.views.home;
     try { fn(root, arg); } catch (e) { console.error(e); root.innerHTML = `<div class="card bad">${T('Something went wrong on this screen. Go back and open it again.', 'حصلت مشكلة في الشاشة دي. جرّب ترجع وتفتحها تاني.')}</div>`; }
     root.focus && window.scrollTo(0, 0);
@@ -188,6 +189,12 @@
     window.addEventListener('hashchange', SAD.render);
     $('#alertbar').addEventListener('click', () => {});
     SAD.render();
+    /* before activation the app opens on the entry screen: trial, packages, activation code, WhatsApp */
+    try {
+      const lic = SAD.license.current();
+      const skipped = SAD.db.entry && SAD.db.entry.skip;
+      if (!lic.active && !skipped && SAD.currentRoute() !== 'start' && location.hash.indexOf('start') < 0) location.hash = '#/start';
+    } catch (e) {}
     const recheck = () => { if (SAD.license && SAD.license.refresh) SAD.license.refresh().then((removed) => { if (removed) { SAD.toast(T('The key was stopped.', 'الكود اتوقف.'), 'bad'); } SAD.render(); }).catch(() => {}); };
     recheck(); window.addEventListener('online', recheck);
     if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW', e));

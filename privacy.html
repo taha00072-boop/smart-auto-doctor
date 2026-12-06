@@ -65,22 +65,24 @@
 
     h1: ['In short', 'الخلاصة في سطرين'],
     short: [
-      'There is no account and no sign-up. Everything you enter (cars, scans, repairs, recordings, settings) stays on your phone. The only thing that goes to the internet is the license key and a random device number, so the app can confirm the key is valid. No car data, no location, no name and no phone number are sent anywhere.',
-      'مفيش حساب ومفيش تسجيل. كل حاجة بتكتبها (السيارات، الفحوصات، الإصلاحات، التسجيلات، الإعدادات) بتفضل على الموبايل بتاعك. الحاجة الوحيدة اللي بتطلع على الإنترنت هي كود الترخيص ورقم جهاز عشوائي، عشان التطبيق يتأكد إن الكود سليم. مفيش بيانات سيارات ولا موقع ولا اسم ولا رقم تليفون بيتبعت لأي مكان.'
+      'Two things can use the internet, and nothing else: the license check, and the optional search button, which opens your browser with the fault code, only when you press it.',
+      'حاجتين بس ممكن يستخدموا الإنترنت، ومفيش غيرهم: التأكد من الترخيص، وزرار البحث عن الكود الاختياري، اللي بيفتح المتصفح بكود العطل بس لما انت تضغطه',
+      'There is no account and no sign-up. Everything you enter (cars, scans, repairs, recordings, settings) stays on your phone. The only thing that goes to the internet by itself is the license key and a random device number, so the app can confirm the key is valid. No car data, no location, no name and no phone number are sent anywhere, unless you tap search on a fault code (see below).',
+      'مفيش حساب ومفيش تسجيل. كل حاجة بتكتبها (السيارات، الفحوصات، الإصلاحات، التسجيلات، الإعدادات) بتفضل على الموبايل بتاعك. الحاجة الوحيدة اللي بتطلع على الإنترنت لوحدها (من غير ما تدوس على حاجة) هي كود الترخيص ورقم جهاز عشوائي، عشان التطبيق يتأكد إن الكود سليم. مفيش بيانات سيارات ولا موقع ولا اسم ولا رقم تليفون بيتبعت لأي مكان.'
     ],
 
     h2: ['What the app uses and stores', 'إيه اللي التطبيق بيستخدمه وبيخزنه'],
     data: [
-      'The app stores the following on your device: the cars you add (make, model, year, and the chassis number if you type it), scans and fault codes, repairs you record, live-data recordings, trips, fuel fills, the audit log, your workshop details (workshop name, technician name, phone) and the chosen language.',
-      'التطبيق بيخزن على جهازك: السيارات اللي بتضيفها (الماركة والموديل والسنة ورقم الشاسيه لو كتبته)، الفحوصات وأكواد الأعطال، الإصلاحات اللي بتسجلها، تسجيلات البيانات الحية، الرحلات، تعبئة الوقود، سجل العمليات، بيانات الورشة (اسم الورشة واسم الفني والتليفون)، واللغة المختارة.'
+      'The app stores the following on your device: the cars you add (make, model, year, and the chassis number if you type it), scans and fault codes, repairs you record, live-data recordings, trips, fuel fills, the audit log, maintenance items you record, vibration measurements you save, your workshop details (workshop name, technician name, phone) and the chosen language.',
+      'التطبيق بيخزن على جهازك: السيارات اللي بتضيفها (الماركة والموديل والسنة ورقم الشاسيه لو كتبته)، الفحوصات وأكواد الأعطال، الإصلاحات اللي بتسجلها، تسجيلات البيانات الحية، الرحلات، تعبئة الوقود، سجل العمليات، بنود الصيانة اللي بتسجلها، قياسات الاهتزاز اللي بتحفظها، بيانات الورشة (اسم الورشة واسم الفني والتليفون)، واللغة المختارة.'
     ],
     data2: [
       'Car data is read from the car only while you are connected to an adapter, and only when you press read. The app does not write anything into the car unless you turn on the write permission in Settings and confirm each action separately.',
       'بيانات العربية بتتقرأ منها بس وانت متوصل بوصلة، وبس لما تضغط قراءة. التطبيق مش بيكتب حاجة في العربية إلا لو فعّلت السماح في الإعدادات وأكدت كل عملية لوحدها.'
     ],
     data3: [
-      'It does not use the camera, the microphone, the location, your contacts, your photos, or any advertising or analytics service.',
-      'التطبيق مش بيستخدم الكاميرا ولا المايك ولا الموقع ولا جهات الاتصال ولا الصور، ومفيش فيه إعلانات ولا خدمة تتبع أو تحليلات.'
+      'The motion sensor is read only when you press start on the vibration screen, and only for those ten seconds. The app does not use the camera, the microphone, the location, your contacts, your photos, or any advertising or analytics service.',
+      'حساس الحركة بيتقرأ بس لما تضغط ابدأ في شاشة الاهتزاز، ولسنين العشر ثواني دول بس. التطبيق مش بيستخدم الكاميرا ولا المايك ولا الموقع ولا جهات الاتصال ولا الصور، ومفيش فيه إعلانات ولا خدمة تتبع أو تحليلات.'
     ],
 
     h3: ['Where it is stored', 'فين بتتخزن'],
@@ -97,6 +99,14 @@
     leaves: [
       'Only the license check. When you activate a key, and about once a day while the app is open and online, the app sends the license key and a random device number (a code like dev-xxxxxxxx that is created on your phone, not your phone model or its serial) to the license service. The answer is one of: valid, cancelled, expired, or too many devices.',
       'بس التأكد من الترخيص. لما تفعّل كود، وتقريباً مرة كل يوم والتطبيق مفتوح والنت شغال، التطبيق بيبعت كود الترخيص ورقم جهاز عشوائي (كود زي dev-xxxxxxxx بيتولد على موبايلك، مش نوع الموبايل ولا رقمه) لخدمة التراخيص. الرد بيكون واحد من: سليم، ملغي، منتهي، أو الأجهزة زادت عن الحد.'
+    ],
+    leavesSearch: [
+      'Searching a code online. If you tap the search button on a fault code, the code itself (for example P0171) and the words you typed go to the search engine or site you chose, outside this app. Nothing else is sent, and nothing is sent unless you tap it. If you are offline, the app tells you the search needs a connection and the rest of the app keeps working.',
+      'البحث عن كود على الإنترنت. لو دوست على زر البحث عند كود عطل، الكود نفسه (مثلاً P0171) والكلمات اللي كتبتها بيتبعتوا لمحرك البحث أو الموقع اللي تختاره خارج التطبيق. مفيش أي حاجة تانية بتتبعت، ومفيش حاجة بتتبعت غير لما تدوس بنفسك. ولو مفيش نت، التطبيق يقولك إن البحث محتاج اتصال وباقي التطبيق بيفضل شغال.'
+    ],
+    leavesSearch2: [
+      'The only exception is the search button: it sends the text of the fault code you tapped to the search engine you use, because that is the whole point of the search, and nothing else goes with it.',
+      'الاستثناء الوحيد هو زرار البحث: بيبعت نص كود العطل اللي ضغطت عليه لمحرك البحث اللي بتستخدمه، لأن ده كل فكرة البحث، ومفيش أي حاجة تانية بتروح معاه'
     ],
     leaves2: [
       'What is never sent: car data, fault codes, scans, repairs, recordings, trips, your workshop name, the technician name, your phone number, your location.',
@@ -116,6 +126,10 @@
       'USB / serial port: on a computer, only when you press connect, to use a USB adapter.',
       'منفذ USB: على الكمبيوتر، بس لما تضغط اتصال، عشان تستخدم وصلة USB.'
     ],
+    perm4: [
+      'Motion sensor: only when you press start on the vibration screen, for ten seconds, to measure how much the phone is shaking. Nothing is recorded in the background.',
+      'حساس الحركة: بس لما تضغط ابدأ في شاشة الاهتزاز، لمدة عشر ثواني، عشان يقيس الموبايل بيهتز قد إيه. مفيش أي تسجيل في الخلفية.'
+    ],
     perm3: [
       'Saving a backup downloads a file to your phone. Restoring a backup reads only the file you choose yourself. The app does not open any other file.',
       'حفظ نسخة احتياطية بينزّل ملف على موبايلك. رجوع النسخة بيقرا بس الملف اللي انت بتختاره بنفسك. التطبيق مش بيفتح أي ملف تاني.'
@@ -123,8 +137,8 @@
 
     h6: ['Working without internet', 'العمل بدون إنترنت'],
     offline: [
-      'The app keeps its own files on the phone so it opens and works without internet. After a key has been confirmed once, it keeps working offline for up to 30 days. If a key is cancelled by the seller, the app returns to demo mode the next time it is online.',
-      'التطبيق بيحفظ ملفاته على الموبايل عشان يفتح ويشتغل بدون نت. بعد ما الكود يتأكد مرة، بيفضل شغال بدون نت لحد 30 يوم. لو الكود اتلغى من البائع، التطبيق بيرجع لوضع التجربة أول مرة يتصل بالنت.'
+      'The app keeps its own files on the phone so it opens and works without internet. After a key has been confirmed once, it keeps working offline for up to 30 days. If a key is cancelled by the seller, the app returns to demo mode the next time it is online. The search button is the only part that needs internet; everything else works without it.',
+      'التطبيق بيحفظ ملفاته على الموبايل عشان يفتح ويشتغل بدون نت. بعد ما الكود يتأكد مرة، بيفضل شغال بدون نت لحد 30 يوم. لو الكود اتلغى من البائع، التطبيق بيرجع لوضع التجربة أول مرة يتصل بالنت. زرار البحث هو الجزء الوحيد اللي محتاج إنترنت، والباقي كله شغال من غيره بالنت.'
     ],
 
     h7: ['Who can see your data', 'مين يقدر يشوف بياناتك'],
@@ -165,8 +179,8 @@
 
     h10: ['Third parties', 'أطراف تانية'],
     third: [
-      'One service is used: the license database (hosted on Supabase), and only for the key check described above. There are no ads, no analytics, no crash reporting and no tracking, and nothing is sold or shared with anyone else.',
-      'فيه خدمة واحدة مستخدمة: قاعدة بيانات التراخيص (مستضافة على Supabase)، وبس عشان التأكد من الكود اللي شرحناه فوق. مفيش إعلانات ولا تحليلات ولا تقارير أعطال ولا تتبع، ومفيش حاجة بتتباع أو بتتشارك مع حد.'
+      'One service is used: the license database (hosted on Supabase), and only for the key check described above. The search engine you choose receives only the text of the fault code you tapped. There are no ads, no analytics, no crash reporting and no tracking, and nothing is sold or shared with anyone else.',
+      'فيه خدمة واحدة مستخدمة: قاعدة بيانات التراخيص (مستضافة على Supabase)، وبس عشان التأكد من الكود اللي شرحناه فوق. محرك البحث اللي تختاره بيستقبل بس نص كود العطل اللي ضغطت عليه. مفيش إعلانات ولا تحليلات ولا تقارير أعطال ولا تتبع، ومفيش حاجة بتتباع أو بتتشارك مع حد.'
     ],
 
     h11: ['Children', 'الأطفال'],
@@ -209,8 +223,8 @@
     h += '<h2>' + esc(S.h1[i]) + '</h2>' + p(S.short[i]);
     h += '<h2>' + esc(S.h2[i]) + '</h2>' + p(S.data[i]) + p(S.data2[i]) + p(S.data3[i]);
     h += '<h2>' + esc(S.h3[i]) + '</h2>' + p(S.where[i]) + '<div class="note">' + keep(S.where2[i]) + '</div>';
-    h += '<h2>' + esc(S.h4[i]) + '</h2>' + p(S.leaves[i]) + p(S.leaves2[i]) + '<p class="muted">' + keep(S.leaves3[i]) + '</p>';
-    h += '<h2>' + esc(S.h5[i]) + '</h2><ul><li>' + keep(S.perm[i]) + '</li><li>' + keep(S.perm2[i]) + '</li><li>' + keep(S.perm3[i]) + '</li></ul>';
+    h += '<h2>' + esc(S.h4[i]) + '</h2>' + p(S.leaves[i]) + p(S.leavesSearch[i]) + p(S.leavesSearch2[i]) + p(S.leaves2[i]) + '<p class="muted">' + keep(S.leaves3[i]) + '</p>';
+    h += '<h2>' + esc(S.h5[i]) + '</h2><ul><li>' + keep(S.perm[i]) + '</li><li>' + keep(S.perm2[i]) + '</li><li>' + keep(S.perm3[i]) + '</li><li>' + keep(S.perm4[i]) + '</li></ul>';
     h += '<h2>' + esc(S.h6[i]) + '</h2>' + p(S.offline[i]);
     h += '<h2>' + esc(S.h7[i]) + '</h2>' + p(S.who[i]) + p(S.who2[i]);
     h += '<h2>' + esc(S.h8[i]) + '</h2>' + p(S.keep[i]) + p(S.keep2[i]);

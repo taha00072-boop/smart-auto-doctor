@@ -4,6 +4,8 @@
 (function () {
   const SAD = window.SAD, T = SAD.T, $ = SAD.$, esc = SAD.esc, V = SAD.views;
   const CFG_KEY = 'sad.entrycfg.v1';
+  /* Contact number used until the panel gives its own. It is the same number published on the privacy page. */
+  const DEFAULT_WA = '201115978012';
   if (!SAD.db.entry) SAD.db.entry = { name: '', phone: '', plan: '', pay: '', skip: false };
 
   const cached = () => { try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); return c && c.data ? c : null; } catch (e) { return null; } };
@@ -52,7 +54,7 @@
 
   V.start = function (root) {
     const e = SAD.db.entry; const cfg = cached(); const d = cfg ? cfg.data : null;
-    const plans = (d && d.plans) || []; const pays = (d && d.payments) || []; const wa = d && d.whatsapp ? String(d.whatsapp).replace(/[^\d]/g, '') : '';
+    const plans = (d && d.plans) || []; const pays = (d && d.payments) || []; const wa = d && d.whatsapp ? String(d.whatsapp).replace(/[^\d]/g, '') : DEFAULT_WA;
     const support = (d && d.support) || {};
     const supWa = support.whatsapp ? String(support.whatsapp).replace(/[^\d]/g, '') : wa;
     const lic = SAD.license.current();
@@ -79,7 +81,7 @@
         ${pays.length ? `<h4>${T('How you pay', 'طريقة الدفع')}</h4><div class="chips">${pays.map((p) => `<label class="chip pick"><input type="radio" name="pay" value="${esc(p.id)}" ${e.pay === p.id ? 'checked' : ''}> ${esc(SAD.lang === 'ar' ? p.ar || p.en || p.id : p.en || p.ar || p.id)}</label>`).join('')}</div>` : ''}`
         : `<p class="note warn">${T('The prices are set in the licensing panel and were not reachable now.', 'الأسعار بتتحدد من لوحة التراخيص، ومش متاحة دلوقتي.')}</p><p class="muted small">${T('Send us a message on WhatsApp and we will tell you the current price and how to pay.', 'كلّمنا على واتساب وهنقولك السعر الحالي وطريقة الدفع.')}</p>`}
       ${cfg ? `<p class="muted small">${T('Prices last updated: ' + rdate(cfg.at).day + ' · ' + rdate(cfg.at).time, 'آخر تحديث للأسعار: ' + rdate(cfg.at).day + ' · ' + rdate(cfg.at).time)}</p>` : ''}
-      <div class="row wrap noprint">${wa ? `<a class="btn primary" href="https://wa.me/${wa}" target="_blank" rel="noopener">${T('WhatsApp to pay and get the code', 'واتساب للدفع واستلام الكود')}</a>` : `<p class="muted small">${T('The WhatsApp number is set in the panel. Open Support below to reach us.', 'رقم الواتساب بيتحدد من اللوحة. افتح الدعم تحت عشان توصلنا.')}</p>`}</div>
+      <div class="row wrap noprint">${wa ? `<a class="btn primary" href="https://wa.me/${wa}?text=${encodeURIComponent(T('Hello, I want to know the packages and subscriptions.', 'السلام عليكم، عايز أعرف الباقات والاشتراكات.'))}" target="_blank" rel="noopener">${T('WhatsApp: packages and subscriptions', 'واتساب: اعرف الباقات والاشتراكات')}</a>` : `<p class="muted small">${T('The WhatsApp number is set in the panel. Open Support below to reach us.', 'رقم الواتساب بيتحدد من اللوحة. افتح الدعم تحت عشان توصلنا.')}</p>`}</div>
     </section>
 
     <section class="card"><h3>${T('I have an activation code', 'عندي كود تفعيل')}</h3>

@@ -47,6 +47,15 @@
     const o = SAD.fmtDate(ts); const m = /^(.*?)([0-9\u0660-\u0669]{1,2}[:.][0-9\u0660-\u0669]{2}\s*[\u0635\u0645AP]{1,2})$/.exec(o);
     return m ? m[1] + '<span class="nw">' + m[2] + '</span>' : o;
   };
+  /* Report date: Latin digits like the rest of the app, Arabic month name. */
+  SAD.fmtReportDate = (ts) => {
+    try {
+      const d = new Date(ts); const loc = SAD.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
+      const day = d.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
+      const tm = d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' }).replace(/[\s\u202f]+(?=(ص|م|AM|PM|am|pm)$)/, '\u00a0');
+      return { day, time: tm, html: day + '<br><small class="nw">' + tm + '</small>' };
+    } catch (e) { const o = new Date(ts).toISOString(); return { day: o.slice(0, 10), time: o.slice(11, 16), html: o.slice(0, 16).replace('T', ' ') }; }
+  };
   SAD.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   SAD.uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   SAD.$ = (sel, root) => (root || document).querySelector(sel);

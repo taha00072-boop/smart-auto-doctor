@@ -129,3 +129,7 @@ ol.steps{padding-inline-start:1.1rem;margin:.3rem 0}ol.steps li{margin:.4rem 0}
 .report .whead h1{margin:0;border:0}
 .report .sign{display:flex;gap:2rem;justify-content:space-between;margin-top:2rem}
 .report .sign span{border-top:1px solid #444;padding-top:.3rem;min-width:40%;color:#444;font-size:.9rem}
+
+.report .dcol{white-space:nowrap}.report .dcol small{font-size:.8em;color:#555}
+.report .rdate{font-size:.8em;color:#555;white-space:nowrap}
+.report{padding-bottom:2.5rem}

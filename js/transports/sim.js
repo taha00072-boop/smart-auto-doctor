@@ -145,7 +145,7 @@
     async readMode06() {
       await SAD.sleep(250); const codes = this.car.dtcState('stored').concat(this.car.dtcState('pending')).map((d) => d.code);
       const n = (this.car.def && this.car.def.disp) > 0 && (this.car.def.disp <= 2.2) ? 4 : 6; const tests = []; const supported = [];
-      for (let c = 1; c <= n; c++) { const mid = 0xA0 + c; supported.push(mid); const hit = codes.indexOf('P030' + c) >= 0 || codes.indexOf('P0300') >= 0 && c === 1; const cur = hit ? 38 + c : 0, avg = hit ? 21 + c : 0;
+      for (let c = 1; c <= n; c++) { const mid = 0xA0 + c; supported.push(mid); const hit = codes.indexOf('P030' + c) >= 0 || (codes.indexOf('P0300') >= 0 && c === 1); const demo = c === 1 || c === 3; const cur = hit ? 38 + c : demo ? (c === 1 ? 39 : 26) : 0, avg = hit ? 21 + c : demo ? (c === 1 ? 22 : 14) : 0;
         [[0x0B, avg], [0x0C, cur]].forEach(([tid, v]) => tests.push({ mid, tid, uas: 0x01, value: v, min: 0, max: 20, raw: [mid, tid, 1, 0, v, 0, 0, 0, 20].map((x) => x.toString(16).toUpperCase().padStart(2, '0')).join(' ') })); }
       return { supported, tests, simulated: true, answered: true };
     }

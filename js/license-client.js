@@ -28,6 +28,14 @@
     return d;
   };
 
+  /* The notice panel hands a notice out once. After it is shown, the next ordinary license check carries
+     p_seen_notice: 1 in the same request body, so the panel knows it landed. Nothing new is sent and nothing
+     new is asked: the field rides on the check that already happens. A server that does not know the field
+     answers with an error, and the call is retried without it, so the license keeps working either way. */
+  const SEEN_KEY = 'sad.notice.pending';
+  const pendingSeen = () => { try { return localStorage.getItem(SEEN_KEY) ? 1 : 0; } catch (e) { return 0; } };
+  const clearSeen = () => { try { localStorage.removeItem(SEEN_KEY); } catch (e) {} };
+
   /* One RPC call. Returns the parsed JSON ({ok:..., reason:...}) or { net: true } when the server could not be reached
      or answered with an error (project paused, offline, misconfigured). */
   C.rpc = async function (fn, key) {
@@ -36,9 +44,14 @@
     if (/^eyJ/.test(c.anonKey)) headers.Authorization = 'Bearer ' + c.anonKey; // legacy JWT keys; new sb_publishable_ keys use apikey only
     const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctl ? setTimeout(() => ctl.abort(), 10000) : null;
+    const base = { p_key: key, p_device: C.deviceId() };
+    const seen = pendingSeen();
+    const send = (body) => fetch(c.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined });
     try {
-      const res = await fetch(c.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers, body: JSON.stringify({ p_key: key, p_device: C.deviceId() }), signal: ctl ? ctl.signal : undefined });
+      let res = await send(seen ? Object.assign({ p_seen_notice: 1 }, base) : base);
+      if (!res.ok && seen) res = await send(base); // the server does not take the field: same call, exactly as before
       if (!res.ok) return { net: true, status: res.status };
+      if (seen) clearSeen();
       const j = await res.json();
       return j && typeof j === 'object' && 'ok' in j ? j : { net: true };
     } catch (e) { return { net: true }; } finally { if (timer) clearTimeout(timer); }
@@ -50,7 +63,7 @@
     if (C.serverConfigured()) {
       const r = await C.rpc('activate_license', key);
       if (r.net) return { ok: false, reason: 'server' };
-      if (r.ok) return { ok: true, record: { key: r.key, tier: r.tier, expires: r.expires ? Date.parse(r.expires) : null, activatedAt: now, checkedAt: now, device: C.deviceId(), provider: 'supabase' } };
+      if (r.ok) return { ok: true, record: { key: r.key, tier: r.tier, expires: r.expires ? Date.parse(r.expires) : null, activatedAt: now, checkedAt: now, device: C.deviceId(), provider: 'supabase', notice: r.notice || null } };
       if (r.reason === 'unknown' && C.localAllowed()) { // dev only: the local test keys
         const v = SAD.licenseCore.validate(key);
         if (v.ok) return { ok: true, record: { key: v.key, tier: v.tier, expires: v.expires, activatedAt: now, device: C.deviceId(), provider: 'local' } };
@@ -81,7 +94,7 @@
     if (!lic || lic.provider !== 'supabase' || !C.serverConfigured()) return { offline: true };
     const r = await C.rpc('check_license', lic.key);
     if (r.net) return { offline: true };
-    if (r.ok) return { ok: true, tier: r.tier, expires: r.expires ? Date.parse(r.expires) : null, checkedAt: Date.now() };
+    if (r.ok) return { ok: true, tier: r.tier, expires: r.expires ? Date.parse(r.expires) : null, checkedAt: Date.now(), notice: r.notice || null };
     if (['revoked', 'expired', 'unknown', 'not_activated', 'format'].indexOf(r.reason) >= 0) return { ok: false, reason: r.reason };
     return { offline: true }; // rate_limited, bad_request, anything else: do not punish the user
   };

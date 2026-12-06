@@ -45,6 +45,7 @@ const ASSETS = [
  "./js/license-keys.js",
  "./js/license-page.js",
  "./js/license.js",
+ "./js/notice.js",
  "./js/transports/ble.js",
  "./js/transports/elm.js",
  "./js/transports/serial.js",

@@ -14,7 +14,11 @@
       const ev = C().evaluate(lic);
       if (!ev.needsRecheck) return false;
       const r = await C().refresh(lic);
-      if (r.ok) { lic.tier = r.tier; lic.expires = r.expires; lic.checkedAt = r.checkedAt; SAD.save(); return false; }
+      if (r.ok) {
+        lic.tier = r.tier; lic.expires = r.expires; lic.checkedAt = r.checkedAt; SAD.save();
+        if (r.notice && SAD.showNotice) SAD.showNotice(r.notice, lic.key);
+        return false;
+      }
       if (r.offline) return false;
       SAD.db.license = null; SAD.save(); SAD.audit({ action: 'License removed by server', module: 'app', newValue: r.reason, vehicle: null }); return true;
     },
@@ -27,7 +31,11 @@
     maxVehicles() { const t = L.tier(); const m = (SAD.licenseKeys && SAD.licenseKeys.maxVehicles) || { demo: 2, basic: 5, pro: 9999, advanced: 9999 }; return m[t] || 2; },
     async activate(key) {
       const r = await C().activate(key);
-      if (r.ok) { SAD.db.license = r.record; SAD.save(); SAD.audit({ action: 'License activated', module: 'app', newValue: r.record.tier, vehicle: null }); return { ok: true, tier: r.record.tier, expires: r.record.expires, key: r.record.key }; }
+      if (r.ok) {
+        SAD.db.license = r.record; SAD.save(); SAD.audit({ action: 'License activated', module: 'app', newValue: r.record.tier, vehicle: null });
+        if (r.notice && SAD.showNotice) SAD.showNotice(r.notice, r.record.key);
+        return { ok: true, tier: r.record.tier, expires: r.record.expires, key: r.record.key };
+      }
       return r;
     },
     deactivate() { SAD.db.license = null; SAD.save(); SAD.audit({ action: 'License removed', module: 'app', vehicle: null }); },

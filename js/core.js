@@ -34,7 +34,7 @@
   SAD.n = (v, d = 0) => (v == null || isNaN(v) ? '-' : Number(v).toFixed(d));
   SAD.fmtDate = (ts) => {
     try {
-      const d = new Date(ts), ar = SAD.lang === 'ar'; const loc = ar ? 'ar-EG' : 'en-GB';
+      const d = new Date(ts), ar = SAD.lang === 'ar'; const loc = ar ? 'ar-EG-u-nu-latn' : 'en-GB';
       const day = d.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
       const tm = d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' }).replace(/[\s\u202f]+(?=(ص|م|AM|PM|am|pm)$)/, '\u00a0');
       return day + (ar ? '، ' : ', ') + tm;
@@ -64,7 +64,7 @@
   /* ---------- storage ---------- */
   const KEY = 'sad.db.v1';
   const fresh = () => ({
-    v: 1, vehicles: [], activeVehicleId: null, scans: [], repairs: [], recordings: [], trips: [], fills: [], vibrations: [], prebuy: {},
+    v: 1, vehicles: [], activeVehicleId: null, scans: [], repairs: [], recordings: [], trips: [], fills: [], vibrations: [], clears: [], prebuy: {},
     audit: [], compatTests: {}, license: null,
     settings: { workshop: '', technician: '', phone: '', address: '', logo: '', unitsDist: 'km', writeEnabled: false, fuelPrice: 0, currency: 'EGP' }
   });
@@ -152,11 +152,12 @@
       const host = SAD.$('#modal-host');
       const wrap = document.createElement('div'); wrap.className = 'modal-bg';
       wrap.innerHTML = `<div class="modal" role="alertdialog" aria-modal="true"><h2>⚠ ${SAD.esc(title)}</h2>
-        <div class="modal-body">${bodyHtml}
+        <div class="modal-body">${bodyHtml}</div>
+        <div class="modal-foot">
         <label class="check"><input type="checkbox" id="cw1"> ${SAD.t('safety.chk.stationary')}</label>
-        <label class="check"><input type="checkbox" id="cw2"> ${SAD.t('safety.chk.understand')}</label></div>
+        <label class="check"><input type="checkbox" id="cw2"> ${SAD.t('safety.chk.understand')}</label>
         <div class="modal-actions"><button class="btn" id="cw-no">${SAD.t('common.cancel')}</button>
-        <button class="btn danger" id="cw-yes" disabled>${SAD.esc(confirmLabel || SAD.t('common.confirm'))}</button></div></div>`;
+        <button class="btn danger" id="cw-yes" disabled>${SAD.esc(confirmLabel || SAD.t('common.confirm'))}</button></div></div></div>`;
       const yes = SAD.$('#cw-yes', wrap), upd = () => (yes.disabled = !(SAD.$('#cw1', wrap).checked && SAD.$('#cw2', wrap).checked));
       SAD.$('#cw1', wrap).onchange = upd; SAD.$('#cw2', wrap).onchange = upd;
       SAD.$('#cw-no', wrap).onclick = () => { wrap.remove(); resolve(false); };

@@ -109,13 +109,21 @@
   }
   async function clearFlow() {
     const codes = SAD.allDtcs().map((d) => d.code);
-    const ok = await SAD.confirmWrite({ title: T('Clear fault codes', 'مسح أكواد الأعطال'), confirmLabel: T('Clear codes', 'امسح الأكواد'), bodyHtml: `<p>${T('This erases the saved codes and the snapshot taken with them. A real fault will come back. Run a scan and save it first.', 'ده هيمسح الأكواد المحفوظة وبيانات لحظتها، والعطل هيظهر تاني لو لسه موجود. اعمل فحص واحفظه الأول.')}</p><p><b>${T('Codes', 'الأكواد')}:</b> ${codes.join(', ') || '-'}</p>` });
+    const body = SAD.clearWarningHtml ? SAD.clearWarningHtml()
+      : `<p>${T('This erases the saved codes and the snapshot taken with them. A real fault will come back.', 'ده هيمسح الأكواد المحفوظة وبيانات لحظتها، والعطل هيظهر تاني لو لسه موجود.')}</p><p><b>${T('Codes', 'الأكواد')}:</b> ${codes.join(', ') || '-'}</p>`;
+    const ok = await SAD.confirmWrite({ title: T('Clear fault codes (Mode 04)', 'مسح أكواد الأعطال (مود 04)'), confirmLabel: T('Clear codes', 'امسح الأكواد'), bodyHtml: body });
     if (!ok) return;
-    if (!SAD.lastScan() || Date.now() - SAD.lastScan().ts > 600000) await SAD.runScan(); // keep a "before" snapshot
+    /* read what the clear is about to erase, so the snapshot is complete */
+    if (SAD.session.readReadiness) { try { SAD.readyResult = await SAD.session.readReadiness(); } catch (e) {} }
+    if (SAD.session.readFreeze) { try { SAD.freezeResult = await SAD.session.readFreeze(); } catch (e) {} }
+    const snap = SAD.snapshotClear ? SAD.snapshotClear('mode04') : null;
+    if (snap) SAD.toast(T('Snapshot saved in the car history', 'اتحفظت لقطة كاملة في سجل العربية'));
     try {
       const r = await SAD.session.clearDTCs();
       SAD.audit({ action: 'Clear DTCs (mode 04)', module: 'ECM (all reachable)', oldValue: codes.join(',') || '(none)', newValue: r.ok ? '(cleared)' : 'no confirmation from ECU', result: r.ok ? 'ok' : 'unconfirmed' });
-      await SAD.readCodes(true); SAD.toast(r.ok ? T('Codes cleared. Re-scan to verify the repair.', 'تم مسح الأكواد. أعد الفحص للتأكد من الإصلاح.') : T('No confirmation from the ECU.', 'لا يوجد تأكيد من الكمبيوتر.'), r.ok ? '' : 'bad');
+      await SAD.readCodes(true);
+      if (snap) { snap.codesAfter = SAD.allDtcs().map((d) => d.code); snap.clearedAt = Date.now(); snap.clearedOk = !!r.ok; SAD.save(); }
+      SAD.toast(r.ok ? T('Codes cleared. Re-scan to verify the repair.', 'تم مسح الأكواد. أعد الفحص للتأكد من الإصلاح.') : T('No confirmation from the ECU.', 'لا يوجد تأكيد من الكمبيوتر.'), r.ok ? '' : 'bad');
     } catch (e) { SAD.audit({ action: 'Clear DTCs (mode 04)', module: 'ECM', oldValue: codes.join(','), newValue: 'error', result: 'error: ' + e.message }); SAD.toast(e.message, 'bad'); }
     SAD.render();
   }

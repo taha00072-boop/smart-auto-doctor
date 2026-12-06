@@ -55,6 +55,7 @@ const ASSETS = [
  "./js/views1.js",
  "./js/views2.js",
  "./js/discover.js",
+ "./js/clearsnap.js",
  "./js/mascot.js",
  "./js/entry.js",
  "./manifest.json"

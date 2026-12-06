@@ -148,3 +148,6 @@ body.route-start main#view{padding-bottom:calc(40px + env(safe-area-inset-bottom
 .btn.wa{display:inline-flex;align-items:center;justify-content:center;gap:.5rem}.btn.wa .wa-ic{flex:0 0 auto;display:block}
 /* package cards on the entry screen: radio and name on one line, price beside it */
 .acard .ac-head{align-items:center;flex-wrap:nowrap;gap:.6rem}.acard .ac-head>span:first-child{display:flex;align-items:center;gap:.5rem;min-width:0}.acard .ac-head .chip{white-space:nowrap;flex:0 0 auto;padding:.25rem .7rem}
+
+/* touch targets: small buttons and check boxes stay easy to hit */
+.btn.sm{min-height:36px}input[type=checkbox],input[type=radio]{width:1.5rem;height:1.5rem;flex:0 0 auto}

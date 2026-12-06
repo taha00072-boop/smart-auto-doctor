@@ -129,7 +129,7 @@
   }
   async function logRepair() {
     const v = SAD.vehicle(); const codes = SAD.allDtcs().map((d) => d.code);
-    const html = `<label>${T('What was done', 'ما تم عمله')}<input id="r-desc"></label><label>${T('Part replaced (optional)', 'القطعة المستبدلة (اختياري)')}<input id="r-part"></label><label>${T('Cost (optional)', 'التكدورة (اختياري)')}<input id="r-cost" type="number" min="0"></label><label>${T('Odometer km', 'العداد كم')}<input id="r-odo" type="number" value="${esc(v.odo || '')}"></label>
+    const html = `<label>${T('What was done', 'ما تم عمله')}<input id="r-desc"></label><label>${T('Part replaced (optional)', 'القطعة المستبدلة (اختياري)')}<input id="r-part"></label><label>${T('Cost (optional)', 'التكلفة (اختياري)')}<input id="r-cost" type="number" min="0"></label><label>${T('Odometer km', 'العداد كم')}<input id="r-odo" type="number" value="${esc(v.odo || '')}"></label>
       ${codes.length ? `<label>${T('Related code', 'الكود المرتبط')}<select id="r-code"><option value="">-</option>${codes.map((c) => `<option>${c}</option>`).join('')}</select></label>` : ''}
       ${SAD.session.kind === 'sim' ? `<label class="check"><input type="checkbox" id="r-sim" checked> ${T('Simulate this repair on the demo car (removes the fault)', 'نفّذ الإصلاح في سيارة التجربة (يزيل العطل)')}</label>` : ''}`;
     const p = SAD.modal({ title: T('Log a repair', 'تسجيل إصلاح'), html, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Save', 'حفظ'), value: true, primary: true }] });

@@ -37,7 +37,7 @@
     'Swap the coil with another cylinder: if the code moves, the coil is faulty. Check primary resistance.', 'بدّل الكويل مع أسطوانة أخرى: لو الكود انتقل فالكويل تالف. قِس المقاومة الابتدائية.',
     'Replace the coil (and check the plug).', 'استبدال الكويل (مع فحص البوجيه).');
   c('compression', 'Mechanical problem (valve, ring, head gasket)', 'مشكلة ميكانيكية (صمام، شنابر، جوان وش)',
-    'Compression and leak-down test on the affected cylinder.', 'اختبار ضغط الضغط والتسريب على الأسطوانة المعنية.',
+    'Compression and leak-down test on the affected cylinder.', 'اختبار الضغط (الكومبريشن) والتسريب على الأسطوانة المعنية.',
     'Engine repair as indicated by the test.', 'إصلاح المحرك حسب نتيجة الاختبار.');
   c('egr', 'EGR valve or passages clogged / stuck', 'صمام EGR أو مجاريه مسدودة أو عالقة',
     'Command or vacuum-apply the EGR valve at idle: the engine should stumble. Inspect carbon build-up.', 'شغّل صمام EGR أو طبّق عليه فاكيوم على السلانسيه: يجب أن يتأثر المحرك. افحص الكربون المتراكم.',
@@ -56,7 +56,7 @@
     'Replace the relay, fuse or fan motor.', 'استبدال الريلاي أو الفيوز أو موتور المروحة.');
   c('wiring', 'Wiring or connector problem (open, short, corrosion)', 'مشكلة في التوصيلات أو الفيشة (قطع، ماس، صدأ)',
     'Check connector pins, measure supply 5 V / ground and signal at the sensor with a multimeter; wiggle-test the harness.', 'افحص أطراف الفيشة، وقِس 5 فولت والأرضي والإشارة عند الحساس بالأفوميتر، وحرّك الضفيرة لاكتشاف القطع.',
-    'Repair or replace the damaged wire / connector.', 'إصلاح أو استبدال السلك أو الفيشة التادورة.');
+    'Repair or replace the damaged wire / connector.', 'إصلاح أو استبدال السلك أو الفيشة التالفة.');
   c('iat', 'Intake air temperature sensor fault', 'حساس حرارة هواء السحب معيب',
     'Compare IAT with ambient on a cold engine; they should match within a few degrees.', 'قارن IAT بحرارة الجو والمحرك بارد: يجب أن تتطابق تقريباً.',
     'Replace the sensor / connector.', 'استبدال الحساس أو الفيشة.');

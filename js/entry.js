@@ -71,10 +71,14 @@
     const supportText = d && typeof d.support === 'string' ? d.support.trim() : '';
     const support = {}; const supWa = wa;
     const roNote = wel.trial_readonly !== false;
+    /* the panel writes one language per text field; use it only in that language, otherwise fall back to the app's own text */
+    const AR = /[\u0600-\u06FF]/; const pick = (t) => { const x = typeof t === 'string' ? t.trim() : ''; if (!x) return ''; const hasAr = AR.test(x); return (SAD.lang === 'ar') === hasAr || !/[A-Za-z\u0600-\u06FF]/.test(x) ? x : ''; };
+    const wTitle = pick(wel.title); const wSub = pick(wel.subtitle); const wNote = pick(wel.note);
+    const offText = offers.map((o) => pick(o.text)).filter(Boolean); const supText = pick(supportText);
     const lic = SAD.license.current();
     root.innerHTML = `<h1>${T('Welcome', 'أهلاً بيك')}</h1>
-    <section class="card"><div class="row wrap" style="align-items:center;gap:12px">${SAD.mascot ? SAD.mascot(96) : ''}<div style="flex:1;min-width:180px">${wel.title || wel.subtitle ? `${wel.title ? `<p style="margin:0"><b>${esc(wel.title)}</b></p>` : ''}${wel.subtitle ? `<p style="margin:.2rem 0 0">${esc(wel.subtitle)}</p>` : ''}` : `<p style="margin:0">${T('Smart Auto Doctor reads your car, explains the fault and keeps the record. Start with a free trial, or activate with a code.', 'Smart Auto Doctor بيقرأ عربيتك، ويفسّر العطل، ويحفظ السجل. ابدأ بتجربة مجانية، أو فعّل بكود.')}</p>`}</div></div>
-      ${wel.note ? `<p class="muted small">${esc(wel.note)}</p>` : ''}
+    <section class="card"><div class="row wrap" style="align-items:center;gap:12px">${SAD.mascot ? SAD.mascot(96) : ''}<div style="flex:1;min-width:180px">${wTitle || wSub ? `${wTitle ? `<p style="margin:0"><b>${esc(wTitle)}</b></p>` : ''}${wSub ? `<p style="margin:.2rem 0 0">${esc(wSub)}</p>` : ''}` : `<p style="margin:0">${T('Smart Auto Doctor reads your car, explains the fault and keeps the record. Start with a free trial, or activate with a code.', 'Smart Auto Doctor بيقرأ عربيتك، ويفسّر العطل، ويحفظ السجل. ابدأ بتجربة مجانية، أو فعّل بكود.')}</p>`}</div></div>
+      ${wNote ? `<p class="muted small">${esc(wNote)}</p>` : ''}
       ${lic.active ? `<p class="note">${T('This phone is activated: ', 'الموبايل ده مفعّل: ')}<b>${esc(SAD.license.tier().toUpperCase())}</b></p>` : ''}
       ${SAD.isTrial() ? `<p class="note warn">${T('Trial version: reading and viewing only. Changing the car settings stays locked until activation.', 'نسخة تجريبية: قراءة واطلاع بس. التحكم في إعدادات العربية مقفول لحد التفعيل.')}</p>` : ''}
     </section>
@@ -92,8 +96,8 @@
     </section>
 
     <section class="card"><h3>${T('Packages and prices', 'الباقات والأسعار')}</h3>
-      ${plans.length ? `${plans.map((p) => `<label class="acard" style="display:block"><div class="ac-head"><span><input type="radio" name="plan" value="${esc(p.id)}" ${e.plan === p.id ? 'checked' : ''}> <b>${esc(p.label || p.id)}</b></span>${p.price != null && p.price !== '' ? `<span class="chip"><bdi>${esc(String(p.price))}</bdi> ${T('EGP', 'ج.م')}</span>` : ''}</div>${p.note ? `<small class="muted">${esc(p.note)}</small>` : ''}</label>`).join('')}
-        ${offers.length ? `<p class="note">${offers.map((o) => esc(o.text)).join(' · ')}</p>` : ''}
+      ${plans.length ? `${plans.map((p) => `<label class="acard" style="display:block"><div class="ac-head"><span><input type="radio" name="plan" value="${esc(p.id)}" ${e.plan === p.id ? 'checked' : ''}> <b>${esc(p.label || p.id)}</b></span>${p.price != null && p.price !== '' ? `<span class="chip"><bdi>${esc(String(p.price))}</bdi> ${T('EGP', 'ج.م')}</span>` : ''}</div>${pick(p.note) ? `<small class="muted">${esc(pick(p.note))}</small>` : ''}</label>`).join('')}
+        ${offText.length ? `<p class="note">${offText.map(esc).join(' · ')}</p>` : ''}
         ${pays.length ? `<h4>${T('How you pay', 'طريقة الدفع')}</h4><div class="chips">${pays.map((p) => `<label class="chip pick"><input type="radio" name="pay" value="${esc(p.id)}" ${e.pay === p.id ? 'checked' : ''}> ${esc(SAD.lang === 'ar' ? p.ar || p.en || p.id : p.en || p.ar || p.id)}</label>`).join('')}</div>` : ''}`
         : `<p class="note warn">${T('The prices are set in the licensing panel and were not reachable now.', 'الأسعار بتتحدد من لوحة التراخيص، ومش متاحة دلوقتي.')}</p><p class="muted small">${T('Send us a message on WhatsApp and we will tell you the current price and how to pay.', 'كلّمنا على واتساب وهنقولك السعر الحالي وطريقة الدفع.')}</p>`}
       ${cfg && plans.length ? `<p class="muted small">${T('Prices last read: ' + rdate(cfg.at).day + ' · ' + rdate(cfg.at).time, 'آخر مرة اتقرت فيها الأسعار: ' + rdate(cfg.at).day + ' · ' + rdate(cfg.at).time)}</p>` : ''}
@@ -107,7 +111,7 @@
 
     <section class="card"><h3>${T('Support', 'الدعم الفني')}</h3>
       <div class="row wrap">${supWa ? `<a class="btn wa" href="https://wa.me/${supWa}" target="_blank" rel="noopener">${waIcon()}<span>${T('WhatsApp support', 'واتساب الدعم')}</span></a>` : ''}${support.email ? `<a class="btn" href="mailto:${esc(support.email)}">${esc(support.email)}</a>` : ''}</div>
-      ${supportText ? `<p class="muted small">${esc(supportText)}</p>` : ''}
+      ${supText ? `<p class="muted small">${esc(supText)}</p>` : ''}
       <p class="muted small"><a href="#/about">${T('Settings, install and privacy', 'الإعدادات والتثبيت والخصوصية')}</a></p></section>
 
     <p class="muted small"><a href="#/home" id="skip">${T('Look around in simulation without a trial', 'اتفرج على وضع المحاكاة من غير تجربة')}</a></p>`;

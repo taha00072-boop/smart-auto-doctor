@@ -65,10 +65,10 @@
 
     h1: ['In short', 'الخلاصة في سطرين'],
     short: [
-      'Two things can use the internet, and nothing else: the license check, and the optional search button, which opens your browser with the fault code, only when you press it.',
-      'حاجتين بس ممكن يستخدموا الإنترنت، ومفيش غيرهم: التأكد من الترخيص، وزرار البحث عن الكود الاختياري، اللي بيفتح المتصفح بكود العطل بس لما انت تضغطه',
-      'There is no account and no sign-up. Everything you enter (cars, scans, repairs, recordings, settings) stays on your phone. The only thing that goes to the internet by itself is the license key and a random device number, so the app can confirm the key is valid. No car data, no location, no name and no phone number are sent anywhere, unless you tap search on a fault code (see below).',
-      'مفيش حساب ومفيش تسجيل. كل حاجة بتكتبها (السيارات، الفحوصات، الإصلاحات، التسجيلات، الإعدادات) بتفضل على الموبايل بتاعك. الحاجة الوحيدة اللي بتطلع على الإنترنت لوحدها (من غير ما تدوس على حاجة) هي كود الترخيص ورقم جهاز عشوائي، عشان التطبيق يتأكد إن الكود سليم. مفيش بيانات سيارات ولا موقع ولا اسم ولا رقم تليفون بيتبعت لأي مكان.'
+      'Three things use the internet, and nothing else: reading the packages and prices when you open the entry screen, starting the free trial (your name and phone go to us once, so the trial is registered), and the license check. The search button is the fourth and it only works when you press it.',
+      'تلات حاجات بس بتستخدم الإنترنت، ومفيش غيرهم: قراءة الباقات والأسعار لما تفتح شاشة الدخول، وبدء التجربة المجانية (اسمك ورقمك بيوصلوا لنا مرة واحدة عشان التجربة تتسجل)، والتأكد من الترخيص. وزرار البحث رابعهم وبيشتغل بس لما انت تضغطه',
+      'There is no account and no sign-up. Everything you enter (cars, scans, repairs, recordings, settings) stays on your phone. Two things go to the internet by themselves: the license key with a random device number, so the app can confirm the key is valid; and, when you open the entry screen, a request for the current packages and prices, which carries nothing about you. Your name and phone number are sent once, only if you start the free trial yourself. No car data, no location, no fault codes, no scans and no repairs are sent anywhere, and the search button only sends what you tap it for (see below).',
+      'مفيش حساب ومفيش تسجيل. كل حاجة بتكتبها (السيارات، الفحوصات، الإصلاحات، التسجيلات، الإعدادات) بتفضل على الموبايل بتاعك. حاجتين بيطلعوا على الإنترنت لوحدهم: كود الترخيص مع رقم جهاز عشوائي عشان التطبيق يتأكد إن الكود سليم، وطلب الباقات والأسعار الحالية لما تفتح شاشة الدخول، والطلب ده مفيهوش أي حاجة عنك. اسمك ورقم تليفونك بيتبعتوا مرة واحدة، وبس لو انت اللي بدأت التجربة المجانية. مفيش بيانات سيارات ولا موقع ولا أكواد أعطال ولا فحوصات ولا إصلاحات بتتبعت لأي مكان، وزرار البحث بيبعت بس اللي انت بتدوس عليه (تحت).'
     ],
 
     h2: ['What the app uses and stores', 'إيه اللي التطبيق بيستخدمه وبيخزنه'],
@@ -97,8 +97,16 @@
 
     h4: ['What leaves your device', 'إيه اللي بيطلع من جهازك'],
     leaves: [
-      'Only the license check. When you activate a key, and about once a day while the app is open and online, the app sends the license key and a random device number (a code like dev-xxxxxxxx that is created on your phone, not your phone model or its serial) to the license service. The answer is one of: valid, cancelled, expired, or too many devices.',
-      'بس التأكد من الترخيص. لما تفعّل كود، وتقريباً مرة كل يوم والتطبيق مفتوح والنت شغال، التطبيق بيبعت كود الترخيص ورقم جهاز عشوائي (كود زي dev-xxxxxxxx بيتولد على موبايلك، مش نوع الموبايل ولا رقمه) لخدمة التراخيص. الرد بيكون واحد من: سليم، ملغي، منتهي، أو الأجهزة زادت عن الحد.'
+      'The license check. When you activate a key, and about once a day while the app is open and online, the app sends the license key and a random device number (a code like dev-xxxxxxxx that is created on your phone, not your phone model or its serial) to the license service. The answer is one of: valid, cancelled, expired, or too many devices.',
+      'التأكد من الترخيص. لما تفعّل كود، وتقريباً مرة كل يوم والتطبيق مفتوح والنت شغال، التطبيق بيبعت كود الترخيص ورقم جهاز عشوائي (كود زي dev-xxxxxxxx بيتولد على موبايلك، مش نوع الموبايل ولا رقمه) لخدمة التراخيص. الرد بيكون واحد من: سليم، ملغي، منتهي، أو الأجهزة زادت عن الحد.'
+    ],
+    leavesEntry: [
+      'The packages and prices. Every time you open the entry screen, the app asks the licensing service for the current packages, prices, offers, the welcome text and the support contact, so an edit there shows up without an update. This request carries nothing about you or your phone.',
+      'الباقات والأسعار. كل مرة تفتح شاشة الدخول، التطبيق بيسأل خدمة التراخيص عن الباقات والأسعار والعروض ونص الترحيب وبيانات الدعم الحالية، عشان أي تعديل هناك يظهر من غير تحديث للتطبيق. الطلب ده مفيهوش أي حاجة عنك ولا عن موبايلك.'
+    ],
+    leavesTrial: [
+      'Starting the free trial. If you fill your name and phone and press Start the trial, those two, a random device number and your time zone go to the licensing service once, so the trial is registered to you and shows in our records as a trial customer. If you do not press it, nothing is sent. After that the trial is a normal license key and only the license check applies.',
+      'بدء التجربة المجانية. لو كتبت اسمك ورقمك ودوست «ابدأ التجربة»، الاتنين دول مع رقم جهاز عشوائي وتوقيت بلدك بيوصلوا لخدمة التراخيص مرة واحدة، عشان التجربة تتسجل باسمك وتظهر عندنا كعميل تجربة. ولو ما دُستش، مفيش أي حاجة بتتبعت. وبعد كده التجربة بتبقى كود ترخيص عادي، ومش بيفضل شغال غير التأكد من الترخيص.'
     ],
     leavesSearch: [
       'Searching a code online. If you tap the search button on a fault code, the code itself (for example P0171) and the words you typed go to the search engine or site you chose, outside this app. Nothing else is sent, and nothing is sent unless you tap it. If you are offline, the app tells you the search needs a connection and the rest of the app keeps working.',
@@ -109,8 +117,8 @@
       'الاستثناء الوحيد هو زرار البحث: بيبعت نص كود العطل اللي ضغطت عليه لمحرك البحث اللي بتستخدمه، لأن ده كل فكرة البحث، ومفيش أي حاجة تانية بتروح معاه'
     ],
     leaves2: [
-      'What is never sent: car data, fault codes, scans, repairs, recordings, trips, your workshop name, the technician name, your phone number, your location.',
-      'اللي عمره ما بيتبعت: بيانات السيارات، أكواد الأعطال، الفحوصات، الإصلاحات، التسجيلات، الرحلات، اسم الورشة، اسم الفني، رقم تليفونك، موقعك.'
+      'What is never sent: car data, fault codes, scans, repairs, recordings, trips, your workshop name, the technician name, your location. Your name and phone number leave the phone only in the trial request described above, and nowhere else.',
+      'اللي عمره ما بيتبعت: بيانات السيارات، أكواد الأعطال، الفحوصات، الإصلاحات، التسجيلات، الرحلات، اسم الورشة، اسم الفني، موقعك. اسمك ورقم تليفونك بيطلعوا من الموبايل في طلب التجربة اللي فوق بس، ومش في أي حاجة تانية.'
     ],
     leaves3: [
       'As with any request on the internet, the server that answers the license check sees the time of the request and the IP address it came from.',
@@ -223,7 +231,7 @@
     h += '<h2>' + esc(S.h1[i]) + '</h2>' + p(S.short[i]);
     h += '<h2>' + esc(S.h2[i]) + '</h2>' + p(S.data[i]) + p(S.data2[i]) + p(S.data3[i]);
     h += '<h2>' + esc(S.h3[i]) + '</h2>' + p(S.where[i]) + '<div class="note">' + keep(S.where2[i]) + '</div>';
-    h += '<h2>' + esc(S.h4[i]) + '</h2>' + p(S.leaves[i]) + p(S.leavesSearch[i]) + p(S.leavesSearch2[i]) + p(S.leaves2[i]) + '<p class="muted">' + keep(S.leaves3[i]) + '</p>';
+    h += '<h2>' + esc(S.h4[i]) + '</h2>' + p(S.leaves[i]) + p(S.leavesEntry[i]) + p(S.leavesTrial[i]) + p(S.leavesSearch[i]) + p(S.leavesSearch2[i]) + p(S.leaves2[i]) + '<p class="muted">' + keep(S.leaves3[i]) + '</p>';
     h += '<h2>' + esc(S.h5[i]) + '</h2><ul><li>' + keep(S.perm[i]) + '</li><li>' + keep(S.perm2[i]) + '</li><li>' + keep(S.perm3[i]) + '</li><li>' + keep(S.perm4[i]) + '</li></ul>';
     h += '<h2>' + esc(S.h6[i]) + '</h2>' + p(S.offline[i]);
     h += '<h2>' + esc(S.h7[i]) + '</h2>' + p(S.who[i]) + p(S.who2[i]);

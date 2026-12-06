@@ -161,12 +161,12 @@
   /* ----- shell + router ----- */
   const NAV = [['home', '⌂', 'Home', 'الرئيسية'], ['connect', '⚡', 'Connect', 'الاتصال'], ['diagnose', '✚', 'Diagnose', 'التشخيص'], ['live', '∿', 'Live data', 'البيانات الحية'], ['analysis', '☰', 'Analysis', 'التحليل'], ['car', '◎', 'Car view', 'هيكل السيارة'], ['fuel', '⛽', 'Fuel', 'الوقود'], ['records', '▤', 'Records', 'السجلات'], ['compat', '✓', 'Compatibility', 'التوافق'], ['license', '🔑', 'License', 'الترخيص'], ['audit', '⌛', 'Audit log', 'سجل العمليات'], ['about', 'ⓘ', 'Settings & help', 'الإعدادات والمساعدة']];
   SAD.currentRoute = () => (location.hash.replace(/^#\/?/, '').split('/')[0] || 'home');
-  SAD.go = (r) => { location.hash = '#/' + r; };
+  
   SAD.render = function () {
     SAD.applyLang();
     const route = SAD.currentRoute(); const arg = location.hash.replace(/^#\/?/, '').split('/')[1];
     const nav = $('#nav');
-    nav.innerHTML = NAV.map(([k, ic, en, ar]) => `<a href="#/${k}" class="${route === k || (k === 'records' && route === 'report') ? 'on' : ''}" ${route === k ? 'aria-current="page"' : ''}><span class="ic" aria-hidden="true">${ic}</span><span class="lb">${T(en, ar)}</span>${k === 'diagnose' ? '<b class="badge" data-badge hidden></b>' : ''}</a>`).join('');
+    SAD.renderNav(route);
     $('#lang-btn').textContent = SAD.lang === 'ar' ? 'EN' : 'عربي';
     const lic = SAD.license.current(); $('#lic-chip').textContent = lic.active ? SAD.license.tier().toUpperCase() : T('DEMO LICENSE', 'تجريبي');
     SAD.setStatus(SAD.status || 'off'); SAD.renderAlerts(); SAD.updateNavBadges();

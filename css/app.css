@@ -93,3 +93,14 @@ dd,td{unicode-bidi:plaintext}
 .report dl.kv{grid-template-columns:minmax(0,38%) minmax(0,1fr)}.report dl.kv dd,.report dl.kv dt{min-width:0;overflow-wrap:anywhere}
 .report,.report *{max-width:100%;box-sizing:border-box}
 .report .wm{max-width:100%}
+
+/* shell: icons, tabs, tiles */
+.ico{width:1.4rem;height:1.4rem;flex:0 0 auto}
+nav#nav{overflow:visible;justify-content:space-around}
+nav#nav a{flex:1 1 0;min-width:0;padding:.45rem .2rem;font-size:.72rem}
+nav#nav a .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(min-width:900px){nav#nav{overflow:auto;justify-content:flex-start}nav#nav a{flex:0 0 auto}}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:700px){.tiles{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+.tile{min-height:104px;justify-content:flex-start}.tile .ti{width:1.9rem;height:1.9rem;color:var(--gold2);margin-bottom:.25rem}.tile b{font-size:.98rem}.tile small{color:var(--muted);font-size:.78rem;line-height:1.35}
+.hero-ic{width:150px;height:auto}.hero-pulse{animation:hp 2.2s ease-in-out infinite}@keyframes hp{50%{opacity:.35}}
+@media(max-width:560px){.hero{flex-direction:column;align-items:flex-start}.hero-ic{display:block;width:100%;max-width:240px;align-self:center}}

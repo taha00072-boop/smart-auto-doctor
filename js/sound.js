@@ -5,6 +5,14 @@
   SAD.soundOn = () => { try { return localStorage.getItem('sad.sound') !== '0'; } catch (e) { return true; } };
   SAD.setSound = (on) => { try { localStorage.setItem('sad.sound', on ? '1' : '0'); } catch (e) {} };
   const TONES = { ok: [[660, .09], [880, .12]], tap: [[520, .04]], warn: [[440, .14], [440, .14]], bad: [[330, .2], [220, .28]], connect: [[523, .09], [659, .09], [784, .14]] };
+  /* the phone can answer with a short shake; on by default, switch in Settings, nothing happens where the phone cannot do it */
+  SAD.hapticOn = () => { try { return localStorage.getItem('sad.haptic') !== '0'; } catch (e) { return true; } };
+  SAD.setHaptic = (on) => { try { localStorage.setItem('sad.haptic', on ? '1' : '0'); } catch (e) {} };
+  const BUZZ = { ok: [14], tap: [8], warn: [16, 60, 16], bad: [26, 60, 26], connect: [10, 40, 10, 40, 18] };
+  SAD.haptic = function (kind) {
+    if (!SAD.hapticOn() || typeof navigator === 'undefined' || !navigator.vibrate) return;
+    try { navigator.vibrate(BUZZ[kind] || BUZZ.tap); } catch (e) { /* haptics are optional */ }
+  };
   SAD.beep = function (kind) {
     if (!SAD.soundOn()) return;
     try {

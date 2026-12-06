@@ -151,3 +151,19 @@ body.route-start main#view{padding-bottom:calc(40px + env(safe-area-inset-bottom
 
 /* touch targets: small buttons and check boxes stay easy to hit */
 .btn.sm{min-height:36px}input[type=checkbox],input[type=radio]{width:1.5rem;height:1.5rem;flex:0 0 auto}
+/* ---- motion: cheap, respects reduced motion (the block at line 84 turns all of it off) ---- */
+@keyframes sad-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sad-pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes sad-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#view{animation:sad-in .18s ease-out both}
+#view>.card{animation:sad-in .2s ease-out both}
+#view>.card:nth-child(2){animation-delay:.02s}#view>.card:nth-child(3){animation-delay:.04s}#view>.card:nth-child(4){animation-delay:.06s}
+.btn,button{transition:transform .12s ease,background .15s ease,border-color .15s ease,color .15s ease}
+.btn:active,button:active{transform:scale(.97)}
+.btn.primary:active{transform:scale(.97)}
+.card{transition:border-color .18s ease}
+.toast,.snack,.notice{animation:sad-pop .16s ease-out both}
+.progress i,.bar i{transform-origin:right;animation:sad-bar .35s ease-out both}
+/* the step bar and tiles get a small lift on press so a phone feels like it answered */
+.tile,.tiles a,.acard{transition:transform .12s ease,border-color .18s ease}
+.tile:active,.tiles a:active,.acard:active{transform:scale(.985)}

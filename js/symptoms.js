@@ -60,12 +60,12 @@
     const sym = S.find((x) => x.id === cur);
     if (!sym) {
       root.innerHTML = `<h1>${T('What is the car doing?', 'العربية بتعمل إيه؟')}</h1>
-      <section class="card"><p>${T('Pick the closest symptom. The app asks two or three questions, then tells you what to check first and which codes to look for. It does not name a faulty part from a symptom.', 'اختار أقرب عرض. التطبيق بيسأل سؤالين أو تلاتة، وبعدين يقولك تبدأ بإيه وأنهي أكواد تدور عليها. مش بيسمّي قطعة بايظة من عرض.')}</p>
+      <section class="card"><div class="row wrap" style="align-items:center;gap:.7rem">${SAD.mascot ? SAD.mascot(64) : ''}<p style="flex:1;min-width:180px;margin:0">${T('Pick the closest symptom. The app asks two or three questions, then tells you what to check first and which codes to look for. It does not name a faulty part from a symptom.', 'اختار أقرب عرض. التطبيق بيسأل سؤالين أو تلاتة، وبعدين يقولك تبدأ بإيه وأنهي أكواد تدور عليها. مش بيسمّي قطعة بايظة من عرض.')}</p></div>
       ${S.map((x) => `<a class="card tile" href="#/symptom/${x.id}" style="text-decoration:none">${SAD.icon('pulse', 'ti')}<b>${esc(T(x.en, x.ar))}</b><small>${x.q.length} ${T(x.q.length === 1 ? 'question' : 'questions', x.q.length === 1 ? 'سؤال' : 'أسئلة')}</small></a>`).join('')}</section>`;
       return;
     }
     const done = sym.q.every((_, i) => answers[i]);
-    root.innerHTML = `<h1>${esc(T(sym.en, sym.ar))}</h1><section class="card">
+    root.innerHTML = `<h1>${esc(T(sym.en, sym.ar))}</h1><section class="card"><div class="row" style="align-items:center;gap:.6rem">${SAD.mascot ? SAD.mascot(48) : ''}<p class="muted small" style="margin:0">${T('Answer, and the apprentice tells you what to check first.', 'جاوب، وصبي الورشة يقولك تبدأ بإيه.')}</p></div>
       ${sym.q.map(([q, opts], i) => `<div class="acard"><p><b>${i + 1}. ${esc(T(q[0], q[1]))}</b></p><div class="row wrap">${Object.keys(opts).map((k) => `<button class="btn sm ${answers[i] === k ? 'primary' : ''}" data-q="${i}" data-a="${k}">${esc(T({ yes: 'Yes', no: 'No', white: 'White', blue: 'Blue', black: 'Black' }[k], { yes: 'أيوه', no: 'لأ', white: 'أبيض', blue: 'أزرق', black: 'أسود' }[k]))}</button>`).join('')}</div></div>`).join('')}
       ${done ? `<h4>${T('What to check first', 'تبدأ بإيه')}</h4>${sym.q.map((_, i) => { const a = A[sym.q[i][1][answers[i]]]; if (!a) return ''; return `<div class="acard"><p>${esc(a[0])}</p>${a[1].length ? `<p class="muted small">${T('Codes to look for', 'أكواد تدور عليها')}: <bdi dir="ltr" style="unicode-bidi:isolate">${a[1].map((c) => `<b class="code">${c}</b>`).join(' ')}</bdi></p>` : ''}</div>`; }).join('')}
         <p class="note warn">${T('This is a starting point from the answers you gave, not a diagnosis. Confirm with a test or a scan before replacing any part.', 'دي نقطة بداية من إجاباتك، مش تشخيص. أكّدها باختبار أو فحص قبل ما تبدّل أي قطعة.')}</p>

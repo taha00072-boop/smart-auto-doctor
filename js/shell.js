@@ -58,7 +58,11 @@
 })();
 (function () {
   const SAD = window.SAD; const t0 = SAD.toast;
-  SAD.toast = function (msg, kind) { SAD.beep(kind === 'bad' ? 'bad' : kind === 'warn' ? 'warn' : 'ok'); return t0.apply(this, arguments); };
+  SAD.toast = function (msg, kind) {
+    const k = kind === 'bad' ? 'bad' : kind === 'warn' ? 'warn' : 'ok';
+    SAD.beep(k); if (SAD.haptic) SAD.haptic(k);
+    return t0.apply(this, arguments);
+  };
   const c0 = SAD.connect;
-  SAD.connect = async function () { const ok = await c0.apply(this, arguments); if (ok) SAD.beep('connect'); return ok; };
+  SAD.connect = async function () { const ok = await c0.apply(this, arguments); if (ok) { SAD.beep('connect'); if (SAD.haptic) SAD.haptic('connect'); } return ok; };
 })();

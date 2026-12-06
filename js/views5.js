@@ -44,7 +44,7 @@
     ['chassis', 'Chassis rails and floor: rust, welding, accident repair', 'الشاسيه والأرضية: صدا أو لحام أو إصلاح حادث'],
     ['tyres', 'Tyres: tread depth, uneven wear, production year on all four', 'الكاوتش: عمق النقشة والتآكل غير المتساوي وسنة الصنع للأربعة'],
     ['brakes', 'Brakes: pedal feel, pad thickness, disc lips', 'الفرامل: إحساس الدواسة وسمك التيل وحرف الطنبورة'],
-    ['ac', 'Air conditioning: cold within 3 minutes, no noise', 'التكييف: بيسقع في ٣ دقايق ومن غير صوت'],
+    ['ac', 'Air conditioning: cold within 3 minutes, no noise', 'التكييف: بيسقع في 3 دقايق ومن غير صوت'],
     ['electric', 'Electric: every window, mirror, lock, light and horn', 'الكهربا: كل الإزاز والمرايا والسنتر والأنوار والكلاكس'],
     ['drive', 'Test drive: gear changes, steering pull, braking straight, noise', 'تجربة سواقة: تبديل الفتيس وسحب الدركسيون والفرملة على استقامة والأصوات'],
     ['paper', 'Papers: chassis number matches, licence valid, no traffic fines', 'الأوراق: رقم الشاسيه مطابق والرخصة سارية ومفيش مخالفات'],

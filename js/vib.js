@@ -43,7 +43,7 @@
     root.innerHTML = `<h1>${T('Vibration check', 'فحص الاهتزاز')}</h1>
     <section class="card"><p>${T('This uses the phone sensor to compare vibration before and after a repair, or at idle with the engine running. Put the phone on a steady surface in the car, not in your hand.', 'الفحص ده بيستخدم حساس الموبايل لمقارنة الاهتزاز قبل الإصلاح وبعده، أو على السلانسيه والمحرك شغال. حطّ الموبايل على حاجة ثابتة في العربية، مش في إيدك.')}</p>
       <p class="note warn">${T('It is a phone sensor, not a vibration analyser: no unit like mm/s and no diagnosis. A number that gets smaller after a repair is useful evidence; the number alone means nothing.', 'ده حساس موبايل، مش جهاز تحليل اهتزاز: مفيش وحدة زي mm/s ومفيش تشخيص. رقم بيقل بعد الإصلاح دليل مفيد، لكن الرقم لوحده مش معناه حاجة.')}</p>
-      <div class="row wrap"><button class="btn primary" id="vibstart">${T('Start a 10 second measurement', 'ابدأ قياس ١٠ ثواني')}</button>
+      <div class="row wrap"><button class="btn primary" id="vibstart">${T('Start a 10 second measurement', 'ابدأ قياس 10 ثواني')}</button>
       ${SAD.session && SAD.session.kind === 'sim' ? `<button class="btn" id="vibsim">${T('Demo measurement (pretend sensor)', 'قياس تجريبي (حساس وهمي)')}</button>` : ''}</div>
       <div id="vibprog" class="hidden"><div class="bar"><i style="width:0%"></i></div><p class="muted" id="vibtxt"></p></div>
       <div id="vibres"></div></section>

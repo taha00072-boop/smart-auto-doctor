@@ -65,7 +65,7 @@
     'Replace the sensor or the vacuum line.', 'استبدال الحساس أو خط الفاكيوم.');
   c('tps', 'Throttle body dirty or throttle position sensor fault', 'جسم الخانق متسخ أو حساس الخانق معيب',
     'Watch throttle % on live data: about 0-15 % closed and smooth rise to ~100 %. Look for jumps or dead spots.', 'راقب نسبة الخانق: حوالي 0-15% مقفول وترتفع بنعومة حتى ~100%. ابحث عن قفزات أو نقاط ميتة.',
-    'Clean the throttle body and perform idle relearn; replace if the sensor trace is erratic.', 'تنظيف جسم الخانق وعمل Relearn للهواء الخفيف؛ واستبداله لو الإشارة غير مستقرة.');
+    'Clean the throttle body and perform idle relearn; replace if the sensor trace is erratic.', 'تنظيف جسم الخانق وعمل Relearn للسلانسيه؛ واستبداله لو الإشارة غير مستقرة.');
   c('crank', 'Crankshaft position sensor or reluctor wheel', 'حساس عمود المرفق أو ترس الإشارة',
     'Scope or graph the signal while cranking; check air gap and connector.', 'افحص الإشارة بالأوسيلوسكوب أثناء التدوير؛ تحقق من الفجوة والفيشة.',
     'Replace the sensor; inspect the reluctor wheel.', 'استبدال الحساس وفحص ترس الإشارة.');

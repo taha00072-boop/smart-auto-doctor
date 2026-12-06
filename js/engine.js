@@ -27,13 +27,13 @@
     if ((has('P0171') || has('P0174') || has('P0300')) && lt != null && lt > 8) {
       add('vacuum', 14, E('Long fuel trim is high (' + SAD.n(lt, 1) + '%): the ECU is adding fuel.', 'تصحيح الوقود الطويل مرتفع (' + SAD.n(lt, 1) + '%): الكمبيوتر يزيد الوقود.'));
       add('fuel_press', 6, E('Positive trims are also consistent with low fuel pressure.', 'التصحيح الموجب يتوافق أيضاً مع ضغط وقود منخفض.'));
-      if (maf != null && rpm != null && rpm < 1000 && maf < 2.2) add('maf_dirty', 12, E('MAF at idle is low (' + SAD.n(maf, 2) + ' g/s) while trims are positive.', 'قراءة MAF في الهواء الخفيف منخفضة (' + SAD.n(maf, 2) + ' جم/ث) مع تصحيح موجب.'));
+      if (maf != null && rpm != null && rpm < 1000 && maf < 2.2) add('maf_dirty', 12, E('MAF at idle is low (' + SAD.n(maf, 2) + ' g/s) while trims are positive.', 'قراءة MAF على السلانسيه منخفضة (' + SAD.n(maf, 2) + ' جم/ث) مع تصحيح موجب.'));
       if (maf != null && rpm != null && rpm < 1000 && maf >= 2.2) add('vacuum', 8, E('MAF reads normal while trims are high: unmetered air is more likely than a bad MAF.', 'MAF طبيعي والتصحيح مرتفع: هواء غير مقاس أكثر احتمالاً من MAF تالف.'));
     }
     if (has('P0171') && has('P0300')) add('vacuum', 8, E('Lean code together with misfire: a lean misfire is a common pattern.', 'كود خليط فقير مع ميسفاير: نمط شائع للميسفاير الناتج عن الخليط الفقير.', 'rule'));
     if (has('P0171') && has('P0420')) { add('cat', -10, E('Lean condition is present: fix it first, the catalyst code may be a consequence.', 'يوجد خليط فقير: أصلحه أولاً، وقد يكون كود الكاتاليزر نتيجة له.', 'rule')); add('o2_up', 5); }
     if ((has('P0301') || has('P0302') || has('P0303') || has('P0304') || has('P0300')) && st['0C'] && st['0C'].max - st['0C'].min > 180)
-      add('coil', 8, E('RPM is unstable (spread ' + SAD.n(st['0C'].max - st['0C'].min) + ' rpm) at idle, matching a real misfire.', 'الدورات غير مستقرة (فرق ' + SAD.n(st['0C'].max - st['0C'].min) + ') في الهواء الخفيف، وهذا يطابق ميسفاير فعلي.'));
+      add('coil', 8, E('RPM is unstable (spread ' + SAD.n(st['0C'].max - st['0C'].min) + ' rpm) at idle, matching a real misfire.', 'الدورات غير مستقرة (فرق ' + SAD.n(st['0C'].max - st['0C'].min) + ') على السلانسيه، وهذا يطابق ميسفاير فعلي.'));
     if ((has('P0128') || has('P0125')) && ect != null && st['05'] && st['05'].max < 78 && st['0C'] && st['1F'] && st['1F'].max > 100)
       add('thermo', 15, E('Coolant never exceeded ' + SAD.n(st['05'].max) + ' °C after ' + SAD.n(st['1F'].max) + ' s of running.', 'حرارة المياه لم تتخطَ ' + SAD.n(st['05'].max) + ' بعد ' + SAD.n(st['1F'].max) + ' ثانية تشغيل.'));
     if (has('P0420') && o2b && o2a && (o2b.max - o2b.min) > 0.5) add('cat', 14, E('Downstream O2 swings ' + SAD.n(o2b.min, 2) + '-' + SAD.n(o2b.max, 2) + ' V like the upstream sensor: catalyst not storing oxygen.', 'الأكسجين الخلفي يتذبذب ' + SAD.n(o2b.min, 2) + '-' + SAD.n(o2b.max, 2) + ' فولت مثل الأمامي: الكاتاليزر لا يخزن أكسجين.'));

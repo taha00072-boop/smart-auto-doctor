@@ -12,7 +12,7 @@
       faults: [{ code: 'P0171', state: 'stored', fx: 'lean' }, { code: 'P0420', state: 'pending', fx: 'cat' }],
       evolve: [{ at: 120, code: 'P0300', state: 'pending', fx: 'misfire' }] },
     { simId: 'elantra', make: 'Hyundai', model: 'Elantra', year: 2017, engine: '2.0 L petrol', disp: 2.0, trans: '6-speed automatic', fuel: 'petrol', vin: pad17('SIMHYUE17B'), odo: 121500,
-      story: { en: 'Cylinder 1 misfire (rough idle). Watch it spread to random misfire.', ar: 'ميسفاير في الأسطوانة 1 (اهتزاز في الهواء الخفيف). ويتحول لميسفاير عشوائي مع الوقت.' },
+      story: { en: 'Cylinder 1 misfire (rough idle). Watch it spread to random misfire.', ar: 'ميسفاير في الأسطوانة 1 (اهتزاز على السلانسيه). ويتحول لميسفاير عشوائي مع الوقت.' },
       faults: [{ code: 'P0301', state: 'stored', fx: 'misfire' }], evolve: [{ at: 75, code: 'P0300', state: 'pending', fx: 'misfire' }] },
     { simId: 'f3', make: 'BYD', model: 'F3', year: 2019, engine: '1.5 L petrol', disp: 1.5, trans: '5-speed manual', fuel: 'petrol', vin: pad17('SIMBYDF319'), odo: 96800,
       story: { en: 'Engine never reaches normal temperature (thermostat) and an intake air temperature sensor circuit fault.', ar: 'المحرك لا يصل لحرارة التشغيل (ثرموستات) وعطل في دائرة حساس حرارة الهواء.' },

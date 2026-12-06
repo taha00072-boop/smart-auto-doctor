@@ -7,6 +7,16 @@
   const yearDays = 365.25;
   const fmt = (n) => Number(n).toLocaleString('en-US');
   const adate = (d) => SAD.fmtReportDate(d + 'T12:00:00').day;
+  const ddmmyyyy = (dt) => [String(dt.getDate()).padStart(2, '0'), String(dt.getMonth() + 1).padStart(2, '0'), dt.getFullYear()].join('/');
+  function parseDate(txt) {
+    const m = /^(\d{1,2})[\/\-.]{1}(\d{1,2})[\/\-.]{1}(\d{2,4})$/.exec(String(txt).trim());
+    if (!m) return null;
+    let [_, d, mo, y] = m.map(Number); if (y < 100) y += 2000;
+    const dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    if (dt.getTime() > Date.now() + 86400000) return null;
+    return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
 
   function rate(a, b) {
     const d1 = new Date(a.date + 'T12:00:00'), d2 = new Date(b.date + 'T12:00:00');
@@ -36,7 +46,8 @@
     root.innerHTML = `<h1>${T('Odometer check', 'فحص العداد')}</h1>
     <section class="card"><p>${T('Record the odometer every time you see the car: before you buy it, at every service, at every inspection. The app compares the readings with their dates and shows the contradictions. It cannot prove tampering on its own.', 'سجّل قراءة العداد كل مرة تشوف العربية: قبل ما تشتريها، وفي كل صيانة، وفي كل فحص. التطبيق بيقارن القراءات بتواريخها وبيوريك التناقضات. مش بيثبت تلاعب لوحده.')}</p>
       <div class="row wrap"><label>${T('Odometer (km)', 'العداد (كم)')}<input id="odokm" inputmode="numeric" placeholder="120000"></label>
-      <label>${T('Date', 'التاريخ')}<input id="ododate" type="date" value="${iso}" max="${iso}"></label></div>
+      <label>${T('Date', 'التاريخ')}<input id="ododate" inputmode="numeric" value="${ddmmyyyy(new Date())}" placeholder="10/01/2024"></label></div>
+      <p class="muted small">${T('Write the date day/month/year, like 10/01/2024.', 'اكتب التاريخ يوم/شهر/سنة، زي 10/01/2024.')}</p>
       <label>${T('Where you saw it (optional)', 'شفتها فين (اختياري)')}<input id="odonote" placeholder="${T('Service, seller, inspection', 'صيانة، البايع، فحص')}"></label>
       <div class="row wrap noprint"><button class="btn primary" id="odoadd">${T('Add the reading', 'أضف القراءة')}</button></div>
       ${SAD.db.settings && SAD.db.settings.writeEnabled === false ? '' : ''}
@@ -56,7 +67,8 @@
     const add = $('#odoadd', root);
     add.addEventListener('click', () => {
       const km = parseInt(String($('#odokm', root).value).replace(/[^\d]/g, ''), 10);
-      const date = $('#ododate', root).value || iso;
+      const date = parseDate($('#ododate', root).value);
+      if (!date) { SAD.toast(T('Write the date day/month/year, like 10/01/2024.', 'اكتب التاريخ يوم/شهر/سنة، زي 10/01/2024.'), 'warn'); return; }
       if (!(km > 0)) { SAD.toast(T('Write the odometer reading.', 'اكتب قراءة العداد.'), 'warn'); return; }
       SAD.db.odo.push({ id: SAD.uid(), vid: vid(), km, date, note: $('#odonote', root).value.trim() });
       SAD.save(); SAD.render();

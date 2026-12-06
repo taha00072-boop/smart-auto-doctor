@@ -36,6 +36,7 @@ const ASSETS = [
  "./js/odo.js",
  "./js/dash.js",
  "./js/drive.js",
+ "./js/emit.js",
  "./js/vib.js",
  "./js/shell.js",
  "./js/i18n.js",

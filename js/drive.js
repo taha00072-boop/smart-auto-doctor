@@ -34,7 +34,7 @@
       <div class="acard"><div class="ac-head"><span>${T('Distance (estimated)', 'المسافة (تقديري)')}</span><b class="nw" id="ddist"><bdi dir="ltr">${SAD.n(s.dist, 1)}</bdi> ${T('km', 'كم')}</b></div></div>
       <div class="acard"><div class="ac-head"><span>${T('Highest speed', 'أعلى سرعة')}</span><b class="nw" id="dmax"><bdi dir="ltr">${SAD.n(s.max)}</bdi> ${T('km/h', 'كم/س')}</b></div></div>
       <div class="acard"><div class="ac-head"><span>${T('Alerts', 'التنبيهات')}</span><b id="dcount">${s.alerts}</b></div></div>
-      <p class="muted small">${T('The distance comes from adding up the speed the adapter reports. It is close, not exact, and it is not a trip meter replacement.', 'المسافة محسوبة بجمع السرعة اللي الوصلة بتبعتها. قريبة، مش مظبوطة تمامًا، ومش بديل لعدّاد المشوار.')}</p>
+      <p class="muted small">${T('The distance is the speed added up over time, so it is an estimate and not a replacement for the trip meter.', 'المسافة محسوبة بجمع السرعة مع الوقت، فهي تقديرية ومش بديل لعدّاد المشوار.')}</p>
       <div class="row wrap noprint"><button class="btn ${running ? 'danger' : 'primary'}" id="dtoggle">${running ? T('Stop', 'وقّف') : T('Start the drive', 'ابدأ المشوار')}</button>${running ? `<button class="btn" id="dtest">${T('Test the voice', 'جرّب الصوت')}</button>` : ''}</div></section>
     <section class="card"><h4>${T('Alerts', 'التنبيهات')}</h4>
       <div class="row wrap"><label>${T('Speed limit (km/h)', 'حد السرعة (كم/س)')}<input id="dlimit" inputmode="numeric" value="${st.limit}"></label>

@@ -146,3 +146,5 @@ body.route-start main#view{padding-bottom:calc(40px + env(safe-area-inset-bottom
 /* WhatsApp buttons are green so they read as WhatsApp */
 .btn.wa{background:#25D366;border-color:#1da851;color:#04210e;font-weight:700}.btn.wa:hover,.btn.wa:focus-visible{background:#2fe272}
 .btn.wa{display:inline-flex;align-items:center;justify-content:center;gap:.5rem}.btn.wa .wa-ic{flex:0 0 auto;display:block}
+/* package cards on the entry screen: radio and name on one line, price beside it */
+.acard .ac-head{align-items:center;flex-wrap:nowrap;gap:.6rem}.acard .ac-head>span:first-child{display:flex;align-items:center;gap:.5rem;min-width:0}.acard .ac-head .chip{white-space:nowrap;flex:0 0 auto;padding:.25rem .7rem}

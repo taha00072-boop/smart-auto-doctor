@@ -48,8 +48,8 @@
   SAD.entryConfig = async function (force) {
     const c = cached();
     if (!force && c && Date.now() - c.at < 6 * 3600 * 1000) return c;
-    const r = await call('app_config', {});
-    if (r && r.ok) { putCache(r); return { at: Date.now(), data: r }; }
+    const r = await call('public_config', {});
+    if (r && (Array.isArray(r.plans) || r.welcome)) { putCache(r); return { at: Date.now(), data: r }; }
     return c;
   };
 
@@ -60,12 +60,21 @@
 
   V.start = function (root) {
     const e = SAD.db.entry; const cfg = cached(); const d = cfg ? cfg.data : null;
-    const plans = (d && d.plans) || []; const pays = (d && d.payments) || []; const wa = d && d.whatsapp ? String(d.whatsapp).replace(/[^\d]/g, '') : DEFAULT_WA;
-    const support = (d && d.support) || {};
-    const supWa = support.whatsapp ? String(support.whatsapp).replace(/[^\d]/g, '') : wa;
+    /* panel shape (public_config): welcome{title,subtitle,note,trial_days,trial_readonly}, plans[{id,label,price,note,active}],
+       offers[{text,active}], whatsapp (digits, no +), support (text). Any missing key falls back; only an explicit false hides an item. */
+    const wel = (d && d.welcome && typeof d.welcome === 'object') ? d.welcome : {};
+    const plans = ((d && Array.isArray(d.plans)) ? d.plans : []).filter((p) => p && p.active !== false);
+    const offers = ((d && Array.isArray(d.offers)) ? d.offers : []).filter((o) => o && o.text && o.active !== false);
+    const pays = [];
+    const waDigits = d && d.whatsapp ? String(d.whatsapp).replace(/[^\d]/g, '') : '';
+    const wa = waDigits.length >= 8 ? waDigits : DEFAULT_WA;
+    const supportText = d && typeof d.support === 'string' ? d.support.trim() : '';
+    const support = {}; const supWa = wa;
+    const roNote = wel.trial_readonly !== false;
     const lic = SAD.license.current();
     root.innerHTML = `<h1>${T('Welcome', 'أهلاً بيك')}</h1>
-    <section class="card"><div class="row wrap" style="align-items:center;gap:12px">${SAD.mascot ? SAD.mascot(96) : ''}<p style="flex:1;min-width:180px;margin:0">${esc(d && (SAD.lang === 'ar' ? d.welcome_ar || d.welcome : d.welcome) || T('Smart Auto Doctor reads your car, explains the fault and keeps the record. Start with a free trial, or activate with a code.', 'Smart Auto Doctor بيقرأ عربيتك، ويفسّر العطل، ويحفظ السجل. ابدأ بتجربة مجانية، أو فعّل بكود.'))}</p></div>
+    <section class="card"><div class="row wrap" style="align-items:center;gap:12px">${SAD.mascot ? SAD.mascot(96) : ''}<div style="flex:1;min-width:180px">${wel.title || wel.subtitle ? `${wel.title ? `<p style="margin:0"><b>${esc(wel.title)}</b></p>` : ''}${wel.subtitle ? `<p style="margin:.2rem 0 0">${esc(wel.subtitle)}</p>` : ''}` : `<p style="margin:0">${T('Smart Auto Doctor reads your car, explains the fault and keeps the record. Start with a free trial, or activate with a code.', 'Smart Auto Doctor بيقرأ عربيتك، ويفسّر العطل، ويحفظ السجل. ابدأ بتجربة مجانية، أو فعّل بكود.')}</p>`}</div></div>
+      ${wel.note ? `<p class="muted small">${esc(wel.note)}</p>` : ''}
       ${lic.active ? `<p class="note">${T('This phone is activated: ', 'الموبايل ده مفعّل: ')}<b>${esc(SAD.license.tier().toUpperCase())}</b></p>` : ''}
       ${SAD.isTrial() ? `<p class="note warn">${T('Trial version: reading and viewing only. Changing the car settings stays locked until activation.', 'نسخة تجريبية: قراءة واطلاع بس. التحكم في إعدادات العربية مقفول لحد التفعيل.')}</p>` : ''}
     </section>
@@ -73,20 +82,21 @@
     <section class="card"><h3>${T('Free trial', 'تجربة مجانية')}</h3>
     ${SAD.isTrial() ? `<p class="muted small">${T('Your trial runs until ' + rdate(SAD.db.trial.until).day + '.', 'التجربة شغالة لحد ' + rdate(SAD.db.trial.until).day + '.')}</p>
       <p class="muted small">${T('To keep going after it ends, activate with a code from us.', 'لو عايز تكمّل بعد ما تخلص، فعّل بكود من عندنا.')}</p>` : `
-      <p class="muted small">${T('Write your name and phone, and the trial starts on this device.', 'اكتب اسمك ورقم تليفونك، والتجربة تبدأ على الجهاز ده.')}${d && d.trial_days ? ' ' + T('The panel sets it at ' + d.trial_days + ' days.', 'المدة من اللوحة: ' + d.trial_days + ' يوم.') : ''}</p>
+      <p class="muted small">${T('Write your name and phone, and the trial starts on this device.', 'اكتب اسمك ورقم تليفونك، والتجربة تبدأ على الجهاز ده.')}${wel.trial_days ? ' ' + T('The trial lasts ' + wel.trial_days + ' days.', 'مدة التجربة ' + wel.trial_days + ' يوم.') : ''}</p>
       <div class="row wrap"><label>${T('Name', 'الاسم')}<input id="tname" value="${esc(e.name)}" autocomplete="name"></label>
       <label>${T('Phone', 'رقم التليفون')}<input id="tphone" inputmode="tel" dir="ltr" value="${esc(e.phone)}" placeholder="01xxxxxxxxx" autocomplete="tel"></label></div>
-      <label class="check"><input type="checkbox" id="tok"> ${T('I agree to the trial terms: viewing only, no control over the app settings.', 'موافق على شروط التجربة: اطلاع بس، ومن غير تحكم في إعدادات التطبيق.')}</label>
+      ${roNote ? `<label class="check"><input type="checkbox" id="tok"> ${T('I agree to the trial terms: viewing only, no control over the app settings.', 'موافق على شروط التجربة: اطلاع بس، ومن غير تحكم في إعدادات التطبيق.')}</label>` : `<input type="checkbox" id="tok" checked hidden>`}
       <div class="row wrap noprint"><button class="btn primary" id="tstart">${T('Start the trial', 'ابدأ التجربة')}</button></div>
-      <p class="muted small">${T('The trial is read-only on purpose: it shows you the app without changing the car.', 'التجربة للاطلاع فقط عن قصد: بتوريك التطبيق من غير ما تغيّر حاجة في العربية.')}</p>`}
+      <p id="tmsg" class="note warn" hidden></p>
+      ${roNote ? `<p class="muted small">${T('The trial is read-only on purpose: it shows you the app without changing the car.', 'التجربة للاطلاع فقط عن قصد: بتوريك التطبيق من غير ما تغيّر حاجة في العربية.')}</p>` : ''}`}
     </section>
 
     <section class="card"><h3>${T('Packages and prices', 'الباقات والأسعار')}</h3>
-      ${plans.length ? `${plans.map((p) => `<label class="acard" style="display:block"><div class="ac-head"><span><input type="radio" name="plan" value="${esc(p.id)}" ${e.plan === p.id ? 'checked' : ''}> <b>${esc(SAD.lang === 'ar' ? p.ar || p.en || p.id : p.en || p.ar || p.id)}</b></span><span class="chip">${esc(String(p.price))} ${esc(p.currency === 'EGP' ? (SAD.lang === 'ar' ? 'ج.م' : 'EGP') : (p.currency || ''))}</span></div>${p.note ? `<small class="muted">${esc(p.note)}</small>` : ''}</label>`).join('')}
-        ${(d.offers || []).length ? `<p class="note">${(d.offers || []).map((o) => esc(SAD.lang === 'ar' ? o.ar || o.en : o.en || o.ar)).join(' · ')}</p>` : ''}
+      ${plans.length ? `${plans.map((p) => `<label class="acard" style="display:block"><div class="ac-head"><span><input type="radio" name="plan" value="${esc(p.id)}" ${e.plan === p.id ? 'checked' : ''}> <b>${esc(p.label || p.id)}</b></span>${p.price != null && p.price !== '' ? `<span class="chip"><bdi>${esc(String(p.price))}</bdi> ${T('EGP', 'ج.م')}</span>` : ''}</div>${p.note ? `<small class="muted">${esc(p.note)}</small>` : ''}</label>`).join('')}
+        ${offers.length ? `<p class="note">${offers.map((o) => esc(o.text)).join(' · ')}</p>` : ''}
         ${pays.length ? `<h4>${T('How you pay', 'طريقة الدفع')}</h4><div class="chips">${pays.map((p) => `<label class="chip pick"><input type="radio" name="pay" value="${esc(p.id)}" ${e.pay === p.id ? 'checked' : ''}> ${esc(SAD.lang === 'ar' ? p.ar || p.en || p.id : p.en || p.ar || p.id)}</label>`).join('')}</div>` : ''}`
         : `<p class="note warn">${T('The prices are set in the licensing panel and were not reachable now.', 'الأسعار بتتحدد من لوحة التراخيص، ومش متاحة دلوقتي.')}</p><p class="muted small">${T('Send us a message on WhatsApp and we will tell you the current price and how to pay.', 'كلّمنا على واتساب وهنقولك السعر الحالي وطريقة الدفع.')}</p>`}
-      ${cfg ? `<p class="muted small">${T('Prices last updated: ' + rdate(cfg.at).day + ' · ' + rdate(cfg.at).time, 'آخر تحديث للأسعار: ' + rdate(cfg.at).day + ' · ' + rdate(cfg.at).time)}</p>` : ''}
+      ${cfg && plans.length ? `<p class="muted small">${T('Prices last read: ' + rdate(cfg.at).day + ' · ' + rdate(cfg.at).time, 'آخر مرة اتقرت فيها الأسعار: ' + rdate(cfg.at).day + ' · ' + rdate(cfg.at).time)}</p>` : ''}
       <div class="row wrap noprint">${wa ? `<a class="btn wa" href="https://wa.me/${wa}?text=${encodeURIComponent(T('Hello, I want to know the packages and subscriptions.', 'السلام عليكم، عايز أعرف الباقات والاشتراكات.'))}" target="_blank" rel="noopener">${waIcon()}<span>${T('WhatsApp: packages and subscriptions', 'واتساب: الباقات والاشتراكات')}</span></a>` : `<p class="muted small">${T('The WhatsApp number is set in the panel. Open Support below to reach us.', 'رقم الواتساب بيتحدد من اللوحة. افتح الدعم تحت عشان توصلنا.')}</p>`}</div>
     </section>
 
@@ -97,7 +107,7 @@
 
     <section class="card"><h3>${T('Support', 'الدعم الفني')}</h3>
       <div class="row wrap">${supWa ? `<a class="btn wa" href="https://wa.me/${supWa}" target="_blank" rel="noopener">${waIcon()}<span>${T('WhatsApp support', 'واتساب الدعم')}</span></a>` : ''}${support.email ? `<a class="btn" href="mailto:${esc(support.email)}">${esc(support.email)}</a>` : ''}</div>
-      ${!supWa && !support.email ? `<p class="muted small">${T('Support contacts are set in the panel.', 'بيانات الدعم بتتحدد من اللوحة.')}</p>` : ''}
+      ${supportText ? `<p class="muted small">${esc(supportText)}</p>` : ''}
       <p class="muted small"><a href="#/about">${T('Settings, install and privacy', 'الإعدادات والتثبيت والخصوصية')}</a></p></section>
 
     <p class="muted small"><a href="#/home" id="skip">${T('Look around in simulation without a trial', 'اتفرج على وضع المحاكاة من غير تجربة')}</a></p>`;
@@ -114,11 +124,23 @@
       const b = $('#tstart', root); b.disabled = true;
       const r = await call('public_start_trial', { p_name: e.name, p_phone: e.phone, p_device: SAD.licenseClient.deviceId(), p_timezone: tz() });
       b.disabled = false;
+      const tm = $('#tmsg', root);
       if (!r || !r.ok || !r.key) {
-        SAD.toast(T('The trial could not be started now. Use WhatsApp and we will start it for you.', 'التجربة ما اشتغلتش دلوقتي. كلّمنا على واتساب وهنفعّلها لك.'), 'bad');
+        /* the panel refuses with HTTP 200 and { ok:false, reason }; no answer at all means no connection */
+        const why = r && r.reason ? ({
+          bad_name: T('The name is not valid. Write your name.', 'الاسم مش صحيح. اكتب اسمك.'),
+          bad_phone: T('The phone number is not valid. Write it like 01xxxxxxxxx.', 'رقم التليفون مش صحيح. اكتبه زي 01xxxxxxxxx.'),
+          bad_request: T('The request was not complete. Try again.', 'الطلب مش مكتمل. جرّب تاني.'),
+          trial_exists: T('This number already had a trial. To continue, activate with a code or message us on WhatsApp.', 'الرقم ده عمل تجربة قبل كده. لو عايز تكمّل، فعّل بكود أو كلّمنا على واتساب.'),
+          rate_limited: T('Too many tries in a short time. Wait a little and try again.', 'محاولات كتير في وقت قصير. استنى شوية وجرّب تاني.')
+        }[r.reason] || T('The trial could not be started now. Message us on WhatsApp and we will start it for you.', 'التجربة ما اشتغلتش دلوقتي. كلّمنا على واتساب وهنفعّلها لك.'))
+          : (r ? T('The trial could not be started now. Message us on WhatsApp and we will start it for you.', 'التجربة ما اشتغلتش دلوقتي. كلّمنا على واتساب وهنفعّلها لك.') : T('No connection. The trial needs the internet once to start.', 'مفيش اتصال. التجربة محتاجة نت مرة واحدة عشان تبدأ.'));
+        if (tm) { tm.textContent = why; tm.hidden = false; }
+        SAD.toast(why, 'bad');
         return;
       }
-      SAD.db.trial = { name: e.name, phone: e.phone, until: r.expires ? Date.parse(r.expires) : Date.now() + 7 * 864e5 };
+      if (tm) tm.hidden = true;
+      SAD.db.trial = { name: e.name, phone: e.phone, until: r.expires ? Date.parse(r.expires) : Date.now() + (r.days || 7) * 864e5, readonly: r.readonly !== false, tier: r.tier || '', plan: r.plan || '' };
       const a = await SAD.license.activate(r.key);
       SAD.save();
       if (a.ok) { SAD.toast(T('The trial started. Reading and viewing only.', 'التجربة بدأت. قراءة واطلاع بس.'), 'good'); location.hash = '#/home'; }
@@ -133,13 +155,14 @@
       else $('#amsg', root).textContent = T('Invalid key: ', 'كود غير صالح: ') + SAD.licenseClient.reasonText(r.reason, T);
     });
     $('#skip', root).addEventListener('click', () => { e.skip = true; SAD.save(); });
-    SAD.entryConfig(false).then((c) => { if (c && (!cfg || c.at !== cfg.at)) SAD.render(); });
+    /* read the panel on every open so an edit there shows at once; draw again only if something changed */
+    SAD.entryConfig(true).then((c) => { if (c && JSON.stringify(c.data) !== JSON.stringify(d)) SAD.render(); });
   };
 
   /* A trial key is read-only: the write switch stays off and any write action is refused with a reason. */
   const origConfirm = SAD.confirmWrite;
   if (origConfirm) SAD.confirmWrite = async function (o) {
-    if (SAD.isTrial()) { SAD.toast(T('The trial is read-only. Activate to change the car.', 'التجربة للاطلاع بس. فعّل عشان تغيّر في العربية.'), 'warn'); return false; }
+    if (SAD.isTrial() && !(SAD.db.trial && SAD.db.trial.readonly === false)) { SAD.toast(T('The trial is read-only. Activate to change the car.', 'التجربة للاطلاع بس. فعّل عشان تغيّر في العربية.'), 'warn'); return false; }
     return origConfirm.call(SAD, o);
   };
 

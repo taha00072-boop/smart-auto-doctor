@@ -142,3 +142,6 @@ ol.steps{padding-inline-start:1.1rem;margin:.3rem 0}ol.steps li{margin:.4rem 0}
 /* entry screen before activation: the screen is the whole surface, no bottom tabs */
 body.route-start nav#nav{display:none}
 body.route-start main#view{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+
+/* WhatsApp buttons are green so they read as WhatsApp */
+.btn.wa{background:#25D366;border-color:#1da851;color:#04210e;font-weight:700}.btn.wa:hover,.btn.wa:focus-visible{background:#2fe272}

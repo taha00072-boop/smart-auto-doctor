@@ -115,7 +115,7 @@
   }
   /* ---------------- REPORT ---------------- */
   V.report = function (root, id) {
-    const sc = SAD.db.scans.find((s) => s.id === id); if (!sc) { root.innerHTML = `<div class="card"><p>${T('Report not found.', 'التقرير غير موجود.')}</p></div>`; return; }
+    const sc = SAD.db.scans.find((s) => s.id === id); if (!sc) { root.innerHTML = `<h1>${T('Report', 'التقرير')}</h1><div class="card"><p>${T('This report is not on this phone any more. Run a full scan and the report comes with it.', 'التقرير ده مش موجود على الموبايل. اعمل فحص شامل والتقرير بيطلع معاه.')}</p><a class="btn primary" href="#/diagnose">${T('Go to Diagnose', 'اذهب للتشخيص')}</a></div>`; return; }
     const v = SAD.db.vehicles.find((x) => x.id === sc.vehicleId) || {}; const an = SAD.engine.analyze(sc); const set = SAD.db.settings;
     const prev = SAD.scansOf(sc.vehicleId).filter((s) => s.ts < sc.ts).slice(-1)[0]; const cmp = prev ? SAD.engine.compare(prev, sc) : null;
     const reps = SAD.db.repairs.filter((r) => r.vehicleId === sc.vehicleId).slice(-6);

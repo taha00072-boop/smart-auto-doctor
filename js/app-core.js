@@ -62,7 +62,12 @@
     const r = await SAD.session.readDTCs();
     SAD.dtcs = { stored: r.stored || [], pending: r.pending || [], permanent: r.permanent || [], at: Date.now(), errors: r.errors };
     const fresh = SAD.allDtcs().filter((d) => !prev.has(d.code));
-    if (!quiet && fresh.length && prev.size >= 0) fresh.forEach((d) => SAD.toast(T('New fault code: ', 'كود عطل جديد: ') + d.code, 'bad'));
+    if (!quiet && fresh.length) {
+      /* several new codes in one read are one event: say it once */
+      const codes = fresh.map((d) => d.code);
+      SAD.toast(codes.length === 1 ? T('New fault code: ', 'كود عطل جديد: ') + codes[0]
+        : T(codes.length + ' new codes: ', codes.length + ' أكواد جديدة: ') + codes.join('، '), 'bad');
+    }
     SAD.renderAlerts(); SAD.updateNavBadges(); return SAD.dtcs;
   };
 

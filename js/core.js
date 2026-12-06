@@ -109,13 +109,25 @@
   };
 
   /* ---------- UI helpers ---------- */
-  SAD.toast = function (msg, kind) {
+  /* Toasts: at most two on screen at once, the rest wait their turn, so a burst of
+     messages can never bury a button under a stack of boxes. */
+  const toastQ = []; let toastLive = 0;
+  function toastPump() {
     const host = SAD.$('#toasts'); if (!host) return;
-    const el = document.createElement('div');
-    el.className = 'toast ' + (kind || '');
-    el.setAttribute('role', 'status');
-    el.textContent = msg; host.appendChild(el);
-    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 3800);
+    while (toastLive < 2 && toastQ.length) {
+      const [msg, kind] = toastQ.shift();
+      const el = document.createElement('div');
+      el.className = 'toast ' + kind;
+      el.setAttribute('role', 'status');
+      el.textContent = msg; host.appendChild(el); toastLive++;
+      setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); toastLive--; toastPump(); }, 400); }, 3800);
+    }
+  }
+  SAD.toast = function (msg, kind) {
+    if (!SAD.$('#toasts')) return;
+    if (toastQ.length > 4) toastQ.shift();
+    toastQ.push([msg, kind === 'bad' ? 'bad' : kind === 'warn' ? 'warn' : kind || '']);
+    toastPump();
   };
   SAD.modal = function ({ title, html, buttons, wide }) {
     return new Promise((resolve) => {

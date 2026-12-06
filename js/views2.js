@@ -207,8 +207,37 @@
       const r = await SAD.session.runTest(t.id); SAD.audit({ action: 'Bidirectional test: ' + t.en, module: t.module, oldValue: 'off', newValue: 'commanded (simulated)', result: r.ok ? 'ok' : 'fail' }); SAD.toast(T('Test executed (simulated)', 'تم تنفيذ الاختبار (محاكاة)'));
     }));
     const inst = $('#inst', root); if (inst) inst.onclick = () => SAD.installEvt.prompt();
-    $('#exp', root).onclick = () => SAD.download('smart-auto-doctor-backup.json', JSON.stringify(SAD.db), 'application/json');
-    $('#imp', root).onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((tx) => { try { const d = JSON.parse(tx); if (!d || !Array.isArray(d.vehicles)) throw new Error('bad file'); SAD.db = Object.assign({}, SAD.db, d); SAD.save(); SAD.toast(T('Imported', 'تم الاستيراد')); SAD.render(); } catch (er) { SAD.toast(T('This file is not a valid backup', 'الملف ده مش نسخة احتياطية صحيحة'), 'bad'); } }); };
+    /* backup: one file with everything, stamped so the user can tell two files apart */
+    const dbCounts = (d) => ({ cars: (d.vehicles || []).length, scans: (d.scans || []).length, repairs: (d.repairs || []).length });
+    $('#exp', root).onclick = () => {
+      const payload = { app: 'smart-auto-doctor', v: 1, exportedAt: Date.now(), data: SAD.db };
+      SAD.download('smart-auto-doctor-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(payload), 'application/json');
+      SAD.toast(T('The backup is in your downloads', 'النسخة الاحتياطية اتحفظت في التنزيلات'));
+    };
+    /* restore: say what the file holds and what it will replace, then replace (not merge) */
+    $('#imp', root).onchange = (e) => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      f.text().then(async (tx) => {
+        let raw = null; try { raw = JSON.parse(tx); } catch (er) { raw = null; }
+        const d = raw && raw.data && Array.isArray(raw.data.vehicles) ? raw.data : (raw && Array.isArray(raw.vehicles) ? raw : null);
+        if (!d) { SAD.toast(T('This file is not a valid backup', 'الملف ده مش نسخة احتياطية صحيحة'), 'bad'); return; }
+        const c = dbCounts(d), now = dbCounts(SAD.db);
+        const when = raw && raw.exportedAt ? T(' It was saved on ', ' محفوظة يوم ') + SAD.fmtDate(raw.exportedAt) + '.' : '';
+        const ok = await SAD.modal({
+          title: T('Restore this backup?', 'استرجاع النسخة دي؟'),
+          html: `<p>${T('The file has ', 'الملف فيه ') + c.cars + T(' car(s), ', ' عربية و') + c.scans + T(' scan(s) and ', ' فحص و') + c.repairs + T(' repair(s).', ' إصلاح.')}${when}</p>
+            <p class="note warn">${T('Everything on this phone now is replaced: ', 'كل اللي على الموبايل دلوقتي هيتشال ويتحل محله: ') + now.cars + T(' car(s), ', ' عربية و') + now.scans + T(' scan(s) and ', ' فحص و') + now.repairs + T(' repair(s). Save a backup of the current state first if you may need it.', ' إصلاح. احفظ نسخة من الحالة الحالية الأول لو ممكن تحتاجها.')}</p>`,
+          buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Restore', 'استرجع'), value: true, primary: true }]
+        });
+        if (!ok) return;
+        const keepLicense = SAD.db.license;
+        SAD.db = Object.assign({}, SAD.db, d, { license: d.license || keepLicense });
+        if (!SAD.db.maint) SAD.db.maint = {};
+        if (!SAD.db.prebuy) SAD.db.prebuy = {};
+        SAD.save(); SAD.render();
+        SAD.toast(T('Restored: ', 'اترجعت: ') + c.cars + T(' car(s) and ', ' عربية و') + c.scans + T(' scan(s)', ' فحص'));
+      });
+    };
     $('#wipe', root).onclick = async () => { if (await SAD.modal({ title: T('Erase all data?', 'مسح كل البيانات؟'), html: `<p>${T('Vehicles, scans, repairs, recordings, audit log and license are deleted from this device. Cannot be undone.', 'السيارات والفحوصات والإصلاحات والتسجيلات وسجل العمليات والترخيص ستُحذف من هذا الجهاز. لا يمكن التراجع.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Erase', 'مسح'), value: true, danger: true }] })) { await SAD.disconnect(true); SAD.resetAll(); SAD.render(); } };
     if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then((r) => { const el = $('#swstate', root); if (el) el.textContent = r && r.active ? '✔ ' + T('Ready to work without internet', 'جاهز للعمل بدون نت') : T('Not ready to work without internet yet', 'لسه مش جاهز للعمل بدون نت'); });
   };

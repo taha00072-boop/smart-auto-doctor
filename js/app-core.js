@@ -65,8 +65,14 @@
     if (!quiet && fresh.length) {
       /* several new codes in one read are one event: say it once */
       const codes = fresh.map((d) => d.code);
-      SAD.toast(codes.length === 1 ? T('New fault code: ', 'كود عطل جديد: ') + codes[0]
-        : T(codes.length + ' new codes: ', codes.length + ' أكواد جديدة: ') + codes.join('، '), 'bad');
+      const n = codes.length, pend = fresh.filter((d) => d.status === 'pending').length, conf = n - pend;
+      const list = codes.join('، ');
+      let msg;
+      if (n === 1) msg = pend ? T('New code, waiting for confirmation: ', 'كود جديد مستني تأكيد: ') + codes[0] : T('New fault code: ', 'كود عطل جديد: ') + codes[0];
+      else if (conf === 0) msg = T(n + ' new codes, waiting for confirmation: ', n + ' أكواد جديدة مستنية تأكيد: ') + list;
+      else if (pend === 0) msg = T(n + ' new confirmed codes: ', n + ' أكواد مؤكدة جديدة: ') + list;
+      else msg = T(n + ' new codes, ' + conf + ' of them confirmed: ', n + ' أكواد جديدة، منهم ' + conf + ' مؤكدة: ') + list;
+      SAD.toast(msg, 'bad');
     }
     SAD.renderAlerts(); SAD.updateNavBadges(); return SAD.dtcs;
   };

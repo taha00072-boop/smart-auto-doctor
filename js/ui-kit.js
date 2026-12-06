@@ -86,4 +86,13 @@
     auto.addEventListener('change', () => { st.auto = auto.checked; cancelAnimationFrame(raf); if (auto.checked && !matchMedia('(prefers-reduced-motion: reduce)').matches) spin(); else if (!auto.checked) go(st.rx, st.ry, 0); });
     apply(); st.keep = true;
   };
+
+/* One row of links to the screens that belong with this one. */
+SAD.relLinks = function (items) {
+  const T = SAD.T, esc = SAD.esc;
+  if (!items || !items.length) return '';
+  return `<div class="row wrap noprint rel" style="margin-top:.6rem;align-items:center;gap:.4rem">
+    <span class="muted small">${T('Also useful here', 'مفيد هنا كمان')}:</span>
+    ${items.map((x) => `<a class="btn sm" href="#/${esc(x.r)}">${esc(T(x.en, x.ar))}</a>`).join('')}</div>`;
+};
 })();

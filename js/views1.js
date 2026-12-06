@@ -85,6 +85,7 @@
     ${SAD.dtcs.errors ? `<p class="note warn">${esc(SAD.dtcs.errors.join(' | '))}</p>` : ''}
     <section class="card"><h3>${T('Repair workflow', 'مسار الإصلاح')}</h3><p class="muted">${T('1) Verify the probable cause with its test. 2) Repair. 3) Log the repair. 4) Clear codes (confirmation + stationary vehicle). 5) Re-scan and compare before/after.', '1) تحقق من السبب المحتمل بالاختبار. 2) أصلح. 3) سجّل الإصلاح. 4) امسح الأكواد (تأكيد والسيارة واقفة). 5) أعد الفحص وقارن قبل/بعد.')}</p>
       <div class="row wrap"><button class="btn" id="logrep">${T('Log a repair', 'سجّل إصلاح')}</button><a class="btn" href="#/analysis">${T('Open ranked analysis', 'افتح التحليل المرتب')}</a></div>
+      ${SAD.relLinks([{ r: 'repair', en: 'Before / after sheet', ar: 'ورقة قبل وبعد الإصلاح' }, { r: 'ready', en: 'Readiness monitors', ar: 'جاهزية الفحوصات' }, { r: 'freeze', en: 'Freeze frame', ar: 'إطار التجميد' }])}
       ${scans.length >= 2 ? beforeAfter(scans[scans.length - 2], scans[scans.length - 1]) : `<p class="muted">${T('Run a scan before and after the repair to see the comparison here.', 'أجرِ فحصاً قبل الإصلاح وبعده لتشاهد المقارنة هنا.')}</p>`}</section>`;
     $('#scan', root).addEventListener('click', async (e) => {
       const p = $('#scanprog', root); p.classList.remove('hidden'); e.target.disabled = true;

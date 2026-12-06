@@ -84,6 +84,7 @@
         ${c.causes.length ? `<ol class="causes">${c.causes.map((x) => `<li>${esc(x.ar)}<br><small class="muted">${T('Verify with', 'اتأكد بـ')}: ${esc(x.testAr)}</small></li>`).join('')}</ol>` : `<p class="muted small">${T('No causes recorded for this code in the library.', 'مفيش أسباب مسجلة للكود ده في المكتبة.')}</p>`}
       </details>`).join('')}
       ${s.readiness ? `<p class="muted small">${T('Readiness at that moment', 'الجاهزية وقتها')}: ${s.readiness.ready}/${s.readiness.total} ${T('ready', 'جاهز')} · ${T('lamp', 'اللمبة')} ${s.readiness.mil ? T('on', 'شغالة') : T('off', 'مطفية')}${s.readiness.notReady.length ? ' · ' + T('not finished', 'ما خلصش') + ': ' + s.readiness.notReady.map((m) => esc(m.ar)).join('، ') : ''}</p>` : ''}
+      ${s.readinessAfter ? `<p class="muted small">${T('Readiness right after clearing', 'الجاهزية بعد المسح فورًا')}: ${s.readinessAfter.ready}/${s.readinessAfter.total} ${T('ready', 'جاهز')}</p>` : ''}
       ${s.freeze ? `<p class="muted small">${T('Freeze frame kept with it', 'إطار التجميد محفوظ معاها')}: <b class="code" dir="ltr">${esc(s.freeze.dtc)}</b></p>` : ''}
       <div class="row wrap noprint"><button class="btn sm" data-clearcopy="${s.id}">${T('Copy the summary', 'انسخ الملخص')}</button><button class="btn sm" data-cdel="${s.id}">×</button></div>
     </div>`;

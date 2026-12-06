@@ -122,8 +122,12 @@
       const r = await SAD.session.clearDTCs();
       SAD.audit({ action: 'Clear DTCs (mode 04)', module: 'ECM (all reachable)', oldValue: codes.join(',') || '(none)', newValue: r.ok ? '(cleared)' : 'no confirmation from ECU', result: r.ok ? 'ok' : 'unconfirmed' });
       await SAD.readCodes(true);
-      if (snap) { snap.codesAfter = SAD.allDtcs().map((d) => d.code); snap.clearedAt = Date.now(); snap.clearedOk = !!r.ok; SAD.save(); }
-      SAD.toast(r.ok ? T('Codes cleared. Re-scan to verify the repair.', 'تم مسح الأكواد. أعد الفحص للتأكد من الإصلاح.') : T('No confirmation from the ECU.', 'لا يوجد تأكيد من الكمبيوتر.'), r.ok ? '' : 'bad');
+      /* the clear resets the readiness monitors; read them back so the user sees it */
+      if (SAD.session.readReadiness) { try { SAD.readyResult = await SAD.session.readReadiness(); } catch (e) { SAD.readyResult = null; } }
+      const rd = SAD.readyResult;
+      if (snap) { snap.codesAfter = SAD.allDtcs().map((d) => d.code); snap.clearedAt = Date.now(); snap.clearedOk = !!r.ok; snap.readinessAfter = rd && rd.available ? { ready: rd.available.length - rd.notReady.length, total: rd.available.length } : null; SAD.save(); }
+      const mon = rd && rd.available ? T(' Monitors now ' + (rd.available.length - rd.notReady.length) + '/' + rd.available.length + ' ready.', ' والفحوصات دلوقتي ' + (rd.available.length - rd.notReady.length) + '/' + rd.available.length + ' جاهزة.') : '';
+      SAD.toast(r.ok ? T('Codes cleared. Re-scan to verify the repair.', 'تم مسح الأكواد. أعد الفحص للتأكد من الإصلاح.') + mon : T('No confirmation from the ECU.', 'لا يوجد تأكيد من الكمبيوتر.'), r.ok ? '' : 'bad');
     } catch (e) { SAD.audit({ action: 'Clear DTCs (mode 04)', module: 'ECM', oldValue: codes.join(','), newValue: 'error', result: 'error: ' + e.message }); SAD.toast(e.message, 'bad'); }
     SAD.render();
   }

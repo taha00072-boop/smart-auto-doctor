@@ -81,7 +81,7 @@
         <h2>${T('Readings', 'القراءات')}</h2><ul>${auto.map(([n, val]) => `<li>${esc(n)}: ${esc(val)}</li>`).join('')}</ul>
         <h2>${T('Manual checks', 'الفحوصات اليدوية')}</h2><ul>${CHECKS.map(([k, en, ar]) => `<li>${s.checks[k] ? '✔' : '☐'} ${esc(T(en, ar))}</li>`).join('')}</ul>
         ${s.notes ? `<h2>${T('Notes', 'ملاحظات')}</h2><p>${esc(s.notes)}</p>` : ''}
-        <p class="muted small">${T('Made with Smart Auto Doctor. A scan of the engine and gearbox computers only; it is not a full mechanical inspection.', 'اتعمل بـ Smart Auto Doctor. فحص لكمبيوتر المحرك والفتيس بس؛ مش فحص ميكانيكي كامل.')}</p></section>`;
+        <p class="muted small">${T('Made with Smart Auto Doctor. A scan of the engine and gearbox computers only; it is not a full mechanical inspection.', 'اتعمل بـ <bdi>Smart Auto Doctor</bdi>. فحص لكمبيوتر المحرك والفتيس بس؛ مش فحص ميكانيكي كامل.')}</p></section>`;
       window.print();
     });
   };

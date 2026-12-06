@@ -58,6 +58,8 @@
       this.faults.forEach((f) => {
         if (f.state === 'pending' && f.active && n - (f.since || 0) > 90 && f.since > 0) f.state = 'stored';
         if (f.state === 'hidden' && f.active && n >= f.returnAt) { f.state = 'pending'; f.since = n; f.fresh = true; }
+        /* a repaired fault stops being reported after a short simulated drive, the way a real car drops a code it no longer sees */
+        if (!f.active && f.healAt && (f.state === 'stored' || f.state === 'pending') && n >= f.healAt) f.state = 'hidden';
       });
     }
     fxSet() { const s = new Set(); this.faults.forEach((f) => { if (f.active && f.fx && f.fx !== 'none') s.add(f.fx); }); return s; }
@@ -154,8 +156,15 @@
     async readReadiness() {
       await SAD.sleep(120); const codes = this.car.dtcState('stored'); const diesel = /diesel/.test(String(this.car.def && this.car.def.fuel));
       const A = (codes.length ? 0x80 : 0) | Math.min(codes.length, 0x7f);
-      const B = 0b00000111 | (diesel ? 0b00001000 : 0);
-      const C = diesel ? 0b11101010 : 0b11100111; const D = 0b00000100;
+      let B = 0b00000111 | (diesel ? 0b00001000 : 0);
+      const C = diesel ? 0b11101010 : 0b11100111; let D = 0b00000100;
+      /* a real car resets its monitors when the codes are cleared, then finishes them again as you drive */
+      if (this.car.cleared) {
+        const t = this.car.now() - (this.car.clearAt || 0);
+        D = 0;
+        [[20, 4], [40, 5], [60, 6]].forEach(([sec, bit]) => { if (t < sec) B |= 1 << bit; });
+        [[120, 5], [180, 6], [240, 0], [300, 2], [360, 1], [420, 7], [600, 3]].forEach(([sec, bit]) => { if (t < sec) D |= 1 << bit; });
+      }
       const r = SAD.readiness.decode([A, B, C, D]); if (r) r.simulated = true; return r;
     }
     async readFreeze() {
@@ -169,14 +178,14 @@
       await SAD.sleep(300); const n = this.car.now();
       this.car.faults.forEach((f) => { if (f.active) { f.state = 'hidden'; f.returnAt = n + 25; } });
       this.car.faults = this.car.faults.filter((f) => f.active);
-      this.car.distSinceClear = 0; return { ok: true };
+      this.car.distSinceClear = 0; this.car.cleared = true; this.car.clearAt = n; return { ok: true };
     }
     /* demo controls */
     setMode(m) { this.car.mode = m; }
     advance(sec) { this.car.advance(sec); }
     injectFault(code, fx) { if (!this.car.faults.some((f) => f.code === code)) this.car.faults.push({ code, state: 'pending', fx: fx || 'none', active: true, since: this.car.now(), fresh: true }); }
-    repair(code) { const f = this.car.faults.find((x) => x.code === code); if (f) f.active = false; return !!f; }
-    repairAll() { this.car.faults.forEach((f) => (f.active = false)); }
+    repair(code) { const f = this.car.faults.find((x) => x.code === code); if (f) { f.active = false; f.healAt = this.car.now() + 90; } return !!f; }
+    repairAll() { const t = this.car.now() + 90; this.car.faults.forEach((f) => { f.active = false; f.healAt = t; }); }
     async runTest(id) { await SAD.sleep(600); return { ok: true, note: 'Simulated actuator command executed.' }; }
   }
 

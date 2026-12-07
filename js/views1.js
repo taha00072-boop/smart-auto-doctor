@@ -64,6 +64,7 @@
           <li><span class="bg-n">${T('1', '١')}</span><b><bdi dir="ltr">Vgate iCar Pro BLE 4.0</bdi></b><span class="bg-tag">BLE 4.0</span></li>
           <li><span class="bg-n">${T('2', '٢')}</span><b><bdi dir="ltr">OBDLink CX BLE</bdi></b><span class="bg-tag">BLE</span></li>
           <li><span class="bg-n">${T('3', '٣')}</span><b><bdi dir="ltr">ELM327 V1.5 PIC18F25K80</bdi></b><span class="bg-tag">${T('clone', 'كلون')}</span></li>
+          <li><span class="bg-n">${T('4', '٤')}</span><b><bdi dir="ltr">ArCoon ARC-103</bdi></b><span class="bg-tag">${T('iPhone · EGP 920', 'آيفون · ٩٢٠ ج.م')}</span></li>
         </ol>
         <div class="bg-f"><b><bdi dir="ltr">OBD-II BLE 4.0+</bdi></b><span>·</span><span>${T('16-pin port', 'فيشة ١٦ طرف')}</span></div>
       </div>

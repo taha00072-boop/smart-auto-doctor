@@ -188,6 +188,8 @@
       SAD.clearReturn = back.length ? { codes: back, at: Date.now(), vehicleId: (SAD.vehicle() || {}).id || null } : null;
       /* the clear resets the readiness monitors; read them back so the user sees it */
       if (SAD.session.readReadiness) { try { SAD.readyResult = await SAD.session.readReadiness(); } catch (e) { SAD.readyResult = null; } }
+      /* start following the car from this clear: drive, read again, verdict */
+      if (SAD.resetStart) SAD.resetStart(codes);
       const rd = SAD.readyResult;
       if (snap) { snap.codesAfter = SAD.allDtcs().map((d) => d.code); snap.clearedAt = Date.now(); snap.clearedOk = !!r.ok; snap.readinessAfter = rd && rd.available ? { ready: rd.available.length - rd.notReady.length, total: rd.available.length } : null; SAD.save(); }
       const mon = rd && rd.available ? T(' Monitors now ' + (rd.available.length - rd.notReady.length) + '/' + rd.available.length + ' ready.', ' والفحوصات دلوقتي ' + (rd.available.length - rd.notReady.length) + '/' + rd.available.length + ' جاهزة.') : '';

@@ -77,7 +77,7 @@
     const v = SAD.vehicle(), all = SAD.allDtcs(), sc = snapshotScanForAnalysis(); const an = sc ? SAD.engine.analyze(sc) : null;
     const mil = SAD.dtcs.stored.length > 0;
     const scans = SAD.scansOf(v.id);
-    root.innerHTML = `<div class="row between wrap"><h1>${T('Diagnose', 'التشخيص')}: ${esc(SAD.vehicleLabel(v))}</h1><div class="row wrap"><button class="btn primary" id="scan">${T('Run full scan', 'فحص شامل')}</button><button class="btn" id="reread">${T('Re-read codes', 'إعادة قراءة الأكواد')}</button><button class="btn danger" id="clear">${T('Clear codes…', 'مسح الأكواد…')}</button><a class="btn" href="#/discover">${T('Fault cards', 'كروت الأعطال')}</a></div></div>
+    root.innerHTML = `<div class="row between wrap"><h1>${T('Diagnose', 'التشخيص')}: ${esc(SAD.vehicleLabel(v))}</h1><div class="row wrap"><button class="btn primary" id="scan">${T('Run full scan', 'فحص شامل')}</button><button class="btn" id="reread">${T('Re-read codes', 'إعادة قراءة الأكواد')}</button><button class="btn danger" id="clear">${T('Clear codes…', 'مسح الأكواد…')}</button><a class="btn" href="#/discover">${T('Fault codes', 'أكواد الأعطال')}</a></div></div>
     <div id="scanprog" class="card hidden"></div>
     <section class="card">${SAD.carMapHtml ? SAD.carMapHtml() : ''}</section>
     <section class="card legend"><span>${SAD.tagConfirmedCode()} ${T('= read from the ECU (fact)', '= مقروء من الكمبيوتر (حقيقة)')}</span><span>${SAD.tagProbable('medium')} ${T('= ranked hypothesis, not a confirmed fault', '= فرضية مرتبة، وليست عطلاً مؤكداً')}</span></section>

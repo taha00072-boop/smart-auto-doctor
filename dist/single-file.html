@@ -2558,7 +2558,7 @@ SAD.relLinks = function (items) {
     const v = SAD.vehicle(), all = SAD.allDtcs(), sc = snapshotScanForAnalysis(); const an = sc ? SAD.engine.analyze(sc) : null;
     const mil = SAD.dtcs.stored.length > 0;
     const scans = SAD.scansOf(v.id);
-    root.innerHTML = `<div class="row between wrap"><h1>${T('Diagnose', 'التشخيص')}: ${esc(SAD.vehicleLabel(v))}</h1><div class="row wrap"><button class="btn primary" id="scan">${T('Run full scan', 'فحص شامل')}</button><button class="btn" id="reread">${T('Re-read codes', 'إعادة قراءة الأكواد')}</button><button class="btn danger" id="clear">${T('Clear codes…', 'مسح الأكواد…')}</button><a class="btn" href="#/discover">${T('Fault cards', 'كروت الأعطال')}</a></div></div>
+    root.innerHTML = `<div class="row between wrap"><h1>${T('Diagnose', 'التشخيص')}: ${esc(SAD.vehicleLabel(v))}</h1><div class="row wrap"><button class="btn primary" id="scan">${T('Run full scan', 'فحص شامل')}</button><button class="btn" id="reread">${T('Re-read codes', 'إعادة قراءة الأكواد')}</button><button class="btn danger" id="clear">${T('Clear codes…', 'مسح الأكواد…')}</button><a class="btn" href="#/discover">${T('Fault codes', 'أكواد الأعطال')}</a></div></div>
     <div id="scanprog" class="card hidden"></div>
     <section class="card">${SAD.carMapHtml ? SAD.carMapHtml() : ''}</section>
     <section class="card legend"><span>${SAD.tagConfirmedCode()} ${T('= read from the ECU (fact)', '= مقروء من الكمبيوتر (حقيقة)')}</span><span>${SAD.tagProbable('medium')} ${T('= ranked hypothesis, not a confirmed fault', '= فرضية مرتبة، وليست عطلاً مؤكداً')}</span></section>
@@ -4009,7 +4009,7 @@ SAD.relLinks = function (items) {
 
 </script>
 <script>
-/* Fault cards: one card per code, in plain Arabic, with the likely causes and how to
+/* Fault codes: one card per code, in plain Arabic, with the likely causes and how to
    check each one before buying any part. Everything comes from the code library that
    ships with the app; the only thing that leaves the phone is a web search you tap. */
 (function () {
@@ -4031,7 +4031,7 @@ SAD.relLinks = function (items) {
 
   V.discover = function (root) {
     if (!SAD.session) {
-      root.innerHTML = `<h1>${T('Fault cards', 'كروت الأعطال')}</h1>
+      root.innerHTML = `<h1>${T('Fault codes', 'أكواد الأعطال')}</h1>
       <section class="card"><p>${T('Connect the adapter and read the codes first, then every code gets its own card here.', 'وصّل الوصلة واقرأ الأكواد الأول، وبعدين كل كود بياخد كارت لوحده هنا.')}</p>
       <a class="btn primary" href="#/connect">${T('Connect', 'اتصل')}</a></section>`;
       return;
@@ -4042,7 +4042,7 @@ SAD.relLinks = function (items) {
     const seen = {};
     all.forEach((d) => { if (seen[d.code]) return; seen[d.code] = 1; uniq.push(d); });
 
-    root.innerHTML = `<div class="row between wrap"><h1>${T('Fault cards', 'كروت الأعطال')}</h1>${v ? `<span class="chip">${esc(SAD.vehicleLabel(v))}</span>` : ''}</div>
+    root.innerHTML = `<div class="row between wrap"><h1>${T('Fault codes', 'أكواد الأعطال')}</h1>${v ? `<span class="chip">${esc(SAD.vehicleLabel(v))}</span>` : ''}</div>
     ${all.length ? `<section class="card"><div class="stat-row">
         <div class="stat"><b>${all.length}</b><span>${T('codes', 'كود')}</span></div>
         <div class="stat ${crit.length ? 'bad' : 'good'}"><b>${crit.length}</b><span>${T('need attention first', 'محتاج انتباه أول')}</span></div>
@@ -4068,7 +4068,7 @@ SAD.relLinks = function (items) {
     <p class="muted small">${T('This is a starting point from the code library, not a diagnosis. Confirm with a test before replacing any part.', 'دي نقطة بداية من مكتبة الأكواد، مش تشخيص. أكّدها باختبار قبل ما تبدّل أي قطعة.')}</p>`;
   };
 
-  if (SAD.addTile) SAD.addTile('discover', 'list', 'Fault cards', 'كروت الأعطال', 'One card per code', 'كارت لكل كود', 3);
+  if (SAD.addTile) SAD.addTile('discover', 'list', 'Fault codes', 'أكواد الأعطال', 'One card per code', 'كارت لكل كود', 3);
 })();
 
 </script>

@@ -63,7 +63,7 @@ th{background:#f2f3f5}.small{font-size:12px}.muted{color:#5a6068}
 ul.plain{padding-inline-start:18px}
 footer{margin-top:18px;border-top:1px solid #d8dbe0;padding-top:6px;font-size:11px;color:#5a6068}
 /* an unlicensed copy carries the mark on the paper as well as on the screen */
-.wm{position:fixed;top:42%;left:0;right:0;text-align:center;font-size:34px;font-weight:800;letter-spacing:.08em;color:rgba(0,0,0,.10);transform:rotate(-18deg);pointer-events:none;z-index:5}
+.wm{position:fixed;top:42%;left:0;right:0;text-align:center;font-size:clamp(16px,5.6vw,26px);font-weight:800;letter-spacing:.04em;color:rgba(0,0,0,.12);white-space:nowrap;transform:rotate(-18deg);pointer-events:none;z-index:5}
 td.dcode{white-space:nowrap}
 /* a five-column table cannot hold a code, a severity and a meaning on a phone:
    under 560 every row becomes its own card, exactly as on the screen */

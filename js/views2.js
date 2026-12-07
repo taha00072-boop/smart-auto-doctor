@@ -4,7 +4,7 @@
   /* Arabic-Indic digits with a hyphen between them are two number runs with a neutral
      in the middle, and an RTL paragraph flips the pair: 1.5-2.0 came out 2.0-1.5.
      Every range is wrapped in an LTR isolate so the digits and the hyphen stay one run. */
-  const isoRanges = (h) => h.replace(/([\u0660-\u0669]+(?:[.\u066B][\u0660-\u0669]+)?)\s*[-\u2013\u2014]\s*([\u0660-\u0669]+(?:[.\u066B][\u0660-\u0669]+)?)/g, '\u2066$1-$2\u2069');
+  const isoRanges = (h) => h.replace(/([0-9\u0660-\u0669]+(?:[.,\u066B\u066C][0-9\u0660-\u0669]+)?)\s*[-\u2013\u2014]\s*([0-9\u0660-\u0669]+(?:[.,\u066B\u066C][0-9\u0660-\u0669]+)?)/g, '\u2066$1-$2\u2069');
   const SEV = [['', ''], ['Info', 'معلومة'], ['Caution', 'تنبيه'], ['Warning', 'تحذير'], ['Critical', 'حرج']];
   const sevT = (n) => T(SEV[n] ? SEV[n][0] : '', SEV[n] ? SEV[n][1] : '');
   const DST = { stored: ['stored', 'مخزّن'], pending: ['pending', 'معلّق'], permanent: ['permanent', 'دائم'] };

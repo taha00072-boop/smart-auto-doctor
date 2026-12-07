@@ -34,7 +34,7 @@
     P('5C', 'Engine oil temperature', 'حرارة زيت المحرك', '°C', 1, (A) => A - 40, -40, 160, [null, 140]),
     P('41', 'Monitor status this drive cycle', 'حالة الفحوصات في الدورة الحالية', '', 4, (A) => A, 0, 255, null, { kind: 'bits' }),
     P('43', 'Absolute load value', 'الحمل المطلق', '%', 2, (A, B) => ((A * 256 + B) * 100) / 255, 0, 25700),
-    P('44', 'Commanded equivalence ratio (lambda)', 'نسبة الوقود المطلوبة (لامبدا)', 'λ', 2, (A, B) => (A * 256 + B) / 32768, 0, 2),
+    P('44', 'Commanded equivalence ratio (lambda)', 'نسبة الوقود المطلوبة (لامدا)', 'λ', 2, (A, B) => (A * 256 + B) / 32768, 0, 2),
     P('45', 'Relative throttle position', 'زاوية الخانق النسبية', '%', 1, (A) => (A * 100) / 255, 0, 100),
     P('4C', 'Commanded throttle actuator', 'الخانق المطلوب من الكمبيوتر', '%', 1, (A) => (A * 100) / 255, 0, 100),
     P('51', 'Fuel type', 'نوع الوقود', '', 1, (A) => A, 0, 23, null, { kind: 'enum' }),

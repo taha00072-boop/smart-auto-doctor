@@ -44,8 +44,10 @@
     const rd = readinessOf(scan);
     if (rd && rd.notReady && rd.notReady.length) rd.notReady.forEach((m) => out.push({ why: L('The car has not finished this check yet: ', 'العربية لسه ما خلصتش الفحص ده: '), what: SAD.L(m) }));
     else if (!rd) out.push({ why: L('Readiness was not read in this scan, so nothing can be said about the checks the car runs on itself.', 'فحوصات العربية الذاتية ما اتقريتش في الفحص ده، فمفيش حاجة نقولها عنها.') });
+    /* One sentence, then the list. Repeating the sentence before every reading is noise. */
     const skipped = SAD.readplan && SAD.readplan.notReported ? SAD.readplan.notReported() : [];
-    skipped.forEach((id) => { const p = SAD.pidById(id); if (p) out.push({ why: L('The car does not report this reading: ', 'العربية ما بتبلّغش عن القراءة دي: '), what: SAD.L(p) + ' (' + id + ')' }); });
+    const missing = skipped.map((id) => { const p = SAD.pidById(id); return p ? SAD.L(p) + ' (' + id + ')' : null; }).filter(Boolean);
+    if (missing.length) out.push({ why: L('The car does not report these readings: ', 'العربية ما بتبلّغش عن القراءات دي: '), list: missing });
     out.push({ why: L('Generic OBD reaches the engine and the emissions systems. It does not reach airbags, ABS, the body computer, the transmission on most cars, or any manufacturer-specific module. Nothing in this report covers them.', 'فحص OBD العام بيوصل للمحرك ونظام العادم. ما بيوصلش للوسائد الهوائية ولا ABS ولا كمبيوتر العربية ولا الفتيس في أغلب العربيات ولا أي وحدة خاصة بالشركة. التقرير ده مش بيغطي حاجة من دول.') });
     return out;
   }
@@ -95,7 +97,7 @@
       ${s2.filter((r) => r.status === 'ok').map((r) => `<p class="small good">✓ ${esc(SAD.L(r.title))}: ${esc(SAD.L(STATUS.ok))}</p>`).join('')}
     </section>
     <section class="card" id="rep-not"><h3>${T('Not checked', 'اللي ما اتفحصش')}</h3>
-      <ul class="plain">${s3.map((x) => `<li>${esc(SAD.L(x.why))}${x.what ? '<b>' + esc(x.what) + '</b>' : ''}</li>`).join('')}</ul></section>`;
+      <ul class="plain">${s3.map((x) => `<li>${esc(SAD.L(x.why))}${x.what ? '<b>' + esc(x.what) + '</b>' : ''}${x.list ? '<ul class="plain">' + x.list.map((i) => `<li><b>${esc(i)}</b></li>`).join('') + '</ul>' : ''}</li>`).join('')}</ul></section>`;
   }
 
   /* plain text for the workshop or the seller */
@@ -110,7 +112,7 @@
       if (r.status === 'suspect' || r.status === 'watch') out.push('  ' + T('test', 'الاختبار') + ': ' + SAD.L(r.test));
     });
     out.push('', T('Not checked', 'اللي ما اتفحصش'));
-    s3.forEach((x) => out.push('- ' + SAD.L(x.why) + (x.what || '')));
+    s3.forEach((x) => out.push('- ' + SAD.L(x.why) + (x.what || '') + (x.list ? ' ' + x.list.join('، ') : '')));
     return out.join('\n');
   }
 

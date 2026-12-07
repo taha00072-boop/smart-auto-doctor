@@ -155,7 +155,7 @@
         T('The screen is here, but ' + what + ' opens with an activation code. Without the code you see the shape of the app only.',
           'الشاشة موجودة في التطبيق، لكن ' + what + ' بتتفتح بكود التفعيل. من غير الكود بتشوف شكل التطبيق بس.') +
         '</p><div class="row wrap"><a class="btn primary" href="#/start">' +
-        T('Ask for an activation code', 'اطلب كود تفعيل') + '</a><a class="btn" href="#/home">' +
+        T('Ask for an activation code', 'اطلب كود تفعيل') + '</a><a class="btn" href="#/home" data-lock-home>' +
         T('Back to home', 'رجوع للرئيسية') + '</a></div></section>';
       document.body.classList.add('route-empty');
       if (SAD.isolateLatin) SAD.isolateLatin(root);

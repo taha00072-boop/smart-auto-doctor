@@ -21,7 +21,7 @@
     <section class="card">
       <h3>${T('This one works with a code', 'الحاجة دي بتشتغل بكود')}</h3>
       <p class="muted">${T('Browsing is open. Reading, scanning, saving, printing and the workshop need an activation code.', 'التصفح مفتوح. القراءة والفحص والحفظ والطباعة والورشة محتاجين كود تفعيل.')}</p>
-      <div class="row wrap"><a class="btn primary" href="#/start">${T('Ask for an activation code', 'اطلب كود تفعيل')}</a><a class="btn" href="#/home">${T('Back to home', 'رجوع للرئيسية')}</a></div>
+      <div class="row wrap"><a class="btn primary" href="#/start">${T('Ask for an activation code', 'اطلب كود تفعيل')}</a><a class="btn" href="#/home" data-lock-home>${T('Back to home', 'رجوع للرئيسية')}</a></div>
     </section>`;
   };
 
@@ -47,6 +47,18 @@
     document.body.classList.add('route-locked');
     window.scrollTo(0, 0);
   };
+
+  /* The back button goes home even when the address already says #/home. A lock card can appear
+     while the URL is still home (the mechanic card is drawn over it), and a same-hash link fires
+     no hashchange, so the tap looked dead. One handler covers every card. */
+  document.addEventListener('click', function (e) {
+    const a = e.target && e.target.closest ? e.target.closest('[data-lock-home]') : null;
+    if (!a) return;
+    e.preventDefault();
+    document.body.classList.remove('route-locked');
+    document.body.classList.remove('route-empty');
+    if (location.hash === '#/home') { SAD.render(); } else { location.hash = '#/home'; }
+  });
 
   /* Called by any action that needs the license. Returns true when the app is open. */
   SAD.requireActive = function (quiet) {

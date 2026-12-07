@@ -10,6 +10,40 @@
 
   const lockLine = () => T('This needs an activation code.', 'ده محتاج كود تفعيل.');
 
+  /* screens a phone without a code may open and read */
+  const OPEN = ['home', 'more', 'start', 'license', 'about', 'discover', 'emergency', 'car', 'compat', 'analysis', 'audit'];
+  SAD.routeOpen = (r) => OPEN.indexOf(r) >= 0;
+
+  /* the locked state: two lines and two buttons, shown instead of a screen that does work */
+  SAD.lockHTML = function () {
+    return `<h1>${T('Activation', 'التفعيل')}</h1>
+    <section class="card">
+      <h3>${T('This one works with a code', 'الحاجة دي بتشتغل بكود')}</h3>
+      <p class="muted">${T('Browsing is open. Reading, scanning, saving, printing and the workshop need an activation code.', 'التصفح مفتوح. القراءة والفحص والحفظ والطباعة والورشة محتاجين كود تفعيل.')}</p>
+      <div class="row wrap"><a class="btn primary" href="#/start">${T('Ask for an activation code', 'اطلب كود تفعيل')}</a><a class="btn" href="#/home">${T('Back to home', 'رجوع للرئيسية')}</a></div>
+    </section>`;
+  };
+
+  /* the header button: activation is one tap away from every screen */
+  SAD.syncActBtn = function () {
+    const a = document.getElementById('act-btn'); if (!a) return;
+    const on = !SAD.isActive();
+    a.hidden = !on; a.textContent = T('Ask for an activation code', 'اطلب كود تفعيل');
+    a.setAttribute('href', '#/start');
+    /* the button says the state, so the small chip beside it is not repeated,
+       and nothing connects before activation, so the connection pill is not either */
+    const chip = document.getElementById('lic-chip'); if (chip) chip.hidden = on;
+    const pill = document.getElementById('status-pill'); if (pill) pill.style.display = on ? 'none' : '';
+  };
+
+  /* Any touch on a feature shows the prompt, whatever screen the person is on. */
+  SAD.showLock = function () {
+    const root = document.getElementById('view'); if (!root) return;
+    root.innerHTML = SAD.lockHTML();
+    if (SAD.isolateLatin) SAD.isolateLatin(root);
+    window.scrollTo(0, 0);
+  };
+
   /* Called by any action that needs the license. Returns true when the app is open. */
   SAD.requireActive = function () {
     if (SAD.isActive()) return true;

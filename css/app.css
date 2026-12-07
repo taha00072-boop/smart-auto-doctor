@@ -677,3 +677,5 @@ body.route-home.more-below main#view{-webkit-mask-image:linear-gradient(to botto
 .ans p{text-align:start}
 .devid{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-size:.9rem}
 .devid bdi{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;color:var(--text);overflow-wrap:anywhere}
+/* the fixed activation button in the header: compact so the header never wraps */
+#act-btn{font-size:.72rem;line-height:1.15;padding:.3rem .45rem;white-space:nowrap;letter-spacing:0}

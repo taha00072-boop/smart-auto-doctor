@@ -308,6 +308,8 @@
     const b = e.target && e.target.closest ? e.target.closest('[data-ask]') : null;
     if (!b) return;
     e.preventDefault();
+    /* the mechanic is a feature like every other one: no code, no answer */
+    if (SAD.requireActive && !SAD.requireActive()) { if (SAD.showLock) SAD.showLock(); return; }
     openPanel({ code: b.getAttribute('data-ask-code') || null });
   });
 })();

@@ -237,11 +237,12 @@
     if (document.body) document.body.classList.toggle('route-start', route === 'start');
     if (document.body) document.body.classList.toggle('route-home', route === 'home');
     try { const hd = document.querySelector('header.top'); if (hd) { const setH = () => document.documentElement.style.setProperty('--hdrH', hd.offsetHeight + 'px'); setH(); if (!hd._roSAD && window.ResizeObserver) { hd._roSAD = new ResizeObserver(setH); hd._roSAD.observe(hd); } } } catch (e) {}
-    /* one gate for the whole app: a phone with no license gets the activation page and nothing
-       else. No home, no lock card, no way back into the app without a code. */
-    if (SAD.isActive && !SAD.isActive() && route !== 'start' && route !== 'license') {
-      root.innerHTML = '';
-      location.replace('#/start');
+    /* a phone with no license browses the open screens and gets a short locked state for the rest */
+    if (SAD.syncActBtn) SAD.syncActBtn();
+    if (SAD.routeOpen && !SAD.routeOpen(route) && !SAD.isActive()) {
+      root.innerHTML = SAD.lockHTML();
+      if (SAD.isolateLatin) SAD.isolateLatin(root);
+      window.scrollTo(0, 0);
       return;
     }
     const fn = SAD.views[route] || SAD.views.home;

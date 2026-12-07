@@ -32,3 +32,17 @@ purpose: it cannot be lost, so updates always install over the previous build. I
 anyone could sign a build with it. That is acceptable for handing an APK to one person and not
 acceptable for a store, which is why the real release key stays out of the repository and is
 supplied through the environment when the time comes.
+
+## State as of 2026-12-08
+
+- The workflow has **never run on GitHub**: the file cannot be pushed to `.github/workflows/` by
+  the token this repository is pushed with (no `workflow` scope). It has to be copied there by
+  someone with the right token or through the GitHub web UI.
+- The Android shell **was** built once on a development machine: JDK 17 + Android SDK 34,
+  `./gradlew assembleRelease` finished successfully and produced an APK of 3,749,870 bytes.
+- **That APK was never installed on a phone.** A green build is not evidence that the app runs.
+  Treat the shell as unproven until someone installs it and connects a real adapter.
+- No release signing key exists. The only key in the repository is `android/app/ci-signing.jks`,
+  which is public on purpose and is not suitable for a store.
+- Excluded from the APK on purpose: `models/` and `vendor/` (local voice models and the
+  transformers runtime, 138 MB). Anything that needs them will not work in the shell yet.

@@ -34,7 +34,8 @@
           : 'المتصفح ده مش بيدعم نوع الوصلة ده. على الموبايل استخدم وصلة BLE 4.0 وكروم.';
     let r;
     if (/NotFoundError/.test(m)) r = pick('مختارتش وصلة. دوس «اتصال بوصلة بلوتوث» تاني واختار وصلتك من الليستة اللي المتصفح هيفتحها.', 'No adapter was chosen. Press connect again and pick your adapter from the list.');
-    else if (/No usable serial-over-BLE|characteristics/.test(m)) r = pick('الوصلة دي بلوتوث كلاسيك (زي الزرقاء القديمة)، والمتصفح مش بيقدر يفتحها. رجّعها وهات وصلة BLE 4.0.', 'This adapter is classic Bluetooth, which a browser cannot open. Return it and get a BLE 4.0 one.');
+    else if (/no_serial_service|no service the app can talk over/.test(m)) r = pick('اتصلنا بالوصلة، بس مش لاقيين الخدمة اللي التطبيق يقدر يتكلم بيها. ده مش معناه إنها وصلة غلط — في وصلات بتستخدم خدمة خاصة. ابعتلنا اسم الوصلة من شاشة الاقتراحات ونشوفها.', 'We reached the adapter but found no service the app can talk over. That does not mean the adapter is wrong: some use a custom service. Send us the adapter name from the suggestion form and we will look at it.');
+    else if (/classic/.test(m)) r = pick('الوصلة دي بلوتوث كلاسيك (زي الزرقاء القديمة)، والمتصفح مش بيقدر يفتحها. رجّعها وهات وصلة BLE 4.0.', 'This adapter is classic Bluetooth, which a browser cannot open. Return it and get a BLE 4.0 one.');
     else if (/not available here|unsupported/.test(m)) r = pick(kindText(), 'This adapter type is not available in this browser.');
     else if (/Web Bluetooth is not available/.test(m)) r = pick('المتصفح ده مش بيدعم البلوتوث. افتح التطبيق بكروم على أندرويد.', 'This browser has no Bluetooth support. Open the app in Chrome on Android.');
     else if (/Web Serial is not available/.test(m)) r = pick('المتصفح ده مش بيدعم الكابل. الكابل بيشتغل على كمبيوتر بكروم أو إيدج، مش على الموبايل.', 'This browser cannot use a cable. A cable works on a computer with Chrome or Edge, not on a phone.');
@@ -46,10 +47,20 @@
   };
   /* ----- connection ----- */
   SAD.connected = () => !!SAD.session;
+  /* One silent retry before any error is shown: most first-connection failures are a timing
+     problem, not a wrong adapter. */
   SAD.connect = async function (kind, opts) {
     if (kind === 'sim' || kind === 'emu') { SAD.toast(T('The simulation is gone. Connect a real adapter.', 'المحاكاة اتشالت. وصّل وصلة حقيقية.'), 'warn'); return false; }
     if (SAD.session) await SAD.disconnect(true);
     if (kind !== 'sim' && kind !== 'emu' && !SAD.license.can('realTransport')) { SAD.toast(T('A license is required for real adapters. Demo mode is free.', 'الاتصال بوصلة حقيقية يحتاج ترخيص. وضع التجربة مجاني.'), 'bad'); SAD.go('license'); return false; }
+    let err = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try { return await SAD.connectOnce(kind, opts); } catch (e) { err = e; if (attempt === 0) { await SAD.sleep(900); } }
+    }
+    const w = SAD.connectWhy(err); SAD.lastConnect = { ar: w.ar, en: w.en, kind: kind, at: Date.now() };
+    return false;
+  };
+  SAD.connectOnce = async function (kind, opts) {
     let s = null;
     try {
       s = SAD.createSession(kind, opts); SAD.setStatus('connecting');
@@ -75,24 +86,43 @@
       return true;
     } catch (e) {
       console.warn(e); SAD.session = null; SAD.setStatus('off');
-      try { await s.close(); } catch (_) {}
-      /* the card on the connect screen carries the sentence; a floating copy would cover the content under it */
-      const w = SAD.connectWhy(e); SAD.lastConnect = { ar: w.ar, en: w.en, kind: kind, at: Date.now() }; return false;
+      try { if (s) await s.close(); } catch (_) {}
+      throw e;
     }
   };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    /* back from the background: the lock is gone and the numbers are old until a read happens */
+    if (SAD.session && SAD.live.timer) SAD.keepAwake(true);
+    if (SAD.session && !SAD.liveIsLive()) SAD.render();
+  });
   SAD.disconnect = async function (silent) {
     SAD.stopLive(); if (SAD.live.rec) SAD.stopRecording(); if (SAD.live.trip) SAD.stopTrip();
     if (SAD.session) { SAD.audit({ action: 'Disconnect', module: 'adapter', transport: SAD.session.label }); try { await SAD.session.close(); } catch (e) {} }
     SAD.session = null; SAD.dtcs = { stored: [], pending: [], permanent: [], at: 0 }; SAD.live.alerts = {};
     SAD.setStatus('off'); SAD.renderAlerts(); if (!silent) SAD.render();
   };
-  window.addEventListener('sad:transport-lost', () => { if (SAD.session) { SAD.lastConnect = { ar: 'الاتصال بالوصلة انقطع في نص القراءة. قرّب الموبايل من الوصلة، وابعد أي بلوتوث تاني (سماعة أو ساعة)، وجرّب القراءة تاني.', en: 'The adapter connection dropped mid-read. Move the phone closer, keep other Bluetooth devices away, and read again.', at: Date.now() }; SAD.toast(T('The adapter connection dropped mid-read. Move the phone closer and read again.', 'الاتصال بالوصلة انقطع في نص القراءة. قرّب الموبايل من الوصلة وجرّب تاني.'), 'bad'); SAD.disconnect(); } });
+  /* A dropped link is not a reason to throw away a half-read scan: whatever the car already
+     answered stays on screen, marked as stopped, and one button reconnects and reads again. */
+  window.addEventListener('sad:transport-lost', () => {
+    if (!SAD.session) return;
+    SAD.liveWasLost = { at: Date.now(), codes: SAD.allDtcs().map((d) => d.code) };
+    SAD.lastConnect = { ar: 'الاتصال بالوصلة انقطع في نص القراءة. قرّب الموبايل من الوصلة، وابعد أي بلوتوث تاني (سماعة أو ساعة)، وجرّب القراءة تاني.', en: 'The adapter connection dropped mid-read. Move the phone closer, keep other Bluetooth devices away, and read again.', at: Date.now() };
+    SAD.stopLive(); SAD.keepAwake(false);
+    try { SAD.session.close(); } catch (e) {}
+    SAD.session = null; SAD.setStatus('off');
+    SAD.toast(T('The connection dropped. What was already read is still on screen.', 'الاتصال انقطع. اللي اتقرا خلاص لسه على الشاشة.'), 'bad');
+    SAD.render();
+  });
 
   SAD.readCodes = async function (quiet) {
     if (!SAD.session) return null;
+    /* a read is short, but a phone that locks its screen in the middle of one loses the link */
+    SAD.keepAwake(true);
     const prev = new Set(SAD.allDtcs().map((d) => d.code));
     const r = await SAD.session.readDTCs();
     SAD.dtcs = { stored: r.stored || [], pending: r.pending || [], permanent: r.permanent || [], at: Date.now(), errors: r.errors };
+    if (!SAD.live.timer) SAD.keepAwake(false);
     const fresh = SAD.allDtcs().filter((d) => !prev.has(d.code));
     if (!quiet && fresh.length) {
       /* several new codes in one read are one event: say it once */
@@ -120,10 +150,26 @@
     return r;
   };
 
+  /* ----- screen wake lock ----- */
+  /* A phone that locks its screen drops the adapter connection, so the screen is held on while a
+     scan or the live readings are running, and the screen says so. */
+  SAD.keepAwake = async function (on) {
+    try {
+      if (on) {
+        if (!SAD._wake && navigator.wakeLock && navigator.wakeLock.request) {
+          SAD._wake = await navigator.wakeLock.request('screen');
+          SAD._wake.addEventListener('release', () => { SAD._wake = null; });
+        }
+      } else if (SAD._wake) { try { await SAD._wake.release(); } catch (e) {} SAD._wake = null; }
+    } catch (e) { SAD._wake = null; }
+  };
+  SAD.awakeNow = () => !!SAD._wake;
+
   /* ----- live loop ----- */
   SAD.livePidList = () => Array.from(new Set(SAD.live.pids.concat(Array.from(SAD.live.extra)))).filter((p) => !p.startsWith('X') || (SAD.session && SAD.session.simulated && SAD.session.kind === 'sim'));
   SAD.startLive = function () {
     SAD.stopLive();
+    SAD.keepAwake(true);
     const every = SAD.session && SAD.session.simulated ? 800 : 1200;
     SAD.live.timer = setInterval(async () => {
       if (SAD.live.busy || !SAD.session) return; SAD.live.busy = true;
@@ -143,7 +189,10 @@
       } catch (e) { console.warn('live tick', e); } finally { SAD.live.busy = false; }
     }, every);
   };
-  SAD.stopLive = function () { clearInterval(SAD.live.timer); SAD.live.timer = null; };
+  SAD.stopLive = function () { clearInterval(SAD.live.timer); SAD.live.timer = null; SAD.keepAwake(false); };
+  /* how long ago the live numbers were refreshed, and whether they can be trusted as live */
+  SAD.liveStale = function () { return SAD.live.lastT ? Date.now() - SAD.live.lastT : null; };
+  SAD.liveIsLive = function () { const st = SAD.liveStale(); return !!SAD.session && st != null && st < 5000; };
   SAD.checkLiveAlerts = function (vals) {
     const a = {};
     Object.keys(vals).forEach((id) => { const p = SAD.pidById(id), v = vals[id]; if (!p || !p.warn || v == null) return; if (id === '42' && (vals['0C'] || 0) < 300 && SAD.session.kind !== 'sim') return; if ((p.warn[0] != null && v < p.warn[0]) || (p.warn[1] != null && v > p.warn[1])) a[id] = v; });

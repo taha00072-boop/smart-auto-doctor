@@ -697,3 +697,6 @@ body.route-empty main#view{min-height:calc(100dvh - var(--hdrH,58px) - var(--nav
 .csug-f input:focus{outline:2px solid rgba(255,196,0,.45);outline-offset:1px}
 .csug .cs-note{font-size:.72rem}
 .csug.flat{border:0;background:transparent;padding:0;margin:.2rem 0 0;box-shadow:none}
+
+/* numbers that stopped updating must not look live */
+.reading-stopped .gauge, .reading-stopped .stat b, .reading-stopped #allread tbody { opacity: .45; }

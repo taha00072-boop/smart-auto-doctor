@@ -14,15 +14,24 @@
       this.dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERVICES });
       this.label = 'Bluetooth LE: ' + (this.dev.name || this.dev.id);
       const server = await this.dev.gatt.connect();
+      /* Every service is inspected, not just the first: an adapter that keeps its serial
+         service second would otherwise be reported as the wrong kind of adapter. */
       const services = await server.getPrimaryServices();
       let notify = null, write = null;
+      const seen = [];
       for (const s of services) {
         const chars = await s.getCharacteristics();
         const n = chars.find((c) => c.properties.notify || c.properties.indicate);
         const w = chars.find((c) => c.properties.write || c.properties.writeWithoutResponse);
-        if (n && w) { notify = n; write = w; break; }
+        seen.push(s.uuid + (n ? ' [notify]' : '') + (w ? ' [write]' : ''));
+        if (!notify && n && w) { notify = n; write = w; this.service = s.uuid; }
       }
-      if (!notify || !write) throw new Error('No usable serial-over-BLE characteristics found. This adapter may be classic Bluetooth (not supported by browsers) or use a custom service.');
+      if (!notify || !write) {
+        const err = new Error('Connected, but this adapter has no service the app can talk over. Services seen: ' + (seen.join(' | ') || 'none'));
+        err.code = 'no_serial_service';
+        err.services = seen;
+        throw err;
+      }
       this.rx = notify; this.tx = write;
       await notify.startNotifications();
       notify.addEventListener('characteristicvaluechanged', (e) => { if (this.onData) this.onData(this.dec.decode(e.target.value)); });

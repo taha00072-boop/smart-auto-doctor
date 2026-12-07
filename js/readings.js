@@ -43,19 +43,23 @@
   }
 
   function rowsHTML() {
+    const live = SAD.liveIsLive();
     const sup = supportedSet();
     const sel = new Set(SAD.livePidList());
     const rows = SAD.PIDS.filter((p) => p.kind !== 'bits' && p.kind !== 'enum').map((p) => {
       const given = sup ? sup.has(p.id) : null;
       const v = SAD.live.last[p.id];
       const vd = verdict(p, v);
-      const chip = given === false
+      const chip = !live && v != null
+        ? `<span class="chip">${T('stopped', 'القراءة وقفت')}</span>`
+        : given === false
         ? `<span class="chip">${T('this car does not give it', 'عربيتك مش بتديه')}</span>`
         : vd.k === 'wait'
           ? `<span class="chip">${given === true && !sel.has(p.id) ? T('supported, not being read now', 'مدعوم، مش مقروء دلوقتي') : T('no reading yet', 'مفيش قراءة لسه')}</span>`
           : `<span class="chip ${vd.cls}">${esc(T(vd.en, vd.ar))}</span>`;
       const val = given === false ? '—' : (v == null ? '—' : SAD.n(v, Math.abs(v) < 100 ? 1 : 0) + ' ' + p.unit);
-      return `<tr><td>${esc(SAD.L(p))}</td><td><b>${esc(val)}</b></td><td>${chip}</td><td class="muted small">${esc(bandText(p) || hintShort(p))}</td></tr>`;
+      const dim = (!live && v != null) ? ' class="muted"' : '';
+      return `<tr${dim}><td>${esc(SAD.L(p))}</td><td><b>${esc(val)}</b></td><td>${chip}</td><td class="muted small">${esc(bandText(p) || hintShort(p))}</td></tr>`;
     }).join('');
     return rows;
   }
@@ -128,15 +132,39 @@
       ${CANNOT.map(([en, ar, why, whyAr]) => `<div class="acard"><div class="ac-head"><span>${esc(T(en, ar))}</span><span class="chip">${T('physical check', 'فحص يدوي')}</span></div><p class="muted small" style="margin:.2rem 0 0">${esc(T(why, whyAr))}</p></div>`).join('')}</section>`;
   }
 
+  /* Numbers that stopped updating must never look live: this card says the reading stopped, when it
+     stopped, and offers the one button that reconnects and reads again. */
+  function liveStateCard() {
+    const st = SAD.liveStale();
+    if (SAD.liveIsLive()) {
+      return `<section class="card good" id="livestate"><p class="small" style="margin:0"><b>${T('Reading now', 'بيقرا دلوقتي')}</b> · ${T('last update ' + Math.max(1, Math.round(st / 1000)) + ' s ago', 'آخر تحديث قبل ' + Math.max(1, Math.round(st / 1000)) + ' ثانية')}${SAD.awakeNow() ? ' · ' + T('the screen stays on while reading', 'الشاشة هتفضل شغالة طول القراءة') : ''}</p></section>`;
+    }
+    const since = SAD.live.lastT ? SAD.formatWhen ? SAD.formatWhen(SAD.live.lastT) : new Date(SAD.live.lastT).toLocaleTimeString() : null;
+    return `<section class="card warn" id="livestate">
+      <h3>${T('The reading has stopped', 'القراءة وقفت')}</h3>
+      <p>${SAD.session
+        ? T('The numbers below are the last ones the car sent, and they are greyed out because they are not updating now.', 'الأرقام اللي تحت هي آخر حاجة العربية بعتتها، ومطفيّة لأنها مش بتتحدث دلوقتي.')
+        : T('The adapter is not connected. The numbers below are the last ones the car sent, and they are not live.', 'الوصلة مش متوصلة. الأرقام اللي تحت هي آخر حاجة العربية بعتتها، ومش حية.')}</p>
+      ${since ? `<p class="muted small">${T('Last update:', 'آخر تحديث:')} ${esc(since)}</p>` : ''}
+      <div class="row wrap noprint"><a class="btn primary" href="#/connect">${T('Connect again and read', 'اتصل تاني واقرا')}</a></div>
+    </section>`;
+  }
+
   const origLive = V.live;
   if (origLive) V.live = function (root, arg) {
     origLive(root, arg);
     if (!SAD.session) return;
+    /* the stopped/reading card goes first, above the gauges, so it is the first thing seen,
+       and the numbers themselves fade while they are not updating */
+    root.insertAdjacentHTML('afterbegin', liveStateCard());
+    root.classList.toggle('reading-stopped', !SAD.liveIsLive());
     root.insertAdjacentHTML('beforeend', allReadings() + accelCard() + cannotCard());
     const prev = SAD.views._live;
     SAD.views._live = function () {
       if (prev) { try { prev(); } catch (e) {} }
       const tb = document.querySelector('#allread tbody'); if (tb) tb.innerHTML = rowsHTML();
+      const ls = document.querySelector('#livestate');
+      if (ls) { const box = document.createElement('div'); box.innerHTML = liveStateCard(); const inner = box.firstElementChild; if (inner) ls.replaceWith(inner); }
       const ab = document.querySelector('#accbox');
       if (ab) { const box = document.createElement('div'); box.innerHTML = accelCard(); const inner = box.querySelector('#accbox'); if (inner) ab.innerHTML = inner.innerHTML; }
     };

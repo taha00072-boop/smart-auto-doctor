@@ -190,7 +190,7 @@
     /* Egyptian plural, not a counted noun bolted onto a number: كود واحد، كودين، ٣ أكواد، ١١ كود */
     const codesAr = (n) => (n === 1 ? 'اتكشف كود عطل واحد' : n === 2 ? 'اتكشف كودين عطل' : n <= 10 ? 'اتكشفت ' + arNum(n) + ' أكواد عطل' : 'اتكشف ' + arNum(n) + ' كود عطل');
     const seriousAr = (n) => (n === 1 ? 'منهم واحد خطير' : n === 2 ? 'منهم اتنين خطيرين' : 'منهم ' + arNum(n) + ' خطير');
-    host.innerHTML = `<span class="ab-ic">⚠</span><span>${all.length ? T(all.length + ' fault code(s) detected', codesAr(all.length)) + (crit.length ? ' · ' + T(crit.length + ' serious', seriousAr(crit.length)) : '') : ''}${live.length ? ' · ' + T('live reading out of range: ', 'قراءة حية خارج الحدود: ') + live.map((i) => SAD.L(SAD.pidById(i))).join(', ') : ''}</span><a href="#/diagnose" class="btn sm">${T('View', 'عرض')}</a>`;
+    host.innerHTML = `<span class="ab-ic">⚠</span><span>${all.length ? T(all.length === 1 ? '1 fault code detected' : all.length + ' fault codes detected', codesAr(all.length)) + (crit.length ? ' · ' + T(crit.length + ' serious', seriousAr(crit.length)) : '') : ''}${live.length ? ' · ' + T('live reading out of range: ', 'قراءة حية خارج الحدود: ') + live.map((i) => SAD.L(SAD.pidById(i))).join(', ') : ''}</span><a href="#/diagnose" class="btn sm">${T('View', 'عرض')}</a>`;
   };
   SAD.updateNavBadges = function () { const n = SAD.allDtcs().length; SAD.$$('[data-badge]').forEach((b) => { b.textContent = n || ''; b.hidden = !n; }); };
   SAD.setStatus = function (st) {

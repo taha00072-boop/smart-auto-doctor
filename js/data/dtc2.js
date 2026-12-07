@@ -5467,8 +5467,7 @@
   R.forEach((r) => {
     const [code, sev, sys, en, ar, ck] = r;
     if (SAD.DTC[code]) return;
-    SAD.DTC[code] = { code, sev, systems: [sys], scope: 'generic', en, ar,
-      desc: { en: 'The control module reports: ' + en + '.', ar: 'وحدة التحكم بتسجل: ' + ar + '.' },
+    SAD.DTC[code] = { code, sev, systems: [sys], scope: 'generic', en, ar, desc: { en: '', ar: '' },
       causes: CS[ck] || CS.gen, mfr: null };
     added++; byRange[code[0]] = (byRange[code[0]] || 0) + 1;
     if (sys === 'ev') ev++;

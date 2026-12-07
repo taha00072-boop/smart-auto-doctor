@@ -63,7 +63,7 @@ ar = TPL.format(
         row('١', 'Vgate iCar Pro BLE 4.0', 'BLE 4.0'),
         row('٢', 'OBDLink CX BLE', 'BLE'),
         row('٣', 'ELM327 V1.5 PIC18F25K80', 'كلون'),
-        row('٤', 'ArCoon ARC-103', 'آيفون · ٩٢٠ ج.م'),
+        row('٤', 'ArCoon ARC-103', '٩٢٠ ج.م'),
     ]),
     footL='<bdi dir="ltr">OBD-II BLE 4.0+</bdi>', footR='فيشة ١٦ طرف')
 
@@ -75,7 +75,7 @@ en = TPL.format(
         row('1', 'Vgate iCar Pro BLE 4.0', 'BLE 4.0'),
         row('2', 'OBDLink CX BLE', 'BLE'),
         row('3', 'ELM327 V1.5 PIC18F25K80', 'CLONE'),
-        row('4', 'ArCoon ARC-103', 'iPhone · EGP 920'),
+        row('4', 'ArCoon ARC-103', 'EGP 920'),
     ]),
     footL='OBD-II BLE 4.0+', footR='16-PIN PORT')
 

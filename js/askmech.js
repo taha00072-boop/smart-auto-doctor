@@ -57,7 +57,7 @@
   const L = [];
   const add = (id, keys, build) => L.push({ id, keys: keys.map(normalize), build });
 
-  add('capabilities', ['بتعمل ايه', 'تقدر تعمل ايه', 'امكانياتك', 'انت مين', 'مين انت', 'بتساعد في ايه', 'what can you do', 'who are you'], () => ({
+  add('capabilities', ['بتعمل ايه', 'تقدر تعمل ايه', 'امكانياتك', 'انت مين', 'مين انت', 'بتساعد في ايه', 'التطبيق بيعمل ايه', 'التطبيق ده بيعمل ايه', 'التطبيق بيعمل ايش', 'ميزات التطبيق', 'what does the app do', 'what can you do', 'who are you'], () => ({
     text: T('I read what the car reports and explain it. I know the fault codes in the app, how serious each one is, the likely causes, what to test first, clearing codes and the readiness monitors, and what each live reading means. I do not guess: if I do not know, I say so.',
       'أنا بقولك اللي العربية بتقوله وبفسّره. عارف أكواد الأعطال اللي في التطبيق، وخطورة كل كود، والأسباب المحتملة، وإيه اللي يتفحص الأول، ومسح الأكواد والجاهزية، ومعنى كل قراءة حية. ومش بخمّن: لو مش عارف أقولك مش عارف.'),
     chips: ['start', 'sev', 'trim']
@@ -160,7 +160,7 @@
     chips: ['clear', 'trim']
   }));
 
-  add('live-term', ['تصحيح الوقود', 'fuel trim', 'maf', 'map', 'لامبدا', 'lambda', 'حساس الاكسجين', 'حساس الأكسجين', 'البنك', 'bank', 'حرارة المياة', 'حرارة المياه', 'لفات', 'rpm', 'حمل المحرك', 'توقيت الاشعال', 'open loop', 'closed loop', 'live data', 'البيانات الحية'], (n) => {
+  add('live-term', ['القراءة دي معناها ايه', 'القراءة دي ايه', 'معنى القراءة', 'القراءه دي معناها ايه', 'reading meaning', 'تصحيح الوقود', 'fuel trim', 'maf', 'map', 'لامبدا', 'lambda', 'حساس الاكسجين', 'حساس الأكسجين', 'البنك', 'bank', 'حرارة المياة', 'حرارة المياه', 'لفات', 'rpm', 'حمل المحرك', 'توقيت الاشعال', 'open loop', 'closed loop', 'live data', 'البيانات الحية'], (n) => {
     const keys = [['تصحيح الوقود', '06'], ['fuel trim', '06'], ['maf', '10'], ['map', '0B'], ['لامبدا', '24'], ['lambda', '24'], ['حساس الاكسجين', '24'], ['حساس الأكسجين', '24'], ['البنك', '06'], ['bank', '06'], ['حرارة المياة', '05'], ['حرارة المياه', '05'], ['لفات', '0C'], ['rpm', '0C'], ['حمل المحرك', '04'], ['توقيت الاشعال', '0E']];
     const hit = keys.find(([k]) => n.indexOf(normalize(k)) >= 0);
     const p = hit ? (SAD.PIDS || []).find((x) => x.id === hit[1]) : null;
@@ -208,7 +208,7 @@
     chips: ['start', 'causes']
   }));
 
-  add('not-sure', ['مش عارف', 'مش فاهم', 'وضح', 'اشرح', 'explain'], () => ({
+  add('not-sure', ['مش عارف', 'مش فاهم', 'وضح', 'اشرح', 'explain', 'مش عارف اسال ايه', 'مش عارف أسأل إيه', 'اسال ايه', 'أسأل إيه', 'مش متأكد', 'what should i ask'], () => ({
     text: T('Say it in your own words and I will match it to something I know: a code, a cause, a live reading, clearing, or the connection. If it is not in the app, I will tell you instead of inventing an answer.',
       'قولها بكلامك وأنا هوصّلها لحاجة أعرفها: كود، سبب، قراءة حية، مسح، أو التوصيل. ولو مش موجودة في التطبيق هقولك، مش هخترع إجابة.'),
     chips: ['start', 'trim', 'conn']
@@ -233,6 +233,9 @@
   SAD.askMech = {
     normalize,
     topics: () => TOPICS.map(chip),
+    /* the phrase table, for the voice matcher: every known way of asking each question */
+    phrases: () => L.map((x) => ({ id: x.id, keys: x.keys.slice() })),
+    normalize: normalize,
     chipLabel: (k) => chip(k),
     ask(text, opts) {
       opts = opts || {};

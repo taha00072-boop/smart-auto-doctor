@@ -15,8 +15,9 @@
   SAD.routeOpen = (r) => OPEN.indexOf(r) >= 0;
 
   /* the locked state: two lines and two buttons, shown instead of a screen that does work */
-  SAD.lockHTML = function () {
-    return `<h1>${T('Activation', 'التفعيل')}</h1>
+  SAD.lockHTML = function (label) {
+    const what = label ? `<span class="chip lockchip">${label}</span>` : '';
+    return `${what}<h1>${T('Activation', 'التفعيل')}</h1>
     <section class="card">
       <h3>${T('This one works with a code', 'الحاجة دي بتشتغل بكود')}</h3>
       <p class="muted">${T('Browsing is open. Reading, scanning, saving, printing and the workshop need an activation code.', 'التصفح مفتوح. القراءة والفحص والحفظ والطباعة والورشة محتاجين كود تفعيل.')}</p>
@@ -37,17 +38,20 @@
   };
 
   /* Any touch on a feature shows the prompt, whatever screen the person is on. */
-  SAD.showLock = function () {
+  SAD.showLock = function (label) {
     const root = document.getElementById('view'); if (!root) return;
-    root.innerHTML = SAD.lockHTML();
+    root.innerHTML = SAD.lockHTML(label);
     if (SAD.isolateLatin) SAD.isolateLatin(root);
+    /* the card already says it: a notice pinned over it would only repeat the same line */
+    const t = document.getElementById('toasts'); if (t) t.innerHTML = '';
+    document.body.classList.add('route-locked');
     window.scrollTo(0, 0);
   };
 
   /* Called by any action that needs the license. Returns true when the app is open. */
-  SAD.requireActive = function () {
+  SAD.requireActive = function (quiet) {
     if (SAD.isActive()) return true;
-    SAD.toast(lockLine(), 'warn');
+    if (!quiet) SAD.toast(lockLine(), 'warn');
     return false;
   };
 

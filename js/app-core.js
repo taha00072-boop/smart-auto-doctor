@@ -223,6 +223,7 @@
   /* ----- shell + router ----- */
   const NAV = [['home', '⌂', 'Home', 'الرئيسية'], ['connect', '⚡', 'Connect', 'الاتصال'], ['diagnose', '✚', 'Diagnose', 'التشخيص'], ['live', '∿', 'Live data', 'البيانات الحية'], ['analysis', '☰', 'Analysis', 'التحليل'], ['car', '◎', 'Car parts map', 'خريطة أجزاء السيارة'], ['fuel', '⛽', 'Fuel', 'الوقود'], ['records', '▤', 'Records', 'السجلات'], ['compat', '✓', 'Compatibility', 'التوافق'], ['license', '🔑', 'License', 'الترخيص'], ['audit', '⌛', 'Audit log', 'سجل العمليات'], ['about', 'ⓘ', 'Settings & help', 'الإعدادات والمساعدة']];
   SAD.currentRoute = () => (location.hash.replace(/^#\/?/, '').split('/')[0] || 'home');
+  SAD.navLabel = (r) => { const n = NAV.find((x) => x[0] === r); return n ? T(n[2], n[3]) : ''; };
   
   SAD.render = function () {
     SAD.applyLang();
@@ -239,8 +240,10 @@
     try { const hd = document.querySelector('header.top'); if (hd) { const setH = () => document.documentElement.style.setProperty('--hdrH', hd.offsetHeight + 'px'); setH(); if (!hd._roSAD && window.ResizeObserver) { hd._roSAD = new ResizeObserver(setH); hd._roSAD.observe(hd); } } } catch (e) {}
     /* a phone with no license browses the open screens and gets a short locked state for the rest */
     if (SAD.syncActBtn) SAD.syncActBtn();
+    document.body.classList.remove('route-locked');
     if (SAD.routeOpen && !SAD.routeOpen(route) && !SAD.isActive()) {
-      root.innerHTML = SAD.lockHTML();
+      document.body.classList.add('route-locked');
+      root.innerHTML = SAD.lockHTML(SAD.navLabel ? SAD.navLabel(route) : '');
       if (SAD.isolateLatin) SAD.isolateLatin(root);
       window.scrollTo(0, 0);
       return;

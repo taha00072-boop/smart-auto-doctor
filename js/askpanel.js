@@ -309,7 +309,10 @@
     if (!b) return;
     e.preventDefault();
     /* the mechanic is a feature like every other one: no code, no answer */
-    if (SAD.requireActive && !SAD.requireActive()) { if (SAD.showLock) SAD.showLock(); return; }
+    if (SAD.requireActive && !SAD.requireActive(true)) {
+      const lbl = ((b.closest('.am-entry') || b).innerText || '').split('\n')[0].trim();
+      if (SAD.showLock) SAD.showLock(lbl); return;
+    }
     openPanel({ code: b.getAttribute('data-ask-code') || null });
   });
 })();

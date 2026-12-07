@@ -679,3 +679,7 @@ body.route-home.more-below main#view{-webkit-mask-image:linear-gradient(to botto
 .devid bdi{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;color:var(--text);overflow-wrap:anywhere}
 /* the fixed activation button in the header: compact so the header never wraps */
 #act-btn{font-size:.72rem;line-height:1.15;padding:.3rem .45rem;white-space:nowrap;letter-spacing:0}
+/* the locked state is one short card: centre it in the content area so the screen reads as deliberate */
+body.route-locked main#view{min-height:calc(100dvh - var(--hdrH,58px) - var(--navH,72px) - var(--alertH,0px));display:flex;flex-direction:column;justify-content:center;gap:.2rem}
+body.route-locked main#view>h1{margin-bottom:.2rem}
+body.route-locked .lockchip{align-self:flex-start;margin:0 0 .35rem;font-size:.82rem}

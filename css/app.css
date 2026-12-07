@@ -145,9 +145,8 @@ ol.steps{padding-inline-start:1.1rem;margin:.3rem 0}ol.steps li{margin:.4rem 0}
 .report .dcol{white-space:nowrap}.report .dcol small{font-size:.8em;color:#555}
 .report .rdate{font-size:.8em;color:#555;white-space:nowrap}
 .report{padding-bottom:2.5rem}
-/* entry screen before activation: the screen is the whole surface, no bottom tabs */
-body.route-start nav#nav{display:none}
-body.route-start main#view{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+/* entry screen before activation: the tabs stay, so browsing is one tap from the code */
+body.route-start .browse-in{font-size:.9rem;opacity:.92}
 
 /* WhatsApp buttons are green so they read as WhatsApp */
 .btn.wa{background:#25D366;border-color:#1da851;color:#04210e;font-weight:700}.btn.wa:hover,.btn.wa:focus-visible{background:#2fe272}

@@ -8,6 +8,8 @@
   const SAD = (window.SAD = window.SAD || {});
   const T = SAD.T, esc = SAD.esc, L = (en, ar) => ({ en, ar });
   const n = (x, d) => (x == null || !isFinite(x) ? '-' : SAD.n(x, d == null ? 1 : d));
+  /* a count in prose is Arabic-Indic; a measured value stays Latin so it matches the scan tool */
+  const loc = (x) => (SAD.lang === 'ar' ? String(x).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : String(x));
 
   function codesOf(scan) { return (scan && scan.dtcs) || []; }
   function readinessOf(scan) { return (scan && scan.readiness) || (SAD.readyResult && SAD.readyResult.available ? SAD.readyResult : null); }
@@ -76,7 +78,7 @@
       ${s1.codes.length ? `<ul class="plain">${s1.codes.map((c) => `<li><b class="code" dir="ltr">${esc(c.code)}</b> ${esc(c.text)} <span class="chip">${esc(c.status === 'stored' ? T('stored', 'مخزّن') : c.status === 'pending' ? T('pending', 'معلّق') : c.status === 'permanent' ? T('permanent', 'دائم') : c.status)}</span></li>`).join('')}</ul>` : `<p class="muted">${T('The car reported no stored, pending or permanent codes in the modules we reached. That is not the same as a healthy car: see what was not checked below.', 'العربية ما بلّغتش عن أي كود مخزّن أو معلّق أو دائم في الوحدات اللي وصلنالها. وده مش معناه إنها سليمة: شوف «اللي ما اتفحصش» تحت.')}</p>`}
       ${s1.freeze ? `<p class="small">${T('Freeze frame', 'إطار التجميد')}: <b class="code" dir="ltr">${esc(s1.freeze.dtc || '-')}</b></p>` : ''}
       ${calHtml(scan)}
-      <details><summary>${T('The readings behind this report', 'القراءات اللي التقرير اتبنى عليها')} (${s1.readings.length})</summary>
+      <details><summary>${T('The readings behind this report', 'القراءات اللي التقرير اتبنى عليها')} (${loc(s1.readings.length)})</summary>
         <div class="tablewrap"><table class="rtab"><thead><tr><th>${T('Reading', 'القراءة')}</th><th>PID</th><th>${T('Average', 'المتوسط')}</th><th>${T('Lowest', 'الأدنى')}</th><th>${T('Highest', 'الأعلى')}</th><th>${T('Samples', 'القراءات')}</th></tr></thead><tbody>
         ${s1.readings.map((r) => `<tr><td>${esc(r.label)}</td><td class="pid" data-label="PID"><bdi>${esc(r.pid)}</bdi></td><td data-label="${T('Average', 'المتوسط')}"><bdi>${n(r.value)} ${esc(r.unit)}</bdi></td><td data-label="${T('Lowest', 'الأدنى')}"><bdi>${n(r.min)}</bdi></td><td data-label="${T('Highest', 'الأعلى')}"><bdi>${n(r.max)}</bdi></td><td data-label="${T('Samples', 'القراءات')}">${r.count}</td></tr>`).join('')}
         </tbody></table></div></details></section>

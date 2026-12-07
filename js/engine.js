@@ -25,7 +25,7 @@
     const o2b = st['15'], o2a = st['14'];
     // fuel trim rules
     if ((has('P0171') || has('P0174') || has('P0300')) && lt != null && lt > 8) {
-      add('vacuum', 14, E('Long fuel trim is high (' + SAD.n(lt, 1) + '%): the ECU is adding fuel.', 'تصحيح الوقود الطويل عالي (' + SAD.n(lt, 1) + '٪): الكمبيوتر بيزوّد بنزين.'));
+      add('vacuum', 14, E('Long fuel trim is high (' + SAD.n(lt, 1) + '%): the ECU is adding fuel.', 'تصحيح الوقود الطويل عالي (' + SAD.n(lt, 1) + '%): الكمبيوتر بيزوّد بنزين.'));
       add('fuel_press', 6, E('Positive trims are also consistent with low fuel pressure.', 'التصحيح الموجب كمان ممكن يكون ضغط بنزين واطي.'));
       if (maf != null && rpm != null && rpm < 1000 && maf < 2.2) add('maf_dirty', 12, E('MAF at idle is low (' + SAD.n(maf, 2) + ' g/s) while trims are positive.', 'قراية MAF على السلانسيه واطية (' + SAD.n(maf, 2) + ' جم/ث) والتصحيح موجب.'));
       if (maf != null && rpm != null && rpm < 1000 && maf >= 2.2) add('vacuum', 8, E('MAF reads normal while trims are high: unmetered air is more likely than a bad MAF.', 'MAF طبيعي والتصحيح عالي: هوا مش مقاس، وده أكتر احتمالاً من إن MAF تالف.'));

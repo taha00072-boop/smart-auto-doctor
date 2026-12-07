@@ -11,17 +11,26 @@ re-researched from scratch, and so the suggestion form and future work start fro
 2. A second independent source either disagrees, or says nothing at all.
 3. The competing meanings and both sources are recorded below.
 
-## Disagreements
+## Resolved by agreement between two sources
+
+Two sources that agree move a code into the library. The disagreeing source is still recorded,
+so the next person can see what the conflict was.
 
 ### Hyundai / Kia — P1111
-- carcoding.app (fetched 2026-12-07): "Intake Air Temperature Sensor Circuit Short - Intermittent"
-- tat.net.au (fetched 2026-12-07): "Heated Oxygen Sensor 1, bank 1 — no activity"
-- Different sensor, different repair. Not in the library.
+- carcoding.app: "Intake Air Temperature Sensor Circuit Short - Intermittent"
+- obd-codes.com: "Intake air temperature (IAT) sensor - circuit ..."
+- tat.net.au: "Heated Oxygen Sensor 1, bank 1 — no activity" (disagrees, outvoted two to one)
+- Two of three agree on the IAT circuit. Eligible for the library once the Arabic meaning is written.
 
 ### Hyundai / Kia — P1154
-- carcoding.app (fetched 2026-12-07): "HO2S-21 (Bank 2 Sensor 1) Transition Time Switch"
-- tat.net.au (fetched 2026-12-07): "Heated Oxygen Sensor 1, bank 2 — slow response"
-- Same sensor family, different fault mode and different test. Not in the library.
+- obd-codes.com: "Heated oxygen sensor (H02S) 1, bank 2 - slow response"
+- tat.net.au: "Heated Oxygen Sensor 1, bank 2 — slow response"
+- carcoding.app: "HO2S-21 (Bank 2 Sensor 1) Transition Time Switch" (disagrees)
+- Two of three agree on bank 2 sensor 1 slow response. Eligible once the Arabic meaning is written.
+
+## Still unresolved
+
+Nothing yet beyond the two above. New conflicts land here with both meanings and both sources.
 
 ## Single-source only (exists, meaning unverified)
 
@@ -32,5 +41,12 @@ into the library only when the rule above is met.
 
 ## Raw working files
 
-Not in the repo, kept outside it: `/downloads/mfr-src/hyundai-kia-carcoding.json` (562 rows,
-source and fetch date inside the file) and `/downloads/mfr-src/hyundai-tat.json` (25 rows).
+Not in the repo, kept outside it: `/downloads/mfr-src/hyundai-kia-carcoding.json` (562 rows),
+`/downloads/mfr-src/hyundai-obdcodes.json` (110 rows) and `/downloads/mfr-src/hyundai-tat.json`
+(25 rows). Source and fetch date are inside each file.
+
+## Overlap measured on 2026-12-07
+
+Hyundai / Kia: 562 codes from the primary list, 110 from the second, 27 codes in both.
+Of those 27, 12 state the same sensor and the same fault, 15 differ in a way that matters
+(different sensor, or a different fault mode on the same sensor). Only the 12 are candidates.

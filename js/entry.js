@@ -86,7 +86,7 @@
     <section class="card"><div class="row wrap" style="align-items:center;gap:12px">${SAD.mascot ? SAD.mascot(96, { state: 'talk' }) : ''}<div style="flex:1;min-width:180px">
       <p style="margin:0"><b>Smart Auto Doctor</b></p>
       <p style="margin:.2rem 0 0">${T('Car fault diagnosis from your phone', 'تشخيص أعطال العربية من موبايلك')}</p>
-      <p class="muted small" style="margin:.35rem 0 0">${T('One code opens the whole app on this phone. Before that you can browse the fault codes, the emergency steps, the mechanic, the car parts map and the pre-purchase page.', 'كود واحد بيفتح التطبيق كله على الموبايل ده. قبل كده بتتصفح أكواد الأعطال، وخطوات الطوارئ، والميكانيكي، وخريطة أجزاء العربية، وصفحة الفحص قبل الشراء.')}</p>
+      <p class="muted small" style="margin:.35rem 0 0">${T('One code opens the whole app on this phone. Before that you can browse the fault codes, the emergency steps, the car parts map and the pre-purchase page.', 'كود واحد بيفتح التطبيق كله على الموبايل ده. قبل كده بتتصفح أكواد الأعطال، وخطوات الطوارئ، وخريطة أجزاء العربية، وصفحة الفحص قبل الشراء. أي ميزة تلمسها بتطلب كود التفعيل.')}</p>
     </div></div></section>
 
     <section class="keybox"><h3>${T('Activation code', 'كود التفعيل')}</h3>

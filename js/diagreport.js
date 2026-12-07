@@ -46,7 +46,7 @@
     else if (!rd) out.push({ why: L('Readiness was not read in this scan, so nothing can be said about the checks the car runs on itself.', 'فحوصات العربية الذاتية ما اتقريتش في الفحص ده، فمفيش حاجة نقولها عنها.') });
     /* One sentence, then the list. Repeating the sentence before every reading is noise. */
     const skipped = SAD.readplan && SAD.readplan.notReported ? SAD.readplan.notReported() : [];
-    const missing = skipped.map((id) => { const p = SAD.pidById(id); return p ? SAD.L(p) + ' (' + id + ')' : null; }).filter(Boolean);
+    const missing = skipped.map((id) => { const p = SAD.pidById(id); return p ? SAD.L(p) + ' (\u2066' + id + '\u2069)' : null; }).filter(Boolean);
     if (missing.length) out.push({ why: L('The car does not report these readings: ', 'العربية ما بتبلّغش عن القراءات دي: '), list: missing });
     out.push({ why: L('Generic OBD reaches the engine and the emissions systems. It does not reach airbags, ABS, the body computer, the transmission on most cars, or any manufacturer-specific module. Nothing in this report covers them.', 'فحص OBD العام بيوصل للمحرك ونظام العادم. ما بيوصلش للوسائد الهوائية ولا ABS ولا كمبيوتر العربية ولا الفتيس في أغلب العربيات ولا أي وحدة خاصة بالشركة. التقرير ده مش بيغطي حاجة من دول.') });
     return out;

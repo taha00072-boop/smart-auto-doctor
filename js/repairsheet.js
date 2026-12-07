@@ -16,7 +16,7 @@
   function capture(extra) {
     const v = SAD.vehicle();
     const live = {};
-    PIDS.forEach((id) => { const val = SAD.live.last[id]; const p = SAD.pidById(id); if (val != null && p) live[id] = val; });
+    (SAD.readplan && SAD.readplan.last ? SAD.readplan.last.read : PIDS).forEach((id) => { const val = SAD.live.last[id]; const p = SAD.pidById(id); if (val != null && p) live[id] = val; });
     const rd = SAD.readyResult, fr = SAD.freezeResult, sc = v ? SAD.lastScan(v.id) : null;
     return Object.assign({
       ts: Date.now(), vehicleId: v ? v.id : null, label: SAD.vehicleLabel(v), vin: v ? (v.vin || '') : '',

@@ -36,7 +36,8 @@
       }
       SAD.db.activeVehicleId = v.id; SAD.save();
       SAD.audit({ action: 'Connect (' + s.label + ')', module: 'adapter', newValue: info.protocol, transport: s.label });
-      SAD.live.pids = (v.fuel === 'ev' ? SAD.EV_CORE_PIDS : SAD.CORE_PIDS).filter((p) => (s.info.supported || []).indexOf(p) >= 0 || !s.info.supported || s.simulated || p.startsWith('X'));
+      /* the planner asks the car what it supports and keeps only what the app can decode */
+      SAD.live.pids = SAD.readplan.core(s, v.fuel);
       if (!s.simulated || s.kind === 'emu') SAD.live.pids = SAD.live.pids.filter((p) => !p.startsWith('X'));
       SAD.live.buf = {}; SAD.live.last = {}; SAD.live.tick = 0;
       await SAD.readCodes(true); SAD.startLive(); SAD.setStatus('on');
@@ -90,6 +91,8 @@
         SAD.live.tick++;
         list.forEach((id) => { (SAD.live.buf[id] = SAD.live.buf[id] || []).push(vals[id]); if (SAD.live.buf[id].length > MAXBUF) SAD.live.buf[id].shift(); SAD.live.last[id] = vals[id]; });
         SAD.live.lastT = t;
+        (SAD.live.ticks = SAD.live.ticks || []).push({ t, v: Object.assign({}, vals) });
+        if (SAD.live.ticks.length > 60) SAD.live.ticks.shift();
         if (SAD.live.rec) { SAD.live.rec.samples.push({ t: t - SAD.live.rec.t0, v: Object.assign({}, vals) }); if (SAD.live.rec.samples.length > 900) SAD.stopRecording(); }
         if (SAD.live.trip) SAD.live.trip.samples.push({ t, v: Object.assign({}, vals) });
         SAD.checkLiveAlerts(vals);
@@ -120,7 +123,12 @@
     const r = SAD.live.rec; if (!r) return; SAD.live.rec = null;
     if (r.samples.length > 2) { const v = SAD.vehicle(); SAD.db.recordings.push({ id: r.id, vehicleId: v ? v.id : null, ts: r.t0, name: r.name || SAD.fmtDate(r.t0), pids: r.pids, samples: r.samples, simulated: !!(SAD.session && SAD.session.simulated) }); SAD.save(); SAD.toast(T('Recording saved', 'تم حفظ التسجيل')); }
   };
-  SAD.startTrip = function () { ['0D', '10', '0C', '05', '06', '07', '5E', '2F'].concat(SAD.vehicle() && SAD.vehicle().fuel === 'ev' ? ['XPWR'] : []).forEach((p) => SAD.live.extra.add(p)); SAD.live.trip = { t0: Date.now(), samples: [] }; };
+  SAD.startTrip = function () {
+    const v = SAD.vehicle();
+    SAD.readplan.trip(SAD.session, v && v.fuel).forEach((p) => SAD.live.extra.add(p));
+    if (v && v.fuel === 'ev') SAD.live.extra.add('XPWR');
+    SAD.live.trip = { t0: Date.now(), samples: [], fuelLevelStart: SAD.live.last['2F'] != null ? SAD.live.last['2F'] : null };
+  };
   SAD.stopTrip = function () {
     const tr = SAD.live.trip; SAD.live.trip = null; if (!tr || tr.samples.length < 3) return null;
     const v = SAD.vehicle(); const ev = v && v.fuel === 'ev'; let dist = 0, fuel = 0, kwh = 0; const sums = { '06': [], '07': [] };
@@ -132,6 +140,7 @@
     }
     const dur = (tr.samples[tr.samples.length - 1].t - tr.t0) / 1000; const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
     const rec = { id: SAD.uid(), vehicleId: v ? v.id : null, ts: tr.t0, dur, dist, fuel, kwh, ev, l100: dist > 0.05 ? (ev ? (kwh / dist) * 100 : (fuel / dist) * 100) : null, avgSpeed: dur ? (dist / dur) * 3600 : 0, stft: avg(sums['06']), ltft: avg(sums['07']), simulated: !!(SAD.session && SAD.session.simulated), method: SAD.live.last['5E'] != null ? 'PID 5E' : 'MAF estimate' };
+    rec.fuelLevelStart = tr.fuelLevelStart; rec.fuelLevelEnd = SAD.live.last['2F'] != null ? SAD.live.last['2F'] : null;
     SAD.db.trips.push(rec); SAD.save(); return rec;
   };
 
@@ -148,7 +157,7 @@
     const stats = SAD.stats(ids, want + 4); const flat = {}; Object.keys(stats).forEach((k) => (flat[k] = stats[k]));
     const prevScans = SAD.db.scans.filter((x) => v && x.vehicleId === v.id);
     const scan = { id: SAD.uid(), vehicleId: v ? v.id : null, ts: Date.now(), transport: s.label, simulated: !!s.simulated, adapter: info.adapter, protocol: info.protocol, vin: info.vin,
-      dtcs: SAD.allDtcs().map((d) => ({ code: d.code, status: d.status, module: d.module, ecu: d.ecu })), mil: info.status ? info.status.mil : SAD.dtcs.stored.length > 0, stats: flat, tests: {}, ecus: info.ecus };
+      dtcs: SAD.allDtcs().map((d) => ({ code: d.code, status: d.status, module: d.module, ecu: d.ecu })), mil: info.status ? info.status.mil : SAD.dtcs.stored.length > 0, stats: flat, samples: (SAD.live.ticks || []).slice(-40).map((x) => ({ t: x.t, v: x.v })), tests: {}, ecus: info.ecus, notReported: SAD.readplan.notReported() };
     SAD.db.scans.push(scan); SAD.save(); SAD.audit({ action: 'Full scan', module: 'all', newValue: scan.dtcs.length + ' codes' });
     progress && progress(T('Done', 'تم'), 1); return scan;
   };

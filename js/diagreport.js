@@ -1,0 +1,105 @@
+/* The report, in three sections and never one score:
+   1. Read from the car  - facts with the PID and the moment they were read
+   2. Comparisons        - one line per rule that fired, the two numbers, the confidence, the test
+   3. Not checked        - monitors that did not run, PIDs the car does not report, systems OBD cannot reach
+   Section 3 is what makes the other two believable, so it is never omitted. */
+(function () {
+  'use strict';
+  const SAD = (window.SAD = window.SAD || {});
+  const T = SAD.T, esc = SAD.esc, L = (en, ar) => ({ en, ar });
+  const n = (x, d) => (x == null || !isFinite(x) ? '-' : SAD.n(x, d == null ? 1 : d));
+
+  function codesOf(scan) { return (scan && scan.dtcs) || []; }
+  function readinessOf(scan) { return (scan && scan.readiness) || (SAD.readyResult && SAD.readyResult.available ? SAD.readyResult : null); }
+
+  /* section 1: what the car actually said */
+  function readSection(scan) {
+    const rows = [];
+    codesOf(scan).forEach((d) => {
+      const i = SAD.dtcInfo(d.code) || {};
+      rows.push({ kind: 'code', code: d.code, text: SAD.L(i) || '', status: d.status || '' });
+    });
+    const st = (scan && scan.stats) || {};
+    Object.keys(st).forEach((id) => {
+      const p = SAD.pidById(id); if (!p) return;
+      const s = st[id];
+      rows.push({ kind: 'pid', pid: id, label: SAD.L(p), value: s.avg, unit: p.unit || '', min: s.min, max: s.max, count: s.n });
+    });
+    const fr = scan && scan.freeze;
+    return { codes: codesOf(scan), readings: rows.filter((r) => r.kind === 'pid'), freeze: fr || null, at: scan ? scan.ts : null };
+  }
+
+  /* section 2: comparisons */
+  function comparisons(scan, prevScans, vehicle) {
+    if (!SAD.diagRules) return [];
+    const trips = (SAD.db && SAD.db.trips) || [];
+    return SAD.diagRules.run({ currentScan: scan, previousScans: prevScans || [], vehicle: vehicle || {}, trips });
+  }
+
+  /* section 3: what was not checked. Never empty. */
+  function notChecked(scan) {
+    const out = [];
+    const rd = readinessOf(scan);
+    if (rd && rd.notReady && rd.notReady.length) rd.notReady.forEach((m) => out.push({ why: L('The car has not finished this check yet: ', 'العربية ما خلصتش الفحص ده لسه: '), what: SAD.L(m) }));
+    else if (!rd) out.push({ why: L('Readiness was not read in this scan, so nothing can be said about the checks the car runs on itself.', 'الجاهزية ما اتقريتش في الفحص ده، فمفيش حاجة تتقال عن الفحوصات اللي العربية بتعملها لوحدها.') });
+    const skipped = SAD.readplan && SAD.readplan.notReported ? SAD.readplan.notReported() : [];
+    skipped.forEach((id) => { const p = SAD.pidById(id); if (p) out.push({ why: L('The car does not report this reading: ', 'العربية ما بتبلّغش عن القراءة دي: '), what: SAD.L(p) + ' (' + id + ')' }); });
+    out.push({ why: L('Generic OBD reaches the engine and the emissions systems. It does not reach airbags, ABS, the body computer, the transmission on most cars, or any manufacturer-specific module. Nothing in this report covers them.', 'فحص OBD العام بيوصل للمحرك وأنظمة العادم. ما بيوصلش للوسائد الهوائية ولا ABS ولا كمبيوتر الجسم ولا الفتيس في أغلب العربيات ولا أي وحدة خاصة بالشركة. مفيش حاجة في التقرير ده بتغطيها.') });
+    return out;
+  }
+
+  const STATUS = {
+    ok: L('the two readings agree', 'القراءتين متفقين'),
+    watch: L('slight disagreement, worth watching', 'اختلاف بسيط، يستحق المتابعة'),
+    suspect: L('these two readings do not agree', 'القراءتين مش متفقين'),
+    insufficient: L('not enough data to compare', 'البيانات مش كافية للمقارنة')
+  };
+  const CONF = { low: L('low', 'منخفضة'), medium: L('medium', 'متوسطة'), high: L('high', 'عالية') };
+
+  function html(scan, prevScans, vehicle) {
+    const s1 = readSection(scan), s2 = comparisons(scan, prevScans, vehicle), s3 = notChecked(scan);
+    const rd = readinessOf(scan);
+    const readyLine = rd ? T((rd.available.length - rd.notReady.length) + ' of ' + rd.available.length + ' self-checks finished', (rd.available.length - rd.notReady.length) + ' من ' + rd.available.length + ' فحص ذاتي خلص') : T('not read', 'ما اتقريتش');
+    const fired = s2.filter((r) => r.status === 'suspect' || r.status === 'watch');
+    return `<section class="card" id="rep-read"><h3>${T('Read from the car', 'مقروء من العربية')}</h3>
+      <p class="muted small">${T('Facts. Each one is a reading the car gave, not an opinion.', 'وقائع. كل واحدة قراءة العربية قالته، مش رأي.')} · ${T('self-checks', 'الفحوصات الذاتية')}: ${esc(readyLine)}</p>
+      ${s1.codes.length ? `<ul class="plain">${s1.codes.map((c) => `<li><b class="code" dir="ltr">${esc(c.code)}</b> ${esc(c.text)} <span class="chip">${esc(c.status)}</span></li>`).join('')}</ul>` : `<p class="muted">${T('The car reported no stored, pending or permanent codes in the modules we reached. That is not the same as a healthy car: see what was not checked below.', 'العربية ما بلّغتش عن أكواد مخزنة أو معلّقة أو دائمة في الوحدات اللي وصلنالها. وده مش معناه إنها سليمة: شوف «اللي ما اتفحصش» تحت.')}</p>`}
+      ${s1.freeze ? `<p class="small">${T('Freeze frame', 'إطار التجميد')}: <b class="code" dir="ltr">${esc(s1.freeze.dtc || '-')}</b></p>` : ''}
+      <details><summary>${T('The readings behind this report', 'القراءات اللي التقرير اتبنى عليها')} (${s1.readings.length})</summary>
+        <div class="tablewrap"><table><thead><tr><th>${T('Reading', 'القراءة')}</th><th>PID</th><th>${T('Average', 'المتوسط')}</th><th>${T('Lowest', 'الأدنى')}</th><th>${T('Highest', 'الأعلى')}</th><th>${T('Samples', 'القراءات')}</th></tr></thead><tbody>
+        ${s1.readings.map((r) => `<tr><td>${esc(r.label)}</td><td><bdi>${esc(r.pid)}</bdi></td><td><bdi>${n(r.value)} ${esc(r.unit)}</bdi></td><td><bdi>${n(r.min)}</bdi></td><td><bdi>${n(r.max)}</bdi></td><td>${r.count}</td></tr>`).join('')}
+        </tbody></table></div></details></section>
+    <section class="card" id="rep-cmp"><h3>${T('Comparisons', 'مقارنات')}</h3>
+      <p class="muted small">${T('Each line compares two readings the car gave. None of them names a part: a comparison says the numbers do not agree, and which test would settle it.', 'كل سطر بيقارن قراءتين العربية قالتهما. مفيش سطر بيسمّي قطعة: المقارنة بتقول إن الأرقام مش متفقين، وإنهي اختبار يحسم الموضوع.')}</p>
+      ${fired.length ? fired.map((r) => `<article class="cmp ${r.status}"><h4>${esc(SAD.L(r.title))}</h4>
+        <p><b>${esc(SAD.L(STATUS[r.status]))}</b> · ${T('confidence', 'الثقة')}: ${esc(SAD.L(CONF[r.confidence] || CONF.low))}</p>
+        ${r.evidence.map((e) => `<p class="small">${esc(SAD.L(e.label))}: <bdi><b>${n(e.valueA)}</b></bdi> ${T('against', 'مقابل')} <bdi><b>${n(e.valueB)}</b></bdi></p>`).join('')}
+        <p class="small">${T('Why it matters', 'ليه ده مهم')}: ${esc(SAD.L(r.whyMatters))}</p>
+        <p class="small">${T('The test that settles it', 'الاختبار اللي يحسمها')}: ${esc(SAD.L(r.test))}</p>
+        <p class="small muted">${T('What can look like this without a fault', 'إيه اللي يبان كده من غير عطل')}: ${esc(SAD.L(r.falsePositiveNote))}</p></article>`).join('')
+      : `<p class="muted">${T('No comparison found two readings that disagree in this scan.', 'مفيش مقارنة لقيت قراءتين مختلفين في الفحص ده.')}</p>`}
+      ${s2.filter((r) => r.status === 'insufficient').map((r) => `<p class="small muted">${esc(SAD.L(r.title))}: ${esc(SAD.L(r.reason || STATUS.insufficient))}</p>`).join('')}
+      ${s2.filter((r) => r.status === 'ok').map((r) => `<p class="small good">✓ ${esc(SAD.L(r.title))}: ${esc(SAD.L(STATUS.ok))}</p>`).join('')}
+    </section>
+    <section class="card" id="rep-not"><h3>${T('Not checked', 'اللي ما اتفحصش')}</h3>
+      <ul class="plain">${s3.map((x) => `<li>${esc(SAD.L(x.why))}${x.what ? '<b>' + esc(x.what) + '</b>' : ''}</li>`).join('')}</ul></section>`;
+  }
+
+  /* plain text for the workshop or the seller */
+  function text(scan, prevScans, vehicle) {
+    const s2 = comparisons(scan, prevScans, vehicle), s3 = notChecked(scan), out = [];
+    out.push(T('Read from the car', 'مقروء من العربية'));
+    codesOf(scan).forEach((d) => out.push('- ' + d.code + ' ' + (SAD.L(SAD.dtcInfo(d.code) || {}) || '')));
+    out.push('', T('Comparisons', 'مقارنات'));
+    s2.forEach((r) => {
+      const line = SAD.L(r.title) + ': ' + SAD.L(STATUS[r.status]);
+      out.push('- ' + line + (r.evidence.length ? ' — ' + r.evidence.map((e) => SAD.L(e.label) + ' ' + n(e.valueA) + ' / ' + n(e.valueB)).join('; ') : ''));
+      if (r.status === 'suspect' || r.status === 'watch') out.push('  ' + T('test', 'الاختبار') + ': ' + SAD.L(r.test));
+    });
+    out.push('', T('Not checked', 'اللي ما اتفحصش'));
+    s3.forEach((x) => out.push('- ' + SAD.L(x.why) + (x.what || '')));
+    return out.join('\n');
+  }
+
+  SAD.diag = { html, text, comparisons, notChecked, readSection };
+})();

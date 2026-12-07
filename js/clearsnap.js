@@ -24,7 +24,7 @@
   SAD.snapshotClear = function (reason) {
     const v = SAD.vehicle();
     const live = {};
-    PIDS.forEach((id) => {
+    (SAD.readplan && SAD.readplan.last ? SAD.readplan.last.read : PIDS).forEach((id) => {
       const val = SAD.live.last[id]; const p = SAD.pidById(id);
       if (val != null && p) live[id] = { ar: p.ar, en: p.en, unit: p.unit || '', value: val };
     });

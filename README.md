@@ -44,7 +44,7 @@ Icons: `icons/*.png` are binary files. If you rebuilt the folder from the text b
 
 ## 4. Connect a real adapter
 
-Supported by the code: ELM327-compatible adapters over Bluetooth Low Energy (BLE) and over USB/serial (Web Serial). Classic Bluetooth (SPP) adapters, the cheap ones most people have, cannot be used from a browser.
+Supported by the code: ELM327-compatible adapters over Bluetooth Low Energy (BLE), over USB/serial (Web Serial), and classic Bluetooth (SPP) adapters through Web Serial over Bluetooth RFCOMM on Chrome for Android 138 and newer, after pairing in the phone's Bluetooth settings.
 
 | Browser | Demo | Web Bluetooth (BLE) | Web Serial |
 |---|---|---|---|
@@ -134,7 +134,7 @@ Bilingual toggle with RTL and saved choice. Connect module (Demo, Web Bluetooth,
 
 ## 10. Limitations (honest)
 
-- Browsers cannot do classic Bluetooth, so the common cheap ELM327 Bluetooth adapters do not work. You need BLE or USB. iOS cannot connect at all.
+- Classic Bluetooth (SPP) adapters work only on Chrome for Android 138+ through Web Serial over RFCOMM after pairing; elsewhere you need BLE or USB. iOS cannot connect at all.
 - Cheap ELM327 clones (v2.1 fakes) often lie about their version, drop frames, and support few protocols. Expect failures on some cars.
 - The ELM327 parser was tested against a built-in emulator and the simulated car only. Nothing here has been tested on a real vehicle.
 - Compat data is unverified general knowledge, see section 7.

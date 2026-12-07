@@ -38,7 +38,7 @@
     root.innerHTML = `<h1>${h}</h1><section class="card">${body}
       ${SAD.relLinks([{ r: 'ready', en: 'Readiness monitors', ar: 'جاهزية الفحوصات' }, { r: 'repair', en: 'Before / after sheet', ar: 'ورقة قبل وبعد الإصلاح' }, { r: 'analysis', en: 'Ranked analysis', ar: 'التحليل المرتب' }])}</section>`;
     const b = $('#ffrun', root);
-    if (b) b.addEventListener('click', async () => { b.disabled = true; try { SAD.freezeResult = SAD.session.readFreeze ? await SAD.session.readFreeze() : null; } catch (e) { SAD.freezeResult = null; } SAD.render(); });
+    if (b) b.addEventListener('click', async () => { b.disabled = true; try { SAD.freezeResult = await SAD.readFreeze(); } catch (e) { SAD.freezeResult = null; } SAD.render(); });
   };
 
   /* ---------- pre-purchase ---------- */

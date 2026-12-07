@@ -218,16 +218,32 @@
       return hit ? SAD.readiness.decode(hit.data.slice(2, 6)) : null;
     }
     /* Mode 02 freeze frame: the DTC that stored it, then the same PIDs as mode 01 for that frame. */
-    async readFreeze() {
-      let dtc = null;
-      try { const r = await this.query('0202', 5000); const h = r.find((x) => x.data[0] === 0x42 && x.data[1] === 0x02); if (h) { const b = this.canMode ? h.data.slice(3) : h.data.slice(2); if (b[0] || b[1]) dtc = SAD.decodeDTC(b[0], b[1]); } } catch (e) {}
+    /* Mode 02 freeze frame. Frame 0 is the one a fault writes; frames 1 to 3 exist on cars that store
+       more than one. A frame is addressed by adding 0x20 per frame to the PID, and a car that does not
+       store that frame simply does not answer, which is recorded as answered:false and never as an
+       empty frame that reads like "nothing was stored". */
+    async readFreeze(frame) {
+      const f = Math.max(0, Math.min(3, frame || 0)), off = f * 0x20;
+      const hex2 = (n) => n.toString(16).toUpperCase().padStart(2, '0');
+      const dtcPid = hex2(0x02 + off), maskPid = hex2(0x00 + off);
+      let dtc = null, answered = false;
+      try {
+        const r = await this.query('02' + dtcPid, 5000);
+        const h = r.find((x) => x.data[0] === 0x42 && x.data[1] === (0x02 + off));
+        if (h) { answered = true; const b = this.canMode ? h.data.slice(3) : h.data.slice(2); if (b[0] || b[1]) dtc = SAD.decodeDTC(b[0], b[1]); }
+      } catch (e) {}
       const sup = [];
-      try { const r = await this.query('0200', 5000); const h = r.find((x) => x.data[0] === 0x42 && x.data[1] === 0x00);
-        if (h) { const mask = h.data.slice(2, 6); mask.forEach((byte, i) => { for (let b = 0; b < 8; b++) if (byte & (0x80 >> b)) { const n = i * 8 + b + 1; if (n % 32 !== 0) sup.push(n.toString(16).toUpperCase().padStart(2, '0')); } }); } } catch (e) {}
+      try {
+        const r = await this.query('02' + maskPid, 5000);
+        const h = r.find((x) => x.data[0] === 0x42 && x.data[1] === (0x00 + off));
+        if (h) { answered = true; const mask = h.data.slice(2, 6); mask.forEach((byte, i) => { for (let b = 0; b < 8; b++) if (byte & (0x80 >> b)) { const n = i * 8 + b + 1; if (n % 32 !== 0) sup.push(hex2(n + off)); } }); }
+      } catch (e) {}
       const values = {};
-      for (const id of sup.slice(0, 12)) { const p = SAD.pidById(id); if (!p || !p.std) continue;
-        try { const r = await this.query('02' + id, 3000); const h = r.find((x) => x.data[0] === 0x42 && x.data[1] === parseInt(id, 16)); if (h) values[id] = p.decode(...h.data.slice(3)); } catch (e) {} }
-      return { dtc, values, supported: sup, simulated: false };
+      for (const id of sup.slice(0, 12)) {
+        const base = hex2(parseInt(id, 16) - off); const p = SAD.pidById(base); if (!p || !p.std) continue;
+        try { const r = await this.query('02' + id, 3000); const h = r.find((x) => x.data[0] === 0x42 && x.data[1] === parseInt(id, 16)); if (h) values[base] = p.decode(...h.data.slice(3)); } catch (e) {}
+      }
+      return { frame: f, dtc, values, supported: sup, answered, simulated: false };
     }
     get supportsBidirectional() { return false; }
   }

@@ -79,6 +79,16 @@
     SAD.renderAlerts(); SAD.updateNavBadges(); return SAD.dtcs;
   };
 
+  /* one way to read the freeze frame, so every caller also feeds the watcher */
+  SAD.readFreeze = async function (frame) {
+    if (!SAD.session || !SAD.session.readFreeze) return null;
+    let r = null;
+    try { r = await SAD.session.readFreeze(frame || 0); } catch (e) { r = null; }
+    if (r && SAD.freezewatch) SAD.freezewatch.observe(r);
+    SAD.freezeResult = r;
+    return r;
+  };
+
   /* ----- live loop ----- */
   SAD.livePidList = () => Array.from(new Set(SAD.live.pids.concat(Array.from(SAD.live.extra)))).filter((p) => !p.startsWith('X') || (SAD.session && SAD.session.simulated && SAD.session.kind === 'sim'));
   SAD.startLive = function () {
@@ -156,8 +166,9 @@
     while ((SAD.live.buf[ids[0]] || []).length < n0 + want && Date.now() - t0 < 15000) await SAD.sleep(250);
     const stats = SAD.stats(ids, want + 4); const flat = {}; Object.keys(stats).forEach((k) => (flat[k] = stats[k]));
     const prevScans = SAD.db.scans.filter((x) => v && x.vehicleId === v.id);
+    let frames = []; try { frames = await SAD.freezewatch.probeFrames(); } catch (e) {}
     const scan = { id: SAD.uid(), vehicleId: v ? v.id : null, ts: Date.now(), transport: s.label, simulated: !!s.simulated, adapter: info.adapter, protocol: info.protocol, vin: info.vin,
-      dtcs: SAD.allDtcs().map((d) => ({ code: d.code, status: d.status, module: d.module, ecu: d.ecu })), mil: info.status ? info.status.mil : SAD.dtcs.stored.length > 0, stats: flat, samples: (SAD.live.ticks || []).slice(-40).map((x) => ({ t: x.t, v: x.v })), tests: {}, ecus: info.ecus, cal: info.cal || null, notReported: SAD.readplan.notReported() };
+      dtcs: SAD.allDtcs().map((d) => ({ code: d.code, status: d.status, module: d.module, ecu: d.ecu })), mil: info.status ? info.status.mil : SAD.dtcs.stored.length > 0, stats: flat, samples: (SAD.live.ticks || []).slice(-40).map((x) => ({ t: x.t, v: x.v })), tests: {}, ecus: info.ecus, cal: info.cal || null, frames, freeze: SAD.freezeResult || null, notReported: SAD.readplan.notReported() };
     SAD.db.scans.push(scan); SAD.save(); SAD.audit({ action: 'Full scan', module: 'all', newValue: scan.dtcs.length + ' codes' });
     progress && progress(T('Done', 'تم'), 1); return scan;
   };

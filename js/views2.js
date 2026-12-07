@@ -120,11 +120,14 @@
     const prev = SAD.scansOf(sc.vehicleId).filter((s) => s.ts < sc.ts).slice(-1)[0]; const cmp = prev ? SAD.engine.compare(prev, sc) : null;
     const reps = SAD.db.repairs.filter((r) => r.vehicleId === sc.vehicleId).slice(-6);
     const lic = SAD.license.current();
-    root.innerHTML = `<div class="noprint row between wrap"><a class="btn" href="#/records"><svg class="arw back" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg> ${T('Back', 'رجوع')}</a><button class="btn primary" id="print">${T('Print / Save as PDF', 'طباعة / حفظ PDF')}</button></div>
+    root.innerHTML = `<div class="noprint row between wrap"><a class="btn" href="#/records"><svg class="arw back" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg> ${T('Back', 'رجوع')}</a><span class="row wrap"><button class="btn primary" id="share">${T('Share the report', 'شارك التقرير')}</button><button class="btn" id="print">${T('Print / Save as PDF', 'طباعة / حفظ PDF')}</button></span></div>
+    <p class="noprint muted small">${T('Sharing sends a self-contained file to WhatsApp or any app you pick. If the print preview comes up blank in the installed app, open the app in Chrome instead, or use Share.', 'المشاركة بتبعت ملف مستقل على واتساب أو أي تطبيق تختاره. لو معاينة الطباعة طلعت فاضية في التطبيق المثبّت، افتح التطبيق من كروم، أو استخدم المشاركة.')}</p>
     <article class="report card">${lic.active ? '' : `<div class="wm">${T('UNLICENSED DEMO', 'نسخة تجريبية غير مرخصة')}</div>`}
-    <header><h1>${T('Vehicle diagnostic report', 'تقرير فحص السيارة')}</h1><p><b>${esc(set.workshop || 'Smart Auto Doctor')}</b> ${set.technician ? '· ' + esc(set.technician) : ''} ${set.phone ? '· ' + esc(set.phone) : ''}</p><p>${SAD.fmtDate(sc.ts)}</p></header>
+    <header><h1>${T('Vehicle diagnostic report', 'تقرير فحص السيارة')}</h1>
+    ${SAD.reportid ? SAD.reportid.headHtml(SAD.reportid.identity(sc, v, set)) : ''}<p><b>${esc(set.workshop || 'Smart Auto Doctor')}</b> ${set.technician ? '· ' + esc(set.technician) : ''} ${set.phone ? '· ' + esc(set.phone) : ''}</p><p>${SAD.fmtDate(sc.ts)}</p></header>
     ${sc.simulated ? `<p class="note warn"><b>${T('SIMULATED DATA: this report comes from the demo mode, not from a real car.', 'بيانات محاكاة: هذا التقرير من وضع التجربة وليس من سيارة حقيقية.')}</b></p>` : ''}
     <h2>${T('Vehicle', 'السيارة')}</h2><dl class="kv"><dt>${T('Make / model / year', 'الماركة / الموديل / السنة')}</dt><dd>${esc(SAD.vehicleLabel(v))}</dd><dt>${T('Engine / transmission', 'المحرك / ناقل الحركة')}</dt><dd>${esc(v.engine || '-')} / ${esc(v.trans || '-')}</dd><dt>VIN</dt><dd>${esc(sc.vin || v.vin || '-')}</dd><dt>${T('Plate / owner', 'اللوحة / المالك')}</dt><dd>${esc(v.plate || '-')} / ${esc(v.owner || '-')}</dd><dt>${T('Connection', 'الاتصال')}</dt><dd>${esc(sc.transport)} · ${esc(sc.protocol || '')}</dd></dl>
+    ${SAD.diag ? SAD.diag.html(sc, SAD.scansOf(sc.vehicleId), v) : ''}
     <h2>${T('Fault codes (read from the vehicle)', 'أكواد الأعطال (مقروءة من السيارة)')}</h2>${sc.dtcs.length ? `<table><thead><tr><th>${T('Code', 'الكود')}</th><th>${T('Status', 'الحالة')}</th><th>${T('Module', 'الوحدة')}</th><th>${T('Severity', 'الخطورة')}</th><th>${T('Meaning', 'المعنى')}</th></tr></thead><tbody>${sc.dtcs.map((d) => { const i = SAD.dtcInfo(d.code); return `<tr><td><b>${d.code}</b></td><td>${esc(d.status)}</td><td>${esc(d.module || '')}</td><td>${['', 'Info', 'Caution', 'Warning', 'Critical'][i.sev]}</td><td>${esc(SAD.L(i))}</td></tr>`; }).join('')}</tbody></table>` : `<p>${T('No fault codes reported by the reachable modules.', 'لا توجد أكواد من الوحدات المتاحة.')}</p>`}
     <h2>${T('Probable diagnosis (rule-based analysis, not a confirmed fault)', 'التشخيص المحتمل (تحليل بالقواعد، وليس عطلاً مؤكداً)')}</h2>${an.causes.length ? `<ol>${an.causes.map((c) => `<li><b>${esc(SAD.L(c.cause))}</b> · ${c.status === 'confirmed' ? T('CONFIRMED by verification test', 'مؤكد باختبار تحقق') : T('PROBABLE', 'محتمل') + ' ' + {high: T('high', 'عالية'), medium: T('medium', 'متوسطة'), low: T('low', 'منخفضة')}[c.level] + ' ' + c.score + '%'}<br><small>${T('Test', 'اختبار')}: ${esc(SAD.L(c.cause.test))}</small><br><small>${T('Repair', 'إصلاح')}: ${esc(SAD.L(c.cause.fix))}</small>${c.evidence.map((e) => `<br><small>• ${esc(SAD.L(e))}</small>`).join('')}</li>`).join('')}</ol>` : '<p>-</p>'}
     <h2>${T('Live data summary', 'ملخص البيانات الحية')}</h2><table><thead><tr><th>${T('Reading', 'القراءة')}</th><th>avg</th><th>min</th><th>max</th></tr></thead><tbody>${Object.keys(sc.stats || {}).map((k) => { const p = SAD.pidById(k), s = sc.stats[k]; return p ? `<tr><td>${esc(SAD.L(p))} (${esc(p.unit)})</td><td>${SAD.n(s.avg, 1)}</td><td>${SAD.n(s.min, 1)}</td><td>${SAD.n(s.max, 1)}</td></tr>` : ''; }).join('')}</tbody></table>
@@ -132,6 +135,19 @@
     ${reps.length ? `<h2>${T('Recent repairs', 'إصلاحات حديثة')}</h2><ul>${reps.map((r) => `<li>${SAD.fmtDate(r.ts)}: ${esc(r.desc)} ${esc(r.part || '')}</li>`).join('')}</ul>` : ''}
     <p class="disc">${T('This report supports a technician. Fault codes are facts read from the vehicle; causes are probable diagnoses from fixed rules and must be verified by testing. Not a substitute for professional inspection.', 'هذا التقرير يدعم الفني. الأكواد حقائق مقروءة من السيارة؛ والأسباب احتمالات من قواعد ثابتة ويجب التأكد منها بالاختبار. لا يغني عن فحص مهني.')}</p></article>`;
     $('#print', root).addEventListener('click', () => window.print());
+    const sh = $('#share', root);
+    if (sh) sh.addEventListener('click', async () => {
+      sh.disabled = true;
+      try {
+        const idn = SAD.reportid.identity(sc, v, set);
+        const body = document.querySelector('.report').outerHTML;
+        const title = T('Vehicle diagnostic report', 'تقرير فحص السيارة') + ' ' + idn.no;
+        const res = await SAD.reportid.deliver(SAD.reportid.documentHtml(title, body, idn), SAD.reportid.slug(idn.no + '-' + idn.car) + '.html', title);
+        if (res === 'downloaded') SAD.toast(T('The report file is in your downloads. Send it on WhatsApp or print it.', 'ملف التقرير اتحمّل. ابعته على واتساب أو اطبعه.'));
+        if (res === 'printed') SAD.toast(T('This browser cannot share files. The print sheet is open instead.', 'المتصفح ده مش بيدعم مشاركة الملفات. فتحنا ورقة الطباعة بدل منها.'));
+      } catch (e) { console.warn(e); SAD.toast(T('Could not prepare the file.', 'مش قادر أجهّز الملف.'), 'bad'); }
+      sh.disabled = false;
+    });
   };
 
   /* ---------------- COMPAT ---------------- */

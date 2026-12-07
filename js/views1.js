@@ -31,19 +31,24 @@
   /* ---------------- CONNECT ---------------- */
   V.connect = function (root) {
     const cap = SAD.capabilities(), s = SAD.session;
+    /* availability comes from the port registry, so a newly registered adapter shows up here without
+       a second edit. cap still supplies the explanation of why a port is unavailable. */
+    const ports = SAD.ports ? SAD.ports.list() : [];
+    const portOk = (id, fallback) => { const p = ports.find((x) => x.id === id); return p ? p.ok : fallback; };
+    const capBle = portOk('ble', cap.ble), capSer = portOk('serial', cap.serial);
     const why = (k) => ({ ios: T('iPhone and iPad do not support connecting to the adapter. Try demo mode, or use an Android phone.', 'الآيفون والآيباد مش بيدعموا الاتصال بالوصلة. جرّب وضع التجربة، أو استخدم موبايل أندرويد.'), firefox: T('Firefox does not support it. Use Chrome or Edge.', 'فايرفوكس لا يدعمه. استخدم كروم أو إيدج.'), safari: T('Safari does not support it. Use Chrome or Edge.', 'سفاري لا يدعمه. استخدم كروم أو إيدج.'), insecure: T('Open the app from its own link.', 'افتح التطبيق من اللينك بتاعه.'), unsupported: T('Not available on this phone.', 'مش متاح على الموبايل ده.') }[k] || '');
     const capRow = (name, ok, w) => `<li class="${ok ? 'ok' : 'no'}"><b>${ok ? '✔' : '✖'}</b> ${name}: <span>${ok ? T('available on this phone', 'متاح على الموبايل ده') : why(w)}</span></li>`;
     root.innerHTML = `<h1>${T('Connect to a vehicle', 'الاتصال بسيارة')}</h1>
     <section class="card"><h3>${T('What this phone can do', 'إيه اللي الموبايل ده يقدر يعمله')}</h3><ul class="caps">
       <li class="ok"><b>✔</b> ${T('Demo mode: works on any phone, without an adapter.', 'وضع التجربة: شغال على أي موبايل من غير وصلة.')}</li>
-      ${capRow(T('Bluetooth', 'بلوتوث'), cap.ble, cap.why.ble)}${capRow(T('USB cable', 'كابل USB'), cap.serial, cap.why.serial)}</ul>
+      ${capRow(T('Bluetooth', 'بلوتوث'), capBle, cap.why.ble)}${capRow(T('USB cable', 'كابل USB'), capSer, cap.why.serial)}</ul>
       <p class="note">${T('On Chrome for Android 138 and newer a classic Bluetooth (SPP) ELM327 works through Web Serial over Bluetooth RFCOMM, after you pair it once in the phone\u2019s Bluetooth settings. On any other browser you need a BLE adapter (like Vgate iCar Pro) on Android, or a USB adapter on a computer. Wi-Fi adapters do not work.', 'على كروم أندرويد ١٣٨ وأحدث، وصلة ELM327 بلوتوث كلاسيك بتشتغل عن طريق Web Serial فوق RFCOMM، بعد ما تقرنها مرة واحدة من إعدادات البلوتوث في الموبايل. على أي متصفح تاني محتاج وصلة BLE (زي Vgate iCar Pro) على أندرويد، أو وصلة USB على الكمبيوتر. وصلات الواي فاي مش هتشتغل.')}</p></section>
     ${s ? connectedCard(s) : ''}
     <section class="card"><h3>${T('Demo cars', 'سيارات تجريبية')}</h3><p class="muted">${T('Everything here is a demo: the faults and data are not from a real car.', 'كل حاجة هنا تجربة: الأعطال والبيانات مش من سيارة حقيقية.')}</p>
       <div class="grid2">${SAD.SIM_VEHICLES.map((d) => `<div class="card inner veh"><b>${esc(d.make + ' ' + d.model + ' ' + d.year)}</b><small>${esc(d.engine)}</small><p>${esc(SAD.L(d.story))}</p><div class="chips">${d.faults.map((f) => `<span class="chip code">${f.code}</span>`).join('')}</div><button class="btn primary" data-sim="${d.simId}">${T('Start demo', 'ابدأ التجربة')}</button></div>`).join('')}</div></section>
     <section class="card"><h3>${T('Real adapter', 'وصلة حقيقية')}</h3>
-      <div class="row wrap"><button class="btn primary" id="c-ble" ${cap.ble ? '' : 'disabled'}>${T('Connect a Bluetooth adapter', 'اتصال بوصلة بلوتوث')}</button>
-      <span class="row"><select id="baud" aria-label="baud">${[38400, 115200, 9600, 57600].map((b) => `<option>${b}</option>`).join('')}</select><button class="btn" id="c-ser" ${cap.serial ? '' : 'disabled'}>${T('Connect over USB or classic Bluetooth', 'اتصال عبر USB أو بلوتوث كلاسيك')}</button></span></div>
+      <div class="row wrap"><button class="btn primary" id="c-ble" ${capBle ? '' : 'disabled'}>${T('Connect a Bluetooth adapter', 'اتصال بوصلة بلوتوث')}</button>
+      <span class="row"><select id="baud" aria-label="baud">${[38400, 115200, 9600, 57600].map((b) => `<option>${b}</option>`).join('')}</select><button class="btn" id="c-ser" ${capSer ? '' : 'disabled'}>${T('Connect over USB or classic Bluetooth', 'اتصال عبر USB أو بلوتوث كلاسيك')}</button></span></div>
       ${SAD.license.can('realTransport') ? '' : `<p class="note warn">${T('Real adapters need an activated license. Demo mode is free.', 'الوصلات الحقيقية تحتاج ترخيص مفعّل. التجربة مجانية.')} <a href="#/license">${T('License', 'الترخيص')}</a></p>`}
       <p class="note">${T('Reading from a real car follows the standards, but has not been tried on real adapters or cars yet. Start with the ignition on and the engine off. The app only reads; clearing needs confirmation.', 'القراءة من سيارة حقيقية اتعملت حسب المعايير، بس لسه ما اتجربتش على وصلات وسيارات فعلية. جرّب الأول والمفتاح على وضع التشغيل والمحرك مطفأ. التطبيق بيقرأ بس، والمسح محتاج تأكيد.')}</p>
       <details><summary>${T('Try it without an adapter', 'جرّبه بدون وصلة')}</summary><p class="muted">${T('It runs the same steps on a pretend car, so you can see the app working before connecting an adapter.', 'بيجرّب نفس الخطوات على سيارة وهمية، عشان تشوف التطبيق شغال قبل ما توصل وصلة.')}</p><div class="chips">${SAD.SIM_VEHICLES.slice(0, 3).map((d) => `<button class="btn sm" data-emu="${d.simId}">${esc(d.make + ' ' + d.model)}</button>`).join('')}</div></details></section>`;
@@ -118,7 +123,7 @@
     if (!ok) return;
     /* read what the clear is about to erase, so the snapshot is complete */
     if (SAD.session.readReadiness) { try { SAD.readyResult = await SAD.session.readReadiness(); } catch (e) {} }
-    if (SAD.session.readFreeze) { try { SAD.freezeResult = await SAD.session.readFreeze(); } catch (e) {} }
+    if (SAD.session.readFreeze) { try { SAD.freezeResult = await SAD.readFreeze(); } catch (e) {} }
     const snap = SAD.snapshotClear ? SAD.snapshotClear('mode04') : null;
     if (snap) SAD.toast(T('Snapshot saved in the car history', 'اتحفظت لقطة كاملة في سجل العربية'));
     try {

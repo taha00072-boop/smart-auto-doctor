@@ -86,7 +86,7 @@
 
     if (printMode && cur && cur.after) {
       const vd = verdict(cur.before, cur.after);
-      root.innerHTML = `<div class="row wrap noprint" style="margin-bottom:.6rem"><button class="btn" id="rsback">${T('Back', 'رجوع')}</button><button class="btn primary" id="rsprint">${T('Print', 'اطبع')}</button></div>
+      root.innerHTML = `<div class="row wrap noprint" style="margin-bottom:.6rem"><button class="btn" id="rsback">${T('Back', 'رجوع')}</button><button class="btn primary" id="rsshare">${T('Share', 'شارك')}</button><button class="btn" id="rsprint">${T('Print', 'اطبع')}</button></div>
       <section class="card report"><h1>${T('Before / after the repair', 'ورقة قبل وبعد الإصلاح')}</h1>
         <p>${esc(cur.before.label || T('No car selected', 'مفيش عربية مختارة'))}${cur.before.vin ? ' · VIN ' + esc(cur.before.vin) : ''}${cur.before.odo ? ' · ' + T('odometer', 'العداد') + ' ' + esc(cur.before.odo) + ' km' : ''}</p>
         <dl class="kv"><dt>${T('Before', 'قبل')}</dt><dd>${esc(SAD.fmtDate(cur.before.ts))}</dd><dt>${T('After', 'بعد')}</dt><dd>${esc(SAD.fmtDate(cur.after.ts))}</dd>
@@ -100,6 +100,18 @@
         <p class="muted small">${T('Made with Smart Auto Doctor. Every number here was read from the car computer. It is not a mechanical inspection and it does not replace a technician.', 'اتعمل بـ <bdi>Smart Auto Doctor</bdi>. كل رقم هنا مقروء من كمبيوتر العربية. ده مش فحص ميكانيكي ومش بديل عن فني.')}</p></section>`;
       $('#rsback', root).addEventListener('click', () => { printMode = false; SAD.render(); });
       $('#rsprint', root).addEventListener('click', () => window.print());
+      const rsh = $('#rsshare', root);
+      if (rsh) rsh.addEventListener('click', async () => {
+        rsh.disabled = true;
+        try {
+          const idn = SAD.reportid.identity({ id: cur.after.id, ts: cur.after.ts, vin: cur.vin, simulated: cur.after.simulated }, { make: cur.label }, SAD.db.settings);
+          const body = document.querySelector('.report') ? document.querySelector('.report').outerHTML : document.querySelector('#view').innerHTML;
+          const title = T('Before / after the repair', 'ورقة قبل وبعد الإصلاح') + ' ' + idn.no;
+          const res = await SAD.reportid.deliver(SAD.reportid.documentHtml(title, body, idn), SAD.reportid.slug(idn.no) + '.html', title);
+          if (res === 'downloaded') SAD.toast(T('The sheet is in your downloads.', 'الورقة اتحمّلت.'));
+        } catch (e) { console.warn(e); }
+        rsh.disabled = false;
+      });
       return;
     }
 
@@ -116,7 +128,7 @@
       $('#rsbefore', root).addEventListener('click', async () => {
         const b = $('#rsbefore', root); b.disabled = true;
         if (SAD.session && SAD.session.readReadiness) { try { SAD.readyResult = await SAD.session.readReadiness(); } catch (e) {} }
-        if (SAD.session && SAD.session.readFreeze) { try { SAD.freezeResult = await SAD.session.readFreeze(); } catch (e) {} }
+        if (SAD.session && SAD.session.readFreeze) { try { SAD.freezeResult = await SAD.readFreeze(); } catch (e) {} }
         const note = $('#rscomplaint', root).value.trim();
         SAD.db.rsheetCur[key] = { before: capture({ complaint: note }), after: null, done: {}, saved: false };
         SAD.save(); SAD.toast(T('Before snapshot saved', 'اتسجلت حالة قبل الإصلاح')); SAD.render();
@@ -141,7 +153,7 @@
       $('#rsafter', root).addEventListener('click', async () => {
         const bt = $('#rsafter', root); bt.disabled = true;
         if (SAD.session && SAD.session.readReadiness) { try { SAD.readyResult = await SAD.session.readReadiness(); } catch (e) {} }
-        if (SAD.session && SAD.session.readFreeze) { try { SAD.freezeResult = await SAD.session.readFreeze(); } catch (e) {} }
+        if (SAD.session && SAD.session.readFreeze) { try { SAD.freezeResult = await SAD.readFreeze(); } catch (e) {} }
         const c = SAD.db.rsheetCur[key];
         c.done = { desc: $('#rsdesc', root).value.trim(), part: $('#rspart', root).value.trim(), cost: $('#rscost', root).value.trim() };
         c.after = capture({});

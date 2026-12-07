@@ -1,5 +1,7 @@
 /* Service worker: precache every asset, cache-first for same-origin GETs. Bump VERSION to refresh caches. */
-const VERSION = 'sad-v1.6.10';
+const VERSION = 'sad-v1.6.11';
+/* the speech model lives in its own permanent cache: an app update must never delete it */
+const ASR_CACHE = 'sad-asr-v1';
 const ASSETS = [
  "./",
  "./assets/hero-844.jpg",
@@ -72,12 +74,19 @@ const ASSETS = [
  "./js/guide.js",
  "./js/mascot.js",
  "./js/entry.js",
+ "./js/voice-local.js",
  "./manifest.json"
 ];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION && k !== ASR_CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   const r = e.request; if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  /* speech model + onnxruntime: served from the permanent cache the user filled with the
+     download button, and never copied into the versioned cache */
+  if (/\/(models|vendor\/ort)\//.test(new URL(r.url).pathname)) {
+    e.respondWith(caches.open(ASR_CACHE).then((c) => c.match(r, { ignoreSearch: true })).then((hit) => hit || fetch(r)));
+    return;
+  }
   e.respondWith(caches.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(VERSION).then((c) => c.put(r, cp)); } return res; }).catch(() => {
     if (r.mode !== 'navigate') return Response.error();
     const path = new URL(r.url).pathname; // offline page-load that is not cached: try /name.html, else the app

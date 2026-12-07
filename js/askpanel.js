@@ -68,47 +68,112 @@
     }
   }
 
-  async function startVoice() {
+  /* the transcript we got, however we got it: a rough one is normal, so pick the nearest
+     question and, when that is not sure, ask with buttons instead of guessing an answer */
+  function onTranscript(t) {
+    note('');
+    const p = SAD.asr && SAD.asr.pick ? SAD.asr.pick(t) : null;
+    if (!p || p.id || !p.alts || !p.alts.length) { submit((p && p.phrase) || t, 'voice'); return; }
+    bubble(T('I did not catch that exactly. Is it one of these?', 'مسكتش كلامك بالظبط. واحدة من دول؟'), 'bot');
+    chips(p.alts.map((a) => a.label));
+    setState('think');
+  }
+  function onVoiceError(code) {
     const mic = $('#am-mic');
-    if (!SAD.voice) return;
-    if (mic && mic.classList.contains('on')) { SAD.voice.stop(); return; }
-    const mode = await SAD.voice.mode();
-    if (mode === 'none') {
-      note(T('This browser has no speech input. Type your question and I answer the same way.', 'المتصفح ده مفيهوش إدخال صوتي. اكتب سؤالك وأنا برد بنفس الطريقة.'));
-      const f = $('#am-field'); if (f) f.focus();
-      return;
-    }
-    if (mode === 'download') {
-      note(T('The Arabic pack for offline speech is not on this phone yet: a one-time download that needs internet.', 'حزمة العربي للصوت الأوفلاين مش على التليفون لسه: تحميل مرة واحدة ومحتاج إنترنت.'),
-        { label: T('Download it', 'حمّلها'), run: async () => { note(T('Downloading…', 'بيتحمّل…')); const ok = await SAD.voice.install(); note(ok ? T('Done. Tap the mic and speak.', 'خلص. دوس المايك واتكلم.') : T('The download did not finish. Type your question for now.', 'التحميل مكملش. اكتب سؤالك دلوقتي.')); } });
-      return;
-    }
+    if (mic) mic.classList.remove('on');
+    setState('idle');
+    note(code === 'not-allowed' || code === 'service-not-allowed'
+      ? T('I cannot use the mic: permission was refused. Type your question.', 'مش قادر أستخدم المايك: الإذن مرفوض. اكتب سؤالك.')
+      : code === 'no-speech' ? T('I did not hear anything. Try again, or type it.', 'مسمعتش حاجة. جرّب تاني أو اكتبها.')
+      : code === 'nosupport' ? T('This browser cannot record sound. Type your question and I answer the same way.', 'المتصفح ده مش قادر يسجل صوت. اكتب سؤالك وأنا برد بنفس الطريقة.')
+      : T('The mic stopped. Type your question.', 'المايك وقف. اكتب سؤالك.'));
+    const f = $('#am-field'); if (f) f.focus();
+  }
+
+  /* the browser's own recognition: on the phone when the pack is there, otherwise its service */
+  function browserListen(mode) {
+    const mic = $('#am-mic');
     if (mode === 'net') note(T('On this phone the mic uses the browser service and needs internet. The typed question works offline.', 'على التليفون ده المايك بيمشي على خدمة المتصفح وبيحتاج إنترنت. السؤال المكتوب شغال أوفلاين.'));
     else note(T('Listening… speak, and I will answer.', 'بسمعك… اتكلم وأنا برد.'));
     SAD.voice.listen({
       local: mode === 'offline',
       onState: (st) => { if (mic) mic.classList.toggle('on', st === 'listening'); setState(st === 'listening' ? 'listen' : 'idle'); },
       onPartial: (t) => { const f = $('#am-field'); if (f && t) f.value = t; },
-      onText: (t) => {
-        note('');
-        /* a rough transcript is normal: pick the nearest question, and when it is not
-           sure, ask with buttons instead of guessing an answer */
-        const p = SAD.asr && SAD.asr.pick ? SAD.asr.pick(t) : null;
-        if (!p || p.id || !p.alts || !p.alts.length) { submit((p && p.phrase) || t, 'voice'); return; }
-        bubble(T('I did not catch that exactly. Is it one of these?', 'مسكتش كلامك بالظبط. واحدة من دول؟'), 'bot');
-        chips(p.alts.map((a) => a.label));
-        setState('think');
-      },
-      onError: (code) => {
-        if (mic) mic.classList.remove('on');
-        setState('idle');
-        note(code === 'not-allowed' || code === 'service-not-allowed'
-          ? T('I cannot use the mic: permission was refused, or the on-device pack is missing. Type your question.', 'مش قادر أستخدم المايك: الإذن مرفوض، أو حزمة الصوت مش موجودة. اكتب سؤالك.')
-          : code === 'no-speech' ? T('I did not hear anything. Try again, or type it.', 'مسمعتش حاجة. جرّب تاني أو اكتبها.')
-          : T('The mic stopped. Type your question.', 'المايك وقف. اكتب سؤالك.'));
-        const f = $('#am-field'); if (f) f.focus();
-      }
+      onText: onTranscript,
+      onError: onVoiceError
     });
+  }
+
+  /* the model inside the app: same panel, same answers, no internet at all */
+  function localListen() {
+    const mic = $('#am-mic');
+    if (!SAD.voiceLocal) return;
+    note(T('Listening on the phone itself… speak.', 'بسمعك على الجهاز نفسه… اتكلم.'));
+    SAD.voiceLocal.listen({
+      onState: (st) => {
+        if (mic) mic.classList.toggle('on', st === 'listening');
+        setState(st === 'listening' ? 'listen' : st === 'thinking' ? 'think' : 'idle');
+        if (st === 'thinking') note(T('Writing down what you said…', 'بكتب اللي قلته…'));
+      },
+      onText: onTranscript,
+      onError: onVoiceError
+    });
+  }
+
+  /* one line and one button: the download is the user's decision, never something that
+     happens in the background while they are driving */
+  function localNote(line) {
+    const mb = SAD.voiceLocal ? SAD.voiceLocal.mb() : 63;
+    note(line || T('Speech inside the app needs a one-time download; after that it works with no internet.', 'الصوت جوه التطبيق محتاج تحميل مرة واحدة، وبعدها يشتغل من غير نت.'),
+      { label: T('Download speech for offline (' + mb + ' MB)', 'نزّل الصوت عشان يشتغل من غير نت (' + mb + ' ميجا)'), run: downloadLocal });
+  }
+  async function downloadLocal() {
+    if (!SAD.voiceLocal) return;
+    if (!navigator.onLine) {
+      note(T('This download needs internet once. Turn it on, tap again, and speech stays on the phone for good.', 'التحميل ده محتاج نت مرة واحدة. شغّله ودوس تاني، والصوت هيفضل على التليفون خلاص.'),
+        { label: T('Try again', 'جرّب تاني'), run: downloadLocal });
+      return;
+    }
+    note(T('Downloading… 0%', 'بيتحمّل… ٠٪'));
+    try {
+      await SAD.voiceLocal.download((done, total) => {
+        const pct = Math.min(100, Math.round((done / total) * 100));
+        note(T('Downloading… ' + pct + '%', 'بيتحمّل… ' + pct + '٪'));
+      });
+      note(T('Offline speech is ready.', 'الصوت الأوفلاين جاهز.'));
+      setState('talk');
+      setTimeout(() => { if (open) localListen(); }, 900);
+    } catch (e) {
+      note(T('The download did not finish. The typed question still works offline.', 'التحميل مكملش. السؤال المكتوب شغال أوفلاين.'),
+        { label: T('Try again', 'جرّب تاني'), run: downloadLocal });
+    }
+  }
+
+  /* the order the user expects: the browser's own recognition when it is really there
+     (faster and more accurate), the model inside the app when there is no internet or no
+     browser service, and one honest line plus the download button when neither exists */
+  async function startVoice() {
+    const mic = $('#am-mic');
+    if (!SAD.voice) return;
+    if (mic && mic.classList.contains('on')) {
+      SAD.voice.stop();
+      if (SAD.voiceLocal) SAD.voiceLocal.stop();
+      mic.classList.remove('on');
+      setState('idle');
+      return;
+    }
+    const mode = await SAD.voice.mode();
+    const local = SAD.voiceLocal ? await SAD.voiceLocal.ready() : false;
+    if (mode === 'offline') return browserListen('offline');
+    if (mode === 'net' && navigator.onLine) return browserListen('net');
+    if (local) return localListen();
+    if (mode === 'download' && navigator.onLine) {
+      note(T('The Arabic pack for offline speech is not on this phone yet: a one-time download that needs internet.', 'حزمة العربي للصوت الأوفلاين مش على التليفون لسه: تحميل مرة واحدة ومحتاج إنترنت.'),
+        { label: T('Download it', 'حمّلها'), run: async () => { note(T('Downloading…', 'بيتحمّل…')); const ok = await SAD.voice.install(); note(ok ? T('Done. Tap the mic and speak.', 'خلص. دوس المايك واتكلم.') : T('The download did not finish. Type your question for now.', 'التحميل مكملش. اكتب سؤالك دلوقتي.')); } });
+      return;
+    }
+    localNote(navigator.onLine ? undefined
+      : T('You are offline and the offline speech is not on this phone yet. The typed question still works.', 'إنت أوفلاين والصوت الأوفلاين مش على التليفون لسه. السؤال المكتوب شغال.'));
   }
 
   function openPanel(o) {
@@ -146,6 +211,10 @@
     mic.addEventListener('click', startVoice);
     document.addEventListener('keydown', onKey);
     note('');
+    /* offline and no model: one line, once, when the panel opens. No dialog and no repeat. */
+    if (!navigator.onLine && SAD.voiceLocal) {
+      SAD.voiceLocal.ready().then((ok) => { if (!ok && open) localNote(T('You are offline and the offline speech is not on this phone yet. The typed question works; the button downloads it once.', 'إنت أوفلاين والصوت الأوفلاين مش على التليفون لسه. السؤال المكتوب شغال، والزرار بينزّله مرة واحدة.')); });
+    }
     $('#am-field').focus();
     /* the opening line: what it knows, plus the suggestions for this screen */
     const hello = o.code

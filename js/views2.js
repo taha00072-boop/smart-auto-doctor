@@ -218,11 +218,61 @@
       <label class="check"><input type="checkbox" id="hapticsw" ${SAD.hapticOn() ? 'checked' : ''}> ${T('A short shake when something happens', 'هزّة قصيرة لما يحصل حاجة')}</label>
       <label class="check"><input type="checkbox" id="soundsw" ${SAD.soundOn() ? 'checked' : ''}> ${T('Short tones', 'نغمات قصيرة')}</label>
       <p class="muted small">${T('Both are made by the phone itself: no sound files, nothing downloaded, and nothing that needs a connection.', 'الاتنين الموبايل بيعملهم بنفسه: مفيش ملفات صوت، ومفيش أي حاجة بتتحمل، ومفيش حاجة محتاجة اتصال.')}</p></section>
+    <section class="card"><h3>${T('Speech inside the app (offline)', 'الصوت جوه التطبيق (أوفلاين)')}</h3>
+      <p class="muted">${T('The microphone understands Arabic with no internet once this is downloaded. It is one set of files kept on this phone, and an app update does not delete it.', 'المايك بيفهم العربي من غير نت بعد ما تنزّل ده. مجموعة ملفات بتتحفظ على التليفون، وتحديث التطبيق مش بيمسحها.')}</p>
+      <label class="check"><input type="radio" name="asrmodel" value="tiny" ${(SAD.db.settings.asrModel === 'base') ? '' : 'checked'}> ${T('Tiny: the faster one', 'تيني: الأسرع')}</label>
+      <label class="check"><input type="radio" name="asrmodel" value="base" ${(SAD.db.settings.asrModel === 'base') ? 'checked' : ''}> ${T('Base: a bit more accurate, a bigger download', 'بيز: أدق شوية وتحميل أكبر')}</label>
+      <p class="muted small" id="asrstate"></p>
+      <div class="row wrap"><button class="btn" id="asrdl" type="button"></button><button class="btn danger" id="asrclr" type="button">${T('Delete the speech files', 'امسح ملفات الصوت')}</button></div></section>
     <section class="card"><h3>${T('Your data', 'بياناتك')}</h3><p class="muted">${T('Everything is stored on this phone. Save a backup from time to time.', 'كل حاجة متخزنة على الموبايل ده. اعمل نسخة احتياطية كل فترة.')}</p><div class="row wrap"><button class="btn" id="exp">${T('Save a backup', 'حفظ نسخة احتياطية')}</button><label class="btn">${T('Restore a backup', 'رجّع نسخة احتياطية')}<input type="file" id="imp" accept=".json" hidden></label><button class="btn danger" id="wipe">${T('Erase all data', 'مسح كل البيانات')}</button></div><p class="muted"><a href="privacy.html">${T('Privacy policy', 'سياسة الخصوصية')}</a></p></section>`;
     $('#setf', root).addEventListener('submit', (e) => { e.preventDefault(); const f = new FormData(e.target); ['workshop', 'technician', 'phone'].forEach((k) => (set[k] = f.get(k))); SAD.save(); SAD.toast(T('Saved', 'تم الحفظ')); });
     const msw = $('#mascotsw', root); if (msw) msw.addEventListener('change', (e) => { set.mascot = e.target.checked ? 'on' : 'off'; SAD.save(); SAD.render(); });
     const hsw = $('#hapticsw', root); if (hsw) hsw.addEventListener('change', (e) => { SAD.setHaptic(e.target.checked); if (e.target.checked) SAD.haptic('ok'); });
     const ssw = $('#soundsw', root); if (ssw) ssw.addEventListener('change', (e) => { SAD.setSound(e.target.checked); if (e.target.checked) SAD.beep('ok'); });
+    /* speech model: which one, and whether it is already on this phone */
+    const VL = SAD.voiceLocal;
+    const asrState = $('#asrstate', root), asrDl = $('#asrdl', root), asrClr = $('#asrclr', root);
+    const asrName = () => (VL && VL.model() === 'base' ? T('Base', 'بيز') : T('Tiny', 'تيني'));
+    async function asrPaint() {
+      if (!VL) { if (asrState) asrState.textContent = T('Speech is not available in this build.', 'الصوت مش متاح في النسخة دي.'); return; }
+      const mb = VL.mb();
+      const ok = await VL.ready();
+      if (asrState) asrState.textContent = ok
+        ? T('Ready on this phone: ' + asrName() + ', and it works with no internet.', 'جاهز على التليفون: ' + asrName() + '، وشغال من غير نت.')
+        : T('Not on this phone yet: ' + asrName() + ', ' + mb + ' MB, downloaded once.', 'مش على التليفون لسه: ' + asrName() + '، ' + mb + ' ميجا، تتحمّل مرة واحدة.');
+      if (asrDl) { asrDl.hidden = !!ok; asrDl.textContent = T('Download (' + mb + ' MB)', 'نزّل (' + mb + ' ميجا)'); }
+    }
+    SAD.$$('[name=asrmodel]', root).forEach((r) => r.addEventListener('change', async (e) => {
+      if (!VL || !e.target.checked) return;
+      VL.setModel(e.target.value);
+      await asrPaint();
+    }));
+    if (asrDl) asrDl.onclick = async () => {
+      if (!VL) return;
+      if (!navigator.onLine) { SAD.toast(T('The download needs internet once.', 'التحميل محتاج نت مرة واحدة.'), 'bad'); return; }
+      asrDl.disabled = true;
+      const mb = VL.mb();
+      try {
+        await VL.download((done, total) => {
+          const pct = Math.min(100, Math.round((done / total) * 100));
+          if (asrState) asrState.textContent = T('Downloading… ' + pct + '% of ' + mb + ' MB', 'بيتحمّل… ' + pct + '٪ من ' + mb + ' ميجا');
+        });
+        SAD.toast(T('The speech files are on this phone.', 'ملفات الصوت بقت على التليفون.'));
+      } catch (e) {
+        SAD.toast(T('The download did not finish. Try again on a better connection.', 'التحميل مكملش. جرّب تاني على نت أحسن.'), 'bad');
+      }
+      asrDl.disabled = false;
+      await asrPaint();
+    };
+    if (asrClr) asrClr.onclick = async () => {
+      if (!VL) return;
+      const ok = await SAD.modal({ title: T('Delete the speech files?', 'مسح ملفات الصوت؟'), html: `<p>${T('The mic then needs the download again before it works offline. Everything else stays.', 'المايك هيحتاج التحميل تاني قبل ما يشتغل أوفلاين. الباقي كله بيفضل زي ما هو.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Delete', 'امسح'), value: true, danger: true }] });
+      if (!ok) return;
+      await VL.clear();
+      SAD.toast(T('Deleted', 'اتمسحت'));
+      await asrPaint();
+    };
+    asrPaint();
     $('#wr', root).addEventListener('change', async (e) => { if (e.target.checked) { const ok = await SAD.modal({ title: T('Enable write actions?', 'تفعيل أوامر الكتابة؟'), html: `<p>${T('You can then clear codes and run tests, each with its own confirmation. Everything is logged.', 'بعدها يمكنك مسح الأكواد وتشغيل الاختبارات، كلٌّ منها بتأكيد مستقل. وكل شيء يُسجَّل.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Enable', 'تفعيل'), value: true, danger: true }] }); if (!ok) { e.target.checked = false; return; } } set.writeEnabled = e.target.checked; SAD.audit({ action: 'Write actions ' + (set.writeEnabled ? 'enabled' : 'disabled'), module: 'app', vehicle: null }); SAD.save(); SAD.render(); });
     SAD.$$('[data-test]', root).forEach((b) => b.addEventListener('click', async () => {
       if (!SAD.license.can('bidir')) { SAD.toast(T('Bidirectional tests need a Pro license.', 'الاختبارات ثنائية الاتجاه تحتاج ترخيص Pro.'), 'bad'); return; }

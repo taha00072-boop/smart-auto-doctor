@@ -186,7 +186,11 @@
     if (SAD.live.alertsAt && fresh) SAD._abTimer = setTimeout(() => { SAD.live.alertsAt = 0; SAD.renderAlerts(); }, 8000 - (Date.now() - SAD.live.alertsAt));
     if (!SAD.session || (!all.length && !live.length)) { host.className = 'alertbar' + (SAD.session ? ' ok' : ' hidden'); host.innerHTML = SAD.session ? '✔ ' + T('No fault codes in the modules we reached. That does not mean the car is completely healthy.', 'مفيش أكواد أعطال في الوحدات المتاحة. وده مش معناه إن العربية سليمة تماماً.') : ''; return; }
     host.className = 'alertbar ' + (crit.length || live.length ? 'bad' : 'warn');
-    host.innerHTML = `<span class="ab-ic">⚠</span><span>${all.length ? T(all.length + ' fault code(s) detected', 'تم اكتشاف ' + all.length + ' كود عطل') + (crit.length ? ' · ' + T(crit.length + ' serious', crit.length + ' خطير') : '') : ''}${live.length ? ' · ' + T('live reading out of range: ', 'قراءة حية خارج الحدود: ') + live.map((i) => SAD.L(SAD.pidById(i))).join(', ') : ''}</span><a href="#/diagnose" class="btn sm">${T('View', 'عرض')}</a>`;
+    const arNum = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+    /* Egyptian plural, not a counted noun bolted onto a number: كود واحد، كودين، ٣ أكواد، ١١ كود */
+    const codesAr = (n) => (n === 1 ? 'اتكشف كود عطل واحد' : n === 2 ? 'اتكشف كودين عطل' : n <= 10 ? 'اتكشفت ' + arNum(n) + ' أكواد عطل' : 'اتكشف ' + arNum(n) + ' كود عطل');
+    const seriousAr = (n) => (n === 1 ? 'منهم واحد خطير' : n === 2 ? 'منهم اتنين خطيرين' : 'منهم ' + arNum(n) + ' خطير');
+    host.innerHTML = `<span class="ab-ic">⚠</span><span>${all.length ? T(all.length + ' fault code(s) detected', codesAr(all.length)) + (crit.length ? ' · ' + T(crit.length + ' serious', seriousAr(crit.length)) : '') : ''}${live.length ? ' · ' + T('live reading out of range: ', 'قراءة حية خارج الحدود: ') + live.map((i) => SAD.L(SAD.pidById(i))).join(', ') : ''}</span><a href="#/diagnose" class="btn sm">${T('View', 'عرض')}</a>`;
   };
   SAD.updateNavBadges = function () { const n = SAD.allDtcs().length; SAD.$$('[data-badge]').forEach((b) => { b.textContent = n || ''; b.hidden = !n; }); };
   SAD.setStatus = function (st) {

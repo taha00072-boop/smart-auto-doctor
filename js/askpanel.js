@@ -4,7 +4,7 @@
    call SAD.askPanel.submit(text, 'voice') later without touching this file's logic. */
 (function () {
   const SAD = window.SAD, T = SAD.T, $ = SAD.$;
-  let voice = null, open = false, host = null, busy = false, ctx = null;
+  let voice = null, open = false, host = null, busy = false, ctx = null, heardNote = false;
 
   const STATE_TEXT = () => T('Offline. Answers come from what the app already knows.', 'أوفلاين. الردود من اللي التطبيق عارفه أصلاً.');
   function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
@@ -37,6 +37,8 @@
     const q = String(text || '').trim();
     if (!q || busy || !SAD.askMech) return;
     busy = true;
+    /* the question is on its way: the line that told them to check it has done its job */
+    note('');
     const field = $('#am-field'); if (field) field.value = '';
     bubble(q, 'me');
     chips([]);
@@ -58,7 +60,7 @@
   /* one line under the input: what the mic is doing, or why it cannot */
   function note(txt, act, lead) {
     const n = $('#am-note'); if (!n) return;
-    if (!txt) { n.hidden = true; n.textContent = ''; return; }
+    if (!txt) { heardNote = false; n.hidden = true; n.textContent = ''; return; }
     n.hidden = false; n.textContent = '';
     if (lead) {
       const b = document.createElement('b'); b.textContent = lead; n.appendChild(b);
@@ -75,16 +77,25 @@
     }
   }
 
-  /* the transcript we got, however we got it: a rough one is normal, so pick the nearest
-     question and, when that is not sure, ask with buttons instead of guessing an answer */
+  /* the transcript we got, however we got it. It lands in the field, the user can fix a word
+     and sends it themselves: nothing the mic hears goes off on its own. When the words do not
+     match a question cleanly, the nearest ones are offered as buttons under the field. */
   function onTranscript(t) {
-    note('');
-    const p = SAD.asr && SAD.asr.pick ? SAD.asr.pick(t) : null;
-    if (!p || p.id || !p.alts || !p.alts.length) { submit((p && p.phrase) || t, 'voice'); return; }
-    bubble(T('I did not catch that exactly. Is it one of these?', 'مسكتش كلامك بالظبط. واحدة من دول؟'), 'bot');
-    chips(p.alts.map((a) => a.label));
-    setState('think');
+    const txt = String(t || '').trim();
+    if (!txt) { onVoiceError('no-speech'); return; }
+    const f = $('#am-field');
+    if (f) {
+      f.value = txt;
+      try { f.focus(); f.setSelectionRange(txt.length, txt.length); } catch (e) {}
+    }
+    setState('listen');
+    const p = SAD.asr && SAD.asr.pick ? SAD.asr.pick(txt) : null;
+    note(T('That is what I heard. Fix a word if you need to, then tap Send.', 'ده اللي سمعته. عدّل كلمة لو محتاج، وبعدين دوس ابعت.'));
+    heardNote = true;
+    chips(p && !p.id && p.alts && p.alts.length ? p.alts.map((a) => a.label) : []);
+    setTimeout(() => { if (!busy) setState('idle'); }, 1600);
   }
+
   /* a refused mic is often not the user's fault: a chat bubble (the Messenger head, a
      floating window) sits on top of the page and swallows the prompt. Say it plainly,
      in the same one line, and give them the button to try again after they close it. */
@@ -248,7 +259,11 @@
     $('#am-x').addEventListener('click', closePanel);
     $('#am-send').addEventListener('click', () => submit($('#am-field').value, 'text'));
     $('#am-field').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(e.target.value, 'text'); } });
-    $('#am-field').addEventListener('input', () => { if (!busy) setState($('#am-field').value.trim() ? 'listen' : 'idle'); });
+    $('#am-field').addEventListener('input', () => {
+      if (!busy) setState($('#am-field').value.trim() ? 'listen' : 'idle');
+      /* they emptied the field themselves: the "fix a word" line goes with it */
+      if (heardNote && !$('#am-field').value.trim()) note('');
+    });
     const mic = $('#am-mic');
     /* always shown: when the device cannot listen, the tap explains why instead of the button vanishing */
     mic.hidden = false;

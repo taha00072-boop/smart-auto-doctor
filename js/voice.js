@@ -12,7 +12,10 @@
   const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
   let rec = null;
 
-  const lang = () => (SAD.lang === 'ar' ? 'ar-EG' : 'en-US');
+  /* Egyptian Arabic first. If the phone's recognizer does not know ar-EG, the next try uses
+     plain ar, and the choice is kept for the rest of the session. */
+  let langFallback = null;
+  const lang = () => langFallback || (SAD.lang === 'ar' ? 'ar-EG' : 'en-US');
 
   const V = (SAD.voice = {
     available: !!Ctor,
@@ -78,7 +81,19 @@
         if (ev.results[ev.results.length - 1].isFinal) finalText = txt;
         o.onPartial && o.onPartial(txt.trim());
       };
-      r.onerror = (ev) => end(ev && ev.error ? ev.error : 'failed');
+      r.onerror = (ev) => {
+        const code = ev && ev.error ? ev.error : 'failed';
+        /* ar-EG refused but the phone may still know ar: retry once instead of giving up */
+        if (code === 'language-not-supported' && !langFallback && SAD.lang === 'ar') {
+          langFallback = 'ar';
+          if (settled) return;
+          settled = true; clear(); rec = null;
+          o.onState && o.onState('done');
+          V.listen(o);
+          return;
+        }
+        end(code);
+      };
       r.onend = () => {
         if (settled) return;
         settled = true; clear(); rec = null;

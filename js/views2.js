@@ -8,10 +8,10 @@
   /* ---------------- CAR ---------------- */
   let selSys = null;
   V.car = function (root) {
-    if (!SAD.session && !SAD.lastScan()) { root.innerHTML = needConn(T('Car view', 'هيكل السيارة')); return; }
+    if (!SAD.session && !SAD.lastScan()) { root.innerHTML = needConn(T('Car parts map', 'خريطة أجزاء السيارة')); return; }
     const sys = SAD.faultSystems(); const labels = {}; SAD.SYSTEMS.forEach((k) => (labels[k] = sysName(k).split(' ')[0] === sysName(k) ? sysName(k) : sysName(k)));
     const v = SAD.vehicle();
-    root.innerHTML = `<h1>${T('Car view', 'هيكل السيارة')}: ${esc(SAD.vehicleLabel(v))}</h1>
+    root.innerHTML = `<h1>${T('Car parts map', 'خريطة أجزاء السيارة')}: ${esc(SAD.vehicleLabel(v))}</h1>
     <div class="carwrap"><div class="card" id="schem"></div><div class="card" id="sysinfo"></div></div>
     <p class="note">${T('Each code is placed on its system. With a real adapter that is usually only the engine and gearbox; other systems show up when you read them. Red = serious fault, amber = warning, dim = nothing.', 'كل كود بيتحط على النظام بتاعه. مع وصلة حقيقية غالباً المحرك والقير بس، وباقي الأنظمة بتظهر لما تقراها. أحمر = عطل خطير، أصفر = تنبيه، خافت = مفيش.')}</p>`;
     const info = () => {
@@ -120,7 +120,7 @@
     const prev = SAD.scansOf(sc.vehicleId).filter((s) => s.ts < sc.ts).slice(-1)[0]; const cmp = prev ? SAD.engine.compare(prev, sc) : null;
     const reps = SAD.db.repairs.filter((r) => r.vehicleId === sc.vehicleId).slice(-6);
     const lic = SAD.license.current();
-    root.innerHTML = `<div class="noprint row between wrap"><a class="btn" href="#/records">← ${T('Back', 'رجوع')}</a><button class="btn primary" id="print">${T('Print / Save as PDF', 'طباعة / حفظ PDF')}</button></div>
+    root.innerHTML = `<div class="noprint row between wrap"><a class="btn" href="#/records"><svg class="arw back" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg> ${T('Back', 'رجوع')}</a><button class="btn primary" id="print">${T('Print / Save as PDF', 'طباعة / حفظ PDF')}</button></div>
     <article class="report card">${lic.active ? '' : `<div class="wm">${T('UNLICENSED DEMO', 'نسخة تجريبية غير مرخصة')}</div>`}
     <header><h1>${T('Vehicle diagnostic report', 'تقرير فحص السيارة')}</h1><p><b>${esc(set.workshop || 'Smart Auto Doctor')}</b> ${set.technician ? '· ' + esc(set.technician) : ''} ${set.phone ? '· ' + esc(set.phone) : ''}</p><p>${SAD.fmtDate(sc.ts)}</p></header>
     ${sc.simulated ? `<p class="note warn"><b>${T('SIMULATED DATA: this report comes from the demo mode, not from a real car.', 'بيانات محاكاة: هذا التقرير من وضع التجربة وليس من سيارة حقيقية.')}</b></p>` : ''}
@@ -140,11 +140,11 @@
     const list = SAD.COMPAT.list.filter((c) => (!mk || c.make === mk) && (!q || (c.make + ' ' + c.model).toLowerCase().includes(q)));
     const st = (s) => `<span class="st ${s}">${{ tested: T('tested', 'مُختبر'), documented: T('documented', 'موثّق'), unverified: T('unverified', 'غير مؤكد') }[s] || s}</span>`;
     const FN = { vin: T('VIN', 'VIN'), dtc: T('Codes', 'الأكواد'), live: T('Live data', 'بيانات حية'), clear: T('Clear', 'مسح'), oemModules: T('ABS/SRS/BCM…', 'ABS/SRS/BCM…'), bidir: T('Bidirectional', 'ثنائي الاتجاه'), coding: T('Coding', 'برمجة'), hv: T('HV system', 'جهد عالي') };
-    root.innerHTML = `<h1>${T('Car compatibility (Egyptian market)', 'توافق السيارات (السوق المصري)')}</h1>
+    root.innerHTML = `<h1>${T('Car compatibility', 'توافق السيارات')}</h1>
     <section class="card rb"><b>${T('Read this first:', 'اقرأ هذا أولاً:')}</b> ${T('This list is a starting point from general market knowledge. No entry has been tested on a real car by this app. "documented" means a public standard covers it; "unverified" means no evidence. A function is never promised without a status. You can record your own test result per function on this device.', 'هذه القائمة نقطة بداية من معرفة عامة بالسوق. لا يوجد موديل اختُبر على سيارة حقيقية بواسطة التطبيق. "موثّق" يعني فيه معيار عام بيغطيه؛ و"غير مؤكد" يعني مفيش دليل. لا تُعرض أي وظيفة كمدعومة دون حالة. يمكنك تسجيل نتيجة اختبارك لكل وظيفة على جهازك.')}</section>
     <div class="row wrap"><input id="cq" type="search" placeholder="${T('Search make or model', 'ابحث بالماركة أو الموديل')}" value="${esc(window._cq || '')}"><select id="cm"><option value="">${T('All makes', 'كل الماركات')}</option>${SAD.compatMakes().map((m) => `<option ${m === mk ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select><span class="muted">${list.length}</span></div>
-    ${list.map((c) => { const f = SAD.compatEffective(c); return `<details class="card compat ${c.make === 'BYD' ? 'byd' : ''}" ${c.make === 'BYD' && !mk && !q ? '' : ''}><summary><b>${esc(c.make)} ${esc(c.model)}</b> <small>${c.from}-${c.to}</small> ${st(c.status)}${c.kind !== 'ice' ? ` <span class="chip">${c.kind.toUpperCase()}</span>` : ''}</summary>
-      <dl class="kv"><dt>${T('Engine', 'المحرك')}</dt><dd>${esc(c.engine)}</dd><dt>${T('Protocol', 'البروتوكول')}</dt><dd>${esc(c.protocol)}</dd><dt>${T('Reachable modules', 'وحدات متاحة')}</dt><dd>${c.modules.generic.join(', ') || T('none expected', 'لا يُتوقع')}</dd><dt>${T('Needs OEM protocol', 'تحتاج بروتوكول الشركة')}</dt><dd>${c.modules.oem.join(', ')}</dd></dl>
+    ${list.map((c) => { const f = SAD.compatEffective(c); return `<details class="card compat ${c.make === 'BYD' ? 'byd' : ''}" ${c.make === 'BYD' && !mk && !q ? '' : ''}><summary><b>${esc(c.make)} ${esc(c.model)}</b> <small>${SAD.compatHasYears(c) ? c.from + '-' + c.to : T('year not stated', 'غير محدد')}</small> ${st(c.status)}${c.kind !== 'ice' ? ` <span class="chip">${c.kind.toUpperCase()}</span>` : ''}</summary>
+      <dl class="kv"><dt>${T('Engine', 'المحرك')}</dt><dd>${c.engine ? esc(c.engine) : T('not stated', 'غير محدد')}</dd><dt>${T('Protocol', 'البروتوكول')}</dt><dd>${esc(c.protocol)}</dd><dt>${T('Reachable modules', 'وحدات متاحة')}</dt><dd>${c.modules.generic.join(', ') || T('none expected', 'لا يُتوقع')}</dd><dt>${T('Needs OEM protocol', 'تحتاج بروتوكول الشركة')}</dt><dd>${c.modules.oem.join(', ')}</dd></dl>
       <div class="chips">${SAD.COMPAT.FUNCS.map((k) => (f[k] === 'n/a' ? '' : `<span class="chip">${FN[k]}: ${st(f[k])}</span>`)).join('')}</div>${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}
       <div class="row wrap"><select data-tf="${c.id}">${SAD.COMPAT.FUNCS.filter((k) => f[k] !== 'n/a').map((k) => `<option value="${k}">${FN[k]}</option>`).join('')}</select><button class="btn sm" data-tp="${c.id}">${T('I tested it: works', 'جرّبته: يعمل')}</button><button class="btn sm" data-tc="${c.id}">${T('Clear my test', 'امسح اختباري')}</button></div></details>`; }).join('')}`;
     $('#cq', root).addEventListener('input', (e) => { window._cq = e.target.value; clearTimeout(window._ct); window._ct = setTimeout(() => { V.compat(root); const i = $('#cq', root); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); });

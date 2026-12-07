@@ -1,4 +1,4 @@
-/* Fault cards: one card per code, in plain Arabic, with the likely causes and how to
+/* Fault codes: one card per code, in plain Arabic, with the likely causes and how to
    check each one before buying any part. Everything comes from the code library that
    ships with the app; the only thing that leaves the phone is a web search you tap. */
 (function () {
@@ -20,7 +20,7 @@
 
   V.discover = function (root) {
     if (!SAD.session) {
-      root.innerHTML = `<h1>${T('Fault cards', 'كروت الأعطال')}</h1>
+      root.innerHTML = `<h1>${T('Fault codes', 'أكواد الأعطال')}</h1>
       <section class="card"><p>${T('Connect the adapter and read the codes first, then every code gets its own card here.', 'وصّل الوصلة واقرأ الأكواد الأول، وبعدين كل كود بياخد كارت لوحده هنا.')}</p>
       <a class="btn primary" href="#/connect">${T('Connect', 'اتصل')}</a></section>`;
       return;
@@ -31,7 +31,7 @@
     const seen = {};
     all.forEach((d) => { if (seen[d.code]) return; seen[d.code] = 1; uniq.push(d); });
 
-    root.innerHTML = `<div class="row between wrap"><h1>${T('Fault cards', 'كروت الأعطال')}</h1>${v ? `<span class="chip">${esc(SAD.vehicleLabel(v))}</span>` : ''}</div>
+    root.innerHTML = `<div class="row between wrap"><h1>${T('Fault codes', 'أكواد الأعطال')}</h1>${v ? `<span class="chip">${esc(SAD.vehicleLabel(v))}</span>` : ''}</div>
     ${all.length ? `<section class="card"><div class="stat-row">
         <div class="stat"><b>${all.length}</b><span>${T('codes', 'كود')}</span></div>
         <div class="stat ${crit.length ? 'bad' : 'good'}"><b>${crit.length}</b><span>${T('need attention first', 'محتاج انتباه أول')}</span></div>
@@ -57,5 +57,5 @@
     <p class="muted small">${T('This is a starting point from the code library, not a diagnosis. Confirm with a test before replacing any part.', 'دي نقطة بداية من مكتبة الأكواد، مش تشخيص. أكّدها باختبار قبل ما تبدّل أي قطعة.')}</p>`;
   };
 
-  if (SAD.addTile) SAD.addTile('discover', 'list', 'Fault cards', 'كروت الأعطال', 'One card per code', 'كارت لكل كود', 3);
+  if (SAD.addTile) SAD.addTile('discover', 'list', 'Fault codes', 'أكواد الأعطال', 'One card per code', 'كارت لكل كود', 3);
 })();

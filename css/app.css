@@ -248,3 +248,158 @@ select:focus,input:focus,textarea:focus{outline:2px solid var(--gold2);outline-o
   input[type=checkbox]:checked,input[type=radio]:checked{background:ButtonFace;border-color:ButtonText}
   input[type=checkbox]::after,input[type=radio]::after{content:none;display:none}
 }
+
+/* ================= visual identity: home ================= */
+@font-face{font-family:"Cairo SAD";src:url("../fonts/cairo-ar.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Cairo SAD";src:url("../fonts/cairo-lat.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+:root{--font:"Cairo SAD",system-ui,-apple-system,"Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,Arial,sans-serif;
+--ink:#f7f2e6;--ink2:#b6ab97;--g1:#d8b45a;--g2c:#c9a227;--glass:rgba(18,14,10,.74);--line2:rgba(216,180,90,.20);
+--navH:calc(70px + env(safe-area-inset-bottom))}
+
+/* header: identity lockup, keeps every chip it had */
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;min-width:0;white-space:normal}
+.brand svg.mk{width:64px;height:auto;flex:0 0 auto;display:block}
+.brand .bt{display:flex;flex-direction:column;min-width:0}
+.brand .bt b{font-size:15px;font-weight:800;color:var(--ink);line-height:1.15;white-space:nowrap}
+.brand .tg{font-size:10px;font-weight:700;color:var(--g2c);margin-top:2px;white-space:nowrap;font-style:normal}
+.brand .tg .en{display:none}
+html[lang="en"] .brand .tg .ar{display:none}
+html[lang="en"] .brand .tg .en{display:inline}
+
+/* home canvas: the car photo is the ground, anchored to the top */
+body.route-home{background-color:#08090b;background-image:url("../assets/hero-844.jpg");background-position:top center;background-size:100% auto;background-repeat:no-repeat;background-attachment:fixed;display:flex;flex-direction:column;min-height:100dvh}
+@supports (background-image:-webkit-image-set(url("../assets/hero-844.webp") 1x)){body.route-home{background-image:-webkit-image-set(url("../assets/hero-844.webp") 1x)}}
+@supports (background-image:image-set(url("../assets/hero-844.webp") type("image/webp"))){body.route-home{background-image:image-set(url("../assets/hero-844.webp") type("image/webp"))}}
+body.route-home header.top{position:relative;top:auto;flex:0 0 auto;min-height:58px;padding:0 16px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;gap:8px}
+body.route-home #app{flex:1 1 auto;min-height:0;display:block;min-height:0}
+body.route-home main#view{height:calc(100dvh - var(--hdrH,58px));padding:0 16px var(--navH);max-width:none;margin:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto}
+body.route-home .pill{font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:8px;margin:0}
+body.route-home #lang-btn{font-size:10.5px;font-weight:800;min-height:26px;padding:0 9px;border-radius:8px;background:rgba(216,180,90,.10);border:1px solid rgba(216,180,90,.30);color:var(--g1)}
+
+/* bottom nav in the identity */
+body.route-home nav#nav,body.route-home nav#nav{background:rgba(8,9,11,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line2);height:var(--navH);padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box}
+nav#nav a{font-size:10.5px;font-weight:700;color:#8f8778;gap:3px;padding:.42rem .2rem}
+nav#nav a .ic{font-size:0;line-height:0}
+nav#nav a .ico{width:20px;height:20px;display:block;color:currentColor;opacity:.92}
+nav#nav a.on{color:var(--g1);box-shadow:none}
+nav#nav a.on::after{content:"";position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--g1)}
+
+/* the column that must fit one screen */
+.hx{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.hx .floor{flex:0 0 48px}
+.gcard{flex:0 0 auto;display:flex;align-items:center;gap:12px;margin-top:44px;padding:15px 16px;border-radius:20px;text-decoration:none;
+background:linear-gradient(135deg,#f0d68d 0%,#d3ab4e 45%,#a8822c 100%);color:#14100a;
+box-shadow:0 16px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+.gcard .gt{flex:1;min-width:0}
+.gcard b{display:block;font-size:19px;font-weight:800;line-height:1.25}
+.gcard small{display:block;font-size:12px;font-weight:600;opacity:.72;margin-top:2px}
+.gcard .gchev{width:30px;height:30px;border-radius:50%;background:rgba(20,16,10,.14);display:grid;place-items:center;font-size:17px;font-weight:800;flex:0 0 auto;line-height:1}
+.sh{flex:0 0 auto;display:flex;align-items:center;gap:9px;margin:14px 0 11px}
+.sh .lab{font-size:12px;font-weight:800;color:var(--g2c)}
+.sh .rule{width:16px;height:2px;border-radius:2px;background:var(--g2c);flex:0 0 auto}
+.sh .all{margin-inline-start:auto;font-size:10.5px;font-weight:700;color:var(--ink2);text-decoration:none}
+.g2{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:auto;align-content:stretch;gap:10px}
+.tc{position:relative;display:flex;flex-direction:column;min-height:0;padding:12px;border-radius:17px;background:var(--glass);border:1px solid var(--line2);text-decoration:none;color:var(--ink);
+-webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1)}
+.tc .ti{width:26px;height:26px;color:var(--g2c);flex:0 0 auto;margin-bottom:auto}
+.tc b{font-size:13.5px;font-weight:800;line-height:1.28}
+.tc small{font-size:11px;font-weight:600;color:var(--ink2);line-height:1.35;margin-top:3px;display:block}
+.tbdg{align-self:flex-start;margin-top:7px;font-size:10px;font-weight:700;color:var(--g1);background:rgba(216,180,90,.12);border:1px solid rgba(216,180,90,.28);border-radius:7px;padding:2px 7px}
+.r3{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+.ct{display:flex;flex-direction:column;align-items:flex-start;min-height:106px;padding:11px 12px;border-radius:17px;background:var(--glass);border:1px solid var(--line2);text-decoration:none;color:var(--ink);
+-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.ct .ci{width:22px;height:22px;color:var(--g2c);flex:0 0 auto}
+.ct span{font-size:11.5px;font-weight:700;line-height:1.25;color:var(--ink2);margin-top:6px}
+.ct b{font-size:17px;font-weight:800;color:var(--g1);margin-top:auto;line-height:1.2}
+.wide{flex:0 0 auto;display:flex;align-items:center;gap:12px;min-height:70px;margin-top:10px;padding:14px;border-radius:17px;background:var(--glass);border:1px solid var(--line2);text-decoration:none;color:var(--ink);
+-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.wide .wi{width:26px;height:26px;color:var(--g2c);flex:0 0 auto}
+.wide .wt{flex:1;min-width:0}
+.wide b{display:block;font-size:13.5px;font-weight:800}
+.wide small{display:block;font-size:11px;font-weight:600;color:var(--ink2);margin-top:2px}
+.wide .chev{color:var(--ink2);font-size:16px;font-weight:800;line-height:1}
+.principle-q{flex:0 0 auto;margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(12,10,8,.62);border:1px solid rgba(216,180,90,.14)}
+.principle-q h3{font-size:10.5px;font-weight:800;color:var(--g2c);margin:0 0 3px}
+.principle-q p{font-size:10.5px;line-height:1.5;color:var(--ink2);margin:0;font-weight:600}
+
+/* short phones: the hero band collapses, nothing is dropped, nothing scrolls */
+@media (max-height:700px) and (max-width:899px){
+  :root{--navH:calc(58px + env(safe-area-inset-bottom))}
+  body.route-home header.top{min-height:50px}
+  body.route-home main#view{padding:0 14px var(--navH)}
+  .gcard{margin-top:22px;padding:11px 14px}
+  .gcard b{font-size:17px}
+  .gcard small{font-size:11px}
+  .sh{margin:10px 0 8px}
+  .g2{gap:8px;grid-auto-rows:minmax(86px,1fr)}
+  .tc{padding:10px}
+  .tc .ti{width:22px;height:22px}
+  .tc b{font-size:12.5px}
+  .tc small{font-size:10px}
+  .tbdg{font-size:9px;padding:1px 6px;margin-top:5px}
+  .r3{gap:8px;margin-top:8px}
+  .ct{min-height:90px;padding:9px 10px}
+  .ct .ci{width:19px;height:19px}
+  .ct span{font-size:10.5px;margin-top:4px}
+  .ct b{font-size:15px}
+  .wide{min-height:58px;margin-top:8px;padding:10px 12px}
+  .wide b{font-size:12.5px}
+  .wide small{font-size:10px}
+  .principle-q{margin-top:8px;padding:8px 10px}
+  .principle-q h3{font-size:10px}
+  .principle-q p{font-size:9.5px;line-height:1.45}
+  .hx .floor{flex-basis:10px}
+}
+
+/* header fit + quiet status pill */
+.brand svg.mk{width:48px}
+.brand .bt b{font-size:13.5px}
+.brand .tg{font-size:9px}
+body.route-home .pill,body.route-home .chip{background:rgba(216,180,90,.08);border:1px solid rgba(216,180,90,.22);color:var(--ink2);font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:8px}
+body.route-home .pill.ok{color:var(--g1);border-color:rgba(216,180,90,.45)}
+body.route-home .pill.demo{color:var(--g1);border-color:rgba(216,180,90,.45)}
+@media (max-width:374px){.brand svg.mk{width:42px}.brand .bt b{font-size:12.5px}}
+
+/* header text must hold over the brighter hero */
+.brand .bt b{text-shadow:0 1px 8px rgba(0,0,0,.72),0 0 2px rgba(0,0,0,.5)}
+.brand .tg{text-shadow:0 1px 6px rgba(0,0,0,.8)}
+body.route-home #status-pill,body.route-home #lang-btn{text-shadow:none}
+
+/* arrows: forward points left in RTL and right in LTR, back the other way; SVG so bidi cannot mirror it */
+.arw{width:18px;height:18px;display:block;flex:0 0 auto}
+.gcard .gchev .arw{width:16px;height:16px}
+.wide .chev .arw{width:16px;height:16px;color:var(--ink2)}
+html[lang="en"] .arw.fwd{transform:scaleX(-1)}
+html[lang="ar"] .arw.back{transform:scaleX(-1)}
+.btn .arw{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-inline-end:5px}
+/* scrim behind the header text: the car's body stays lifted, the band the words sit on goes back to dark */
+body.route-home header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:88px;pointer-events:none;z-index:-1;
+background:linear-gradient(180deg,rgba(6,7,9,.86) 0%,rgba(6,7,9,.74) 50%,rgba(6,7,9,.30) 78%,rgba(6,7,9,0) 100%)}
+/* keep the header on one line in both languages; the tagline ellipsises rather than collide */
+body.route-home #status-pill,body.route-home #lang-btn,body.route-home .chip{white-space:nowrap}
+.brand{flex:0 1 auto;min-width:0}
+.brand .tg{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.brand .bt{min-width:0;max-width:100%}
+@media (max-width:380px){.brand .tg{font-size:8px}.brand .bt b{font-size:12.5px}body.route-home #status-pill{font-size:9px;padding:2px 6px}}
+/* on the home the alert is a banner above the tab bar, so a warning never pushes the composition or makes it scroll */
+@media (max-width:899px){
+  body.route-home #alertbar{position:fixed;left:0;right:0;bottom:var(--navH);z-index:19;border-bottom:0;border-top:1px solid var(--line2);box-shadow:0 -10px 26px rgba(0,0,0,.5)}
+  body.route-home #alertbar span{font-size:11px;line-height:1.45}
+}
+/* header type that holds the full English tagline at every width, no ellipsis */
+.brand .tg{font-size:9.5px}
+.brand .tg{overflow:visible;text-overflow:clip}
+@media (max-width:380px){
+  .brand svg.mk{width:40px}
+  .brand .bt b{font-size:12px}
+  .brand .tg{font-size:8px}
+  body.route-home #status-pill{font-size:9px;padding:2px 6px}
+  body.route-home #lang-btn{font-size:10px;padding:0 7px;min-height:24px}
+}
+/* the tagline gets its own full-width row so it fits in both languages at every width, never clipped */
+header.top{flex-wrap:wrap;align-content:center;row-gap:0}
+header.top>.tg{flex:0 0 100%;order:99;display:block;font-size:9.5px;font-weight:700;color:var(--g2c);margin-top:2px;padding-inline-start:57px;white-space:nowrap;font-style:normal;text-shadow:0 1px 6px rgba(0,0,0,.85);overflow:visible;max-width:none}
+header.top>.tg .en{display:none}
+html[lang="en"] header.top>.tg .ar{display:none}
+html[lang="en"] header.top>.tg .en{display:inline}
+@media (max-width:380px){header.top>.tg{font-size:8.5px;padding-inline-start:49px}}

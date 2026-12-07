@@ -220,6 +220,7 @@
     try { fn(root, arg); } catch (e) { console.error(e); root.innerHTML = `<div class="card bad">${T('Something went wrong on this screen. Go back and open it again.', 'حصلت مشكلة في الشاشة دي. جرّب ترجع وتفتحها تاني.')}</div>`; }
     /* every field gets an accessible name: label text if there is one, else its placeholder or the text beside it */
     try { root.querySelectorAll('input:not([type=hidden]),select,textarea').forEach((el) => { if (el.closest('label') || el.getAttribute('aria-label') || (el.id && root.querySelector('label[for="' + el.id + '"]'))) return; const row = el.closest('tr,li,div,p'); const nm = el.getAttribute('placeholder') || el.title || (row ? row.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : ''); if (nm) el.setAttribute('aria-label', nm); }); } catch (e) {}
+    if (SAD.isolateLatin) SAD.isolateLatin(document.body);
     root.focus && window.scrollTo(0, 0);
   };
   SAD.boot = function () {

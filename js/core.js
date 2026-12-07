@@ -137,11 +137,50 @@
     toastQ.push([msg, kind === 'bad' ? 'bad' : kind === 'warn' ? 'warn' : kind || '']);
     toastPump();
   };
+  /* A Latin name inside an Arabic sentence gets its own bidi island, so the browser cannot
+     reorder it or glue it to the Arabic around it. The words are not touched: each Latin run
+     only gets a <bdi dir="ltr"> wrapper around it. */
+  SAD.isolateLatin = function (root) {
+    try {
+      if (!root || !document.createTreeWalker) return;
+      const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, OPTION: 1, TITLE: 1, BDI: 1, INPUT: 1, SVG: 1 };
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(n) {
+          const p = n.parentNode;
+          if (!p || SKIP[p.nodeName] || p.namespaceURI !== 'http://www.w3.org/1999/xhtml') return NodeFilter.FILTER_REJECT;
+          const v = n.nodeValue;
+          if (!v || !/[\u0600-\u06FF]/.test(v) || !/[A-Za-z]/.test(v)) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      const hits = []; while (walker.nextNode()) hits.push(walker.currentNode);
+      hits.forEach((node) => {
+        const v = node.nodeValue, frag = document.createDocumentFragment();
+        const re = /[A-Za-z0-9][A-Za-z0-9+.#\/:_-]*/g;
+        let last = 0, m, cut = false;
+        while ((m = re.exec(v))) {
+          let run = m[0], tail = '';
+          if (!/[A-Za-z]/.test(run)) continue;
+          const t = run.match(/[.,;:!?]+$/);
+          if (t) { tail = t[0]; run = run.slice(0, -tail.length); }
+          frag.appendChild(document.createTextNode(v.slice(last, m.index)));
+          const b = document.createElement('bdi'); b.setAttribute('dir', 'ltr'); b.textContent = run;
+          frag.appendChild(b);
+          if (tail) frag.appendChild(document.createTextNode(tail));
+          last = m.index + m[0].length; cut = true;
+        }
+        if (!cut) return;
+        frag.appendChild(document.createTextNode(v.slice(last)));
+        node.parentNode.replaceChild(frag, node);
+      });
+    } catch (e) {}
+  };
   SAD.modal = function ({ title, html, buttons, wide }) {
     return new Promise((resolve) => {
       const host = SAD.$('#modal-host');
       const wrap = document.createElement('div'); wrap.className = 'modal-bg';
       wrap.innerHTML = `<div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true"><h2>${SAD.esc(title)}</h2><div class="modal-body">${html}</div><div class="modal-actions"></div></div>`;
+      SAD.isolateLatin(wrap);
       const acts = SAD.$('.modal-actions', wrap);
       const close = (val) => { wrap.remove(); resolve(val); };
       (buttons || [{ label: SAD.t('common.ok'), value: true, primary: true }]).forEach((b) => {
@@ -178,6 +217,7 @@
         <label class="check"><input type="checkbox" id="cw2"> ${SAD.t('safety.chk.understand')}</label>
         <div class="modal-actions"><button class="btn" id="cw-no">${SAD.t('common.cancel')}</button>
         <button class="btn danger" id="cw-yes" disabled>${SAD.esc(confirmLabel || SAD.t('common.confirm'))}</button></div></div></div>`;
+      SAD.isolateLatin(wrap);
       const yes = SAD.$('#cw-yes', wrap), upd = () => (yes.disabled = !(SAD.$('#cw1', wrap).checked && SAD.$('#cw2', wrap).checked));
       SAD.$('#cw1', wrap).onchange = upd; SAD.$('#cw2', wrap).onchange = upd;
       SAD.$('#cw-no', wrap).onclick = () => { wrap.remove(); resolve(false); };

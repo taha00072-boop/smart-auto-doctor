@@ -8,10 +8,10 @@
   /* ---------------- CAR ---------------- */
   let selSys = null;
   V.car = function (root) {
-    if (!SAD.session && !SAD.lastScan()) { root.innerHTML = needConn(T('Car view', 'هيكل السيارة')); return; }
+    if (!SAD.session && !SAD.lastScan()) { root.innerHTML = needConn(T('Car parts map', 'خريطة أجزاء السيارة')); return; }
     const sys = SAD.faultSystems(); const labels = {}; SAD.SYSTEMS.forEach((k) => (labels[k] = sysName(k).split(' ')[0] === sysName(k) ? sysName(k) : sysName(k)));
     const v = SAD.vehicle();
-    root.innerHTML = `<h1>${T('Car view', 'هيكل السيارة')}: ${esc(SAD.vehicleLabel(v))}</h1>
+    root.innerHTML = `<h1>${T('Car parts map', 'خريطة أجزاء السيارة')}: ${esc(SAD.vehicleLabel(v))}</h1>
     <div class="carwrap"><div class="card" id="schem"></div><div class="card" id="sysinfo"></div></div>
     <p class="note">${T('Each code is placed on its system. With a real adapter that is usually only the engine and gearbox; other systems show up when you read them. Red = serious fault, amber = warning, dim = nothing.', 'كل كود بيتحط على النظام بتاعه. مع وصلة حقيقية غالباً المحرك والقير بس، وباقي الأنظمة بتظهر لما تقراها. أحمر = عطل خطير، أصفر = تنبيه، خافت = مفيش.')}</p>`;
     const info = () => {
@@ -140,7 +140,7 @@
     const list = SAD.COMPAT.list.filter((c) => (!mk || c.make === mk) && (!q || (c.make + ' ' + c.model).toLowerCase().includes(q)));
     const st = (s) => `<span class="st ${s}">${{ tested: T('tested', 'مُختبر'), documented: T('documented', 'موثّق'), unverified: T('unverified', 'غير مؤكد') }[s] || s}</span>`;
     const FN = { vin: T('VIN', 'VIN'), dtc: T('Codes', 'الأكواد'), live: T('Live data', 'بيانات حية'), clear: T('Clear', 'مسح'), oemModules: T('ABS/SRS/BCM…', 'ABS/SRS/BCM…'), bidir: T('Bidirectional', 'ثنائي الاتجاه'), coding: T('Coding', 'برمجة'), hv: T('HV system', 'جهد عالي') };
-    root.innerHTML = `<h1>${T('Car compatibility (Egyptian market)', 'توافق السيارات (السوق المصري)')}</h1>
+    root.innerHTML = `<h1>${T('Car compatibility', 'توافق السيارات')}</h1>
     <section class="card rb"><b>${T('Read this first:', 'اقرأ هذا أولاً:')}</b> ${T('This list is a starting point from general market knowledge. No entry has been tested on a real car by this app. "documented" means a public standard covers it; "unverified" means no evidence. A function is never promised without a status. You can record your own test result per function on this device.', 'هذه القائمة نقطة بداية من معرفة عامة بالسوق. لا يوجد موديل اختُبر على سيارة حقيقية بواسطة التطبيق. "موثّق" يعني فيه معيار عام بيغطيه؛ و"غير مؤكد" يعني مفيش دليل. لا تُعرض أي وظيفة كمدعومة دون حالة. يمكنك تسجيل نتيجة اختبارك لكل وظيفة على جهازك.')}</section>
     <div class="row wrap"><input id="cq" type="search" placeholder="${T('Search make or model', 'ابحث بالماركة أو الموديل')}" value="${esc(window._cq || '')}"><select id="cm"><option value="">${T('All makes', 'كل الماركات')}</option>${SAD.compatMakes().map((m) => `<option ${m === mk ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select><span class="muted">${list.length}</span></div>
     ${list.map((c) => { const f = SAD.compatEffective(c); return `<details class="card compat ${c.make === 'BYD' ? 'byd' : ''}" ${c.make === 'BYD' && !mk && !q ? '' : ''}><summary><b>${esc(c.make)} ${esc(c.model)}</b> <small>${SAD.compatHasYears(c) ? c.from + '-' + c.to : T('year not stated', 'غير محدد')}</small> ${st(c.status)}${c.kind !== 'ice' ? ` <span class="chip">${c.kind.toUpperCase()}</span>` : ''}</summary>

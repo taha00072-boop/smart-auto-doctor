@@ -2436,7 +2436,7 @@ SAD.relLinks = function (items) {
   };
 
   /* ----- shell + router ----- */
-  const NAV = [['home', '⌂', 'Home', 'الرئيسية'], ['connect', '⚡', 'Connect', 'الاتصال'], ['diagnose', '✚', 'Diagnose', 'التشخيص'], ['live', '∿', 'Live data', 'البيانات الحية'], ['analysis', '☰', 'Analysis', 'التحليل'], ['car', '◎', 'Car view', 'هيكل السيارة'], ['fuel', '⛽', 'Fuel', 'الوقود'], ['records', '▤', 'Records', 'السجلات'], ['compat', '✓', 'Compatibility', 'التوافق'], ['license', '🔑', 'License', 'الترخيص'], ['audit', '⌛', 'Audit log', 'سجل العمليات'], ['about', 'ⓘ', 'Settings & help', 'الإعدادات والمساعدة']];
+  const NAV = [['home', '⌂', 'Home', 'الرئيسية'], ['connect', '⚡', 'Connect', 'الاتصال'], ['diagnose', '✚', 'Diagnose', 'التشخيص'], ['live', '∿', 'Live data', 'البيانات الحية'], ['analysis', '☰', 'Analysis', 'التحليل'], ['car', '◎', 'Car parts map', 'خريطة أجزاء السيارة'], ['fuel', '⛽', 'Fuel', 'الوقود'], ['records', '▤', 'Records', 'السجلات'], ['compat', '✓', 'Compatibility', 'التوافق'], ['license', '🔑', 'License', 'الترخيص'], ['audit', '⌛', 'Audit log', 'سجل العمليات'], ['about', 'ⓘ', 'Settings & help', 'الإعدادات والمساعدة']];
   SAD.currentRoute = () => (location.hash.replace(/^#\/?/, '').split('/')[0] || 'home');
   
   SAD.render = function () {
@@ -2504,7 +2504,7 @@ SAD.relLinks = function (items) {
     ${s ? `<section class="card"><div class="row between"><div><h2>${esc(SAD.vehicleLabel(v))}</h2><p class="muted">${esc(s.label)}${s.simulated ? ' · ' : ''}${s.simulated ? SAD.tagSim() : ''}</p></div>
         <div class="stat-row"><div class="stat ${all.length ? 'bad' : 'good'}"><b>${all.length}</b><span>${T('fault codes', 'أكواد أعطال')}</span></div><div class="stat"><b>${SAD.n(SAD.live.last['05'], 0)}</b><span>${T('coolant °C', 'حرارة المياه')}</span></div><div class="stat"><b>${SAD.n(SAD.live.last['42'], 1)}</b><span>${T('volts', 'فولت')}</span></div></div></div>
         ${all.length ? `<ul class="plain">${all.slice(0, 4).map((d) => `<li><b class="code">${d.code}</b> ${SAD.sevBadge(SAD.dtcInfo(d.code).sev)} ${esc(SAD.L(SAD.dtcInfo(d.code)))}</li>`).join('')}</ul>` : `<p>${T('No fault codes reported.', 'لا توجد أكواد أعطال.')}</p>`}</section>` : ''}
-    <section class="grid3">${[['diagnose', '✚', 'Diagnose', 'التشخيص', 'Codes, causes, tests, repair steps', 'الأكواد والأسباب والاختبارات وخطوات الإصلاح'], ['live', '∿', 'Live data', 'البيانات الحية', 'Gauges, charts, recording', 'عدادات ورسوم وتسجيل'], ['car', '◎', 'Car view', 'هيكل السيارة', 'See which system has the fault', 'حدّد النظام المعطّل'], ['fuel', '⛽', 'Fuel economy', 'استهلاك الوقود', 'L/100 km, trims, trips', 'لتر/100 كم والتصحيحات والرحلات'], ['records', '▤', 'Vehicle records', 'سجل السيارات', 'Scans, repairs, reports', 'الفحوصات والإصلاحات والتقارير'], ['compat', '✓', 'Compatibility', 'التوافق', 'Egyptian market, honest status', 'السوق المصري بحالة صريحة']].map((c) => `<a class="tile card" href="#/${c[0]}"><span class="ti">${c[1]}</span><b>${T(c[2], c[3])}</b><small>${T(c[4], c[5])}</small></a>`).join('')}</section>
+    <section class="grid3">${[['diagnose', '✚', 'Diagnose', 'التشخيص', 'Codes, causes, tests, repair steps', 'الأكواد والأسباب والاختبارات وخطوات الإصلاح'], ['live', '∿', 'Live data', 'البيانات الحية', 'Gauges, charts, recording', 'عدادات ورسوم وتسجيل'], ['car', '◎', 'Car parts map', 'خريطة أجزاء السيارة', 'See which system has the fault', 'حدّد النظام المعطّل'], ['fuel', '⛽', 'Fuel economy', 'استهلاك الوقود', 'L/100 km, trims, trips', 'لتر/100 كم والتصحيحات والرحلات'], ['records', '▤', 'Vehicle records', 'سجل السيارات', 'Scans, repairs, reports', 'الفحوصات والإصلاحات والتقارير'], ['compat', '✓', 'Compatibility', 'التوافق', 'Supported cars, honest status', 'سيارات مدعومة وحالة صريحة']].map((c) => `<a class="tile card" href="#/${c[0]}"><span class="ti">${c[1]}</span><b>${T(c[2], c[3])}</b><small>${T(c[4], c[5])}</small></a>`).join('')}</section>
     <section class="card principle"><h3>${T('Our rule', 'مبدأنا')}</h3><p>${T('The app must say exactly what it can read, what it can control, what needs extra equipment, and what it cannot confirm. A code read from the car is a fact. A cause is a probable diagnosis until a test confirms it.', 'يجب أن يوضح التطبيق بدقة ما يستطيع قراءته، وما يستطيع التحكم فيه، وما يحتاج معدات إضافية، وما لا يستطيع تأكيده. الكود المقروء من السيارة حقيقة. أما السبب فهو احتمال تشخيصي إلى أن يؤكده اختبار.')}</p></section>
     ${sc ? '' : ''}`;
   };
@@ -2708,10 +2708,10 @@ SAD.relLinks = function (items) {
   /* ---------------- CAR ---------------- */
   let selSys = null;
   V.car = function (root) {
-    if (!SAD.session && !SAD.lastScan()) { root.innerHTML = needConn(T('Car view', 'هيكل السيارة')); return; }
+    if (!SAD.session && !SAD.lastScan()) { root.innerHTML = needConn(T('Car parts map', 'خريطة أجزاء السيارة')); return; }
     const sys = SAD.faultSystems(); const labels = {}; SAD.SYSTEMS.forEach((k) => (labels[k] = sysName(k).split(' ')[0] === sysName(k) ? sysName(k) : sysName(k)));
     const v = SAD.vehicle();
-    root.innerHTML = `<h1>${T('Car view', 'هيكل السيارة')}: ${esc(SAD.vehicleLabel(v))}</h1>
+    root.innerHTML = `<h1>${T('Car parts map', 'خريطة أجزاء السيارة')}: ${esc(SAD.vehicleLabel(v))}</h1>
     <div class="carwrap"><div class="card" id="schem"></div><div class="card" id="sysinfo"></div></div>
     <p class="note">${T('Each code is placed on its system. With a real adapter that is usually only the engine and gearbox; other systems show up when you read them. Red = serious fault, amber = warning, dim = nothing.', 'كل كود بيتحط على النظام بتاعه. مع وصلة حقيقية غالباً المحرك والقير بس، وباقي الأنظمة بتظهر لما تقراها. أحمر = عطل خطير، أصفر = تنبيه، خافت = مفيش.')}</p>`;
     const info = () => {
@@ -2840,7 +2840,7 @@ SAD.relLinks = function (items) {
     const list = SAD.COMPAT.list.filter((c) => (!mk || c.make === mk) && (!q || (c.make + ' ' + c.model).toLowerCase().includes(q)));
     const st = (s) => `<span class="st ${s}">${{ tested: T('tested', 'مُختبر'), documented: T('documented', 'موثّق'), unverified: T('unverified', 'غير مؤكد') }[s] || s}</span>`;
     const FN = { vin: T('VIN', 'VIN'), dtc: T('Codes', 'الأكواد'), live: T('Live data', 'بيانات حية'), clear: T('Clear', 'مسح'), oemModules: T('ABS/SRS/BCM…', 'ABS/SRS/BCM…'), bidir: T('Bidirectional', 'ثنائي الاتجاه'), coding: T('Coding', 'برمجة'), hv: T('HV system', 'جهد عالي') };
-    root.innerHTML = `<h1>${T('Car compatibility (Egyptian market)', 'توافق السيارات (السوق المصري)')}</h1>
+    root.innerHTML = `<h1>${T('Car compatibility', 'توافق السيارات')}</h1>
     <section class="card rb"><b>${T('Read this first:', 'اقرأ هذا أولاً:')}</b> ${T('This list is a starting point from general market knowledge. No entry has been tested on a real car by this app. "documented" means a public standard covers it; "unverified" means no evidence. A function is never promised without a status. You can record your own test result per function on this device.', 'هذه القائمة نقطة بداية من معرفة عامة بالسوق. لا يوجد موديل اختُبر على سيارة حقيقية بواسطة التطبيق. "موثّق" يعني فيه معيار عام بيغطيه؛ و"غير مؤكد" يعني مفيش دليل. لا تُعرض أي وظيفة كمدعومة دون حالة. يمكنك تسجيل نتيجة اختبارك لكل وظيفة على جهازك.')}</section>
     <div class="row wrap"><input id="cq" type="search" placeholder="${T('Search make or model', 'ابحث بالماركة أو الموديل')}" value="${esc(window._cq || '')}"><select id="cm"><option value="">${T('All makes', 'كل الماركات')}</option>${SAD.compatMakes().map((m) => `<option ${m === mk ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select><span class="muted">${list.length}</span></div>
     ${list.map((c) => { const f = SAD.compatEffective(c); return `<details class="card compat ${c.make === 'BYD' ? 'byd' : ''}" ${c.make === 'BYD' && !mk && !q ? '' : ''}><summary><b>${esc(c.make)} ${esc(c.model)}</b> <small>${SAD.compatHasYears(c) ? c.from + '-' + c.to : T('year not stated', 'غير محدد')}</small> ${st(c.status)}${c.kind !== 'ice' ? ` <span class="chip">${c.kind.toUpperCase()}</span>` : ''}</summary>
@@ -3049,10 +3049,10 @@ SAD.relLinks = function (items) {
     ['diagnose', 'pulse', 'Diagnose', 'التشخيص', 'Codes, causes, tests', 'الأكواد والأسباب والاختبارات'],
     ['live', 'wave', 'Live data', 'البيانات الحية', 'Gauges and recording', 'عدادات وتسجيل'],
     ['analysis', 'list', 'Analysis', 'التحليل', 'Ranked probable causes', 'الأسباب المحتملة مرتبة'],
-    ['car', 'car', 'Car view', 'هيكل السيارة', 'Where each fault sits', 'مكان كل عطل في العربية'],
+    ['car', 'car', 'Car parts map', 'خريطة أجزاء السيارة', 'Where each fault sits', 'مكان كل عطل في العربية'],
     ['fuel', 'fuel', 'Fuel', 'استهلاك الوقود', 'Litres and trips', 'اللترات والرحلات'],
     ['records', 'folder', 'Records', 'السجلات', 'Scans, repairs, reports', 'الفحوصات والإصلاحات والتقارير'],
-    ['compat', 'check', 'Compatibility', 'التوافق', 'Cars, Egypt', 'سيارات السوق المصري'],
+    ['compat', 'check', 'Compatibility', 'التوافق', 'Supported cars', 'السيارات المدعومة'],
     ['license', 'key', 'License', 'الترخيص', 'Your key and devices', 'الكود والأجهزة'],
     ['audit', 'clock', 'Audit log', 'سجل العمليات', 'What the app did', 'اللي التطبيق عمله'],
     ['about', 'gear', 'Settings & help', 'الإعدادات والمساعدة', 'Language, sound, privacy', 'اللغة والصوت والخصوصية']
@@ -3083,7 +3083,7 @@ SAD.relLinks = function (items) {
   /* the compatibility tile counts the real list at render time, so the label can never drift from the data */
   const compatSub = () => {
     const n = (SAD.COMPAT && SAD.COMPAT.list) ? SAD.COMPAT.list.length : 0;
-    return n ? T(n + ' cars, Egypt', n + ' سيارة من السوق المصري') : T('Cars, Egypt', 'سيارات السوق المصري');
+    return n ? T(n + ' supported cars', n + ' سيارة مدعومة') : T('Supported cars', 'السيارات المدعومة');
   };
   const tileHTML = (t) => `<a class="card tile" href="#/${t[0]}">${SAD.icon(t[1], 'ti')}<b>${T(t[2], t[3])}</b><small>${t[0] === 'compat' ? compatSub() : T(t[4], t[5])}</small></a>`;
   V.more = function (root) {
@@ -3286,7 +3286,7 @@ SAD.relLinks = function (items) {
   };
   SAD.addTile('ready', 'leaf', 'Readiness', 'جاهزية الفحوصات', 'Emissions self-tests', 'فحوصات الانبعاثات', 7);
   SAD.addTile('freeze', 'clock', 'Freeze frame', 'إطار التجميد', 'Readings when the fault happened', 'قراءات لحظة العطل', 8);
-  SAD.addTile('prebuy', 'check', 'Pre-purchase', 'قبل الشراء', 'Report for a car you may buy', 'تقرير لعربية هتشتريها', 9);
+  SAD.addTile('prebuy', 'check', 'Pre-purchase inspection', 'فحص السيارة قبل الشراء', 'Report for a car you may buy', 'تقرير لعربية هتشتريها', 9);
 })();
 
 </script>

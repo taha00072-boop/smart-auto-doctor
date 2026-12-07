@@ -7,10 +7,10 @@
     ['diagnose', 'pulse', 'Diagnose', 'التشخيص', 'Codes, causes, tests', 'الأكواد والأسباب والاختبارات'],
     ['live', 'wave', 'Live data', 'البيانات الحية', 'Gauges and recording', 'عدادات وتسجيل'],
     ['analysis', 'list', 'Analysis', 'التحليل', 'Ranked probable causes', 'الأسباب المحتملة مرتبة'],
-    ['car', 'car', 'Car view', 'هيكل السيارة', 'Where each fault sits', 'مكان كل عطل في العربية'],
+    ['car', 'car', 'Car parts map', 'خريطة أجزاء السيارة', 'Where each fault sits', 'مكان كل عطل في العربية'],
     ['fuel', 'fuel', 'Fuel', 'استهلاك الوقود', 'Litres and trips', 'اللترات والرحلات'],
     ['records', 'folder', 'Records', 'السجلات', 'Scans, repairs, reports', 'الفحوصات والإصلاحات والتقارير'],
-    ['compat', 'check', 'Compatibility', 'التوافق', 'Cars, Egypt', 'سيارات السوق المصري'],
+    ['compat', 'check', 'Compatibility', 'التوافق', 'Supported cars', 'السيارات المدعومة'],
     ['license', 'key', 'License', 'الترخيص', 'Your key and devices', 'الكود والأجهزة'],
     ['audit', 'clock', 'Audit log', 'سجل العمليات', 'What the app did', 'اللي التطبيق عمله'],
     ['about', 'gear', 'Settings & help', 'الإعدادات والمساعدة', 'Language, sound, privacy', 'اللغة والصوت والخصوصية']
@@ -41,7 +41,7 @@
   /* the compatibility tile counts the real list at render time, so the label can never drift from the data */
   const compatSub = () => {
     const n = (SAD.COMPAT && SAD.COMPAT.list) ? SAD.COMPAT.list.length : 0;
-    return n ? T(n + ' cars, Egypt', n + ' سيارة من السوق المصري') : T('Cars, Egypt', 'سيارات السوق المصري');
+    return n ? T(n + ' supported cars', n + ' سيارة مدعومة') : T('Supported cars', 'السيارات المدعومة');
   };
   const tileHTML = (t) => `<a class="card tile" href="#/${t[0]}">${SAD.icon(t[1], 'ti')}<b>${T(t[2], t[3])}</b><small>${t[0] === 'compat' ? compatSub() : T(t[4], t[5])}</small></a>`;
   V.more = function (root) {

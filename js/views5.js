@@ -91,5 +91,5 @@
   };
   SAD.addTile('ready', 'leaf', 'Readiness', 'جاهزية الفحوصات', 'Emissions self-tests', 'فحوصات الانبعاثات', 7);
   SAD.addTile('freeze', 'clock', 'Freeze frame', 'إطار التجميد', 'Readings when the fault happened', 'قراءات لحظة العطل', 8);
-  SAD.addTile('prebuy', 'check', 'Pre-purchase', 'قبل الشراء', 'Report for a car you may buy', 'تقرير لعربية هتشتريها', 9);
+  SAD.addTile('prebuy', 'check', 'Pre-purchase inspection', 'فحص السيارة قبل الشراء', 'Report for a car you may buy', 'تقرير لعربية هتشتريها', 9);
 })();

@@ -215,6 +215,7 @@
     const sel = SAD.livePidList();
     if (!window._chartSel) window._chartSel = ['0C', '05'];
     root.innerHTML = `<div class="row between wrap"><h1>${T('Live data', 'البيانات الحية')} ${SAD.session.simulated ? SAD.tagSim() : ''}</h1><div class="row wrap"><button class="btn ${SAD.live.rec ? 'danger' : 'primary'}" id="rec">${SAD.live.rec ? T('Stop recording', 'إيقاف التسجيل') : T('Record', 'تسجيل')}</button></div></div>
+    ${SAD.batt12HTML ? SAD.batt12HTML() : ''}
     <section class="gauges" id="gauges">${sel.slice(0, 8).map((id) => SAD.ui.gaugeHTML(id)).join('')}</section>
     <section class="card"><div class="row between wrap"><h3>${T('Chart', 'الرسم البياني')}</h3><div id="legend" class="legend-lg"></div></div><canvas id="chart" class="chart"></canvas></section>
     <details class="card"><summary><b>${T('Choose readings', 'اختر القراءات')} (${sel.length})</b></summary><p class="muted">${T('More readings = slower refresh on a real adapter.', 'كلما زادت القراءات كان التحديث أبطأ على الوصلة الحقيقية.')}</p><div class="chips" id="pidpick">${avail.map((p) => `<label class="chip pick"><input type="checkbox" data-p="${p.id}" ${sel.indexOf(p.id) >= 0 ? 'checked' : ''}> ${esc(SAD.L(p))}</label>`).join('')}</div></details>

@@ -11,7 +11,7 @@
   const lockLine = () => T('This needs an activation code.', 'ده محتاج كود تفعيل.');
 
   /* screens a phone without a code may open and read */
-  const OPEN = ['home', 'more', 'start', 'license', 'about', 'discover', 'emergency', 'car', 'compat', 'analysis', 'audit'];
+  const OPEN = ['home', 'more', 'start', 'license', 'about', 'discover', 'emergency', 'car', 'compat', 'analysis', 'audit', 'ev'];
   SAD.routeOpen = (r) => OPEN.indexOf(r) >= 0;
 
   /* the locked state: two lines and two buttons, shown instead of a screen that does work */

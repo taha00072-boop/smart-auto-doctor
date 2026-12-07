@@ -174,23 +174,32 @@
     });
   };
 
+  /* the manual path: any customer can add a car that is not in the list */
+  SAD.addVehicleDialog = function (id) { return editVehicle(id); };
+
   /* ---------------- COMPAT ---------------- */
   V.compat = function (root) {
     const q = (window._cq || '').toLowerCase(), mk = window._cm || '';
-    const list = SAD.COMPAT.list.filter((c) => (!mk || c.make === mk) && (!q || (c.make + ' ' + c.model).toLowerCase().includes(q)));
+    const pool = SAD.COMPAT.fuelList ? SAD.COMPAT.fuelList() : SAD.COMPAT.list;
+    const list = pool.filter((c) => (!mk || c.make === mk) && (!q || (c.make + ' ' + c.model).toLowerCase().includes(q)));
     const st = (s) => `<span class="st ${s}">${{ tested: T('tested', 'مُختبر'), documented: T('documented', 'موثّق'), unverified: T('unverified', 'غير مؤكد') }[s] || s}</span>`;
     const FN = { vin: T('VIN', 'VIN'), dtc: T('Codes', 'الأكواد'), live: T('Live data', 'بيانات حية'), clear: T('Clear', 'مسح'), oemModules: T('ABS/SRS/BCM…', 'ABS/SRS/BCM…'), bidir: T('Bidirectional', 'ثنائي الاتجاه'), coding: T('Coding', 'برمجة'), hv: T('HV system', 'جهد عالي') };
     root.innerHTML = `<h1>${T('Car compatibility', 'توافق السيارات')}</h1>
     <section class="card rb"><b>${T('Read this first:', 'اقرأ هذا أولاً:')}</b> ${T('This list is a starting point from general market knowledge. No entry has been tested on a real car by this app. "documented" means a public standard covers it; "unverified" means no evidence. A function is never promised without a status. You can record your own test result per function on this device.', 'هذه القائمة نقطة بداية من معرفة عامة بالسوق. لا يوجد موديل اختُبر على سيارة حقيقية بواسطة التطبيق. "موثّق" يعني فيه معيار عام بيغطيه؛ و"غير مؤكد" يعني مفيش دليل. لا تُعرض أي وظيفة كمدعومة دون حالة. يمكنك تسجيل نتيجة اختبارك لكل وظيفة على جهازك.')}</section>
-    <div class="row wrap"><input id="cq" type="search" placeholder="${T('Search make or model', 'ابحث بالماركة أو الموديل')}" value="${esc(window._cq || '')}"><select id="cm"><option value="">${T('All makes', 'كل الماركات')}</option>${SAD.compatMakes().map((m) => `<option ${m === mk ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select><span class="muted">${list.length}</span></div>
+    <div class="row wrap"><input id="cq" type="search" placeholder="${T('Search make or model', 'ابحث بالماركة أو الموديل')}" value="${esc(window._cq || '')}"><select id="cm"><option value="">${T('All makes', 'كل الماركات')}</option>${Array.from(new Set(pool.map((c) => c.make))).sort().map((m) => `<option ${m === mk ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select><span class="muted">${list.length}</span></div>
     ${list.map((c) => { const f = SAD.compatEffective(c); return `<details class="card compat ${c.make === 'BYD' ? 'byd' : ''}" ${c.make === 'BYD' && !mk && !q ? '' : ''}><summary><b>${esc(c.make)} ${esc(c.model)}</b> <small>${SAD.compatHasYears(c) ? c.from + '-' + c.to : T('year not stated', 'غير محدد')}</small> ${st(c.status)}${c.kind !== 'ice' ? ` <span class="chip">${c.kind.toUpperCase()}</span>` : ''}</summary>
       <dl class="kv"><dt>${T('Engine', 'المحرك')}</dt><dd>${c.engine ? esc(c.engine) : T('not stated', 'غير محدد')}</dd><dt>${T('Protocol', 'البروتوكول')}</dt><dd>${esc(c.protocol)}</dd><dt>${T('Reachable modules', 'وحدات متاحة')}</dt><dd>${c.modules.generic.join(', ') || T('none expected', 'لا يُتوقع')}</dd><dt>${T('Needs OEM protocol', 'تحتاج بروتوكول الشركة')}</dt><dd>${c.modules.oem.join(', ')}</dd></dl>
       <div class="chips">${SAD.COMPAT.FUNCS.map((k) => (f[k] === 'n/a' ? '' : `<span class="chip">${FN[k]}: ${st(f[k])}</span>`)).join('')}</div>${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}
-      <div class="row wrap"><select data-tf="${c.id}">${SAD.COMPAT.FUNCS.filter((k) => f[k] !== 'n/a').map((k) => `<option value="${k}">${FN[k]}</option>`).join('')}</select><button class="btn sm" data-tp="${c.id}">${T('I tested it: works', 'جرّبته: يعمل')}</button><button class="btn sm" data-tc="${c.id}">${T('Clear my test', 'امسح اختباري')}</button></div></details>`; }).join('')}`;
+      <div class="row wrap"><select data-tf="${c.id}">${SAD.COMPAT.FUNCS.filter((k) => f[k] !== 'n/a').map((k) => `<option value="${k}">${FN[k]}</option>`).join('')}</select><button class="btn sm" data-tp="${c.id}">${T('I tested it: works', 'جرّبته: يعمل')}</button><button class="btn sm" data-tc="${c.id}">${T('Clear my test', 'امسح اختباري')}</button></div></details>`; }).join('')}
+    <section class="card"><h3>${T('Your car is not in the list?', 'عربيتك مش في القائمة؟')}</h3>
+      <p class="muted small">${T('Add it yourself: make, model and year. It then works with the scanner, live data, records and reports like any other car.',
+        'ضيّفها بنفسك: الماركة والموديل والسنة. وبعدها بتشتغل مع الماسح والبيانات الحية والسجلات والتقارير زي أي عربية.')}</p>
+      <div class="row wrap"><button class="btn primary" id="cmp-add">${T('Add my car', 'ضيّف عربيتي')}</button><a class="btn" href="#/ev">${T('Electric cars', 'قسم الكهربا')}</a></div></section>`;
     $('#cq', root).addEventListener('input', (e) => { window._cq = e.target.value; clearTimeout(window._ct); window._ct = setTimeout(() => { V.compat(root); const i = $('#cq', root); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); });
     $('#cm', root).addEventListener('change', (e) => { window._cm = e.target.value; V.compat(root); });
     SAD.$$('[data-tp]', root).forEach((b) => b.addEventListener('click', () => { const fn = $(`[data-tf="${b.dataset.tp}"]`, root).value; const t = (SAD.db.compatTests[b.dataset.tp] = SAD.db.compatTests[b.dataset.tp] || {}); t[fn] = { result: 'pass', ts: Date.now() }; SAD.save(); SAD.toast(T('Saved on this device only', 'حُفظ على هذا الجهاز فقط')); V.compat(root); }));
     SAD.$$('[data-tc]', root).forEach((b) => b.addEventListener('click', () => { delete SAD.db.compatTests[b.dataset.tc]; SAD.save(); V.compat(root); }));
+    const addBtn = $('#cmp-add', root); if (addBtn) addBtn.addEventListener('click', () => SAD.addVehicleDialog());
   };
 
   /* ---------------- LICENSE ---------------- */

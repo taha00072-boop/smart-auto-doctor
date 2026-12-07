@@ -460,3 +460,36 @@ html[lang="ar"] ol{list-style-type:arabic-indic}html[lang="ar"] ol.plain{list-st
   body.route-home .hx .r3>.ct:nth-child(3){animation-delay:.24s}
 }
 @media (max-width:380px){body.route-home .hx .r3{gap:8px}body.route-home .hx .r3 .ct{padding:11px 8px}body.route-home .hx .r3 .ct span{font-size:10px}}
+
+/* ---- ask the mechanic: the entry button and the chat panel ---- */
+.am-entry{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px 12px;border-radius:17px;background:var(--glass);border:1px solid rgba(216,180,90,.34);color:var(--ink);text-align:start;font:inherit;cursor:pointer;-webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1);box-shadow:0 2px 12px #0006}
+.am-entry .am-et{flex:1;min-width:0}
+.am-entry b{display:block;font-size:13.5px;font-weight:800;color:var(--gold2)}
+.am-entry small{display:block;font-size:10.5px;font-weight:600;color:var(--ink2);margin-top:2px;line-height:1.4}
+.am-entry .chev{color:var(--ink2);font-size:17px;font-weight:800;line-height:1}
+.am-bg{position:fixed;inset:0;z-index:9000;background:#000b;display:flex;align-items:flex-end;justify-content:center;animation:am-fade .18s ease both}
+.am{width:100%;max-width:520px;max-height:84vh;display:flex;flex-direction:column;background:#12151c;border:1px solid rgba(216,180,90,.22);border-radius:20px 20px 0 0;box-shadow:0 -18px 40px #000a;overflow:hidden;animation:am-up .24s cubic-bezier(.2,.7,.3,1) both}
+.am-hd{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(216,180,90,.18);background:linear-gradient(180deg,rgba(216,180,90,.10),transparent)}
+.am-hd b{display:block;font-size:14px;font-weight:800;color:var(--gold2)}
+.am-hd small{display:block;font-size:10.5px;color:var(--ink2);line-height:1.35}
+.am-x{margin-inline-start:auto;width:30px;height:30px;border-radius:9px;background:#1a1e27;border:1px solid var(--line);color:var(--ink2);font-size:13px;cursor:pointer}
+.am-body{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.am-m{max-width:90%;font-size:12.5px;line-height:1.75;padding:9px 11px;border-radius:14px;white-space:pre-wrap}
+.am-m.bot{align-self:flex-start;background:#1a1e27;border:1px solid var(--line);color:var(--ink)}
+.am-m.me{align-self:flex-end;background:rgba(216,180,90,.16);border:1px solid rgba(216,180,90,.30);color:var(--ink)}
+.am-typing{display:flex;gap:4px;align-items:center}
+.am-typing i{width:5px;height:5px;border-radius:50%;background:var(--gold2);opacity:.4;animation:am-dot 1.1s ease-in-out infinite}
+.am-typing i:nth-child(2){animation-delay:.16s}
+.am-typing i:nth-child(3){animation-delay:.32s}
+.am-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+.am-chips:empty{display:none}
+.am-chip{font:inherit;font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:10px;background:rgba(216,180,90,.10);border:1px solid rgba(216,180,90,.30);color:var(--gold2);cursor:pointer}
+.am-in{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(216,180,90,.18);background:#0f1218}
+.am-in input{flex:1;min-width:0;font:inherit;font-size:12.5px;padding:10px 12px;border-radius:12px;background:#171a21;border:1px solid var(--line);color:var(--ink)}
+.am-in input:focus{outline:2px solid rgba(216,180,90,.45);outline-offset:1px}
+.am-send,.am-mic{font:inherit;font-size:12.5px;font-weight:800;padding:0 14px;border-radius:12px;border:1px solid rgba(216,180,90,.5);background:rgba(216,180,90,.16);color:var(--gold2);cursor:pointer}
+.am-mic{padding:0 10px;font-size:14px}
+@keyframes am-fade{from{opacity:0}to{opacity:1}}
+@keyframes am-up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes am-dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.am-bg,.am{animation:none!important}.am-typing i{animation:none!important;opacity:.8}}

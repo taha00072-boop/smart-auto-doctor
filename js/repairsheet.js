@@ -86,7 +86,7 @@
 
     if (printMode && cur && cur.after) {
       const vd = verdict(cur.before, cur.after);
-      root.innerHTML = `<div class="row wrap noprint" style="margin-bottom:.6rem"><button class="btn" id="rsback">${T('Back', 'رجوع')}</button><button class="btn primary" id="rsshare">${T('Share', 'شارك')}</button><button class="btn" id="rsprint">${T('Print', 'اطبع')}</button></div>
+      root.innerHTML = `<div class="row wrap noprint" style="margin-bottom:.6rem"><button class="btn" id="rsback">${T('Back', 'رجوع')}</button><button class="btn primary" id="rsshare">${T('Share', 'شارك')}</button><button class="btn" id="rsprint">${T('Print', 'اطبع')}</button><button class="btn" data-ask>${T('Ask the mechanic', 'اسأل الميكانيكي')}</button></div>
       <section class="card report"><h1>${T('Before / after the repair', 'ورقة قبل وبعد الإصلاح')}</h1>
         <p>${esc(cur.before.label || T('No car selected', 'مفيش عربية مختارة'))}${cur.before.vin ? ' · VIN ' + esc(cur.before.vin) : ''}${cur.before.odo ? ' · ' + T('odometer', 'العداد') + ' ' + esc(cur.before.odo) + ' km' : ''}</p>
         <dl class="kv"><dt>${T('Before', 'قبل')}</dt><dd>${esc(SAD.fmtDate(cur.before.ts))}</dd><dt>${T('After', 'بعد')}</dt><dd>${esc(SAD.fmtDate(cur.after.ts))}</dd>
@@ -122,7 +122,7 @@
       root.innerHTML = `<h1>${h}</h1>
       <section class="card"><p>${T('One sheet for one repair: the car before the work, the same car after it, and what actually changed. Take the first snapshot before you touch anything.', 'ورقة واحدة لإصلاح واحد: العربية قبل الشغل، ونفس العربية بعده، واللي اتغير فعلًا. خد اللقطة الأولى قبل ما تلمس حاجة.')}</p>
         <label>${T('The complaint, in your words (optional)', 'الشكوى بكلامك (اختياري)')}<input id="rscomplaint" placeholder="${T('e.g. rough idle when cold', 'مثال: رعشة على السلانسيه وهي باردة')}"></label>
-        <div class="row wrap noprint"><button class="btn primary" id="rsbefore">${T('Take the before snapshot', 'سجّل حالة قبل الإصلاح')}</button></div>
+        <div class="row wrap noprint"><button class="btn primary" id="rsbefore">${T('Take the before snapshot', 'سجّل حالة قبل الإصلاح')}</button><button class="btn" data-ask>${T('Ask the mechanic', 'اسأل الميكانيكي')}</button></div>
         <p class="muted small">${T('It saves the stored codes, the readiness state, the freeze frame, the main live readings and the odometer. All of it stays on this phone.', 'هيسجل الأكواد المخزّنة وحالة الجاهزية وإطار التجميد وأهم القراءات الحية والعداد. كله بيفضل على الموبايل.')}</p>
         ${histHtml}</section>`;
       $('#rsbefore', root).addEventListener('click', async () => {
@@ -148,7 +148,7 @@
         <label>${T('What was done', 'اللي اتعمل')}<input id="rsdesc" placeholder="${T('e.g. replaced the ignition coil on cylinder 3', 'مثال: غيرت كويل السلندر 3')}"></label>
         <label>${T('Part (optional)', 'القطعة (اختياري)')}<input id="rspart"></label>
         <label>${T('Cost (optional)', 'التكلفة (اختياري)')}<input id="rscost" inputmode="numeric"></label>
-        <div class="row wrap noprint"><button class="btn primary" id="rsafter">${T('Take the after snapshot', 'سجّل حالة بعد الإصلاح')}</button><button class="btn" id="rsdrop">${T('Cancel the sheet', 'الغِ الورقة')}</button></div>
+        <div class="row wrap noprint"><button class="btn primary" id="rsafter">${T('Take the after snapshot', 'سجّل حالة بعد الإصلاح')}</button><button class="btn" id="rsdrop">${T('Cancel the sheet', 'الغِ الورقة')}</button><button class="btn" data-ask>${T('Ask the mechanic', 'اسأل الميكانيكي')}</button></div>
       </section>`;
       $('#rsafter', root).addEventListener('click', async () => {
         const bt = $('#rsafter', root); bt.disabled = true;

@@ -156,7 +156,9 @@
       const hits = []; while (walker.nextNode()) hits.push(walker.currentNode);
       hits.forEach((node) => {
         const v = node.nodeValue, frag = document.createDocumentFragment();
-        const re = /[A-Za-z0-9][A-Za-z0-9+.#\/:_-]*/g;
+        /* one island per run of Latin words: 'Toyota Corolla 2018' must stay one unit,
+           otherwise RTL reorders the separate words. */
+        const re = new RegExp('[A-Za-z0-9][A-Za-z0-9+.#\\/:_-]*(?:[ \\t]+[A-Za-z0-9][A-Za-z0-9+.#\\/:_-]*)*', 'g');
         let last = 0, m, cut = false;
         while ((m = re.exec(v))) {
           let run = m[0], tail = '';

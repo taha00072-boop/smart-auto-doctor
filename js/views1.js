@@ -139,10 +139,11 @@
   };
   function dtcCard(d, an) {
     const i = SAD.dtcInfo(d.code); const causes = an ? an.causes.filter((c) => c.codes.indexOf(d.code) >= 0).slice(0, 3) : (i.causes || []).slice(0, 3).map(([id, w]) => ({ id, cause: SAD.CAUSES[id], score: null, level: w >= 40 ? 'medium' : 'low' }));
-    const scope = { generic: T('Generic (SAE) code', 'كود عام (<bdi dir="ltr">SAE</bdi>)'), common: T('Meaning varies by maker: verify in OEM data', 'المعنى يختلف حسب الشركة: راجع بيانات الشركة'), mfr: T('Manufacturer-specific: ', 'خاص بالشركة: ') + (i.mfr || ''), unknown: T('Not a known code', 'الكود ده مش معروف عندنا') }[i.scope];
+    const scope = { generic: T('Generic (SAE) code', 'كود عام (SAE)'), common: T('Meaning varies by maker: verify in OEM data', 'المعنى يختلف حسب الشركة: راجع بيانات الشركة'), mfr: T('Manufacturer-specific: ', 'خاص بالشركة: ') + (i.mfr || ''), unknown: T('Not a known code', 'الكود ده مش معروف عندنا') }[i.scope];
     return `<details class="card dtc sv${i.sev}" ${i.sev >= 3 ? 'open' : ''}><summary><b class="code">${d.code}</b><span class="dt">${esc(SAD.L(i))}</span>${SAD.sevBadge(i.sev)}<span class="chip">${T({ stored: 'stored', pending: 'pending', permanent: 'permanent' }[d.status], { stored: 'مخزّن', pending: 'معلّق', permanent: 'دائم' }[d.status])}</span>${d.simulated ? SAD.tagSim() : ''}</summary>
       <div class="dbody"><p>${SAD.tagConfirmedCode()} <span class="chip">${T('Module', 'الوحدة')}: ${esc(d.module || '-')}</span> <span class="chip">${esc(scope)}</span></p><p>${esc(SAD.L(i.desc))}</p>
       ${causes.length ? `<h4>${T('Likely causes (ranked, probable)', 'الأسباب المحتملة (مرتبة، احتمالية)')}</h4><ol class="causes">${causes.map((c) => `<li>${SAD.tagProbable(c.level, c.score)} ${esc(SAD.L(c.cause))}<br><small class="muted">${T('Verify with', 'تحقق بـ')}: ${esc(SAD.L(c.cause.test))}</small></li>`).join('')}</ol>` : `<p class="note">${T('No causes are recorded for this code.', 'مفيش أسباب مسجلة للكود ده.')}</p>`}
+      <p class="noprint"><button type="button" class="btn sm" data-ask data-ask-code="${esc(d.code)}">${T('Ask the mechanic about this code', 'اسأل الميكانيكي عن الكود ده')}</button></p>
       <p class="muted">${T('Severity guide: ', 'مستوى الخطورة: ')}${sevName(i.sev)}${i.sev >= 4 ? ' · ' + T('Do not drive or charge until checked by a qualified technician.', 'لا تقد ولا تشحن قبل الفحص بواسطة فني مؤهل.') : ''}</p></div></details>`;
   }
   function beforeAfter(a, b) {

@@ -1,0 +1,264 @@
+/* Ask the mechanic: an offline answer library built from the app's own knowledge.
+   No network, no model, no server, no API. Every answer is composed here from SAD.DTC,
+   SAD.CAUSES, SAD.PIDS and the scan that is on screen right now. When nothing matches,
+   it says it does not know and offers the nearest questions it does know.
+   The entry point is SAD.askMech.ask(text, {source}) so a microphone can feed the same
+   door later without rebuilding anything. */
+(function () {
+  const SAD = window.SAD, T = SAD.T;
+  const AR_DIGITS = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
+  function normalize(s) {
+    return String(s || '')
+      .replace(/[\u0660-\u0669]/g, (d) => AR_DIGITS[d])
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/[ىی]/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .toLowerCase()
+      .replace(/[\u060C\u061B\u061F\u066B\u066C\u066D]/g, ' ')
+      .replace(/[^\w\u0600-\u06FF]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  const SEV = [['', ''], ['Info', 'معلومة'], ['Caution', 'تنبيه'], ['Warning', 'تحذير'], ['Critical', 'حرج']];
+  /* the tappable suggestions, in both languages; intents carry the ids */
+  const CHIP = {
+    start: ['Where do I start?', 'أبدأ بإيه؟'],
+    sev: ['Is any code serious?', 'فيه كود خطير؟'],
+    causes: ['All the causes', 'الأسباب كلها'],
+    test: ['What is the first test?', 'إيه أول اختبار؟'],
+    clear: ['Clear the codes?', 'أمسح الأكواد؟'],
+    ready: ['What is readiness?', 'إيه الجاهزية؟'],
+    trim: ['What is fuel trim?', 'إيه معنى تصحيح الوقود؟'],
+    maf: ['What is MAF?', 'إيه معنى MAF؟'],
+    o2: ['What is the O2 sensor?', 'إيه معنى حساس الأكسجين؟'],
+    conn: ['How do I connect the adapter?', 'إزاي أوصّل الوصلة؟'],
+    caps: ['What does the app do?', 'إيه اللي التطبيق بيعمله؟'],
+    read: ['How do I read the codes?', 'إزاي أقرأ الأكواد؟'],
+    live: ['Live data is not working', 'القراءة مش بتشتغل'],
+    why: ['Why did this code come up?', 'ليه الكود ده طلع؟']
+  };
+  const chip = (k) => (CHIP[k] ? T(CHIP[k][0], CHIP[k][1]) : k);
+  const sevName = (n) => T(SEV[n] ? SEV[n][0] : 'Info', SEV[n] ? SEV[n][1] : 'معلومة');
+
+  /* ---- what the app already knows about the car in front of the user ---- */
+  const scan = () => (SAD.allDtcs ? SAD.allDtcs() : []);
+  const info = (code) => (SAD.dtcInfo ? SAD.dtcInfo(code) : { sev: 2, ar: '', en: '', causes: [] });
+  const causesOf = (code) => {
+    const i = info(code);
+    return (i.causes || []).map(([id, w]) => ({ id, w, c: (SAD.CAUSES || {})[id] })).filter((x) => x.c).sort((a, b) => b.w - a.w);
+  };
+  const worst = () => scan().map((d) => ({ code: d.code, i: info(d.code) })).sort((a, b) => (b.i.sev || 0) - (a.i.sev || 0))[0] || null;
+  const pidByAr = (needle) => (SAD.PIDS || []).find((p) => normalize(p.ar).indexOf(normalize(needle)) >= 0 || normalize(p.en).indexOf(normalize(needle)) >= 0);
+  const liveValue = (id) => (SAD.live && SAD.live.last ? SAD.live.last[id] : null);
+  const fmt = (p, v) => (v == null ? '' : SAD.n ? SAD.n(v, Math.abs(v) < 10 ? 1 : 0) : String(v)) + (p && p.unit ? ' ' + p.unit : '');
+  const codeToken = (n) => { const m = n.replace(/\s+/g, '').match(/[pbcu]\d{4}/); return m ? m[0].toUpperCase() : null; };
+
+  /* ---- the library ---- */
+  const L = [];
+  const add = (id, keys, build) => L.push({ id, keys: keys.map(normalize), build });
+
+  add('capabilities', ['بتعمل ايه', 'تقدر تعمل ايه', 'امكانياتك', 'انت مين', 'مين انت', 'بتساعد في ايه', 'what can you do', 'who are you'], () => ({
+    text: T('I read what the car reports and explain it. I know the fault codes in the app, how serious each one is, the likely causes, what to test first, clearing codes and the readiness monitors, and what each live reading means. I do not guess: if I do not know, I say so.',
+      'أنا بقولك اللي العربية بتقوله وبفسّره. عارف أكواد الأعطال اللي في التطبيق، وخطورة كل كود، والأسباب المحتملة، وإيه اللي يتفحص الأول، ومسح الأكواد والجاهزية، ومعنى كل قراءة حية. ومش بخمّن: لو مش عارف أقولك مش عارف.'),
+    chips: ['start', 'sev', 'trim']
+  }));
+
+  add('first-step', ['ابدأ بايه', 'ابدا بايه', 'ابدأ منين', 'اول حاجه', 'أول حاجة', 'افحص ايه', 'اعمل ايه', 'الخطوة الاولى', 'الخطوة الأولى', 'where do i start', 'what do i check first'], () => {
+    const all = scan();
+    if (!all.length) return {
+      text: T('Nothing is read yet. Connect the car and read the codes first; the app cannot judge an empty screen.',
+        'لسه مفيش قراءة. وصّل العربية واقرأ الأكواد الأول، التطبيق مش بيحكم على شاشة فاضية.'),
+      chips: ['conn', 'live', 'caps']
+    };
+    const w = worst();
+    const cs = causesOf(w.code);
+    if (!cs.length) return {
+      text: T('Start with ' + w.code + ': it is a ' + sevName(w.i.sev) + ' level code. The app has no cause list for it, so look it up in the maker data before you touch anything.',
+        'ابدأ بـ ' + w.code + ': مستواه ' + sevName(w.i.sev) + '. التطبيق مالوش قايمة أسباب للكود ده، فارجع لبيانات الشركة المصنعة قبل ما تلمس حاجة.'),
+      chips: ['sev', 'clear']
+    };
+    const top = cs[0];
+    return {
+      text: T('Start with ' + w.code + ' (' + sevName(w.i.sev) + '). The likeliest cause is ' + top.c.en + ', and the test is: ' + top.c.test.en,
+        'ابدأ بـ ' + w.code + ' (مستواه ' + sevName(w.i.sev) + '). أرجح سبب: ' + top.c.ar + '، والاختبار: ' + top.c.test.ar),
+      chips: ['why', 'causes', 'clear']
+    };
+  });
+
+  add('severity', ['كود خطير', 'فيه كود خطير', 'خطير', 'خطورة', 'خطر', 'حرج', 'اخطر كود', 'أخطر كود', 'اقدر اسوق', 'أقدر أسوق', 'امشي بالعربية', 'dangerous', 'serious', 'can i drive'], () => {
+    const all = scan();
+    if (!all.length) return {
+      text: T('There is no code on screen now, so there is nothing to rank. Read the codes first.',
+        'مفيش كود على الشاشة دلوقتي، فمفيش حاجة أرتبها. اقرأ الأكواد الأول.'),
+      chips: ['read', 'live']
+    };
+    const w = worst();
+    const crit = all.filter((d) => info(d.code).sev >= 4);
+    const cntEn = all.length === 1 ? '1 code' : all.length + ' codes';
+    const cntAr = SAD.arCount(all.length, { one: 'كود واحد', two: 'كودين', few: 'أكواد', many: 'كود' });
+    const line = T('The most serious one on screen is ' + w.code + ', level ' + sevName(w.i.sev) + '. ' + cntEn + ' on screen.',
+      'أخطر واحد على الشاشة ' + w.code + '، مستواه ' + sevName(w.i.sev) + '. على الشاشة ' + cntAr + '.');
+    const tail = crit.length
+      ? T(' Critical level: do not drive or charge until a qualified technician checks it.', ' مستواه حرج: ما تمشيش بالعربية ولا تشحن قبل ما فني مؤهل يفحصها.')
+      : T(' Nothing is at critical level. A code is a fact; the cause stays unconfirmed until a test proves it.',
+        ' ومفيش حاجة بمستوى حرج. الكود حقيقة، والسبب مش مؤكد لحد ما اختبار يثبته.');
+    return { text: line + tail, chips: ['start', 'causes', 'why'], state: crit.length ? 'alert' : 'talk' };
+  });
+
+  add('code', ['الكود ده', 'معنى الكود', 'كود', 'p0', 'what is code'], (n) => {
+    const code = codeToken(n) || (worst() ? worst().code : null);
+    if (!code) return null;
+    const i = info(code);
+    const top2 = causesOf(code).slice(0, 2);
+    const cs = top2.map((x) => x.c.ar), csEn = top2.map((x) => x.c.en);
+    return {
+      text: T(code + ': ' + i.en + ' — ' + (i.desc ? i.desc.en : '') + ' Level: ' + sevName(i.sev) + '.' + (cs.length ? ' Likeliest causes: ' + csEn.join(' · ') + '.' : ''),
+        code + ': ' + i.ar + ' — ' + (i.desc ? i.desc.ar : '') + ' مستواه: ' + sevName(i.sev) + '.' + (cs.length ? ' أرجح الأسباب: ' + cs.join('، ') + '.' : '')),
+      chips: ['start', 'causes', 'sev']
+    };
+  });
+
+  add('causes', ['الاسباب', 'الأسباب', 'ليه طلع', 'ليه الكود', 'سبب', 'ممكن يكون ايه', 'احتمالات', 'causes', 'why'], (n) => {
+    const code = codeToken(n) || (worst() ? worst().code : null);
+    if (!code) return null;
+    const cs = causesOf(code);
+    if (!cs.length) return {
+      text: T('The app has no cause list for ' + code + '. It was read from the car, but it is not described in the local database, so nothing is guessed here.',
+        'التطبيق مالوش قايمة أسباب لـ ' + code + '. الكود اتقرا من العربية بس مش مشروح في القاعدة المحلية، فمفيش تخمين هنا.'),
+      chips: ['أبدأ بإيه؟', 'فيه كود خطير؟']
+    };
+    const top = cs.slice(0, 3);
+    return {
+      text: T('For ' + code + ', the app ranks it this way: ' + top.map((x) => x.c.en).join(' · ') + '. A cause stays a probability until a test confirms it.',
+        'بالنسبة لـ ' + code + '، الترتيب عند التطبيق: ' + top.map((x) => x.c.ar).join(' · ') + '. السبب يفضل احتمال لحد ما اختبار يأكده.'),
+      chips: ['test', 'clear']
+    };
+  });
+
+  add('test', ['اول اختبار', 'أول اختبار', 'اختبار ايه', 'ازاي افحص', 'إزاي أفحص', 'test', 'how to test'], (n) => {
+    const code = codeToken(n) || (worst() ? worst().code : null);
+    if (!code) return null;
+    const cs = causesOf(code);
+    if (!cs.length) return null;
+    const c = cs[0];
+    return {
+      text: T('For ' + code + ', start with ' + c.c.en + '. The test: ' + c.c.test.en + ' If it passes, move to ' + (cs[1] ? cs[1].c.en : 'the next cause') + '.',
+        'بالنسبة لـ ' + code + '، ابدأ بـ ' + c.c.ar + '. الاختبار: ' + c.c.test.ar + ' لو عدّى، انتقل لـ ' + (cs[1] ? cs[1].c.ar : 'السبب اللي بعده') + '.'),
+      chips: ['causes', 'sev']
+    };
+  });
+
+  add('clear', ['امسح الاكواد', 'امسح', 'مسح', 'الغي', 'clear', 'erase'], () => ({
+    text: T('Clearing only turns the light off; it does not repair anything. The app asks for confirmation before it writes. Readiness monitors reset with the clear, so an emissions test right after will show not ready. If the fault is still there the code comes back.',
+      'المسح بيطفي اللمبة بس، مش بيصلّح حاجة. التطبيق بيطلب تأكيد قبل أي كتابة. فحوصات الجاهزية بترجع من الأول مع المسح، فلو رايح فحص انبعاثات بعدها هتلاقيها مش جاهزة. ولو العطل لسه موجود الكود هيرجع.'),
+    chips: ['ready', 'start']
+  }));
+
+  add('readiness', ['الجاهزيه', 'الجاهزية', 'readiness', 'monitors', 'فحص الانبعاثات'], () => ({
+    text: T('Readiness monitors are the self-tests the car computer runs on itself. After a clear they all go back to not ready and need drive cycles to finish. The app shows them read-only; it does not force them.',
+      'فحوصات الجاهزية هي اختبارات الكمبيوتر لنفسه. بعد أي مسح بترجع كلها «مش جاهزة» ومحتاجة دورات سواقة تخلص. التطبيق بيعرضها للقراءة بس، ومش بيجبرها.'),
+    chips: ['clear', 'trim']
+  }));
+
+  add('live-term', ['تصحيح الوقود', 'fuel trim', 'maf', 'map', 'لامبدا', 'lambda', 'حساس الاكسجين', 'حساس الأكسجين', 'البنك', 'bank', 'حرارة المياة', 'حرارة المياه', 'لفات', 'rpm', 'حمل المحرك', 'توقيت الاشعال', 'open loop', 'closed loop', 'live data', 'البيانات الحية'], (n) => {
+    const keys = [['تصحيح الوقود', '06'], ['fuel trim', '06'], ['maf', '10'], ['map', '0B'], ['لامبدا', '24'], ['lambda', '24'], ['حساس الاكسجين', '24'], ['حساس الأكسجين', '24'], ['البنك', '06'], ['bank', '06'], ['حرارة المياة', '05'], ['حرارة المياه', '05'], ['لفات', '0C'], ['rpm', '0C'], ['حمل المحرك', '04'], ['توقيت الاشعال', '0E']];
+    const hit = keys.find(([k]) => n.indexOf(normalize(k)) >= 0);
+    const p = hit ? (SAD.PIDS || []).find((x) => x.id === hit[1]) : null;
+    if (!p) return {
+      text: T('Which reading do you mean? I know the ones the app shows: fuel trim, MAF, MAP, O2, coolant temperature, engine speed, engine load and ignition timing.',
+        'أنهي قراءة تقصد؟ أنا عارف اللي التطبيق بيعرضها: تصحيح الوقود، MAF، MAP، حساس الأكسجين، حرارة المياه، لفات المحرك، حمل المحرك، وتوقيت الإشعال.'),
+      chips: ['trim', 'maf', 'o2']
+    };
+    const v = liveValue(p.id);
+    const range = p.warn ? T(' The app flags it outside ' + p.warn[0] + ' to ' + p.warn[1] + '.', ' التطبيق بينبّه لو خرجت بره ' + p.warn[0] + ' لـ ' + p.warn[1] + '.') : '';
+    const now = v == null ? T(' There is no live reading of it right now.', ' مفيش قراءة حية ليها دلوقتي.') : T(' Right now it reads ' + fmt(p, v) + '.', ' دلوقتي بتقرا ' + fmt(p, v) + '.');
+    return {
+      text: T(p.en + ' — ' + p.ar + '.' + range + now, p.ar + ' — ' + p.en + '.' + range + now),
+      chips: ['trim', 'sev']
+    };
+  });
+
+  add('connect', ['الوصلة مش', 'مش بيتصل', 'مش عارف اوصل', 'ازاي اوصل', 'إزاي أوصل', 'بلوتوث', 'bluefy', 'connect', 'الوصلة'], () => ({
+    text: T('Three things decide it: the adapter must be Bluetooth BLE 4.0 or newer with a genuine chip (Classic 2.0/3.0 and Wi-Fi adapters do not connect from a browser), it goes into the OBD-II socket under the steering wheel and not the cigarette lighter, and the ignition must be on. On iPhone use the Bluefy browser.',
+      'تلات حاجات بتحكم الموضوع: الوصلة لازم بلوتوث BLE 4.0 أو أحدث بشريحة أصلية (الكلاسيك 2.0/3.0 والواي فاي مش بتتصل من المتصفح)، وتركب في فيشة OBD-II تحت الطارة مش في ولاعة السجاير، والكونتاكت لازم يكون مفتوح. وعلى الآيفون استخدم متصفح Bluefy.'),
+    chips: ['read', 'caps']
+  }));
+
+  add('mode06', ['مود 6', 'مود٦', 'mode 06', 'mode 6'], () => ({
+    text: T('Mode 06 is the car reporting its own on-board test results per component, with a value and a limit. It is not a fault code: it shows how close a component is to failing its own test.',
+      'مود ٦ هو إن العربية بتقولك نتايج اختباراتها الداخلية لكل مكوّن، بقيمة وحد. ده مش كود عطل: بيوريك المكوّن قرب من حد الفشل قد إيه.'),
+    chips: ['sev', 'start']
+  }));
+
+  add('mil', ['لمبة المحرك', 'لمبة الموتور', 'مصباح المحرك', 'check engine', 'اللمبة شغالة', 'لمبة'], () => ({
+    text: T('A steady engine light means the computer stored a fault and you can read it. A flashing light means stop: a misfire is dumping raw fuel into the catalyst.',
+      'اللمبة الثابتة معناها الكمبيوتر خزّن عطل وتقدر تقراه. اللمبة اللي بتومض معناها قف: فيه ميسفاير بيرمي بنزين خام على الكاتاليزر.'),
+    chips: ['أبدأ بإيه؟', 'فيه كود خطير؟'], state: 'alert'
+  }));
+
+  add('fuel-use', ['بتاكل بنزين', 'استهلاك البنزين', 'صرفية', 'fuel use', 'economy'], () => ({
+    text: T('Fuel use is a live reading, not a fault. Look at the fuel trims first: a large positive trim means the engine is adding fuel to cover a leak or a weak sensor, which shows up as heavy use. The trip record in the app keeps the average.',
+      'استهلاك البنزين قراءة حية مش عطل. بص على تصحيح الوقود الأول: تصحيح موجب كبير معناه إن المحرك بيزوّد بنزين يعوّض تسريب أو حساس ضعيف، وده بيبان استهلاك عالي. وسجل الرحلات في التطبيق بيحفظ المتوسط.'),
+    chips: ['trim', 'maf']
+  }));
+
+  add('freeze', ['فريز', 'freeze', 'اطار التجميد', 'إطار التجميد', 'frame'], () => ({
+    text: T('The freeze frame is a photo of the readings at the moment the fault was stored: speed, load, temperature, fuel trim. It tells you under which conditions the fault happened.',
+      'إطار التجميد صورة للقراءات لحظة تخزين العطل: السرعة، الحمل، الحرارة، تصحيح الوقود. بيقولك العطل حصل في أنهي ظروف.'),
+    chips: ['start', 'causes']
+  }));
+
+  add('not-sure', ['مش عارف', 'مش فاهم', 'وضح', 'اشرح', 'explain'], () => ({
+    text: T('Say it in your own words and I will match it to something I know: a code, a cause, a live reading, clearing, or the connection. If it is not in the app, I will tell you instead of inventing an answer.',
+      'قولها بكلامك وأنا هوصّلها لحاجة أعرفها: كود، سبب، قراءة حية، مسح، أو التوصيل. ولو مش موجودة في التطبيق هقولك، مش هخترع إجابة.'),
+    chips: ['start', 'trim', 'conn']
+  }));
+
+  const TOPICS = ['start', 'sev', 'causes', 'test', 'clear', 'ready', 'trim', 'conn'];
+
+  function score(text) {
+    const n = ' ' + normalize(text) + ' ';
+    return L.map((it) => {
+      let s = 0;
+      it.keys.forEach((k) => {
+        if (!k) return;
+        if (n.indexOf(' ' + k + ' ') >= 0) s += k.indexOf(' ') >= 0 ? 3 : 2;
+        else if (k.length >= 4 && n.indexOf(k) >= 0) s += 1;
+      });
+      return { it, s };
+    }).sort((a, b) => b.s - a.s);
+  }
+
+  /* the one door: text in, an answer out. source is 'text' today, 'voice' later. */
+  SAD.askMech = {
+    normalize,
+    topics: () => TOPICS.map(chip),
+    chipLabel: (k) => chip(k),
+    ask(text, opts) {
+      opts = opts || {};
+      const q = String(text || '').trim();
+      if (!q) return { text: T('Ask me anything about the codes, the causes or the readings on screen.', 'اسألني أي حاجة عن الأكواد أو الأسباب أو القراءات اللي على الشاشة.'), chips: TOPICS.slice(0, 3).map(chip), state: 'listen', id: 'empty' };
+      const ranked = score(q);
+      const best = ranked[0];
+      const wantsCode = codeToken(normalize(q));
+      /* a bare code is always a code question, even if the words are thin */
+      if (wantsCode && (best.s < 2 || best.it.id === 'code')) {
+        const out = L.find((x) => x.id === 'code').build(normalize(q));
+        if (out) return Object.assign({ id: 'code', state: 'talk' }, out);
+      }
+      if (best.s >= 2) {
+        const out = best.it.build(normalize(q));
+        if (out) return Object.assign({ id: best.it.id, state: out.state || 'talk' }, out);
+      }
+      /* no confident match: say so, and offer the nearest questions it does know */
+      const near = TOPICS.filter((t) => ranked.slice(0, 4).some((r) => r.it.build && r.it.build(normalize(chip(t))))).slice(0, 3);
+      const chips = (near.length ? near : TOPICS.slice(0, 3)).map(chip);
+      return {
+        id: 'unknown', state: 'think',
+        text: T('I do not have a sure answer for that. What I know well: the codes and their level, the likely causes and the first test, clearing and readiness, the live readings, and the connection. Try one of these:',
+          'مفيش عندي إجابة مؤكدة على ده. اللي أعرفه كويس: الأكواد ومستواها، والأسباب المحتملة وأول اختبار، والمسح والجاهزية، والقراءات الحية، والتوصيل. جرّب واحدة من دول:'),
+        chips
+      };
+    }
+  };
+})();

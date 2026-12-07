@@ -226,8 +226,8 @@
     $('#am-field').focus();
     /* the opening line: what it knows, plus the suggestions for this screen */
     const hello = o.code
-      ? T('You are looking at ' + o.code + '. Ask me if it is serious, why it came up, or what to test first.', 'إنت واقف على ' + o.code + '. اسألني لو خطير، أو ليه طلع، أو تبدأ بإيه.')
-      : T('Ask me about the codes, the causes, or the readings on screen. I answer from the app, offline.', 'اسألني عن الأكواد أو الأسباب أو القراءات اللي على الشاشة. برد من التطبيق، وأوفلاين.');
+      ? T('You are on ' + o.code + '. Want to know if it is serious, why it came up, or what to check first? Ask away, I answer from the app itself.', 'إنت واقف على ' + o.code + '. تحب أقولك خطير ولا لأ، ولا ليه طلع، ولا تبدأ بإيه؟ اسأل وأنا أجاوبك من التطبيق نفسه.')
+      : T('Welcome. Ask me about a code, a cause, or a reading on the screen, and I answer from the app with no internet.', 'أهلاً بيك. اسألني عن كود، أو سبب، أو قراءة على الشاشة، وأنا أجاوبك من التطبيق من غير نت.');
     bubble(hello, 'bot');
     chips((o.code ? ['sev', 'why', 'test'] : ['start', 'sev', 'trim', 'conn']).map((k) => (SAD.askMech.chipLabel ? SAD.askMech.chipLabel(k) : k)));
   }

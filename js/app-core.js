@@ -71,9 +71,9 @@
       const few = n <= 2 ? ': ' + codes.join('، ') : '';
       let msg;
       if (n === 1) msg = pend ? T('New code, waiting for confirmation', 'كود جديد مستني تأكيد') + few : T('New fault code', 'كود عطل جديد') + few;
-      else if (conf === 0) msg = T(n + ' new codes, waiting for confirmation', n + ' أكواد جديدة مستنية تأكيد') + few;
-      else if (pend === 0) msg = T(n + ' new confirmed codes', n + ' أكواد مؤكدة جديدة') + few;
-      else msg = T(n + ' new codes, ' + conf + ' of them confirmed', n + ' أكواد جديدة، منهم ' + conf + ' مؤكد') + few;
+      else if (conf === 0) msg = T(n + ' new codes, waiting for confirmation', SAD.arCount(n, {one:'كود جديد مستني تأكيد',two:'كودين جداد مستنيين تأكيد',few:'أكواد جديدة مستنية تأكيد',many:'كود جديد مستني تأكيد'})) + few;
+      else if (pend === 0) msg = T(n + ' new confirmed codes', SAD.arCount(n, {one:'كود مؤكد جديد',two:'كودين مؤكدين جداد',few:'أكواد مؤكدة جديدة',many:'كود مؤكد جديد'})) + few;
+      else msg = T(n + ' new codes, ' + conf + ' of them confirmed', SAD.arCount(n, {one:'كود جديد',two:'كودين جداد',few:'أكواد جديدة',many:'كود جديد'}) + '، منهم ' + SAD.arNum(conf) + ' مؤكد') + few;
       SAD.toast(msg, 'bad');
     }
     SAD.renderAlerts(); SAD.updateNavBadges(); return SAD.dtcs;

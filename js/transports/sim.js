@@ -18,7 +18,7 @@
       story: { en: 'Engine never reaches normal temperature (thermostat) and an intake air temperature sensor circuit fault.', ar: 'المحرك لا يصل لحرارة التشغيل (ثرموستات) وعطل في دائرة حساس حرارة الهواء.' },
       faults: [{ code: 'P0128', state: 'stored', fx: 'thermo' }, { code: 'P0113', state: 'stored', fx: 'iat_open' }], evolve: [] },
     { simId: 'atto3', make: 'BYD', model: 'Atto 3', year: 2023, engine: 'Battery-electric', disp: 0, trans: 'Single-speed', fuel: 'ev', vin: pad17('SIMBYDA323'), odo: 18400,
-      story: { en: 'High-voltage isolation fault and a weak 12 V supply. SIMULATED data only: real EV access needs OEM protocols.', ar: 'عطل عزل في الجهد العالي وجهد 12 فولت ضعيف. بيانات محاكاة فقط: الوصول الحقيقي للسيارات الكهربائية يحتاج بروتوكول الشركة.' },
+      story: { en: 'High-voltage isolation fault and a weak 12 V supply. SIMULATED data only: real EV access needs OEM protocols.', ar: 'عطل عزل في الجهد العالي وجهد ١٢ فولت ضعيف. بيانات محاكاة فقط: الوصول الحقيقي للسيارات الكهربائية يحتاج بروتوكول الشركة.' },
       faults: [{ code: 'P0AA6', state: 'stored', fx: 'hv_iso' }, { code: 'P0A94', state: 'pending', fx: 'lowvolt' }], evolve: [{ at: 150, code: 'P0A7F', state: 'pending', fx: 'hv_deg' }] },
     { simId: 'cerato', make: 'Kia', model: 'Cerato', year: 2016, engine: '1.6 L petrol', disp: 1.6, trans: '6-speed automatic', fuel: 'petrol', vin: pad17('SIMKIAC16D'), odo: 143900,
       story: { en: 'Showcase: faults in many systems (engine voltage, ABS, EPS, SRS, BCM, HVAC, TPMS, TCM) to try the car schematic.', ar: 'عرض شامل: أعطال في أنظمة كثيرة (جهد المحرك، ABS، EPS، SRS، BCM، التكييف، TPMS، القير) لتجربة رسم السيارة.' },
@@ -120,10 +120,10 @@
   }
 
   const TESTS = [
-    { id: 'fan', module: 'ECM', en: 'Cooling fan on (high speed, 10 s)', ar: 'تشغيل مروحة التبريد (سرعة عالية، 10 ثواني)', cond: { en: 'Vehicle stationary, engine idling or off.', ar: 'السيارة واقفة والمحرك دائر أو مطفي.' } },
+    { id: 'fan', module: 'ECM', en: 'Cooling fan on (high speed, 10 s)', ar: 'تشغيل مروحة التبريد (سرعة عالية، ١٠ ثواني)', cond: { en: 'Vehicle stationary, engine idling or off.', ar: 'السيارة واقفة والمحرك دائر أو مطفي.' } },
     { id: 'purge', module: 'ECM', en: 'EVAP purge valve pulse', ar: 'نبضة صمام تنقية EVAP', cond: { en: 'Vehicle stationary, engine idling.', ar: 'السيارة واقفة والمحرك دائر.' } },
     { id: 'abspump', module: 'ABS', en: 'ABS pump motor run (short)', ar: 'تشغيل موتور طلمبة ABS (قصير)', cond: { en: 'Vehicle stationary, brake pedal released.', ar: 'السيارة واقفة والفرامل مفكوكة.' } },
-    { id: 'lights', module: 'BCM', en: 'Hazard lights flash (5 s)', ar: 'وميض الفلاشر (5 ثواني)', cond: { en: 'Vehicle stationary.', ar: 'السيارة واقفة.' } },
+    { id: 'lights', module: 'BCM', en: 'Hazard lights flash (5 s)', ar: 'وميض الفلاشر (٥ ثواني)', cond: { en: 'Vehicle stationary.', ar: 'السيارة واقفة.' } },
     { id: 'acclutch', module: 'HVAC', en: 'A/C compressor clutch engage', ar: 'تشغيل قابض كمبروسر التكييف', cond: { en: 'Vehicle stationary, engine idling.', ar: 'السيارة واقفة والمحرك دائر.' } }
   ];
   SAD.SIM_TESTS = TESTS;

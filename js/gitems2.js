@@ -14,14 +14,14 @@
   ['home', 'live'].forEach((r) => { const o = V[r]; if (!o) return; V[r] = function (root, arg) { o(root, arg); if (SAD.session) root.insertAdjacentHTML('afterbegin', chipHTML()); }; });
 
   const ITEMS = [
-    ['oil', 'Engine oil and filter', 'زيت المحرك والفلتر', 10000, '10,000 km is common in Egypt; the manual wins.', '10 آلاف كم شائعة في مصر، والكتيب هو المرجع.'],
+    ['oil', 'Engine oil and filter', 'زيت المحرك والفلتر', 10000, '10,000 km is common in Egypt; the manual wins.', '١٠ آلاف كم شائعة في مصر، والكتيب هو المرجع.'],
     ['air', 'Air filter', 'فلتر الهواء', 20000, '', ''],
-    ['plugs', 'Spark plugs', 'البوجيهات', 40000, 'Copper plugs are often 20,000-30,000 km.', 'البوجيهات النحاس غالباً 20-30 ألف كم.'],
+    ['plugs', 'Spark plugs', 'البوجيهات', 40000, 'Copper plugs are often 20,000-30,000 km.', 'البوجيهات النحاس غالباً من ٢٠ لـ٣٠ ألف كم.'],
     ['fuel', 'Fuel filter', 'فلتر البنزين', 40000, '', ''],
     ['cabin', 'Cabin (AC) filter', 'فلتر التكييف', 20000, '', ''],
     ['brake', 'Brake fluid', 'زيت الفرامل', 40000, 'Or every 2 years.', 'أو كل سنتين.'],
     ['coolant', 'Coolant', 'مياه التبريد', 60000, '', ''],
-    ['trans', 'Gearbox oil', 'زيت الفتيس', 60000, 'Automatic: follow the manual; many are 60,000-80,000 km.', 'الفتيس الأوتوماتيك: اتبع الكتيب، وكثير منها 60-80 ألف كم.'],
+    ['trans', 'Gearbox oil', 'زيت الفتيس', 60000, 'Automatic: follow the manual; many are 60,000-80,000 km.', 'الفتيس الأوتوماتيك: اتبع الكتيب، وكثير منها من ٦٠ لـ٨٠ ألف كم.'],
     ['belt', 'Drive belt', 'سير المجموعة', 60000, '', ''],
     ['tyres', 'Tyres (inspect)', 'الكاوتش (فحص)', 10000, 'Also check pressure monthly.', 'وكمان افحص الضغط كل شهر.']
   ];

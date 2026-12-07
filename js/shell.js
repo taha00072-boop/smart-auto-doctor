@@ -64,7 +64,7 @@
       ? T('Read the codes and find the cause', 'اقرأ الأكواد واعرف السبب')
       : T('Connect the car first', 'وصّل العربية الأول');
     const simBadge = (s && s.simulated) ? `<span class="tbdg">${T('Simulated', 'محاكاة')}</span>` : '';
-    const codeBadge = all.length ? `<span class="tbdg">${T(all.length === 1 ? '1 code' : all.length + ' codes', all.length + ' كود')}</span>` : '';
+    const codeBadge = all.length ? `<span class="tbdg">${T(all.length === 1 ? '1 code' : all.length + ' codes', SAD.arCount(all.length, {one:'كود واحد',two:'كودين',few:'أكواد',many:'كود'}))}</span>` : '';
     root.innerHTML = `<div class="hx">
       <a class="gcard" href="${goldHref}"><div class="gt"><b>${T('Start diagnosis', 'ابدأ التشخيص')}</b><small>${goldSub}</small></div><span class="gchev" aria-hidden="true"><svg class="arw fwd" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       <div class="sh"><span class="lab">${T('Your tools', 'أدواتك')}</span><i class="rule"></i><a class="all" href="#/more">${T('View all', 'عرض الكل')}</a></div>

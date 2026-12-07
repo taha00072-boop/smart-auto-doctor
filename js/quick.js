@@ -28,16 +28,16 @@
     const stored = res.codes.filter((c) => c.status !== 'pending');
     const pending = res.codes.filter((c) => c.status === 'pending');
     if (crit.length) return { cls: 'bad', en: 'Do not drive: a serious fault code is stored', ar: 'متسوقش: فيه كود عطل خطير مخزّن', why: T('A code at this severity means the car is telling you to stop and check it. Read the code and its likely causes before you move it.', 'كود بالمستوى ده معناه إن العربية بتقولك قف وافحص. اقرأ الكود وأسبابه المحتملة قبل ما تتحرك.') };
-    if (stored.length) return { cls: 'warn', en: 'Something is stored: start from the fault codes', ar: 'فيه حاجة مخزّنة: ابدأ من أكواد الأعطال', why: T('The car stored ' + stored.length + ' code(s). Read each one with its likely causes, and verify before changing any part.', 'العربية مخزّنة ' + (stored.length === 1 ? 'كود واحد' : stored.length + ' أكواد') + '. اقرأ كل واحد بأسبابه المحتملة، واتأكد قبل ما تغيّر أي قطعة.') };
+    if (stored.length) return { cls: 'warn', en: 'Something is stored: start from the fault codes', ar: 'فيه حاجة مخزّنة: ابدأ من أكواد الأعطال', why: T('The car stored ' + stored.length + ' code(s). Read each one with its likely causes, and verify before changing any part.', 'العربية مخزّنة ' + SAD.arCount(stored.length, {one:'كود واحد',two:'كودين',few:'أكواد',many:'كود'}) + '. اقرأ كل واحد بأسبابه المحتملة، واتأكد قبل ما تغيّر أي قطعة.') };
     if (pending.length) return { cls: 'warn', en: 'New codes are waiting for confirmation', ar: 'فيه أكواد جديدة مستنية تأكيد', why: T('These appeared but have not repeated in two drive cycles yet. Drive normally and check again; do not start changing parts on them.', 'دي ظهرت بس لسه ما اتكررتش في دورتين تشغيل. سوق عادي وافحص تاني؛ متبدأش تغيّر قطع عليها.') };
-    if (res.batt != null && res.batt < 12.2) return { cls: 'warn', en: 'The battery voltage is low', ar: 'جهد البطارية واطي', why: T('Under 12.2 V with the engine off points to a weak battery or a drain. Check the battery and the charging circuit before blaming a part.', 'أقل من 12.2 فولت والمحرك واقف بيشاور على بطارية ضعيفة أو تسريب. افحص البطارية ودائرة الشحن قبل ما تتهم أي قطعة.') };
+    if (res.batt != null && res.batt < 12.2) return { cls: 'warn', en: 'The battery voltage is low', ar: 'جهد البطارية واطي', why: T('Under 12.2 V with the engine off points to a weak battery or a drain. Check the battery and the charging circuit before blaming a part.', 'أقل من ١٢.٢ فولت والمحرك واقف بيشاور على بطارية ضعيفة أو تسريب. افحص البطارية ودائرة الشحن قبل ما تتهم أي قطعة.') };
     if (res.out.length) return { cls: 'warn', en: 'Some readings are outside their normal range', ar: 'فيه قراءات بره مداها الطبيعي', why: T('The readings below are out of range while the car was running. A single reading is not a diagnosis: watch it with the code and the freeze frame.', 'القراءات اللي تحت بره مداها والعربية شغالة. القراءة لوحدها مش تشخيص: راجعها مع الكود وإطار التجميد.') };
     return { cls: 'good', en: 'Nothing is complaining right now', ar: 'مفيش حاجة بتشتكي دلوقتي', why: T('No stored codes, no reading out of range and the battery looks fine. That does not mean the car is healthy: this is what the computer sees, not a mechanical inspection.', 'مفيش أكواد مخزّنة، ولا قراءة بره مداها، والبطارية شكلها تمام. ده مش معناه إن العربية سليمة: ده اللي الكمبيوتر شايفه، مش فحص ميكانيكي.') };
   }
 
   function summaryText(res) {
     const vd = verdict(res);
-    const L = [T('60-second quick check', 'الفحص السريع 60 ثانية') + ' · ' + SAD.fmtDate(res.ts)];
+    const L = [T('60-second quick check', 'الفحص السريع ٦٠ ثانية') + ' · ' + SAD.fmtDate(res.ts)];
     if (res.label) L.push(T('Car', 'العربية') + ': ' + res.label);
     L.push(T('Result', 'النتيجة') + ': ' + vd.ar);
     L.push(T('Codes', 'الأكواد') + ': ' + (res.codes.map((c) => c.code).join(', ') || '-'));
@@ -74,7 +74,7 @@
   }
 
   V.quick = function (root) {
-    const h = T('60-second quick check', 'الفحص السريع 60 ثانية');
+    const h = T('60-second quick check', 'الفحص السريع ٦٠ ثانية');
     if (!SAD.session) { root.innerHTML = needConn(h); return; }
     const r = SAD.quickResult;
     if (running) {

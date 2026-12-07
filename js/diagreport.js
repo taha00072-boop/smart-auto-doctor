@@ -64,7 +64,7 @@
      A reflash changes both numbers, so this is the only honest answer to "has this ECU been reflashed". */
   function calHtml(scan) {
     const cal = scan && scan.cal;
-    if (!cal || !cal.answered) return `<p class="small muted">${T('The car did not answer the calibration request (mode 09). Whether this ECU has been reflashed is therefore unknown.', 'العربية ما ردّتش على طلب بيانات المعايرة (مود ٠٩). فمش معروف إذا كانت الوحدة دي اتعملها إعادة برمجة ولا لأ.')}</p>`;
+    if (!cal || !cal.answered) return `<p class="small muted">${T('The car did not answer the calibration request (mode 09). Whether this ECU has been reflashed is therefore unknown.', 'العربية ما ردّتش على طلب بيانات المعايرة (مود ٩). فمش معروف إذا كانت الوحدة دي اتعملها إعادة برمجة ولا لأ.')}</p>`;
     return `<p class="small">${T('Module that answered', 'الوحدة اللي ردّت')}: <bdi>${esc((cal.ecuName || []).join(', ') || (cal.ecus || []).join(', ') || '-')}</bdi>${cal.simulated ? ' <span class="chip">' + T('simulated', 'محاكاة') + '</span>' : ''}</p>
       <p class="small">${T('Calibration ID', 'رقم المعايرة CALID')}: <bdi>${esc((cal.calid || []).join(', ') || '-')}</bdi> · ${T('verification number', 'رقم التحقق CVN')}: <bdi>${esc((cal.cvn || []).join(', ') || '-')}</bdi></p>
       <p class="small muted">${T('Both numbers change when a dealer reflashes the module. If they match the ones on the car\u2019s service record, the module has not been reflashed.', 'الرقمين بيتغيروا لو حد أعاد برمجة الوحدة. لو مطابقين اللي في سجل صيانة العربية، يبقى الوحدة ما اتعملهاش إعادة برمجة.')}</p>`;

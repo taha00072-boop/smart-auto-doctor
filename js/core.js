@@ -32,6 +32,11 @@
   };
   /* number formatting: keep Western digits in both languages for technical data (clear on gauges), localize separators lightly */
   SAD.n = (v, d = 0) => (v == null || isNaN(v) ? '-' : Number(v).toFixed(d));
+  /* Arabic-Indic digits for anything the app narrates about itself; a value read
+     from the car stays Latin so it matches the scan tool. */
+  SAD.arNum = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  /* Egyptian counted noun: ١ كود واحد، ٢ كودين، ٣-١٠ ٣ أكواد، ١١+ ١١ كود */
+  SAD.arCount = (n, f) => { n = Number(n) || 0; return n === 1 ? f.one : n === 2 ? f.two : n <= 10 ? SAD.arNum(n) + ' ' + f.few : SAD.arNum(n) + ' ' + f.many; };
   SAD.fmtDate = (ts) => {
     try {
       const d = new Date(ts), ar = SAD.lang === 'ar'; const loc = ar ? 'ar-EG-u-nu-latn' : 'en-GB';

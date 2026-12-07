@@ -65,13 +65,13 @@
     <h4>${T('Modules', 'الوحدات')}</h4><div class="chips">${(i.ecus || []).map((e) => `<span class="chip">${esc(e.module)}${e.simulated ? ' *' : ''}</span>`).join('')}</div>${s.simulated ? `<p class="note">* ${T('demo module. With a real adapter you will usually see only the engine and gearbox.', 'وحدة تجريبية. مع وصلة حقيقية غالباً هتشوف المحرك والقير بس.')}</p>` : ''}
     ${s.kind === 'sim' ? `<div class="demo-panel" id="demo-panel"><div class="row" style="align-items:center;gap:.5rem">${SAD.mascot ? SAD.mascot(44) : ''}<h4 style="margin:0">${T('Demo controls', 'تحكم التجربة')}</h4></div>
       <div class="row wrap"><span>${T('Driving', 'القيادة')}:</span>${['idle', 'city', 'highway'].map((m) => `<button class="btn sm ${s.car.mode === m ? 'primary' : ''}" data-mode="${m}">${T({ idle: 'Idle (stopped)', city: 'City', highway: 'Highway' }[m], { idle: 'واقفة (دوران هادئ)', city: 'مدينة', highway: 'سريع' }[m])}</button>`).join('')}
-      <button class="btn sm" id="ff">${T('Fast-forward +5 min', 'تقديم 5 دقائق')}</button></div>
+      <button class="btn sm" id="ff">${T('Fast-forward +5 min', 'تقديم ٥ دقائق')}</button></div>
       <div class="row wrap"><span>${T('Inject a fault', 'أضف عطل')}:</span><select id="inj">${['P0300', 'P0171', 'P0128', 'P0420', 'P0562', 'P0741', 'C0035', 'P0455', 'P0113', 'P0335'].map((c) => `<option>${c}</option>`).join('')}</select><button class="btn sm" id="injb">${T('Inject', 'أضف')}</button></div></div>` : ''}</section>`;
   }
   function bindDemoPanel(root) {
     const d = $('#disc', root); if (d) d.addEventListener('click', () => SAD.disconnect());
     SAD.$$('[data-mode]', root).forEach((b) => b.addEventListener('click', () => { SAD.session.setMode(b.dataset.mode); SAD.render(); }));
-    const ff = $('#ff', root); if (ff) ff.addEventListener('click', () => { SAD.session.advance(300); SAD.toast(T('Demo time advanced by 5 minutes', 'تم تقديم وقت التجربة 5 دقائق')); SAD.readCodes(false); });
+    const ff = $('#ff', root); if (ff) ff.addEventListener('click', () => { SAD.session.advance(300); SAD.toast(T('Demo time advanced by 5 minutes', 'تم تقديم وقت التجربة ٥ دقائق')); SAD.readCodes(false); });
     const ib = $('#injb', root); if (ib) ib.addEventListener('click', () => { const c = $('#inj', root).value; const fx = { P0300: 'misfire', P0171: 'lean', P0128: 'thermo', P0420: 'cat', P0562: 'lowvolt', P0741: 'tcc' }[c] || 'none'; SAD.session.injectFault(c, fx); SAD.readCodes(false); });
   }
 
@@ -89,7 +89,7 @@
     <section class="stat-row card"><div class="stat ${mil ? 'bad' : 'good'}"><b>${mil ? 'ON' : 'OFF'}</b><span>MIL</span></div><div class="stat"><b>${SAD.dtcs.stored.length}</b><span>${T('stored', 'مخزّنة')}</span></div><div class="stat"><b>${SAD.dtcs.pending.length}</b><span>${T('pending', 'معلّقة')}</span></div><div class="stat"><b>${SAD.dtcs.permanent.length}</b><span>${T('permanent', 'دائمة')}</span></div><div class="stat"><b>${SAD.n(SAD.live.last['0D'], 0)}</b><span>km/h</span></div></section>
     ${all.length ? all.map((d) => dtcCard(d, an)).join('') : `<div class="card good"><h3>✔ ${T('No fault codes reported', 'لا توجد أكواد أعطال')}</h3><p>${T('The modules we reached have no faults. Brakes and airbag do not show up on most cars.', 'الوحدات المتاحة مفيش فيها أعطال. الفرامل والوسادة الهوائية مش بتظهر في أغلب السيارات.')}</p></div>`}
     ${SAD.dtcs.errors ? `<p class="note warn">${esc(SAD.dtcs.errors.join(' | '))}</p>` : ''}
-    <section class="card"><h3>${T('Repair workflow', 'مسار الإصلاح')}</h3><p class="muted">${T('1) Verify the probable cause with its test. 2) Repair. 3) Log the repair. 4) Clear codes (confirmation + stationary vehicle). 5) Re-scan and compare before/after.', '1) تحقق من السبب المحتمل بالاختبار. 2) أصلح. 3) سجّل الإصلاح. 4) امسح الأكواد (تأكيد والسيارة واقفة). 5) أعد الفحص وقارن قبل/بعد.')}</p>
+    <section class="card"><h3>${T('Repair workflow', 'مسار الإصلاح')}</h3><p class="muted">${T('1) Verify the probable cause with its test. 2) Repair. 3) Log the repair. 4) Clear codes (confirmation + stationary vehicle). 5) Re-scan and compare before/after.', '١) تحقق من السبب المحتمل بالاختبار. ٢) أصلح. ٣) سجّل الإصلاح. ٤) امسح الأكواد (تأكيد والعربية واقفة). ٥) أعد الفحص وقارن قبل/بعد.')}</p>
       <div class="row wrap"><button class="btn" id="logrep">${T('Log a repair', 'سجّل إصلاح')}</button><a class="btn" href="#/analysis">${T('Open ranked analysis', 'افتح التحليل المرتب')}</a></div>
       ${SAD.relLinks([{ r: 'repair', en: 'Before / after sheet', ar: 'ورقة قبل وبعد الإصلاح' }, { r: 'ready', en: 'Readiness monitors', ar: 'جاهزية الفحوصات' }, { r: 'freeze', en: 'Freeze frame', ar: 'إطار التجميد' }])}
       ${scans.length >= 2 ? beforeAfter(scans[scans.length - 2], scans[scans.length - 1]) : `<p class="muted">${T('Run a scan before and after the repair to see the comparison here.', 'أجرِ فحصاً قبل الإصلاح وبعده لتشاهد المقارنة هنا.')}</p>`}</section>`;
@@ -119,7 +119,7 @@
     const codes = SAD.allDtcs().map((d) => d.code);
     const body = SAD.clearWarningHtml ? SAD.clearWarningHtml()
       : `<p>${T('This erases the saved codes and the snapshot taken with them. A real fault will come back.', 'ده هيمسح الأكواد المحفوظة وبيانات لحظتها، والعطل هيظهر تاني لو لسه موجود.')}</p><p><b>${T('Codes', 'الأكواد')}:</b> ${codes.join(', ') || '-'}</p>`;
-    const ok = await SAD.confirmWrite({ title: T('Clear fault codes (Mode 04)', 'مسح أكواد الأعطال (مود 04)'), confirmLabel: T('Clear codes', 'امسح الأكواد'), bodyHtml: body });
+    const ok = await SAD.confirmWrite({ title: T('Clear fault codes (Mode 04)', 'مسح أكواد الأعطال (مود ٤)'), confirmLabel: T('Clear codes', 'امسح الأكواد'), bodyHtml: body });
     if (!ok) return;
     /* read what the clear is about to erase, so the snapshot is complete */
     if (SAD.session.readReadiness) { try { SAD.readyResult = await SAD.session.readReadiness(); } catch (e) {} }
@@ -206,7 +206,7 @@
   function recList() {
     const v = SAD.vehicle(); const rs = SAD.db.recordings.filter((r) => r.vehicleId === v.id);
     if (!rs.length) return `<p class="muted">${T('No recordings yet. Press Record, drive or idle for a while, then stop.', 'لا توجد تسجيلات. اضغط تسجيل، وقُد السيارة أو اترك المحرك دائراً لبعض الوقت، ثم أوقف.')}</p>`;
-    return `<div class="tablewrap"><table><thead><tr><th></th><th>${T('Name', 'الاسم')}</th><th>${T('Samples', 'عينات')}</th><th></th></tr></thead><tbody>${rs.map((r) => `<tr><td><input type="checkbox" data-rc="${r.id}"></td><td>${esc(r.name)} ${r.simulated ? SAD.tagSim() : ''}</td><td>${r.samples.length}</td><td><button class="btn sm" data-rdel="${r.id}">${T('Delete', 'حذف')}</button></td></tr>`).join('')}</tbody></table></div><button class="btn" id="rcmp">${T('Compare selected (pick 2)', 'قارن المحدد (اختر 2)')}</button><div id="rcout"></div>`;
+    return `<div class="tablewrap"><table><thead><tr><th></th><th>${T('Name', 'الاسم')}</th><th>${T('Samples', 'عينات')}</th><th></th></tr></thead><tbody>${rs.map((r) => `<tr><td><input type="checkbox" data-rc="${r.id}"></td><td>${esc(r.name)} ${r.simulated ? SAD.tagSim() : ''}</td><td>${r.samples.length}</td><td><button class="btn sm" data-rdel="${r.id}">${T('Delete', 'حذف')}</button></td></tr>`).join('')}</tbody></table></div><button class="btn" id="rcmp">${T('Compare selected (pick 2)', 'قارن المحدد (اختر ٢)')}</button><div id="rcout"></div>`;
   }
   function compareRecs() {
     const ids = SAD.$$('[data-rc]:checked').map((c) => c.dataset.rc); if (ids.length !== 2) { SAD.toast(T('Select exactly two recordings', 'اختر تسجيلين فقط'), 'bad'); return; }

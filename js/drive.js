@@ -65,7 +65,7 @@
       const fire = (key, msg, kind) => { if (now - (d.last[key] || 0) < 45000) return; d.last[key] = now; d.alerts++; show(msg, kind); speak(msg); };
       if (v != null && v > D().limit + 4) fire('spd', T('Slow down. You are over ' + D().limit + ' km/h.', 'هدّي. إنت فوق ' + D().limit + ' كم/س.'), 'bad');
       if (c != null && c >= D().cool) fire('cool', T('The coolant is hot: ' + SAD.n(c, 1) + ' degrees. Stop safely and let it cool.', 'حرارة المياه عالية: ' + SAD.n(c, 1) + ' درجة. قف في مكان آمن وسيبها تبرد.'), 'bad');
-      if (d.still >= (D().idle || 180)) fire('idle', T('The engine has been idling for ' + Math.round(d.still / 60) + ' minutes. Switch it off if you are waiting.', 'المحرك واقف شغال من ' + Math.round(d.still / 60) + ' دقيقة. اطفي لو مستني.'), 'warn');
+      if (d.still >= (D().idle || 180)) fire('idle', T('The engine has been idling for ' + Math.round(d.still / 60) + ' minutes. Switch it off if you are waiting.', 'المحرك واقف شغال من ' + SAD.arCount(Math.round(d.still / 60), {one:'دقيقة واحدة',two:'دقيقتين',few:'دقايق',many:'دقيقة'}) + '. اطفي لو مستني.'), 'warn');
       const sp = $('.card [style*="font-size:64px"]', root); if (sp) sp.innerHTML = `<bdi dir="ltr">${SAD.n(v == null ? 0 : v)}</bdi>`;
       const ch = $('#dchips', root); if (ch) ch.innerHTML = `<bdi dir="ltr">${SAD.n(r == null ? 0 : r)} rpm · ${SAD.n(c == null ? 0 : c, 1)} °C · ${SAD.n(SAD.live.last['11'] == null ? 0 : SAD.live.last['11'], 1)} %</bdi>`;
       const dd = $('#ddist', root); if (dd) dd.innerHTML = `<bdi dir="ltr">${SAD.n(d.dist, 1)}</bdi> ${T('km', 'كم')}`;

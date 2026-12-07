@@ -105,7 +105,7 @@
       ${wheel(86)}${wheel(250)}
       ${PARTS.map((p, i) => {
         const st = states[p.id];
-        const label = esc(T(p.en + (st.n ? ' — ' + st.n + (st.n === 1 ? ' code' : ' codes') : ''), p.ar + (st.n ? ' — ' + st.n + (st.n === 1 ? ' كود' : ' أكواد') : '')));
+        const label = esc(T(p.en + (st.n ? ' — ' + st.n + (st.n === 1 ? ' code' : ' codes') : ''), p.ar + (st.n ? ' — ' + ' ' + SAD.arCount(st.n, {one:'كود واحد',two:'كودين',few:'أكواد',many:'كود'}) : '')));
         return `<g class="hot ${st.cls}${st.n ? ' on' : ''}" data-part="${p.id}" tabindex="0" role="link" aria-label="${label}">
           <path class="lead" d="M${p.dot[0]} ${p.dot[1]} L${p.to[0]} ${p.to[1]}"/>
           <circle class="hit" cx="${p.dot[0]}" cy="${p.dot[1]}" r="18"/>
@@ -125,7 +125,7 @@
       const st = states[p.id];
       return `<a class="cm-item ${st.cls}" href="#/${p.route}" data-part="${p.id}">
         <span class="cm-n">${i + 1}</span><span class="cm-t">${esc(T(p.en, p.ar))}</span>
-        ${st.n ? `<span class="chip ${st.cls}"><bdi>${st.n}</bdi> ${T(st.n === 1 ? 'code' : 'codes', st.n === 1 ? 'كود' : 'أكواد')}</span>` : ''}</a>`;
+        ${st.n ? `<span class="chip ${st.cls}">${T(st.n === 1 ? '1 code' : st.n + ' codes', SAD.arCount(st.n, {one:'كود واحد',two:'كودين',few:'أكواد',many:'كود'}))}</span>` : ''}</a>`;
     }).join('')}</div>`;
 
     return `<div class="carmap">

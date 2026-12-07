@@ -45,7 +45,7 @@
       ${codes.length ? `<h4>${T('Codes that point at a computer or its supply', 'أكواد بتشاور على كمبيوتر أو تغذيته')}</h4><p>${codes.map((c) => `<span class="chip code bad">${c}</span>`).join(' ')}</p>
         <p class="muted small">${T('<bdi>P0600-P0607</bdi>: the computer reports a fault inside itself. U codes: a computer stopped talking on the network. P0562 and P0563: the supply voltage it sees is out of range, which often causes the others.', '<bdi>P0600</bdi> لحد <bdi>P0607</bdi>: الكمبيوتر بيبلّغ عن عطل جواه. أكواد <bdi>U</bdi>: كمبيوتر بطّل يتكلم على الشبكة. <bdi>P0562</bdi> و<bdi>P0563</bdi>: جهد التغذية اللي شايفه خارج المدى، وده كتير بيسبب الباقي.')}</p>` : ''}
       <h4>${T('Before you blame the computer', 'قبل ما تلوم الكمبيوتر')}</h4><ul class="plain">
-        <li>${T('Battery: 12.4 V or more with the engine off. A weak battery stops computers from answering.', 'البطارية: 12.4 فولت أو أكتر والمحرك واقف. البطارية الضعيفة بتمنع الكمبيوترات من الرد.')}</li>
+        <li>${T('Battery: 12.4 V or more with the engine off. A weak battery stops computers from answering.', 'البطارية: ١٢.٤ فولت أو أكتر والمحرك واقف. البطارية الضعيفة بتمنع الكمبيوترات من الرد.')}</li>
         <li>${T('Ignition on, and the engine running, for a full answer from every computer.', 'الكونتاكت مفتوح والمحرك شغال عشان تاخد رد كامل من كل الكمبيوترات.')}</li>
         <li>${T('The socket pins: 16 is power, 4 and 5 are earth, 6 and 14 are the CAN pair. A bent or pushed-in pin explains most no-answer cases.', 'أطراف الفيشة: 16 تغذية، و4 و5 أرضي، و6 و14 زوج CAN. طرف معوّج أو داخل جوه بيفسّر أغلب حالات مفيش رد.')}</li>
         <li>${T('The adapter itself: try it on another car before opening anything.', 'الوصلة نفسها: جرّبها على عربية تانية قبل ما تفتح أي حاجة.')}</li>

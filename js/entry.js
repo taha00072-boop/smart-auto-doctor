@@ -86,7 +86,7 @@
     <section class="card"><h3>${T('Free trial', 'تجربة مجانية')}</h3>
     ${SAD.isTrial() ? `<p class="muted small">${T('Your trial runs until ' + rdate(SAD.db.trial.until).day + '.', 'التجربة شغالة لحد ' + rdate(SAD.db.trial.until).day + '.')}</p>
       <p class="muted small">${T('To keep going after it ends, activate with a code from us.', 'لو عايز تكمّل بعد ما تخلص، فعّل بكود من عندنا.')}</p>` : `
-      <p class="muted small">${T('Write your name and phone, and the trial starts on this device.', 'اكتب اسمك ورقم تليفونك، والتجربة تبدأ على الجهاز ده.')}${wel.trial_days ? ' ' + T('The trial lasts ' + wel.trial_days + ' days.', 'مدة التجربة ' + wel.trial_days + ' يوم.') : ''}</p>
+      <p class="muted small">${T('Write your name and phone, and the trial starts on this device.', 'اكتب اسمك ورقم تليفونك، والتجربة تبدأ على الجهاز ده.')}${wel.trial_days ? ' ' + T('The trial lasts ' + wel.trial_days + ' days.', 'مدة التجربة ' + SAD.arCount(wel.trial_days, {one:'يوم واحد',two:'يومين',few:'أيام',many:'يوم'}) + '.') : ''}</p>
       <div class="row wrap"><label>${T('Name', 'الاسم')}<input id="tname" value="${esc(e.name)}" autocomplete="name"></label>
       <label>${T('Phone', 'رقم التليفون')}<input id="tphone" inputmode="tel" dir="ltr" value="${esc(e.phone)}" placeholder="01xxxxxxxxx" autocomplete="tel"></label></div>
       ${roNote ? `<label class="check"><input type="checkbox" id="tok"> ${T('I agree to the trial terms: viewing only, no control over the app settings.', 'موافق على شروط التجربة: اطلاع بس، ومن غير تحكم في إعدادات التطبيق.')}</label>` : `<input type="checkbox" id="tok" checked hidden>`}

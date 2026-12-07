@@ -10,7 +10,7 @@
     ['car', 'car', 'Car view', 'هيكل السيارة', 'Where each fault sits', 'مكان كل عطل في العربية'],
     ['fuel', 'fuel', 'Fuel', 'استهلاك الوقود', 'Litres and trips', 'اللترات والرحلات'],
     ['records', 'folder', 'Records', 'السجلات', 'Scans, repairs, reports', 'الفحوصات والإصلاحات والتقارير'],
-    ['compat', 'check', 'Compatibility', 'التوافق', '110 cars, Egypt', 'سيارات السوق المصري'],
+    ['compat', 'check', 'Compatibility', 'التوافق', 'Cars, Egypt', 'سيارات السوق المصري'],
     ['license', 'key', 'License', 'الترخيص', 'Your key and devices', 'الكود والأجهزة'],
     ['audit', 'clock', 'Audit log', 'سجل العمليات', 'What the app did', 'اللي التطبيق عمله'],
     ['about', 'gear', 'Settings & help', 'الإعدادات والمساعدة', 'Language, sound, privacy', 'اللغة والصوت والخصوصية']
@@ -38,7 +38,12 @@
   };
   SAD.go = function (r) { if (SAD.TABS.includes(r)) SAD.goTab(r); else location.hash = '#/' + r; };
 
-  const tileHTML = (t) => `<a class="card tile" href="#/${t[0]}">${SAD.icon(t[1], 'ti')}<b>${T(t[2], t[3])}</b><small>${T(t[4], t[5])}</small></a>`;
+  /* the compatibility tile counts the real list at render time, so the label can never drift from the data */
+  const compatSub = () => {
+    const n = (SAD.COMPAT && SAD.COMPAT.list) ? SAD.COMPAT.list.length : 0;
+    return n ? T(n + ' cars, Egypt', n + ' سيارة من السوق المصري') : T('Cars, Egypt', 'سيارات السوق المصري');
+  };
+  const tileHTML = (t) => `<a class="card tile" href="#/${t[0]}">${SAD.icon(t[1], 'ti')}<b>${T(t[2], t[3])}</b><small>${t[0] === 'compat' ? compatSub() : T(t[4], t[5])}</small></a>`;
   V.more = function (root) {
     root.innerHTML = `<h1>${T('All tools', 'كل الأدوات')}</h1><section class="grid3 tiles">${SAD.TILES.map(tileHTML).join('')}</section>`;
   };

@@ -14,12 +14,16 @@
   const list = [];
   /* kind: 'ice' (petrol/diesel standard OBD2), 'ev' (battery-electric), 'phev' (plug-in hybrid), 'hev' */
   const E = (make, model, from, to, engine, kind, proto, note, extra) => {
+    /* an empty year range or engine is stored as null/'' and shown as "not stated"; it is never guessed */
+    const yFrom = (from == null || from === '') ? null : Number(from);
+    const yTo = (to == null || to === '') ? null : Number(to);
     const ice = kind === 'ice' || kind === 'hev';
     const f = ice
       ? { vin: S.D, dtc: S.D, live: S.D, clear: S.D, oemModules: S.U, bidir: S.U, coding: S.U, hv: kind === 'hev' ? S.U : 'n/a' }
       : { vin: S.U, dtc: S.U, live: S.U, clear: S.U, oemModules: S.U, bidir: S.U, coding: S.U, hv: S.U };
     list.push(Object.assign({
-      id: (make + '-' + model + '-' + from).toLowerCase().replace(/[^a-z0-9]+/g, '-'), make, model, from, to, engine, kind,
+      id: (make + '-' + model + '-' + (yFrom == null ? 'na' : yFrom)).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
+      make, model, from: yFrom, to: yTo, engine: engine || '', kind,
       protocol: proto || CAN, status: ice ? S.D : S.U, functions: f,
       modules: ice ? { generic: ['ECM/PCM', 'TCM (if exposed)'], oem: ['ABS', 'SRS', 'BCM', 'EPS', 'HVAC', 'TPMS'] } : { generic: [], oem: ['BMS', 'VCU', 'MCU', 'OBC', 'DC/DC', 'ABS', 'SRS', 'BCM', 'HVAC'] },
       note: note || ''
@@ -108,6 +112,62 @@
   E('Peugeot', '301', 2013, 2022, '1.6 L petrol', 'ice', CAN);
   E('Jetour', 'X70', 2020, 2025, '1.5 L turbo petrol', 'ice', CAN);
 
+
+  /* ---- Added from the sourced 45-row proposal (AMIC Egypt Nov 2025 segment pages + Wikipedia production years).
+     from/to are null where no source confirms which generation Egypt sells: those rows read "not stated" and are never
+     matched to a specific year. Engine is empty unless a source gives it. Kind is 'ice' with a note where hybrid or
+     plug-in variants exist and have not been confirmed. ---- */
+  const NOTE_HYB = 'Hybrid or plug-in versions of this model exist in some markets. Confirm which variant the car is before relying on OBD support; the app does not promise hybrid-system access.';
+  const NOTE_KLINE = 'Older or diesel versions may use K-line rather than CAN. Confirm the protocol on the car before relying on a CAN-only adapter.';
+  /* Car-B / Car-C */
+  E('Suzuki', 'Baleno', null, 2025, '', 'ice', CAN);
+  E('Renault', 'Taliant', null, 2025, '', 'ice', CAN);
+  E('Renault', 'Kardian', 2023, 2025, '', 'ice', CAN);
+  E('BAIC', 'U5 Plus', null, 2025, '', 'ice', CAN);
+  E('Citroen', 'C4X', null, 2025, '', 'ice', CAN);
+  E('Hyundai', 'i30', null, 2025, '', 'ice', CAN);
+  E('Toyota', 'Camry', null, 2025, '', 'ice', CAN, NOTE_HYB);
+  E('Honda', 'Accord', null, 2025, '', 'ice', CAN, NOTE_HYB);
+  E('Chery', 'Arrizo 8', 2022, 2025, '', 'ice', CAN);
+  E('Alfa Romeo', 'Giulia', null, 2025, '', 'ice', CAN, NOTE_HYB);
+  E('Mitsubishi', 'Xpander', 2017, 2025, '', 'ice', CAN);
+  /* SUVs */
+  E('Chery', 'Tiggo 4 Pro', null, 2025, '', 'ice', CAN);
+  E('Geely', 'GX3 Pro', null, 2025, '', 'ice', CAN);
+  E('Peugeot', '2008', 2019, 2025, '', 'ice', CAN);
+  E('Citroen', 'C4 (new)', null, 2025, '', 'ice', CAN);
+  E('Opel', 'Mokka', 2020, 2025, '', 'ice', CAN);
+  E('Toyota', 'Urban Cruiser', null, 2025, '', 'ice', CAN, NOTE_HYB);
+  E('Kia', 'XCeed', null, 2025, '', 'ice', CAN);
+  E('Fiat', '500X', 2014, 2024, '', 'ice', CAN);
+  E('BAIC', 'X55', null, 2025, '', 'ice', CAN);
+  E('Renault', 'Austral', 2022, 2025, '', 'ice', CAN);
+  E('Citroen', 'C5 Aircross', 2017, 2025, '', 'ice', CAN);
+  E('MG', 'RX5', null, 2025, '', 'ice', CAN);
+  E('Peugeot', '3008 (P64)', 2024, 2025, '', 'ice', CAN);
+  E('Opel', 'Grandland X', 2017, 2024, '', 'ice', CAN);
+  E('Changan', 'CS55 Plus', 2021, 2025, '', 'ice', CAN);
+  E('MG', 'One', 2021, 2025, '', 'ice', CAN);
+  E('Geely', 'Okavango', 2020, 2025, '', 'ice', CAN);
+  E('Chery', 'Tiggo 9', 2024, 2025, '', 'ice', CAN, NOTE_HYB);
+  E('Jeep', 'Grand Cherokee', null, 2025, '', 'ice', CAN, NOTE_HYB);
+  E('Hyundai', 'Santa Fe', null, 2025, '', 'ice', CAN);
+  E('Kia', 'Sorento', null, 2025, '', 'ice', CAN);
+  E('Toyota', 'Land Cruiser Prado', null, 2025, '', 'ice', CAN);
+  E('Haval', 'H7', 2023, 2025, '', 'ice', CAN);
+  E('BAIC', 'X7', 2020, 2025, '', 'ice', CAN);
+  E('BAIC', 'BJ30', null, 2025, '', 'ice', CAN);
+  /* pickups, bus, used-market cars */
+  E('Chevrolet', 'T-Series / TFR single cab (الدبابة)', null, 2025, '', 'ice', CAN, NOTE_KLINE, { id: 'chevrolet-tfr-single-cab' });
+  E('Chevrolet', 'RT95', null, 2025, '', 'ice', CAN, NOTE_KLINE);
+  E('JMC', 'Boarding', null, 2025, '', 'ice', CAN, NOTE_KLINE);
+  E('Nissan', 'Navara', null, 2025, '', 'ice', CAN);
+  E('Toyota', 'Hiace', null, 2025, '', 'ice', CAN, NOTE_KLINE);
+  E('Subaru', 'Forester', null, 2025, '', 'ice', CAN);
+  E('Kia', 'Soluto (Pegas)', 2017, 2025, '', 'ice', CAN);
+  E('Renault', 'Fluence', 2009, 2020, '1.6 L petrol (HR16DE, 114 PS, Egypt spec)', 'ice', CAN, NOTE_KLINE);
+  E('Lada', 'Granta', 2011, 2025, '', 'ice', CAN, NOTE_KLINE);
+
   SAD.COMPAT = { list, FUNCS, STATUS: S, note: 'approximate-unverified' };
   SAD.compatMakes = () => Array.from(new Set(list.map((c) => c.make)));
   SAD.compatModels = (make) => list.filter((c) => c.make === make);
@@ -118,5 +178,15 @@
     Object.keys(t).forEach((k) => { if (t[k] && t[k].result === 'pass') f[k] = 'tested'; });
     return f;
   };
-  SAD.findCompat = (make, model, year) => list.find((c) => c.make === make && c.model === model && (!year || (year >= c.from && year <= c.to)));
+  SAD.compatHasYears = (c) => c.from != null && c.to != null;
+  /* a row with no confirmed year range matches as "year not stated": it is offered for the model, never claimed for a year */
+  SAD.findCompat = (make, model, year) => {
+    const same = list.filter((c) => c.make === make && c.model === model);
+    if (!same.length) return undefined;
+    const y = (year == null || year === '') ? null : Number(year);
+    if (y == null || isNaN(y)) return same[0];
+    const hit = same.find((c) => SAD.compatHasYears(c) && y >= c.from && y <= c.to);
+    if (hit) return hit;
+    return same.find((c) => !SAD.compatHasYears(c));
+  };
 })();

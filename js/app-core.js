@@ -157,7 +157,7 @@
     const stats = SAD.stats(ids, want + 4); const flat = {}; Object.keys(stats).forEach((k) => (flat[k] = stats[k]));
     const prevScans = SAD.db.scans.filter((x) => v && x.vehicleId === v.id);
     const scan = { id: SAD.uid(), vehicleId: v ? v.id : null, ts: Date.now(), transport: s.label, simulated: !!s.simulated, adapter: info.adapter, protocol: info.protocol, vin: info.vin,
-      dtcs: SAD.allDtcs().map((d) => ({ code: d.code, status: d.status, module: d.module, ecu: d.ecu })), mil: info.status ? info.status.mil : SAD.dtcs.stored.length > 0, stats: flat, samples: (SAD.live.ticks || []).slice(-40).map((x) => ({ t: x.t, v: x.v })), tests: {}, ecus: info.ecus, notReported: SAD.readplan.notReported() };
+      dtcs: SAD.allDtcs().map((d) => ({ code: d.code, status: d.status, module: d.module, ecu: d.ecu })), mil: info.status ? info.status.mil : SAD.dtcs.stored.length > 0, stats: flat, samples: (SAD.live.ticks || []).slice(-40).map((x) => ({ t: x.t, v: x.v })), tests: {}, ecus: info.ecus, cal: info.cal || null, notReported: SAD.readplan.notReported() };
     SAD.db.scans.push(scan); SAD.save(); SAD.audit({ action: 'Full scan', module: 'all', newValue: scan.dtcs.length + ' codes' });
     progress && progress(T('Done', 'تم'), 1); return scan;
   };

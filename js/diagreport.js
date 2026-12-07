@@ -56,6 +56,16 @@
   };
   const CONF = { low: L('low', 'قليلة'), medium: L('medium', 'متوسطة'), high: L('high', 'عالية') };
 
+  /* Mode 09 beyond the VIN: which module answered, its calibration ID and its verification number.
+     A reflash changes both numbers, so this is the only honest answer to "has this ECU been reflashed". */
+  function calHtml(scan) {
+    const cal = scan && scan.cal;
+    if (!cal || !cal.answered) return `<p class="small muted">${T('The car did not answer the calibration request (mode 09). Whether this ECU has been reflashed is therefore unknown.', 'العربية ما ردّتش على طلب بيانات المعايرة (مود ٠٩). فمش معروف إذا كانت الوحدة دي اتعملها إعادة برمجة ولا لأ.')}</p>`;
+    return `<p class="small">${T('Module that answered', 'الوحدة اللي ردّت')}: <bdi>${esc((cal.ecuName || []).join(', ') || (cal.ecus || []).join(', ') || '-')}</bdi>${cal.simulated ? ' <span class="chip">' + T('simulated', 'محاكاة') + '</span>' : ''}</p>
+      <p class="small">${T('Calibration ID', 'رقم المعايرة CALID')}: <bdi>${esc((cal.calid || []).join(', ') || '-')}</bdi> · ${T('verification number', 'رقم التحقق CVN')}: <bdi>${esc((cal.cvn || []).join(', ') || '-')}</bdi></p>
+      <p class="small muted">${T('Both numbers change when a dealer reflashes the module. If they match the ones on the car\u2019s service record, the module has not been reflashed.', 'الرقمين بيتغيروا لو حد أعاد برمجة الوحدة. لو مطابقين اللي في سجل صيانة العربية، يبقى الوحدة ما اتعملهاش إعادة برمجة.')}</p>`;
+  }
+
   function html(scan, prevScans, vehicle) {
     const s1 = readSection(scan), s2 = comparisons(scan, prevScans, vehicle), s3 = notChecked(scan);
     const rd = readinessOf(scan);
@@ -65,6 +75,7 @@
       <p class="muted small">${T('Facts. Each one is a reading the car gave, not an opinion.', 'وقائع. كل سطر قراءة العربية قالته، مش رأي حد.')} · ${T('self-checks', 'الفحوصات الذاتية')}: ${esc(readyLine)}</p>
       ${s1.codes.length ? `<ul class="plain">${s1.codes.map((c) => `<li><b class="code" dir="ltr">${esc(c.code)}</b> ${esc(c.text)} <span class="chip">${esc(c.status === 'stored' ? T('stored', 'مخزّن') : c.status === 'pending' ? T('pending', 'معلّق') : c.status === 'permanent' ? T('permanent', 'دائم') : c.status)}</span></li>`).join('')}</ul>` : `<p class="muted">${T('The car reported no stored, pending or permanent codes in the modules we reached. That is not the same as a healthy car: see what was not checked below.', 'العربية ما بلّغتش عن أي كود مخزّن أو معلّق أو دائم في الوحدات اللي وصلنالها. وده مش معناه إنها سليمة: شوف «اللي ما اتفحصش» تحت.')}</p>`}
       ${s1.freeze ? `<p class="small">${T('Freeze frame', 'إطار التجميد')}: <b class="code" dir="ltr">${esc(s1.freeze.dtc || '-')}</b></p>` : ''}
+      ${calHtml(scan)}
       <details><summary>${T('The readings behind this report', 'القراءات اللي التقرير اتبنى عليها')} (${s1.readings.length})</summary>
         <div class="tablewrap"><table><thead><tr><th>${T('Reading', 'القراءة')}</th><th>PID</th><th>${T('Average', 'المتوسط')}</th><th>${T('Lowest', 'الأدنى')}</th><th>${T('Highest', 'الأعلى')}</th><th>${T('Samples', 'القراءات')}</th></tr></thead><tbody>
         ${s1.readings.map((r) => `<tr><td>${esc(r.label)}</td><td><bdi>${esc(r.pid)}</bdi></td><td><bdi>${n(r.value)} ${esc(r.unit)}</bdi></td><td><bdi>${n(r.min)}</bdi></td><td><bdi>${n(r.max)}</bdi></td><td>${r.count}</td></tr>`).join('')}

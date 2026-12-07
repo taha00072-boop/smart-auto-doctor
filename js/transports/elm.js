@@ -110,6 +110,34 @@
       }
       return Array.from(set);
     }
+    /* Mode 09 beyond the VIN: calibration ID, calibration verification number and the ECU name.
+       CALID plus CVN is the honest answer to "has this ECU been reflashed": a dealer reflash changes
+       both, and the ECU name is what lets a report say which module answered. A car that does not
+       answer is recorded as not answering, never as a blank that reads like an answer. */
+    async readCalibration() {
+      const read = async (cmd, pid) => {
+        const out = { answered: false, values: [], ecus: [] };
+        let r; try { r = await this.query(cmd, 6000); } catch (e) { out.error = e.message; return out; }
+        r.forEach((x) => {
+          if (x.data[0] !== 0x49 || x.data[1] !== pid) return;
+          out.answered = true;
+          out.ecus.push(this.ecuName(x.ecu));
+          /* multi-frame answers repeat the 49 PID header per line; keep only printable payload */
+          const body = x.data.slice(x.canMode ? 3 : 2).filter((c) => c >= 32 && c < 127).map((c) => String.fromCharCode(c)).join('');
+          if (body) out.values.push(body);
+        });
+        return out;
+      };
+      const calid = await read('0904', 0x04);
+      const cvn = await read('0906', 0x06);
+      const name = await read('090A', 0x0a);
+      return {
+        calid: calid.values, cvn: cvn.values, ecuName: name.values,
+        answered: calid.answered || cvn.answered || name.answered,
+        perQuery: { calid: calid.answered, cvn: cvn.answered, ecuName: name.answered },
+        ecus: Array.from(new Set([].concat(calid.ecus, cvn.ecus, name.ecus))), simulated: false
+      };
+    }
     async identify() {
       let vin = '';
       try {
@@ -120,7 +148,8 @@
       const ecus = [];
       try { (await this.query('0100', 6000)).forEach((x) => ecus.push({ id: x.ecu, module: this.ecuName(x.ecu), simulated: false })); } catch (e) {}
       let status = null; try { status = await this.status(); } catch (e) {}
-      this.info = { vin, protocol: 'ELM327 protocol #' + this.proto + (this.canMode ? ' (CAN)' : ''), adapter: this.adapter + (this.adapterVoltage ? ' / ' + this.adapterVoltage : ''), ecus, supported: this.supported, status };
+      let cal = null; try { cal = await this.readCalibration(); } catch (e) { cal = { answered: false, error: e.message }; }
+      this.info = { vin, protocol: 'ELM327 protocol #' + this.proto + (this.canMode ? ' (CAN)' : ''), adapter: this.adapter + (this.adapterVoltage ? ' / ' + this.adapterVoltage : ''), ecus, supported: this.supported, status, cal };
       return this.info;
     }
     async status() {

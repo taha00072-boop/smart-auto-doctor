@@ -140,7 +140,8 @@
       const mods = ['ECM'].concat(this.def.fuel === 'ev' ? ['BMS', 'VCU', 'MCU', 'OBC', 'DC/DC'] : ['TCM']).concat(['ABS', 'SRS', 'BCM', 'EPS', 'HVAC', 'TPMS']);
       const ecus = mods.map((m, i) => ({ id: 'SIM' + (i + 1), module: m, simulated: true }));
       const status = { mil: this.car.faults.some((f) => f.state === 'stored'), count: this.car.faults.filter((f) => f.state === 'stored').length };
-      return { vin: this.def.vin, protocol: 'Simulated (ISO 15765-4 CAN style)', adapter: 'Built-in simulator', ecus, supported: this.car.supported, status, simulated: true };
+      return { vin: this.def.vin, protocol: 'Simulated (ISO 15765-4 CAN style)', adapter: 'Built-in simulator', ecus, supported: this.car.supported, status, simulated: true,
+        cal: { calid: ['SIM-CALID-0000'], cvn: ['SIM0000'], ecuName: ['ECM (simulated)'], answered: true, ecus: ['ECM'], simulated: true } };
     }
     async status() { const n = this.car.faults.filter((f) => f.state === 'stored').length; return { mil: n > 0, count: n }; }
     async readDTCs() { await SAD.sleep(180); return { stored: this.car.dtcState('stored'), pending: this.car.dtcState('pending'), permanent: this.car.dtcState('permanent') }; }

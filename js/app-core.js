@@ -76,8 +76,8 @@
     } catch (e) {
       console.warn(e); SAD.session = null; SAD.setStatus('off');
       try { await s.close(); } catch (_) {}
-      const w = SAD.connectWhy(e); SAD.lastConnect = { ar: w.ar, en: w.en, kind: kind, at: Date.now() };
-      SAD.toast(T(w.en, w.ar), 'bad'); return false;
+      /* the card on the connect screen carries the sentence; a floating copy would cover the content under it */
+      const w = SAD.connectWhy(e); SAD.lastConnect = { ar: w.ar, en: w.en, kind: kind, at: Date.now() }; return false;
     }
   };
   SAD.disconnect = async function (silent) {

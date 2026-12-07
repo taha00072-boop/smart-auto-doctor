@@ -47,8 +47,13 @@
     const ports = SAD.ports ? SAD.ports.list() : [];
     const portOk = (id, fallback) => { const p = ports.find((x) => x.id === id); return p ? p.ok : fallback; };
     const capBle = portOk('ble', cap.ble), capSer = portOk('serial', cap.serial);
-    const why = (k) => ({ ios: T('iPhone and iPad do not support connecting to the adapter. Try demo mode, or open the app in Bluefy.', 'الإيفون والآيباد مش بتدعم الاتصال بالوصلة. جرّب وضع التجربة، أو افتح التطبيق من <bdi dir="ltr">Bluefy.</bdi>'), firefox: T('Firefox does not support it. Use Chrome or Edge.', 'فايرفوكس لا يدعمه. استخدم كروم أو إيدج.'), safari: T('Safari does not support it. Use Chrome or Edge.', 'سفاري لا يدعمه. استخدم كروم أو إيدج.'), insecure: T('Open the app from its own link.', 'افتح التطبيق من اللينك بتاعه.'), unsupported: T('Not available on this phone.', 'مش متاح على الموبايل ده.') }[k] || '');
-    const capRow = (name, ok, w) => `<li class="${ok ? 'ok' : 'no'}"><b>${ok ? '✔' : '✖'}</b> ${name}: <span>${ok ? T('available on this phone', 'متاح على الموبايل ده') : why(w)}</span></li>`;
+    const why = (k) => ({ ios: T('iPhone and iPad do not support connecting to the adapter. Try demo mode, or open the app in Bluefy.', 'الإيفون والآيباد مش بتدعم الاتصال بالوصلة. جرّب وضع التجربة، أو افتح التطبيق من <bdi dir="ltr">Bluefy.</bdi>'), firefox: T('Firefox does not support it. Use Chrome or Edge.', 'فايرفوكس لا يدعمه. استخدم كروم أو إيدج.'), safari: T('Safari does not support it. Use Chrome or Edge.', 'سفاري لا يدعمه. استخدم كروم أو إيدج.'), insecure: T('Open the app from its own link.', 'افتح التطبيق من اللينك بتاعه.'), phone: T('On a computer only, with Chrome or Edge.', 'على الكمبيوتر بس، بكروم أو إيدج.'), unsupported: T('Not supported by this browser.', 'المتصفح ده مش بيدعمه.') }[k] || '');
+    /* a tick must mean "works on the device in front of him", so a phone never ticks the cable:
+       Web Serial is desktop only, whatever the browser reports. */
+    const isPhone = cap.android || cap.ios;
+    const serOk = capSer && !isPhone;
+    const whereBt = isPhone ? T('works on Android with Chrome', 'بيشتغل على أندرويد بكروم') : T('works on this computer with Chrome or Edge', 'بيشتغل على الكمبيوتر ده بكروم أو إيدج');
+    const capRow = (name, ok, w, okText) => `<li class="${ok ? 'ok' : 'no'}"><b>${ok ? '✔' : '✖'}</b> ${name}: <span>${ok ? okText : why(w)}</span></li>`;
     const firstTime = !(SAD.db.flags && SAD.db.flags.firstConnectDone);
     const lastErr = SAD.lastConnect;
     root.innerHTML = `<h1>${T('Connect to a vehicle', 'الاتصال بسيارة')}</h1>
@@ -64,7 +69,7 @@
       </ol></section>` : ''}
     <section class="card"><h3>${T('What this phone can do', 'إيه اللي الموبايل ده يقدر يعمله')}</h3><ul class="caps">
       <li class="ok"><b>✔</b> ${T('Demo mode: works on any phone, without an adapter.', 'وضع التجربة: شغال على أي موبايل من غير وصلة.')}</li>
-      ${capRow(T('Bluetooth', 'بلوتوث'), capBle, cap.why.ble)}${capRow(T('USB cable', 'كابل <bdi dir="ltr">USB</bdi>'), capSer, cap.why.serial)}</ul>
+      ${capRow(T('Bluetooth LE adapter', 'وصلة بلوتوث <bdi dir="ltr">BLE</bdi>'), capBle, cap.why.ble, whereBt)}${capRow(T('USB cable', 'كابل <bdi dir="ltr">USB</bdi>'), serOk, isPhone ? 'phone' : cap.why.serial, T('works on a computer with Chrome or Edge, not on a phone', 'بيشتغل على كمبيوتر بكروم أو إيدج، مش على الموبايل'))}</ul>
       <p class="note">${T('Classic Bluetooth 2.0/3.0 adapters and Wi-Fi adapters do not connect through a web browser at all.', 'وصلات البلوتوث الكلاسيك 2.0/3.0 ووصلات الواي فاي مش بتتصل من المتصفح خالص.')}</p></section>
     <section class="card" id="cguide"><h3>${T('Connection guide', 'دليل التوصيل')}</h3>
       <p class="muted small">${T('The adapter that works with this app from a browser: OBD-II Bluetooth BLE 4.0 or newer, with a genuine chip.', 'الوصلة اللي بتشتغل مع التطبيق من المتصفح: <bdi dir="ltr">OBD-II</bdi> بلوتوث <bdi dir="ltr">BLE 4.0</bdi> أو أحدث، بشريحة أصلية.')}</p>

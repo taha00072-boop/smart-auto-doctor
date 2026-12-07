@@ -10,7 +10,7 @@
     if (v != null) return { key: 'low', en: 'Ignition on, low battery', ar: 'الكونتاكت مفتوح والبطارية ضعيفة', cls: 'bad' };
     return { key: 'on', en: 'Ignition on', ar: 'الكونتاكت مفتوح', cls: 'warn' };
   };
-  const chipHTML = () => { const i = SAD.ignition(); return `<p class="ign"><span class="chip ${i.cls}">${T(i.en, i.ar)}</span> <span class="muted small">${T('from engine speed and battery voltage', 'من سرعة المحرك وجهد البطارية')}</span></p>`; };
+  const chipHTML = () => { const i = SAD.ignition(); return `<p class="ign"><span class="chip ${i.cls}">${T(i.en, i.ar)}</span> <span class="muted small">${T('(inferred from RPM and battery)', '(مستنتج من سرعة المحرك والبطارية)')}</span></p>`; };
   ['home', 'live'].forEach((r) => { const o = V[r]; if (!o) return; V[r] = function (root, arg) { o(root, arg); if (SAD.session) root.insertAdjacentHTML('afterbegin', chipHTML()); }; });
 
   const ITEMS = [

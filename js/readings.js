@@ -18,6 +18,13 @@
     if (w[1] != null) return T('expected below ' + w[1], 'المتوقع أقل من ' + w[1]);
     return T('expected above ' + w[0], 'المتوقع أعلى من ' + w[0]);
   };
+  /* a rule of thumb, never a verdict: it only holds at idle, and it moves with throttle, load and altitude */
+  const HINTS = {
+    '0B': ['rough rule at idle: 30-40 kPa on a healthy engine at Cairo altitude, and near 100 kPa at idle means almost no vacuum. Not a verdict: the number moves with throttle, load and altitude.',
+      'قاعدة تقريبية على السلانسية: من ٣٠ لـ ٤٠ kPa على محرك سليم في ارتفاع القاهرة، وقرب ١٠٠ kPa على السلانسية معناه مفيش تفريغ تقريباً. ودي مش حكم: الرقم بيتغير مع البوابة والحمل والارتفاع.']
+  };
+  function hintText(p) { const h = HINTS[p.id]; return h ? T(h[0], h[1]) : ''; }
+
   function verdict(p, v) {
     if (v == null) return { k: 'wait', ar: 'مفيش قراءة لسه', en: 'no reading yet', cls: '' };
     const w = p.warn;
@@ -39,7 +46,7 @@
           ? `<span class="chip">${given === true && !sel.has(p.id) ? T('supported, not being read now', 'مدعوم، مش مقروء دلوقتي') : T('no reading yet', 'مفيش قراءة لسه')}</span>`
           : `<span class="chip ${vd.cls}">${esc(T(vd.en, vd.ar))}</span>`;
       const val = given === false ? '—' : (v == null ? '—' : SAD.n(v, Math.abs(v) < 100 ? 1 : 0) + ' ' + p.unit);
-      return `<tr><td>${esc(SAD.L(p))}</td><td><b>${esc(val)}</b></td><td>${chip}</td><td class="muted small">${esc(bandText(p))}</td></tr>`;
+      return `<tr><td>${esc(SAD.L(p))}</td><td><b>${esc(val)}</b></td><td>${chip}</td><td class="muted small">${esc(bandText(p) || hintText(p))}</td></tr>`;
     }).join('');
     return rows;
   }
@@ -89,24 +96,25 @@
 
   const CANNOT = [
     ['plug gap or plug condition', 'فتحة البوجيه أو حالته',
-      'The only sign is a misfire counter (Mode 6) or a misfire code. A plug has to come out to be seen.',
-      'أقصى دليل هو عدّاد ميسفاير (مود ٦) أو كود ميسفاير. والبوجيه لازم يتفك عشان تشوفه.'],
+      'Nothing reads a plug. The most the app can show is a misfire counter (Mode 6) or a misfire code, and the plug itself has to come out and be looked at.',
+      'مفيش حاجة بتقرا البوجيه. أقصى دليل عندنا عدّاد الميسفاير في مود ٦ أو كود ميسفاير. والبوجيه نفسه لازم يتفك ويتشاف بعينك.'],
     ['compression', 'الكبس',
-      'Measured with a gauge in the plug hole. Nothing on the diagnostic socket reports it.',
-      'بيتقاس بجهاز كبس في مكان البوجيه. مفيش حاجة على الفيشة بتقوله.'],
+      'Compression is measured with a gauge screwed into the plug hole. Nothing on the diagnostic socket reports it.',
+      'الكبس بيتقاس بجهاز كبس في مكان البوجيه. مفيش حاجة على فيشة التشخيص بتقول رقمه.'],
     ['oil condition', 'حالة الزيت',
-      'Oil temperature is read; oil life and contamination are not. Only the dipstick and the service book.',
-      'حرارة الزيت بتتقرا، لكن عمر الزيت والتلوث لأ. الفيصل والمقاس والكتيب بس.'],
+      'Oil temperature is read. Oil condition and how much life is left are not: the dipstick and the service book are the answer.',
+      'حرارة الزيت بتتقرا. أما حالة الزيت وعمره الباقي فمش بتتقرا: المقاس والكتيب هما الجواب.'],
     ['brake pads and discs', 'تيل الفرامل والأقراص',
-      'A wheel has to come off. Pad wear sensors, where fitted, only light a lamp.',
-      'العجلة لازم تتفك. وحساس التآكل، لو موجود، بينوّر لمبة بس.'],
+      'The wheel has to come off to see the pads and discs. Some cars have a pad wear sensor, and that only lights a lamp: it does not say how much pad is left.',
+      'العجلة لازم تتفك عشان تشوف التيل والأقراص. وفي عربيات فيها حساس تآكل للتيل، وده بينوّر لمبة بس، ومش بيقول التيل فاضل فيه كام.'],
     ['tyre condition and tread', 'حالة الكاوتش ونقشته',
-      'Pressure sensors exist on some cars; tread and sidewall do not report to the socket.',
-      'في حساسات ضغط في بعض العربيات، لكن النقشة والجنب مش بيتبلغوا للفيشة.']
+      'Some cars report tyre pressure. Tread depth and the state of the sidewall never reach the diagnostic socket.',
+      'بعض العربيات بتبلّغ عن ضغط الكاوتش. أما النقشة وحالة الجناب فمش بتوصل لفيشة التشخيص.']
   ];
+
   function cannotCard() {
     return `<section class="card"><h3>${T('What OBD cannot measure at all', 'اللي OBD مش بيقيسه خالص')}</h3>
-      <p class="muted small">${T('This app reads what the car computer knows. These five are physical: no adapter at any price reads them from the socket, and any app that shows a number for them is guessing.', 'التطبيق ده بيقرا اللي كمبيوتر العربية عارفه. الخمسة دول حسيّين: مفيش وصلة بأي سعر بتقراهم من الفيشة، وأي تطبيق بيعرض رقم ليهم بيخمّن.')}</p>
+      <p class="muted small">${T('This app reads what the car computer knows. The five below are physical: no adapter at any price reads them from the socket, and any app that shows a number for one of them is guessing.', 'التطبيق ده بيقرا اللي كمبيوتر العربية عارفه. الخمسة اللي تحت مادية: مفيش وصلة تشخيص بأي سعر بتقراها من الفيشة، وأي تطبيق بيعرض رقم لواحد منهم بيبقى بيخمّن.')}</p>
       ${CANNOT.map(([en, ar, why, whyAr]) => `<div class="acard"><div class="ac-head"><span>${esc(T(en, ar))}</span><span class="chip">${T('physical check', 'فحص يدوي')}</span></div><p class="muted small" style="margin:.2rem 0 0">${esc(T(why, whyAr))}</p></div>`).join('')}</section>`;
   }
 

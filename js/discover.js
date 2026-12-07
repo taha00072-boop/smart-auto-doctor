@@ -47,7 +47,22 @@
       'كود ' + code + ' من عربية ' + car + '. التطبيق مفيهوش معناه في المكتبة.');
     return 'https://wa.me/201115978012?text=' + encodeURIComponent(body);
   }
-  function unknownCard(code, v) {
+  /* what the read itself tells us, with no meaning claimed: the module that answered, and the
+     system the code letter belongs to. Both are facts from the car, not a guess. */
+  function readFacts(code, mod) {
+    const SYS = {
+      P: ['powertrain', 'نظام الدفع'],
+      B: ['body', 'الهيكل'],
+      C: ['chassis and brakes', 'الشاسيه والفرامل'],
+      U: ['the computers network', 'شبكة الكمبيوترات']
+    }[String(code || '')[0].toUpperCase()];
+    const bits = [];
+    if (mod) bits.push(T('module that answered: ' + mod, 'الوحدة اللي ردّت: ' + mod));
+    if (SYS) bits.push(T('system: ' + SYS[0], 'النظام: ' + SYS[1]));
+    if (!bits.length) return '';
+    return `<p class="muted small" style="margin:.3rem 0 0"><b>${T('What we read from the car:', 'اللي عرفناه من القراءة:')}</b> ${esc(bits.join(' · '))}</p>`;
+  }
+  function unknownCard(code, v, mod) {
     logUnknown(code, v);
     const knownFam = SAD.mfrKnown ? SAD.mfrKnown(code) : null;
     if (knownFam) {
@@ -56,6 +71,7 @@
       return `<section class="card dtc sv2">
       <div class="ac-head"><span><b class="code" dir="ltr">${esc(code)}</b> <b>${T('Maker-specific code for', 'كود خاص بـ')} <bdi>${esc(FAMN)}</bdi>: ${T('meaning not in the library', 'معناه مش في المكتبة')}</b></span><span class="chip warn">${T('maker-specific', 'خاص بالشركة')}</span></div>
       <p class="muted small" style="margin:.3rem 0 .6rem">${T('We know this code is used on', 'إحنا عارفين إن الكود ده مستخدم في عربيات')} <bdi>${esc(FAMN)}</bdi>. ${T('We do not have a verified meaning for it, so the app gives none. Ask the dealer, or a workshop with the maker tool.', 'بس ماليناش معنى متحقق منه، عشان كده التطبيق مش بيدي معنى. اسأل التوكيل، أو ورشة عندها أداة الشركة.')}</p>
+      ${readFacts(code, mod)}
       ${SAD.codeSuggest ? SAD.codeSuggest.html({ code: code, make: v ? v.make : '', model: v ? v.model : '', year: v ? v.year : '' }, { compact: true }) : ''}
       </section>`;
     }
@@ -85,6 +101,7 @@
     return `<section class="card dtc sv2">
       <div class="ac-head"><span><b class="code" dir="ltr">${esc(code)}</b> <b>${esc(head)}</b></span><span class="chip warn">${mfr ? T('maker-specific', 'خاص بالشركة') : T('not in library', 'مش في المكتبة')}</span></div>
       <p class="muted small" style="margin:.3rem 0 .6rem">${esc(body)}</p>
+      ${readFacts(code, mod)}
       ${SAD.codeSuggest ? SAD.codeSuggest.html({ code: code, make: v ? v.make : '', model: v ? v.model : '', year: v ? v.year : '' }, { compact: true }) : ''}
     </section>`;
   }
@@ -124,7 +141,7 @@
       const known = !!(SAD.DTC && SAD.DTC[d.code]);
       const i = SAD.dtcInfo(d.code) || { sev: 1, en: d.code, ar: d.code, desc: {}, causes: [] };
       const cs = causesOf(i);
-      if (!known) return unknownCard(d.code, v);
+      if (!known) return unknownCard(d.code, v, d.module);
       return `<section class="card dtc sv${i.sev}">
         <div class="ac-head"><span><b class="code" dir="ltr">${esc(d.code)}</b> <b>${esc(SAD.L(i))}</b></span>${SAD.sevBadge(i.sev)}</div>
         <p class="muted small" style="margin:.3rem 0 .6rem">${esc(SAD.L(i.desc) || '')} ${d.status ? `<span class="chip">${esc(stName(d.status))}</span>` : ''}</p>

@@ -137,10 +137,15 @@
   function liveStateCard() {
     const st = SAD.liveStale();
     if (SAD.liveIsLive()) {
-      return `<section class="card good" id="livestate"><p class="small" style="margin:0"><b>${T('Reading now', 'بيقرا دلوقتي')}</b> · ${T('last update ' + Math.max(1, Math.round(st / 1000)) + ' s ago', 'آخر تحديث قبل ' + Math.max(1, Math.round(st / 1000)) + ' ثانية')}${SAD.awakeNow() ? ' · ' + T('the screen stays on while reading', 'الشاشة هتفضل شغالة طول القراءة') : ''}</p></section>`;
+      const secs = Math.max(1, Math.round(st / 1000));
+      return `<section class="card good" id="livestate" style="animation:none">
+        <h3>${T('Reading now', 'القراءة شغالة')}</h3>
+        <p class="small" style="margin:0">${T('Last update ' + secs + ' s ago', 'آخر تحديث قبل ' + SAD.arCount(secs, { one: 'ثانية واحدة', two: 'ثانيتين', few: 'ثواني', many: 'ثانية' }))}</p>
+        ${SAD.awakeNow() ? `<p class="muted small" style="margin:.3rem 0 0">${T('The screen stays on while reading.', 'الشاشة هتفضل شغالة طول القراءة.')}</p>` : ''}
+      </section>`;
     }
-    const since = SAD.live.lastT ? SAD.formatWhen ? SAD.formatWhen(SAD.live.lastT) : new Date(SAD.live.lastT).toLocaleTimeString() : null;
-    return `<section class="card warn" id="livestate">
+    const since = SAD.live.lastT ? (SAD.fmtDate ? SAD.fmtDate(SAD.live.lastT) : new Date(SAD.live.lastT).toLocaleTimeString()) : null;
+    return `<section class="card warn" id="livestate" style="animation:none">
       <h3>${T('The reading has stopped', 'القراءة وقفت')}</h3>
       <p>${SAD.session
         ? T('The numbers below are the last ones the car sent, and they are greyed out because they are not updating now.', 'الأرقام اللي تحت هي آخر حاجة العربية بعتتها، ومطفيّة لأنها مش بتتحدث دلوقتي.')
@@ -156,7 +161,9 @@
     if (!SAD.session) return;
     /* the stopped/reading card goes first, above the gauges, so it is the first thing seen,
        and the numbers themselves fade while they are not updating */
-    root.insertAdjacentHTML('afterbegin', liveStateCard());
+    /* below the screen title, above the gauges: same place and same weight in both states */
+    const head = root.querySelector('.row.between');
+    if (head) head.insertAdjacentHTML('afterend', liveStateCard()); else root.insertAdjacentHTML('afterbegin', liveStateCard());
     root.classList.toggle('reading-stopped', !SAD.liveIsLive());
     root.insertAdjacentHTML('beforeend', allReadings() + accelCard() + cannotCard());
     const prev = SAD.views._live;

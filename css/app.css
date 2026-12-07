@@ -162,7 +162,8 @@ body.route-start .browse-in:hover,body.route-start .browse-in:focus-visible{back
 @keyframes sad-pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 @keyframes sad-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 #view{animation:sad-in .18s ease-out both}
-#view>.card{animation:sad-in .2s ease-out both}
+/* no fill-mode: a card inserted after the first render must never stay stuck at opacity 0 */
+#view>.card{animation:sad-in .2s ease-out}
 #view>.card:nth-child(2){animation-delay:.02s}#view>.card:nth-child(3){animation-delay:.04s}#view>.card:nth-child(4){animation-delay:.06s}
 .btn,button{transition:transform .12s ease,background .15s ease,border-color .15s ease,color .15s ease}
 .btn:active,button:active{transform:scale(.97)}

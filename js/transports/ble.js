@@ -38,4 +38,9 @@
     async close() { try { if (this.dev && this.dev.gatt.connected) this.dev.gatt.disconnect(); } catch (e) {} }
   }
   SAD.BleTransport = BleTransport;
+  if (SAD.ports) SAD.ports.register({
+    id: 'ble', label: { en: 'Bluetooth LE', ar: 'بلوتوث LE' },
+    make: () => new BleTransport(),
+    available: () => { const c = SAD.capabilities(); return { ok: c.ble, why: c.why.ble || '' }; }
+  });
 })();

@@ -28,4 +28,9 @@
     }
   }
   SAD.SerialTransport = SerialTransport;
+  if (SAD.ports) SAD.ports.register({
+    id: 'serial', label: { en: 'USB or classic Bluetooth over Web Serial', ar: 'USB أو بلوتوث كلاسيك عبر Web Serial' },
+    make: (o) => new SerialTransport(o.baud),
+    available: () => { const c = SAD.capabilities(); return { ok: c.serial, why: c.why.serial || '' }; }
+  });
 })();

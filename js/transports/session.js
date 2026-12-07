@@ -17,12 +17,26 @@
     return { ios, android, firefox, safari, chromium, secure, ble: bt && secure, serial: serial && secure, why };
   };
   /* kinds: 'sim' | 'ble' | 'serial' | 'emu' */
+  /* the built-in ports. A new adapter is one more SAD.ports.register() call and nothing else. */
+  if (SAD.ports) {
+    SAD.ports.register({
+      id: 'sim', label: { en: 'Built-in demo car', ar: 'عربية التجربة' },
+      make: (o) => new SAD.SimSession(o.def),
+      available: () => ({ ok: true, why: '' })
+    });
+    SAD.ports.register({
+      id: 'emu', label: { en: 'ELM327 emulator', ar: 'محاكي ELM327' },
+      make: (o) => {
+        const s = new SAD.ElmSession(new SAD.ElmEmulatorTransport(o.def), { kind: 'emu', simulated: true });
+        s.def = o.def; s.label = 'ELM327 emulator'; s.car = s.t.car; return s;
+      },
+      available: () => ({ ok: true, why: '' })
+    });
+  }
+  /* Every adapter comes through the port registry. The signature is unchanged so no caller moves. */
   SAD.createSession = function (kind, opts) {
     opts = opts || {};
-    if (kind === 'sim') return new SAD.SimSession(opts.def);
-    if (kind === 'emu') { const s = new SAD.ElmSession(new SAD.ElmEmulatorTransport(opts.def), { kind: 'emu', simulated: true }); s.def = opts.def; s.label = 'ELM327 emulator'; s.car = s.t.car; return s; }
-    if (kind === 'ble') return new SAD.ElmSession(new SAD.BleTransport(), { kind: 'ble' });
-    if (kind === 'serial') return new SAD.ElmSession(new SAD.SerialTransport(opts.baud), { kind: 'serial' });
+    if (SAD.ports && SAD.ports.get(kind)) return SAD.ports.make(kind, opts);
     throw new Error('Unknown transport ' + kind);
   };
 })();

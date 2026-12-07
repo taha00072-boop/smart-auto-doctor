@@ -22,7 +22,7 @@
     return null;
   };
   const WHAT_AR = { circuit: 'دائرة الحساس', 'low voltage': 'جهد واطي', 'high voltage': 'جهد عالي', 'slow response': 'استجابة بطيئة', 'no activity': 'مفيش نشاط', 'heater circuit': 'دائرة السخان' };
-  const cost = (t) => `<span class="chip cost c${t}">${['', T('free', 'ببلاش'), T('low cost', 'تكلفة قليلة'), T('medium', 'تكلفة متوسطة'), T('high', 'تكلفة عالية')][t]}</span>`;
+  const cost = (t) => `<span class="chip cost c${t}">${['', T('no cost', 'من غير فلوس'), T('low cost', 'تكلفة قليلة'), T('medium', 'تكلفة متوسطة'), T('high', 'تكلفة عالية')][t]}</span>`;
   const step = (en, ar, tier) => `<li>${cost(tier)} ${esc(T(en, ar))}</li>`;
   SAD.cylCard = function (code) {
     const d = SAD.cyl.decode(code); if (!d) return '';

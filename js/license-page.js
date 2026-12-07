@@ -44,7 +44,7 @@
   function render() {
     const d = document.documentElement; d.lang = lang; d.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.title = 'Smart Auto Doctor - ' + T('License', 'الترخيص');
-    $('#lang-btn').textContent = lang === 'ar' ? 'EN' : 'عربي';
+    $('#lang-btn').textContent = lang === 'ar' ? 'EN' : 'AR';
     const root = $('#lp'); root.textContent = '';
     root.appendChild(el('h1', { text: T('License / activation', 'الترخيص / التفعيل') }));
     const cur = current();

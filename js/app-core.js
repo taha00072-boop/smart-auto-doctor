@@ -209,7 +209,7 @@
     const route = SAD.currentRoute(); const arg = location.hash.replace(/^#\/?/, '').split('/')[1];
     const nav = $('#nav');
     SAD.renderNav(route);
-    $('#lang-btn').textContent = SAD.lang === 'ar' ? 'EN' : 'عربي';
+    $('#lang-btn').textContent = SAD.lang === 'ar' ? 'EN' : 'AR';
     const lic = SAD.license.current(); $('#lic-chip').textContent = lic.active ? SAD.license.tier().toUpperCase() : T('DEMO LICENSE', 'تجريبي');
     SAD.setStatus(SAD.status || 'off'); SAD.renderAlerts(); SAD.updateNavBadges();
     const root = $('#view'); SAD.views._live = null; SAD.views._tick = null;

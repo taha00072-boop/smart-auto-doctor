@@ -4,7 +4,7 @@
   const SEV = [['', ''], ['Info', 'معلومة'], ['Caution', 'تنبيه'], ['Warning', 'تحذير'], ['Critical', 'حرج']];
   const sevName = (n) => T(SEV[n][0], SEV[n][1]);
   SAD.tagConfirmedCode = () => `<span class="tag conf" title="${esc(T('This code was read from the vehicle. The code itself is a fact; its cause is not.', 'الكود قُرئ من السيارة. الكود نفسه حقيقة، لكن سببه ليس مؤكداً.'))}">✔ ${T('Code read from vehicle', 'كود مقروء من السيارة')}</span>`;
-  SAD.tagProbable = (level, score) => `<span class="tag prob lvl-${level}" title="${esc(T('Probable diagnosis: a ranked hypothesis from rules, not a confirmed fault.', 'احتمال تشخيصي: فرضية مرتبة بالقواعد، وليست عطلاً مؤكداً.'))}">≈ ${T('Probable', 'احتمال')} · ${T({ high: 'High', medium: 'Medium', low: 'Low' }[level], { high: 'ثقة عالية', medium: 'ثقة متوسطة', low: 'ثقة منخفضة' }[level])}${score != null ? ' ' + score + '%' : ''}</span>`;
+  SAD.tagProbable = (level, score) => `<span class="tag prob lvl-${level}" title="${esc(T('Probable diagnosis: a ranked hypothesis from rules, not a confirmed fault.', 'احتمال تشخيصي: فرضية مرتبة بالقواعد، وليست عطلاً مؤكداً.'))}">≈ ${T('Probable', 'احتمال')} · ${T({ high: 'strong', medium: 'medium', low: 'weak' }[level], { high: 'قوي', medium: 'متوسط', low: 'ضعيف' }[level])}${score != null ? ' ' + score + '%' : ''}</span>`;
   SAD.tagTestConfirmed = () => `<span class="tag conf">✔ ${T('Confirmed by verification test', 'مؤكد باختبار تحقق')}</span>`;
   SAD.tagSim = () => `<span class="tag sim">${T('SIMULATED', 'محاكاة')}</span>`;
   SAD.sevBadge = (n) => `<span class="sev s${n}">${sevName(n)}</span>`;

@@ -32,7 +32,7 @@ nav#nav a{flex-direction:row;gap:.7rem;font-size:.95rem;padding:.6rem .8rem;bord
 @media(max-width:560px){.hero-ic{display:none}}
 .tile{display:flex;flex-direction:column;gap:.2rem;text-decoration:none;color:var(--text);padding:.9rem;margin:0}.tile:hover{border-color:var(--gold)}.ti{font-size:1.5rem;color:var(--gold2)}.tile small{color:var(--muted)}
 .stat-row{display:flex;gap:.6rem;flex-wrap:wrap}.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:.5rem .9rem;min-width:84px;text-align:center}.stat b{display:block;font-size:1.4rem}.stat span{font-size:.75rem;color:var(--muted)}.stat.bad{border-color:var(--bad)}.stat.bad b{color:var(--bad)}.stat.good b{color:var(--good)}
-.tag.conf{border-color:var(--good);color:#a5d6a7}.tag.prob{border-color:var(--warn);color:#ffd8a0;border-style:dashed}.tag.prob.lvl-high{border-color:var(--bad)}.tag.sim{border-color:var(--info);color:var(--info);font-weight:700;letter-spacing:.03em}
+.tag.conf{border-color:var(--good);color:#a5d6a7}.tag.prob{border-color:var(--warn);color:#ffd8a0;border-style:dashed;white-space:nowrap}.tag.prob.lvl-high{border-color:var(--bad)}.tag.sim{border-color:var(--info);color:var(--info);font-weight:700;letter-spacing:.03em}
 .sev.s1{color:var(--info)}.sev.s2{color:var(--warn);border-color:var(--warn)}.sev.s3{color:#ff8a65;border-color:#ff8a65}.sev.s4{background:var(--bad);color:#fff;border-color:var(--bad)}
 .code{font-family:ui-monospace,Consolas,monospace;color:var(--gold2);direction:ltr;unicode-bidi:isolate}.chip.code.good{border-color:var(--good)}.chip.code.bad{border-color:var(--bad)}.chip.code.warn{border-color:var(--warn)}
 details.dtc{padding:0}details.dtc>summary{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;padding:.8rem 1rem;cursor:pointer;list-style:none}details.dtc>summary::-webkit-details-marker{display:none}.dt{flex:1 1 200px}.dbody{padding:0 1rem 1rem}
@@ -127,7 +127,7 @@ ol.steps{padding-inline-start:1.1rem;margin:.3rem 0}ol.steps li{margin:.4rem 0}
 
 .nw{white-space:nowrap;display:inline-block}
 
-.ign{margin:0 0 .5rem;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.ign{margin:0 0 .5rem;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;background:var(--glass);border:1px solid var(--line2);border-radius:12px;padding:6px 10px;line-height:1.45;-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1)}.ign .muted{color:var(--ink2)}
 
 /* workshop report */
 .report .whead{display:flex;gap:1rem;align-items:center;border-bottom:2px solid #d4af37;padding-bottom:.6rem;margin-bottom:.6rem}
@@ -400,6 +400,9 @@ body.route-home #status-pill,body.route-home #lang-btn,body.route-home .chip{whi
 }
 /* the tagline gets its own full-width row so it fits in both languages at every width, never clipped */
 header.top{flex-wrap:wrap;align-content:center;row-gap:0}
+/* narrow phones: the header keeps one row, so the language button never drops under the logo */
+@media (max-width:430px){header.top{gap:6px}header.top .brand .bt b{font-size:12px}header.top #status-pill{font-size:10px;padding:1px 5px;margin:0}header.top .btn.sm{padding:.4rem .5rem;min-height:30px;font-size:11px}}
+@media (max-width:374px){header.top .brand .bt b{font-size:11px}header.top #status-pill{font-size:10px;padding:1px 5px}}
 header.top>.tg{flex:0 0 100%;order:99;display:block;font-size:9.5px;font-weight:700;color:var(--g2c);margin-top:2px;padding-inline-start:57px;white-space:nowrap;font-style:normal;text-shadow:0 1px 6px rgba(0,0,0,.85);overflow:visible;max-width:none}
 header.top>.tg .en{display:none}
 html[lang="en"] header.top>.tg .ar{display:none}

@@ -60,14 +60,28 @@
       </section>`;
     }
     const mfr = MFR_RANGE(code);
+    const carMake = v && v.make ? String(v.make) : '';
+    const carFam = SAD.mfrFamilyOf ? SAD.mfrFamilyOf(carMake) : null;
     const head = mfr
       ? T('Maker-specific code: its meaning is not in the library', 'كود خاص بالشركة المصنعة: معناه مش في المكتبة')
       : T('This code is not in the library', 'الكود ده مش في المكتبة');
-    const body = mfr
-      ? T('The ' + code[1] + ' range belongs to the car maker, and the same code can mean different things on different makers. The app does not guess a meaning for it.',
-        'النطاق ' + code[1] + ' خاص بالشركة المصنعة، ونفس الكود ممكن يعني حاجة مختلفة عند شركة تانية. التطبيق مش بيخمّن معناه.')
-      : T('It was read from the car, but the app has no description for it. Nothing is invented here.',
+    let body;
+    if (mfr && carMake) {
+      body = T('Your car is a ' + carMake + '. This code is not in the ' + carMake + ' list we hold, and the same code can mean different things on different makers, so the app does not guess a meaning. That means it is either new, rare, or comes from a module this app does not reach.',
+        'عربيتك ' + carMake + '. الكود ده مش في قائمة ' + carMake + ' اللي عندنا، ونفس الكود ممكن يعني حاجة مختلفة عند شركة تانية، فالتطبيق مش بيخمّن معناه. يعني إما كود جديد، أو نادر، أو جاي من وحدة التطبيق مش بيوصلها.');
+    } else if (mfr) {
+      body = T('This code is specific to the car maker. The same code can mean different things on different makers, and the app does not guess a meaning for it.',
+        'الكود ده خاص بالشركة المصنعة. نفس الكود ممكن يعني حاجة مختلفة عند شركة تانية، والتطبيق مش بيخمّن معناه.');
+    } else {
+      body = T('It was read from the car, but the app has no description for it. Nothing is invented here.',
         'اتقرا من العربية، بس التطبيق مالوش وصف ليه. مفيش تخمين هنا.');
+    }
+    /* the code may be a maker code we hold for a different family than this car */
+    let other = '';
+    if (carMake && carFam && mfr) {
+      const anyFam = Object.keys(SAD.MFR.families).find((k) => k !== carFam);
+      if (anyFam) other = '';
+    }
     return `<section class="card dtc sv2">
       <div class="ac-head"><span><b class="code" dir="ltr">${esc(code)}</b> <b>${esc(head)}</b></span><span class="chip warn">${mfr ? T('maker-specific', 'خاص بالشركة') : T('not in library', 'مش في المكتبة')}</span></div>
       <p class="muted small" style="margin:.3rem 0 .6rem">${esc(body)}</p>

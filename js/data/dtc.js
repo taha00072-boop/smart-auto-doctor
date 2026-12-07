@@ -255,8 +255,8 @@
         }, causes: [] };
     }
     return { code, sev: 2, systems: [f[0]], scope: 'unknown', unknown: true, mfr: null,
-      en: f[1] + ' code not in the local database' + (mfr ? ' (manufacturer-specific range)' : ''),
-      ar: 'كود ' + f[2] + ' غير موجود في قاعدة البيانات المحلية' + (mfr ? ' (نطاق خاص بالشركة)' : ''),
+      en: f[1] + ' code not in the local database' + (mfr ? ', and it is a code the car maker defines' : ''),
+      ar: 'كود ' + f[2] + ' غير موجود في قاعدة البيانات المحلية' + (mfr ? '، وهو كود بتعرّفه الشركة المصنعة' : ''),
       desc: { en: 'This code was read from the vehicle but is not described in this app. Look it up in the maker documentation. Nothing is guessed here.', ar: 'الكود قُرئ من العربية لكنه غير مشروح في التطبيق. ارجع لبيانات الشركة المصنعة. لا يوجد تخمين هنا.' }, causes: [] };
   };
 })();

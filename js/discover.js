@@ -62,6 +62,18 @@
     if (!bits.length) return '';
     return `<p class="muted small" style="margin:.3rem 0 0"><b>${T('What we read from the car:', 'اللي عرفناه من القراءة:')}</b> ${esc(bits.join(' · '))}</p>`;
   }
+  function verifiedCard(code, v, mod, vm) {
+    const FAMN = T(vm.label, vm.labelAr || vm.label);
+    return `<section class="card dtc sv2">
+      <div class="ac-head"><span><b class="code" dir="ltr">${esc(code)}</b> <b>${T('Maker code for', 'كود خاص بـ')} <bdi>${esc(FAMN)}</bdi></b></span><span class="chip ok">${T('meaning checked', 'المعنى متأكد')}</span></div>
+      <p style="margin:.4rem 0 .3rem"><b>${T('What it means on this maker:', 'معناه عند الصانع ده:')}</b> ${esc(vm.ar)}</p>
+      <p class="muted small" style="margin:0 0 .4rem">${T('Two independent public sources say the same thing about this code (CarCoding and obd-codes.com). It is shown for this maker only, because the same code can mean something different on another maker.',
+        'مصدرين مستقلين قالوا نفس الكلام عن الكود ده (CarCoding و obd-codes.com). بيظهر للصانع ده بس، لأن نفس الكود عند شركة تانية ممكن يعني حاجة تانية.')}</p>
+      <p class="muted small" style="margin:0 0 .4rem">${T('This is a description of the code, not a diagnosis. Confirm with a test before replacing any part.', 'ده وصف للكود، مش تشخيص. أكّده باختبار قبل ما تبدّل أي قطعة.')}</p>
+      ${readFacts(code, mod)}
+      ${SAD.codeSuggest ? SAD.codeSuggest.html({ code: code, make: v ? v.make : '', model: v ? v.model : '', year: v ? v.year : '' }, { compact: true }) : ''}
+    </section>`;
+  }
   function unknownCard(code, v, mod) {
     logUnknown(code, v);
     const knownFam = SAD.mfrKnown ? SAD.mfrKnown(code) : null;
@@ -141,6 +153,8 @@
       const known = !!(SAD.DTC && SAD.DTC[d.code]);
       const i = SAD.dtcInfo(d.code) || { sev: 1, en: d.code, ar: d.code, desc: {}, causes: [] };
       const cs = causesOf(i);
+      const vm = (!known && SAD.mfrMeaning) ? SAD.mfrMeaning(d.code, v && v.make) : null;
+      if (vm) return verifiedCard(d.code, v, d.module, vm);
       if (!known) return unknownCard(d.code, v, d.module);
       return `<section class="card dtc sv${i.sev}">
         <div class="ac-head"><span><b class="code" dir="ltr">${esc(d.code)}</b> <b>${esc(SAD.L(i))}</b></span>${SAD.sevBadge(i.sev)}</div>

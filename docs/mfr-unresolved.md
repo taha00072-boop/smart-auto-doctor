@@ -50,3 +50,18 @@ Not in the repo, kept outside it: `/downloads/mfr-src/hyundai-kia-carcoding.json
 Hyundai / Kia: 562 codes from the primary list, 110 from the second, 27 codes in both.
 Of those 27, 12 state the same sensor and the same fault, 15 differ in a way that matters
 (different sensor, or a different fault mode on the same sensor). Only the 12 are candidates.
+
+## Nissan (2026-12-07)
+
+Sources read: carcoding.app Nissan pages (7 code blocks: B1 851, B2 365, C1 503, P0 7, P1 138, P3 4, U1 276 = 2,138 codes after de-duplication) and obd-codes.com/trouble_codes/nissan/ (33 codes).
+
+Overlap measured: 29 codes appear in both lists.
+- Agreed by both (in the library now, meaning shown only for Nissan / Datsun / Infiniti cars): 27 —
+  P1105, P1130, P1148, P1165, P1168, P1211, P1212, P1217, P1320, P1335, P1336, P1400, P1401,
+  P1440, P1441, P1444, P1446, P1447, P1448, P1464, P1490, P1491, P1492, P1493, P1605, P1705, P1760.
+- Disagreed, so they stayed out: 2 —
+  - P1126: carcoding "Throttle control motor relay — circuit malfunction" / obd-codes "Thermostat function".
+  - P1550: carcoding "Battery current sensor — circuit" / obd-codes "TCC solenoid valve".
+- Existence only (in `js/data/mfr.js`, no meaning): the remaining 2,111 Nissan codes from carcoding.app.
+
+Collision check: none of the 27 collides with a standard code in our library. Every maker code we hold sits in the P1 / B1 / B2 / C1 / U1 blocks, and the standard library is entirely P0 / B0 / C0 / U0, so the two sets cannot overlap. Where a maker meaning exists it is shown only for a car of that maker family; the same number on another make still gets the honest "meaning not in the library" card.

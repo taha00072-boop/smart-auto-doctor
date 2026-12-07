@@ -1,10 +1,10 @@
 /* Shell: bottom tabs (peers, no history stacking), home tiles, hero. Later modules add tiles with SAD.addTile. */
 (function () {
   const SAD = window.SAD, T = SAD.T, $ = SAD.$, esc = SAD.esc, V = SAD.views;
-  const TABS = [['home', 'home', 'Home', 'الرئيسية'], ['connect', 'plug', 'Connect', 'الاتصال'], ['diagnose', 'pulse', 'Diagnose', 'التشخيص'], ['live', 'wave', 'Live data', 'البيانات الحية'], ['more', 'grid', 'More', 'المزيد']];
+  const TABS = [['home', 'home', 'Home', 'الرئيسية'], ['connect', 'plug', 'Connect', 'الاتصال'], ['diagnose', 'pulse', 'Fault scanner', 'ماسح الأعطال'], ['live', 'wave', 'Live data', 'البيانات الحية'], ['more', 'grid', 'More', 'المزيد']];
   SAD.TABS = TABS.map((t) => t[0]);
   SAD.TILES = [
-    ['diagnose', 'pulse', 'Diagnose', 'التشخيص', 'Codes and causes', 'الأكواد والأسباب والاختبارات'],
+    ['diagnose', 'pulse', 'Fault scanner', 'ماسح الأعطال', 'Codes and causes', 'الأكواد والأسباب والاختبارات'],
     ['live', 'wave', 'Live data', 'البيانات الحية', 'Gauges and recording', 'عدادات وتسجيل'],
     ['analysis', 'list', 'Analysis', 'التحليل', 'Ranked causes', 'الأسباب المحتملة مرتبة'],
     ['car', 'car', 'Car parts map', 'خريطة أجزاء السيارة', 'Where faults sit', 'مكان كل عطل في العربية'],

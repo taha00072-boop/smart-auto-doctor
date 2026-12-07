@@ -16,11 +16,19 @@
     for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
     return h.toString(36).toUpperCase().slice(-4).padStart(4, '0');
   }
+  /* The prefix is the workshop's initials when a workshop profile exists, and the product prefix when
+     there is none. Initials are the first letter of each of the first three words, Latin or Arabic. */
+  function initials(name) {
+    const words = String(name || '').trim().split(/\s+/).filter(Boolean).slice(0, 3);
+    const clean = words.map((w) => w.replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean);
+    let letters = clean.map((w) => w.charAt(0)).join('').toUpperCase();
+    if (letters.length < 2 && clean[0]) letters = clean[0].slice(0, 2).toUpperCase();
+    return letters || '';
+  }
   function numberFor(scan, set) {
     if (scan.reportNo) return scan.reportNo;
     const d = new Date(scan.ts || Date.now());
-    const shop = String((set && set.workshop) || '').trim().slice(0, 3).toUpperCase();
-    const prefix = shop ? shop.replace(/[^A-Z0-9]/g, '') || 'SAD' : 'SAD';
+    const prefix = initials(set && set.workshop) || 'SAD';
     scan.reportNo = prefix + '-' + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + tag(scan.id);
     return scan.reportNo;
   }
@@ -34,12 +42,6 @@
       car: SAD.vehicleLabel(vehicle || {}), vin: (scan && scan.vin) || (vehicle && vehicle.vin) || '',
       simulated: !!(scan && scan.simulated)
     };
-  }
-  function headHtml(idn) {
-    return `<header class="rep-head"><div><b>${esc(idn.shop)}</b>${idn.technician ? ' · ' + esc(idn.technician) : ''}${idn.phone ? ' · ' + esc(idn.phone) : ''}</div>
-      <div class="rep-no">${T('Report', 'تقرير')} <bdi><b>${esc(idn.no)}</b></bdi> · ${esc(idn.date)}</div>
-      <div>${esc(idn.car)}${idn.vin ? ' · VIN ' + esc(idn.vin) : ''}</div>
-      ${idn.simulated ? `<div class="sim">${T('SIMULATED DATA: demo mode, not a real car.', 'بيانات محاكاة: وضع التجربة، مش عربية حقيقية.')}</div>` : ''}</header>`;
   }
 
   /* A self-contained document: no external files, no network, opens on any phone and prints cleanly. */
@@ -84,5 +86,5 @@ footer{margin-top:18px;border-top:1px solid #d8dbe0;padding-top:6px;font-size:11
     window.print(); return 'printed';
   }
 
-  SAD.reportid = { numberFor, identity, headHtml, documentHtml, deliver, slug };
+  SAD.reportid = { numberFor, identity, documentHtml, deliver, slug, initials };
 })();

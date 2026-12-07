@@ -75,6 +75,8 @@
     } catch (e) { console.warn('db load failed', e); }
     return fresh();
   }
+  /* one wording for the simulation warning, used everywhere it appears */
+  SAD.SIM_NOTE = () => SAD.T('SIMULATED DATA: this report comes from demo mode, not from a real car.', 'بيانات محاكاة: التقرير ده من وضع التجربة، مش من عربية حقيقية.');
   SAD.db = load();
   if (!SAD.db.vibrations) SAD.db.vibrations = [];
   if (!SAD.db.prebuy) SAD.db.prebuy = {};

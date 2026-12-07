@@ -408,3 +408,6 @@ html[lang="en"] header.top>.tg .en{display:inline}
   .hx>.g2{flex:0 0 auto;align-content:start}
   .hx .floor{flex:1 1 0;min-height:0}
 }
+/* report identity line: the number belongs to the shop, so it sits above the shop line */
+.report header .rep-no{margin:.15rem 0 .35rem;font-size:.95rem;letter-spacing:.02em}
+.report header .rep-no bdi b{font-weight:800;color:var(--gold,#d8b25a)}

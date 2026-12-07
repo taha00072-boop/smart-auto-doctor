@@ -77,10 +77,26 @@
     const lic = SAD.license.current();
     /* an activated phone has nothing to do on this screen: no trial, no code, no packages */
     if (lic.active) {
-      root.innerHTML = `<h1>${T('Welcome', 'أهلاً بيك')}</h1>
-        <section class="card good"><p><b>${T('This phone is activated', 'الموبايل ده مفعّل')}</b> · <bdi>${esc(SAD.license.tier().toUpperCase())}</bdi></p>
-        <p class="muted small">${lic.expires ? T('Expires: ', 'ينتهي: ') + SAD.fmtDate(lic.expires) : T('No expiry.', 'بلا تاريخ انتهاء.')}</p>
-        <a class="btn primary" href="#/home">${T('Go to the app', 'افتح التطبيق')}</a></section>`;
+      const rec = SAD.db.license || {};
+      const dev = SAD.licenseClient && SAD.licenseClient.deviceId ? SAD.licenseClient.deviceId() : '';
+      const tierName = ({ basic: T('Basic', 'أساسي'), pro: T('Pro', 'احترافي'), advanced: T('Advanced', 'متقدم') })[lic.tier] || String(lic.tier || '').toUpperCase();
+      const permanent = !lic.expires;
+      const soon = lic.expires && (lic.expires - Date.now() < 30 * 864e5);
+      root.innerHTML = `<h1>${T('Activation', 'التفعيل')}</h1>
+        <section class="card good">
+          <h3>${T('The full version is activated', 'النسخة الكاملة مفعّلة')}</h3>
+          <p class="muted small">${T('This phone carries a license, and every feature of the app is open on it. Nothing here sells anything: the app only reads the state of the license on this device.', 'الموبايل ده عليه ترخيص، وكل مميزات التطبيق مفتوحة عليه. مفيش هنا أي بيع: التطبيق بيقرأ حالة الترخيص على الجهاز ده بس.')}</p>
+          <dl class="kv">
+            <dt>${T('License type', 'نوع الترخيص')}</dt><dd>${permanent ? T('Full version, permanent', 'نسخة كاملة دائمة') : T('Full version until ', 'نسخة كاملة حتى ') + SAD.fmtDate(lic.expires)}</dd>
+            <dt>${T('Level', 'المستوى')}</dt><dd><bdi>${esc(tierName)}</bdi></dd>
+            <dt>${T('How it was activated', 'طريقة التفعيل')}</dt><dd>${rec.provider === 'supabase' ? T('Activation code', 'كود تفعيل') : T('Manual activation code', 'كود تفعيل يدوي')}</dd>
+            ${rec.activatedAt ? `<dt>${T('Activated on', 'تاريخ التفعيل')}</dt><dd>${SAD.fmtDate(rec.activatedAt)}</dd>` : ''}
+            ${lic.expires ? `<dt>${T('Expires', 'ينتهي')}</dt><dd>${SAD.fmtDate(lic.expires)}</dd>` : ''}
+            <dt>${T('Device id', 'معرف الجهاز')}</dt><dd><bdi>${esc(dev)}</bdi></dd>
+          </dl>
+          ${soon ? `<p class="note warn">${T('This license ends on ', 'الترخيص ده بينتهي في ')}${SAD.fmtDate(lic.expires)}. ${T('Renewal happens outside the app.', 'التجديد بيحصل برة التطبيق.')}</p>` : ''}
+          <a class="btn primary" href="#/home">${T('Go to the app', 'افتح التطبيق')}</a>
+        </section>`;
       return;
     }
     root.innerHTML = `<h1>${T('Welcome', 'أهلاً بيك')}</h1>
@@ -171,15 +187,10 @@
   /* The activation card belongs in More only while the phone is not activated. An activated
      user sees one small line in Settings instead: no trial, no packages, no payment. */
   function syncTile() {
-    const on = !!(SAD.license && SAD.license.current().active);
-    const has = (r) => SAD.TILES.some((t) => t[0] === r);
-    if (on) {
-      /* an activated phone has no activation card and no license card: one line in Settings */
-      SAD.TILES = SAD.TILES.filter((t) => t[0] !== 'start' && t[0] !== 'license');
-    } else {
-      if (has('license')) SAD.TILES = SAD.TILES.filter((t) => t[0] !== 'license');
-      if (!has('start') && SAD.addTile) SAD.addTile('start', 'key', 'Activation', 'التفعيل', 'Trial and code', 'تجربة وكود', 9);
-    }
+    /* one Activation card in More for every state: it opens on the license state, whatever it is.
+       The separate License tile is gone: it showed the same thing twice. */
+    if (SAD.TILES.some((t) => t[0] === 'license')) SAD.TILES = SAD.TILES.filter((t) => t[0] !== 'license');
+    if (!SAD.TILES.some((t) => t[0] === 'start') && SAD.addTile) SAD.addTile('start', 'key', 'Activation', 'التفعيل', 'License state and code', 'حالة الترخيص والكود', 9);
   }
   SAD.syncActivationTile = syncTile;
   syncTile();

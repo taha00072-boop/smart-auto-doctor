@@ -507,3 +507,5 @@ html[lang="ar"] ol{list-style-type:arabic-indic}html[lang="ar"] ol.plain{list-st
 
 /* quiet mode (Settings): no tone, no shake, and nothing moves on the screen */
 html.sad-quiet *,html.sad-quiet *::before,html.sad-quiet *::after{animation:none!important;transition:none!important}
+.am-note b{display:block;font-weight:700;margin-bottom:.15rem}
+.sw-new{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#1c2536;border:1px solid #d4af37;border-radius:12px;padding:8px 10px;color:#f0d27a;font-size:.85rem;box-shadow:0 6px 18px rgba(0,0,0,.45)}

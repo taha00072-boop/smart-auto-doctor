@@ -238,9 +238,37 @@
     } catch (e) {}
     const recheck = () => { if (SAD.license && SAD.license.refresh) SAD.license.refresh().then((removed) => { if (removed) { SAD.toast(T('The key was stopped.', 'الكود اتوقف.'), 'bad'); } SAD.render(); }).catch(() => {}); };
     recheck(); window.addEventListener('online', recheck);
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW', e));
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      /* an update is ready: one tap reloads into it, so nobody keeps testing an old build
+         thinking it is the new one */
+      navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW', e));
+    }
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); SAD.installEvt = e; if (SAD.currentRoute() === 'about') SAD.render(); });
     window.addEventListener('online', () => SAD.updateNet()); window.addEventListener('offline', () => SAD.updateNet()); SAD.updateNet();
   };
+  /* A new build landed while the page was open. Take it at once when nothing is being typed
+     or read, so nobody tests yesterday's copy and calls it a bug; otherwise leave one button. */
+  (function () {
+    if (!('serviceWorker' in navigator)) return;
+    let took = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (took || !navigator.serviceWorker.controller) return;
+      took = true;
+      let busy = false;
+      try {
+        busy = !!document.querySelector('.am-bg, .modal, input:focus, textarea:focus');
+      } catch (e) {}
+      if (!busy && document.visibilityState === 'visible') { try { location.reload(); return; } catch (e) {} }
+      const add = () => {
+        if (!document.body || document.getElementById('sw-new')) return;
+        const bar = document.createElement('div'); bar.className = 'sw-new'; bar.id = 'sw-new';
+        const tx = document.createElement('span'); tx.textContent = T('A new version is ready.', 'فيه نسخة جديدة جاهزة.');
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn sm'; btn.textContent = T('Reload', 'حدّث');
+        btn.addEventListener('click', () => location.reload());
+        bar.appendChild(tx); bar.appendChild(btn); document.body.appendChild(bar);
+      };
+      if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+    });
+  })();
   SAD.updateNet = () => { const n = $('#net-chip'); if (n) { n.textContent = navigator.onLine ? '' : T('Offline', 'بدون إنترنت'); n.hidden = navigator.onLine; } };
 })();

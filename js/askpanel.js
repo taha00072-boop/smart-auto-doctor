@@ -56,10 +56,17 @@
   }
 
   /* one line under the input: what the mic is doing, or why it cannot */
-  function note(txt, act) {
+  function note(txt, act, lead) {
     const n = $('#am-note'); if (!n) return;
     if (!txt) { n.hidden = true; n.textContent = ''; return; }
-    n.hidden = false; n.textContent = txt;
+    n.hidden = false; n.textContent = '';
+    if (lead) {
+      const b = document.createElement('b'); b.textContent = lead; n.appendChild(b);
+      if (txt) { const sp = document.createElement('span'); sp.textContent = txt; n.appendChild(sp); }
+    } else n.textContent = txt;
+    /* the field is focused when the panel opens, so the keyboard can cover this line:
+       pull it into view every time it changes */
+    try { n.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     if (act) {
       const b = el('<button type="button" class="am-note-b"></button>');
       b.textContent = act.label;
@@ -83,9 +90,10 @@
      in the same one line, and give them the button to try again after they close it. */
   function micHelp() {
     setState('alert');
-    note(T('The microphone is blocked. Close any floating chat bubble or overlay on the screen (the Messenger head, a floating window), then allow the mic for this site in the browser settings, and try again. Typing works meanwhile.',
-      'المايك مرفوض. لو فيه فقاعة أو هيد شات (زي بتاع ماسنجر) أو نافذة عايمة على الشاشة، اقفلها الأول. وبعدين افتح إعدادات المتصفح ← إذن الميكروفون للموقع ده ← السماح، واضغط جرّب تاني. والكتابة شغالة في الوقت ده.'),
-      { label: T('Try again', 'جرّب تاني'), run: () => { note(''); startVoice(); } });
+    note(T('The browser has the mic blocked for this site, and a floating bubble or overlay on the screen can block the request too. Typing works meanwhile.',
+      'المتصفح مانع المايك للموقع ده، وأي فقاعة أو نافذة عايمة على الشاشة ممكن تكون هي اللي منعت الطلب. والكتابة شغالة في الوقت ده.'),
+      { label: T('Try again', 'جرّب تاني'), run: () => { note(''); startVoice(); } },
+      T('Close the bubble, allow the mic in the browser settings, then try again.', 'اقفل الفقاعة، واسمح بالمايك من إعدادات المتصفح، وبعدين جرّب تاني.'));
   }
   function onVoiceError(code) {
     const mic = $('#am-mic');
@@ -161,8 +169,11 @@
      (faster and more accurate), the model inside the app when there is no internet or no
      browser service, and one honest line plus the download button when neither exists */
   async function startVoice() {
-    const mic = $('#am-mic');
-    if (!SAD.voice) return;
+    const mic = $('#am-mic'), field = $('#am-field');
+    if (!SAD.voice) {
+      note(T('Speech is not available in this build. Type your question.', 'الصوت مش متاح في النسخة دي. اكتب سؤالك.'));
+      return;
+    }
     if (mic && mic.classList.contains('on')) {
       SAD.voice.stop();
       if (SAD.voiceLocal) SAD.voiceLocal.stop();
@@ -170,6 +181,19 @@
       setState('idle');
       return;
     }
+    /* a tap must never look like nothing happened: close the keyboard (it can cover the
+       line under the input), react at once, then say what this device can actually do */
+    if (field) { try { field.blur(); } catch (e) {} }
+    setState('think');
+    note(T('One moment…', 'لحظة واحدة…'));
+    try { await decide(); } catch (e) {
+      setState('idle');
+      note(T('The mic did not start. Type your question for now.', 'المايك مشتغلش. اكتب سؤالك دلوقتي.'),
+        { label: T('Try again', 'جرّب تاني'), run: () => { note(''); startVoice(); } });
+    }
+  }
+
+  async function decide() {
     const mode = await SAD.voice.mode();
     const local = SAD.voiceLocal ? await SAD.voiceLocal.ready() : false;
     if (mode === 'offline') return browserListen('offline');

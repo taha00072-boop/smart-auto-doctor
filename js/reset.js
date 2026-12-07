@@ -6,6 +6,8 @@
   'use strict';
   const SAD = window.SAD, T = SAD.T, $ = SAD.$, esc = SAD.esc, V = SAD.views;
   const DAY = 86400000;
+  /* Arabic-Indic digits for counts in Arabic text, so «١ من ٣» matches the rest of the app */
+  const AD = (v) => String(v).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
 
   function readyCount(r) {
     if (!r || !r.available || !r.available.length) return null;
@@ -61,12 +63,12 @@
   };
   function factsLine(f) {
     const parts = [];
-    parts.push(f.reads === 1 ? T('1 read since the clear', 'قراءة واحدة بعد المسح') : T(f.reads + ' reads since the clear', f.reads + ' قراءات بعد المسح'));
-    if (f.reads > 1) parts.push(f.days >= 1 ? T('over ' + f.days + ' days', 'على مدى ' + f.days + ' يوم') : T('on the same day', 'في نفس اليوم'));
+    parts.push(f.reads === 1 ? T('1 read since the clear', 'قراءة واحدة بعد المسح') : T(f.reads + ' reads since the clear', AD(f.reads) + ' قراءات بعد المسح'));
+    if (f.reads > 1) parts.push(f.days >= 1 ? T('over ' + f.days + ' days', 'على مدى ' + AD(f.days) + ' يوم') : T('on the same day', 'في نفس اليوم'));
     if (!f.ready) parts.push(T('the car did not send its monitor status', 'العربية ما بعتتش حالة الفحوصات'));
     else parts.push(f.ready.ran >= f.ready.total
-      ? T('all ' + f.ready.total + ' monitors finished', 'كل الفحوصات (' + f.ready.total + ') خلصت')
-      : T(f.ready.ran + ' of ' + f.ready.total + ' monitors finished', f.ready.ran + ' من ' + f.ready.total + ' فحوصات خلصت'));
+      ? T('all ' + f.ready.total + ' monitors finished', 'كل الفحوصات (' + AD(f.ready.total) + ') خلصت')
+      : T(f.ready.ran + ' of ' + f.ready.total + ' monitors finished', AD(f.ready.ran) + ' من ' + AD(f.ready.total) + ' فحوصات خلصت'));
     return parts.join(' · ');
   }
 
@@ -76,7 +78,7 @@
     <ul class="plain">
       <li>${T('<b>It drains what is left in the computer.</b> The engine computer loses its stored power, so it forgets the saved codes and the values it learned.', '<b>بيفرّغ الكهرباء المتبقية في الكمبيوتر.</b> كمبيوتر المحرك بيفقد الطاقة المحفوظة، فبينسى الأكواد والقيم اللي اتعلمها.')}</li>
       <li>${T('<b>It fixes nothing.</b> It erases the memory of the fault, not the fault.', '<b>مش بيصلّح حاجة.</b> بيمسح ذكرى العطل، مش العطل نفسه.')}</li>
-      <li>${T('<b>It only works when the fault is already gone.</b> An old code from a fault that ended stays away. A live fault comes back as soon as the car runs.', '<b>بيشتغل بس لو العطل خلص خلاص.</b> الكود القديم بتاع عطل انتهى بيفضل بعيد. العطل الحي بيرجع أول ما العربية تدور.')}</li>
+      <li>${T('<b>It only works when the fault is already gone.</b> An old code from a fault that ended stays away. A live fault comes back as soon as the car runs.', '<b>بيشتغل بس لو العطل خلص خلاص.</b> الكود القديم اللي جاي من عطل انتهى مش بيرجع تاني. لكن العطل اللي لسه موجود بيرجع أول ما العربية تدور.')}</li>
       <li>${T('<b>It takes things you want.</b> Idle learn, the radio code, sometimes the window and steering settings. Many cars then ask for a relearn, and until it is done the idle can be rough for a while.', '<b>بياخد حاجات محتاجها.</b> تعلّم السلانسيه، كود الكاسيت، وأحياناً إعدادات الشبابيك والدركسيون. وعربيات كتير بتطلب إعادة تعلّم بعدها، ولحد ما تتعمل السلانسيه ممكن يبقى مش مظبوط فترة.')}</li>
     </ul>
     <p class="note warn">${T('The app does not walk anyone through pulling the leads. Cutting power to the whole car can upset control modules on newer cars, and the terminals must never be bridged by hand or with metal while anything is connected.', 'التطبيق مش بيشرح لحد إزاي يفك الكابلات. قطع الكهرباء عن العربية كلها ممكن يلخبط وحدات التحكم في العربيات الحديثة، وأطراف البطارية ما تتلمسش بإيد ولا بحاجة معدنية وأي حاجة موصلة.')}</p>
@@ -105,7 +107,7 @@
     const why = {
       waiting: T('Clear the codes, drive the car, then come back and read again.', 'امسح الأكواد، امشي بالعربية، وارجع اقرا تاني.'),
       live: T('The same code came back in the very first read after the clear, so it was not an old memory. It needs a workshop, not another clear.', 'نفس الكود رجع في أول قراءة بعد المسح، يعني ما كانش ذكرى قديمة. محتاج ورشة، مش مسح تاني.'),
-      intermittent: T('The code came back after at least one read where it was gone. That is the shape of a fault that comes and goes: keep an eye on it and read again after it happens.', 'الكود رجع بعد قراءة واحدة على الأقل كان غايب فيها. ده شكل العطل اللي بييجي ويروح: خليك متابعه واقرا تاني بعد ما يحصل.'),
+      intermittent: T('The code came back after at least one read where it was gone. That is the shape of a fault that comes and goes: keep an eye on it and read again after it happens.', 'الكود رجع بعد قراءة واحدة على الأقل كان غايب فيها. ده شكل العطل اللي بييجي ويروح: تابعه، واقرا تاني بعد ما يحصل.'),
       gone: T('The codes stayed away and the car finished its own self-tests, so the clear was the fix for an old code, not a cover-up.', 'الأكواد فضلت بعيدة والعربية خلصت فحوصاتها بنفسها، يعني المسح كان حل لكود قديم، مش تغطية على عطل.'),
       unproven: T('The codes stayed away, but the car has not finished its own self-tests, so this is not proof yet. Drive it normally and read again.', 'الأكواد فضلت بعيدة، بس العربية لسه ما خلصتش فحوصاتها، فده مش دليل لسه. امشي بيها عادي واقرا تاني.')
     }[vd.kind];
@@ -125,10 +127,10 @@
       </ol>
       <div class="row wrap noprint">
         <button class="btn primary" id="rsread" ${SAD.session ? '' : 'disabled'}>${T('Read again now', 'اقرا تاني دلوقتي')}</button>
-        <button class="btn" id="rsstop">${T('Stop following this car', 'وقف متابعة العربية دي')}</button>
+        <button class="btn" id="rsstop">${T('Stop following this car', 'وقّف متابعة العربية دي')}</button>
       </div>
       ${SAD.session ? '' : `<p class="muted small">${T('Connect the adapter to read again.', 'وصّل الوصلة عشان تقرا تاني.')}</p>`}
-      <p class="muted small">${T('A verdict needs the car to finish its own self-tests. Reading before that proves nothing, and the app will say so instead of calling the car healthy.', 'الحكم محتاج العربية تخلص فحوصاتها بنفسها. القراءة قبل كده مش بتثبت حاجة، والتطبيق هيقول كده بدل ما يسمّي العربية سليمة.')}</p>
+      <p class="muted small">${T('A verdict needs the car to finish its own self-tests. Reading before that proves nothing, and the app will say so instead of calling the car healthy.', 'الحكم محتاج العربية تخلص فحوصاتها بنفسها. القراءة قبل كده مش بتثبت حاجة، والتطبيق هيقول كده بدل ما يقول العربية سليمة.')}</p>
     </section>`;
   }
 
@@ -147,7 +149,7 @@
     });
     const st = $('#rsstop', root);
     if (st) st.addEventListener('click', async () => {
-      const ok = await SAD.confirmWrite({ title: T('Stop following this car?', 'توقف متابعة العربية دي؟'), confirmLabel: T('Stop', 'وقّف'), bodyHtml: `<p>${T('The record of this clear and the reads after it will be deleted from this phone.', 'سجل المسح والقراءات اللي بعده هيتشالوا من الموبايل ده.')}</p>` });
+      const ok = await SAD.confirmWrite({ title: T('Stop following this car?', 'توقف متابعة العربية دي؟'), confirmLabel: T('Stop', 'وقّف'), bodyHtml: `<p>${T('The record of this clear and the reads after it will be deleted from this phone.', 'سجل المسح والقراءات اللي بعديه هيتشالوا من الموبايل ده.')}</p>` });
       if (!ok) return;
       SAD.db.resetWatch = null; SAD.save(); SAD.render();
     });

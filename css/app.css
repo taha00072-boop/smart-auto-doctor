@@ -504,3 +504,6 @@ html[lang="ar"] ol{list-style-type:arabic-indic}html[lang="ar"] ol.plain{list-st
 @keyframes am-up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
 @keyframes am-dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.am-bg,.am{animation:none!important}.am-typing i{animation:none!important;opacity:.8}}
+
+/* quiet mode (Settings): no tone, no shake, and nothing moves on the screen */
+html.sad-quiet *,html.sad-quiet *::before,html.sad-quiet *::after{animation:none!important;transition:none!important}

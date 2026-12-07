@@ -78,13 +78,21 @@
     chips(p.alts.map((a) => a.label));
     setState('think');
   }
+  /* a refused mic is often not the user's fault: a chat bubble (the Messenger head, a
+     floating window) sits on top of the page and swallows the prompt. Say it plainly,
+     in the same one line, and give them the button to try again after they close it. */
+  function micHelp() {
+    setState('alert');
+    note(T('The microphone is blocked. Close any floating chat bubble or overlay on the screen (the Messenger head, a floating window), then allow the mic for this site in the browser settings, and try again. Typing works meanwhile.',
+      'المايك مرفوض. لو فيه فقاعة أو هيد شات (زي بتاع ماسنجر) أو نافذة عايمة على الشاشة، اقفلها الأول. وبعدين افتح إعدادات المتصفح ← إذن الميكروفون للموقع ده ← السماح، واضغط جرّب تاني. والكتابة شغالة في الوقت ده.'),
+      { label: T('Try again', 'جرّب تاني'), run: () => { note(''); startVoice(); } });
+  }
   function onVoiceError(code) {
     const mic = $('#am-mic');
     if (mic) mic.classList.remove('on');
+    if (code === 'not-allowed' || code === 'service-not-allowed') { micHelp(); return; }
     setState('idle');
-    note(code === 'not-allowed' || code === 'service-not-allowed'
-      ? T('I cannot use the mic: permission was refused. Type your question.', 'مش قادر أستخدم المايك: الإذن مرفوض. اكتب سؤالك.')
-      : code === 'no-speech' ? T('I did not hear anything. Try again, or type it.', 'مسمعتش حاجة. جرّب تاني أو اكتبها.')
+    note(code === 'no-speech' ? T('I did not hear anything. Try again, or type it.', 'مسمعتش حاجة. جرّب تاني أو اكتبها.')
       : code === 'nosupport' ? T('This browser cannot record sound. Type your question and I answer the same way.', 'المتصفح ده مش قادر يسجل صوت. اكتب سؤالك وأنا برد بنفس الطريقة.')
       : T('The mic stopped. Type your question.', 'المايك وقف. اكتب سؤالك.'));
     const f = $('#am-field'); if (f) f.focus();
@@ -125,7 +133,7 @@
   function localNote(line) {
     const mb = SAD.voiceLocal ? SAD.voiceLocal.mb() : 63;
     note(line || T('Speech inside the app needs a one-time download; after that it works with no internet.', 'الصوت جوه التطبيق محتاج تحميل مرة واحدة، وبعدها يشتغل من غير نت.'),
-      { label: T('Download speech for offline (' + mb + ' MB)', 'نزّل الصوت عشان يشتغل من غير نت (' + mb + ' ميجا)'), run: downloadLocal });
+      { label: T('Download speech for offline (' + mb + ' MB)', 'نزّل الصوت عشان يشتغل من غير نت (' + SAD.arNum(mb) + ' ميجا)'), run: downloadLocal });
   }
   async function downloadLocal() {
     if (!SAD.voiceLocal) return;
@@ -138,7 +146,7 @@
     try {
       await SAD.voiceLocal.download((done, total) => {
         const pct = Math.min(100, Math.round((done / total) * 100));
-        note(T('Downloading… ' + pct + '%', 'بيتحمّل… ' + pct + '٪'));
+        note(T('Downloading… ' + pct + '%', 'بيتحمّل… ' + SAD.arNum(pct) + '٪'));
       });
       note(T('Offline speech is ready.', 'الصوت الأوفلاين جاهز.'));
       setState('talk');
@@ -173,7 +181,7 @@
       return;
     }
     localNote(navigator.onLine ? undefined
-      : T('You are offline and the offline speech is not on this phone yet. The typed question still works.', 'إنت أوفلاين والصوت الأوفلاين مش على التليفون لسه. السؤال المكتوب شغال.'));
+      : T('You are offline and the offline speech is not on this phone yet. The typed question still works.', 'مفيش نت والصوت الأوفلاين مش على التليفون لسه. السؤال المكتوب شغال.'));
   }
 
   function openPanel(o) {
@@ -213,7 +221,7 @@
     note('');
     /* offline and no model: one line, once, when the panel opens. No dialog and no repeat. */
     if (!navigator.onLine && SAD.voiceLocal) {
-      SAD.voiceLocal.ready().then((ok) => { if (!ok && open) localNote(T('You are offline and the offline speech is not on this phone yet. The typed question works; the button downloads it once.', 'إنت أوفلاين والصوت الأوفلاين مش على التليفون لسه. السؤال المكتوب شغال، والزرار بينزّله مرة واحدة.')); });
+      SAD.voiceLocal.ready().then((ok) => { if (!ok && open) localNote(T('You are offline and the offline speech is not on this phone yet. The typed question works; the button downloads it once.', 'مفيش نت والصوت الأوفلاين مش على التليفون لسه. السؤال المكتوب شغال، والزرار بينزّله مرة واحدة.')); });
     }
     $('#am-field').focus();
     /* the opening line: what it knows, plus the suggestions for this screen */

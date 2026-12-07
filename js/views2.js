@@ -215,6 +215,8 @@
     <section class="card"><h3>${T('What the app does and does not do', 'اللي التطبيق بيعمله واللي مش بيعمله')}</h3><p>${T('It reads faults, live data and reports. It does not program the car or change its settings.', 'التطبيق بيقرأ الأعطال والبيانات الحية ويعمل تقارير. مش بيعمل برمجة للعربية ولا بيغيّر إعداداتها.')}</p></section>
     <section class="card"><h3>${T('The apprentice', 'صبي الورشة')}</h3><label class="check"><input type="checkbox" id="mascotsw" ${set.mascot === 'off' ? '' : 'checked'}> ${T('Show the mascot on the welcome and help screens', 'إظهار الشخصية في شاشات الترحيب والمساعدة')}</label><p class="muted small">${T('It never appears on readings, reports or printouts, and it stops moving on its own if the phone is set to reduce motion.', 'مش بتظهر في القراءات ولا التقارير ولا الطباعة، وبتبطّل حركتها لوحدها لو الموبايل على تقليل الحركة.')}</p></section>
     <section class="card"><h3>${T('Sound and touch', 'الصوت واللمس')}</h3>
+      <label class="check"><input type="checkbox" id="quietsw" ${SAD.quietOn() ? 'checked' : ''}> <b>${T('Quiet mode: no tone, no shake, nothing moves', 'وضع الهدوء: مفيش صوت ولا اهتزاز ولا حركة')}</b></label>
+      <p class="muted small">${T('Quiet mode switches the two below off and freezes the apprentice. The app works the same.', 'وضع الهدوء بيلغي الاتنين اللي تحت ويجمّد صبي الورشة. التطبيق شغال زي ما هو.')}</p>
       <label class="check"><input type="checkbox" id="hapticsw" ${SAD.hapticOn() ? 'checked' : ''}> ${T('A short shake when something happens', 'هزّة قصيرة لما يحصل حاجة')}</label>
       <label class="check"><input type="checkbox" id="soundsw" ${SAD.soundOn() ? 'checked' : ''}> ${T('Short tones', 'نغمات قصيرة')}</label>
       <p class="muted small">${T('Both are made by the phone itself: no sound files, nothing downloaded, and nothing that needs a connection.', 'الاتنين الموبايل بيعملهم بنفسه: مفيش ملفات صوت، ومفيش أي حاجة بتتحمل، ومفيش حاجة محتاجة اتصال.')}</p></section>
@@ -227,6 +229,7 @@
     <section class="card"><h3>${T('Your data', 'بياناتك')}</h3><p class="muted">${T('Everything is stored on this phone. Save a backup from time to time.', 'كل حاجة متخزنة على الموبايل ده. اعمل نسخة احتياطية كل فترة.')}</p><div class="row wrap"><button class="btn" id="exp">${T('Save a backup', 'حفظ نسخة احتياطية')}</button><label class="btn">${T('Restore a backup', 'رجّع نسخة احتياطية')}<input type="file" id="imp" accept=".json" hidden></label><button class="btn danger" id="wipe">${T('Erase all data', 'مسح كل البيانات')}</button></div><p class="muted"><a href="privacy.html">${T('Privacy policy', 'سياسة الخصوصية')}</a></p></section>`;
     $('#setf', root).addEventListener('submit', (e) => { e.preventDefault(); const f = new FormData(e.target); ['workshop', 'technician', 'phone'].forEach((k) => (set[k] = f.get(k))); SAD.save(); SAD.toast(T('Saved', 'تم الحفظ')); });
     const msw = $('#mascotsw', root); if (msw) msw.addEventListener('change', (e) => { set.mascot = e.target.checked ? 'on' : 'off'; SAD.save(); SAD.render(); });
+    const qsw = $('#quietsw', root); if (qsw) qsw.addEventListener('change', (e) => { SAD.setQuiet(e.target.checked); if (!e.target.checked) SAD.beep('ok'); SAD.render(); });
     const hsw = $('#hapticsw', root); if (hsw) hsw.addEventListener('change', (e) => { SAD.setHaptic(e.target.checked); if (e.target.checked) SAD.haptic('ok'); });
     const ssw = $('#soundsw', root); if (ssw) ssw.addEventListener('change', (e) => { SAD.setSound(e.target.checked); if (e.target.checked) SAD.beep('ok'); });
     /* speech model: which one, and whether it is already on this phone */
@@ -239,8 +242,8 @@
       const ok = await VL.ready();
       if (asrState) asrState.textContent = ok
         ? T('Ready on this phone: ' + asrName() + ', and it works with no internet.', 'جاهز على التليفون: ' + asrName() + '، وشغال من غير نت.')
-        : T('Not on this phone yet: ' + asrName() + ', ' + mb + ' MB, downloaded once.', 'مش على التليفون لسه: ' + asrName() + '، ' + mb + ' ميجا، تتحمّل مرة واحدة.');
-      if (asrDl) { asrDl.hidden = !!ok; asrDl.textContent = T('Download (' + mb + ' MB)', 'نزّل (' + mb + ' ميجا)'); }
+        : T('Not on this phone yet: ' + asrName() + ', ' + mb + ' MB, downloaded once.', 'مش على التليفون لسه: ' + asrName() + '، ' + SAD.arNum(mb) + ' ميجا، تتحمّل مرة واحدة.');
+      if (asrDl) { asrDl.hidden = !!ok; asrDl.textContent = T('Download (' + mb + ' MB)', 'نزّل (' + SAD.arNum(mb) + ' ميجا)'); }
     }
     SAD.$$('[name=asrmodel]', root).forEach((r) => r.addEventListener('change', async (e) => {
       if (!VL || !e.target.checked) return;
@@ -255,7 +258,7 @@
       try {
         await VL.download((done, total) => {
           const pct = Math.min(100, Math.round((done / total) * 100));
-          if (asrState) asrState.textContent = T('Downloading… ' + pct + '% of ' + mb + ' MB', 'بيتحمّل… ' + pct + '٪ من ' + mb + ' ميجا');
+          if (asrState) asrState.textContent = T('Downloading… ' + pct + '% of ' + mb + ' MB', 'بيتحمّل… ' + SAD.arNum(pct) + '٪ من ' + SAD.arNum(mb) + ' ميجا');
         });
         SAD.toast(T('The speech files are on this phone.', 'ملفات الصوت بقت على التليفون.'));
       } catch (e) {

@@ -164,6 +164,7 @@
     if (!SAD.mascotOn() && !o.force) return '';
     if (typeof document !== 'undefined') styleOnce();
     const px = size || 64;
+    if (SAD.quietOn && SAD.quietOn()) o.still = true; /* quiet mode: the apprentice holds still */
     const cls = 'mascot' + (o.still ? ' mascot-still' : '') + (o.cls ? ' ' + o.cls : '');
     return `<span class="${cls}" style="width:${px}px;height:${Math.round(px * 124 / 120)}px" aria-hidden="true">${SAD.mascotSVG(o)}</span>`;
   };

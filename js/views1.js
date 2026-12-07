@@ -29,6 +29,17 @@
   };
 
   /* ---------------- CONNECT ---------------- */
+    /* one line that says what THIS phone and browser can do, in the user's words */
+    function statusLine(c) {
+      if (c.ios) return T('iPhone / iPad: Safari cannot connect to the adapter. Install Bluefy (free, App Store) and open the app link in it, or use demo mode.', 'آيفون / آيباد: سفاري مش بيدعم الاتصال بالوصلة. نزّل Bluefy (مجاني من App Store) وافتح منه لينك التطبيق، أو استخدم وضع التجربة.');
+      if (c.ble) return c.android
+        ? T('Android: this browser can connect to a BLE adapter directly.', 'أندرويد: المتصفح ده بيقدر يتصل بوصلة BLE مباشرة.')
+        : T('Computer: this browser can connect to a BLE adapter directly, and a USB adapter works too.', 'كمبيوتر: المتصفح ده بيقدر يتصل بوصلة BLE مباشرة، ووصلة USB بتشتغل كمان.');
+      if (c.firefox) return T('Firefox does not support it. Open the app in Chrome or Edge.', 'فايرفوكس مش بيدعمه. افتح التطبيق من كروم أو إيدج.');
+      if (c.safari) return T('Safari on a computer does not support it. Use Chrome or Edge.', 'سفاري على الكمبيوتر مش بيدعمه. استخدم كروم أو إيدج.');
+      if (!c.secure) return T('Open the app from its own https link.', 'افتح التطبيق من اللينك بتاعه بـhttps.');
+      return T('This browser does not support connecting to an adapter.', 'المتصفح ده مش بيدعم الاتصال بالوصلة.');
+    }
   V.connect = function (root) {
     const cap = SAD.capabilities(), s = SAD.session;
     /* availability comes from the port registry, so a newly registered adapter shows up here without
@@ -42,13 +53,35 @@
     <section class="card"><h3>${T('What this phone can do', 'إيه اللي الموبايل ده يقدر يعمله')}</h3><ul class="caps">
       <li class="ok"><b>✔</b> ${T('Demo mode: works on any phone, without an adapter.', 'وضع التجربة: شغال على أي موبايل من غير وصلة.')}</li>
       ${capRow(T('Bluetooth', 'بلوتوث'), capBle, cap.why.ble)}${capRow(T('USB cable', 'كابل USB'), capSer, cap.why.serial)}</ul>
-      <p class="note">${T('On Chrome for Android 138 and newer a classic Bluetooth (SPP) ELM327 works through Web Serial over Bluetooth RFCOMM, after you pair it once in the phone\u2019s Bluetooth settings. On any other browser you need a BLE adapter (like Vgate iCar Pro) on Android, or a USB adapter on a computer. Wi-Fi adapters do not work.', 'على كروم أندرويد ١٣٨ وأحدث، وصلة ELM327 بلوتوث كلاسيك بتشتغل عن طريق Web Serial فوق RFCOMM، بعد ما تقرنها مرة واحدة من إعدادات البلوتوث في الموبايل. على أي متصفح تاني محتاج وصلة BLE (زي Vgate iCar Pro) على أندرويد، أو وصلة USB على الكمبيوتر. وصلات الواي فاي مش هتشتغل.')}</p></section>
+      <p class="note">${T('Classic Bluetooth 2.0/3.0 adapters and Wi-Fi adapters do not connect through a web browser at all.', 'وصلات البلوتوث الكلاسيك 2.0/3.0 ووصلات الواي فاي مش بتتصل من المتصفح خالص.')}</p></section>
+    <section class="card" id="cguide"><h3>${T('Connection guide', 'دليل التوصيل')}</h3>
+      <p class="muted small">${T('The adapter that works with this app from a browser: OBD-II Bluetooth BLE 4.0 or newer, with a genuine chip.', 'الوصلة اللي بتشتغل مع التطبيق من المتصفح: OBD-II بلوتوث BLE 4.0 أو أحدث، بشريحة أصلية.')}</p>
+      <p class="small ${cap.ble ? 'good' : 'warn'}"><b>${cap.ble ? '✔' : '✖'}</b> ${statusLine(cap)}</p>
+      <p class="small"><b>${T('Adapters that work', 'وصلات بتشتغل')}</b></p>
+      <div class="bguide">
+        <div class="bg-t">${T('OBD-II BLE buyer guide', 'دليل شراء وصلة OBD-II BLE')}</div>
+        <ol class="bg-list">
+          <li><span class="bg-n">${T('1', '١')}</span><b><bdi dir="ltr">Vgate iCar Pro BLE 4.0</bdi></b><span class="bg-tag">BLE 4.0</span></li>
+          <li><span class="bg-n">${T('2', '٢')}</span><b><bdi dir="ltr">OBDLink CX BLE</bdi></b><span class="bg-tag">BLE</span></li>
+          <li><span class="bg-n">${T('3', '٣')}</span><b><bdi dir="ltr">ELM327 V1.5 PIC18F25K80</bdi></b><span class="bg-tag">${T('clone', 'كلون')}</span></li>
+        </ol>
+        <div class="bg-f"><b><bdi dir="ltr">OBD-II BLE 4.0+</bdi></b><span>·</span><span>${T('16-pin port', 'فيشة ١٦ طرف')}</span></div>
+      </div>
+      <p class="muted small">${T('Vgate and OBDLink are the makers\u2019 own products, sold on their sites and by OBD sellers. ELM327 is different: the original maker stopped at 1.4b, so “V1.5” is a clone firmware number, and quality differs from seller to seller. On a clone the chip is what matters, and the PIC18F25K80 is the best of them.', 'Vgate وOBDLink منتجات الشركات نفسها، بتتباع على مواقعهم وعند بائعي أجهزة OBD. ELM327 حكايته مختلفة: الشركة الأصلية وقفت عند 1.4b، فـ«V1.5» رقم فيرموير على كلون، والجودة بتختلف من بائع لبائع. في الكلون الشريحة هي اللي تفرق، وPIC18F25K80 أحسنهم.')}</p>
+      <p class="muted small">${T('Any of them must be BLE 4.0 or newer. A cheap adapter that says only “Bluetooth 2.0/3.0” will not connect from a browser.', 'أي واحدة فيهم لازم تكون BLE 4.0 أو أحدث. الوصلة الرخيصة اللي مكتوب عليها «بلوتوث 2.0/3.0» بس مش هتتصل من المتصفح.')}</p>
+      <h4>${T('Three steps', 'تلات خطوات')}</h4>
+      <ol class="plain">
+        <li>${T('Plug it into the OBD-II socket under the steering wheel, not the cigarette lighter.', 'الوصلة بتركب في فيشة OBD-II تحت الطارة، مش في ولاعة السجاير.')}</li>
+        <li>${T('Switch the ignition on. Leaving the engine off is fine for reading codes.', 'افتح الكونتاكت. المحرك مطفأ عادي لقراءة الأكواد.')}</li>
+        <li>${T('Press “Connect a Bluetooth adapter” and pick the adapter from the list the browser shows.', 'دوس «اتصال بوصلة بلوتوث» واختار الوصلة من الليستة اللي المتصفح هيفتحها.')}</li>
+      </ol></section>
     ${s ? connectedCard(s) : ''}
     <section class="card"><h3>${T('Demo cars', 'سيارات تجريبية')}</h3><p class="muted">${T('Everything here is a demo: the faults and data are not from a real car.', 'كل حاجة هنا تجربة: الأعطال والبيانات مش من سيارة حقيقية.')}</p>
-      <div class="grid2">${SAD.SIM_VEHICLES.map((d) => `<div class="card inner veh"><b>${esc(d.make + ' ' + d.model + ' ' + d.year)}</b><small>${esc(d.engine)}</small><p>${esc(SAD.L(d.story))}</p><div class="chips">${d.faults.map((f) => `<span class="chip code">${f.code}</span>`).join('')}</div><button class="btn primary" data-sim="${d.simId}">${T('Start demo', 'ابدأ التجربة')}</button></div>`).join('')}</div></section>
+      <div class="grid2">${SAD.SIM_VEHICLES.map((d) => `<div class="card inner veh"><b>${esc(d.make + ' ' + d.model + ' ' + d.year)}</b><small><bdi dir="ltr">${esc(d.engine)}</bdi></small><p>${esc(SAD.L(d.story))}</p><div class="chips">${d.faults.map((f) => `<span class="chip code">${f.code}</span>`).join('')}</div><button class="btn primary" data-sim="${d.simId}">${T('Start demo', 'ابدأ التجربة')}</button></div>`).join('')}</div></section>
     <section class="card"><h3>${T('Real adapter', 'وصلة حقيقية')}</h3>
       <div class="row wrap"><button class="btn primary" id="c-ble" ${capBle ? '' : 'disabled'}>${T('Connect a Bluetooth adapter', 'اتصال بوصلة بلوتوث')}</button>
-      <span class="row"><select id="baud" aria-label="baud">${[38400, 115200, 9600, 57600].map((b) => `<option>${b}</option>`).join('')}</select><button class="btn" id="c-ser" ${capSer ? '' : 'disabled'}>${T('Connect over USB or classic Bluetooth', 'اتصال عبر USB أو بلوتوث كلاسيك')}</button></span></div>
+      <button class="btn" id="c-ser" ${capSer ? '' : 'disabled'}>${T('Connect over a USB cable', 'اتصال بكابل USB')}</button></div>
+      <details><summary>${T('Advanced: adapter speed', 'متقدم: سرعة الوصلة')}</summary><p class="muted small">${T('Leave it on the default unless the adapter does not answer.', 'سيبها زي ما هي إلا لو الوصلة مش بترد.')}</p><select id="baud" aria-label="${T('Adapter speed', 'سرعة الوصلة')}">${[38400, 115200, 9600, 57600].map((b) => `<option>${b}</option>`).join('')}</select></details>
       ${SAD.license.can('realTransport') ? '' : `<p class="note warn">${T('Real adapters need an activated license. Demo mode is free.', 'الوصلات الحقيقية تحتاج ترخيص مفعّل. التجربة مجانية.')} <a href="#/license">${T('License', 'الترخيص')}</a></p>`}
       <p class="note">${T('Reading from a real car follows the standards, but has not been tried on real adapters or cars yet. Start with the ignition on and the engine off. The app only reads; clearing needs confirmation.', 'القراءة من سيارة حقيقية اتعملت حسب المعايير، بس لسه ما اتجربتش على وصلات وسيارات فعلية. جرّب الأول والمفتاح على وضع التشغيل والمحرك مطفأ. التطبيق بيقرأ بس، والمسح محتاج تأكيد.')}</p>
       <details><summary>${T('Try it without an adapter', 'جرّبه بدون وصلة')}</summary><p class="muted">${T('It runs the same steps on a pretend car, so you can see the app working before connecting an adapter.', 'بيجرّب نفس الخطوات على سيارة وهمية، عشان تشوف التطبيق شغال قبل ما توصل وصلة.')}</p><div class="chips">${SAD.SIM_VEHICLES.slice(0, 3).map((d) => `<button class="btn sm" data-emu="${d.simId}">${esc(d.make + ' ' + d.model)}</button>`).join('')}</div></details></section>`;

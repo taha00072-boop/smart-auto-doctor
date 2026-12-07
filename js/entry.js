@@ -92,7 +92,7 @@
       ${roNote ? `<label class="check"><input type="checkbox" id="tok"> ${T('I agree to the trial terms: viewing only, no control over the app settings.', 'موافق على شروط التجربة: اطلاع بس، ومن غير تحكم في إعدادات التطبيق.')}</label>` : `<input type="checkbox" id="tok" checked hidden>`}
       <div class="row wrap noprint"><button class="btn primary" id="tstart">${T('Start the trial', 'ابدأ التجربة')}</button></div>
       <p id="tmsg" class="note warn" hidden></p>
-      ${roNote ? `<p class="muted small">${T('The trial is read-only on purpose: it shows you the app without changing the car.', 'التجربة للاطلاع فقط عن قصد: بتوريك التطبيق من غير ما تغيّر حاجة في العربية.')}</p>` : ''}`}
+      ${roNote ? `<p class="muted small">${T('The trial is read-only on purpose: it shows you the app without changing the car.', 'التجربة للاطّلاع فقط عن قصد: بتوريك التطبيق من غير ما تغيّر حاجة في العربية.')}</p>` : ''}`}
     </section>
 
     <section class="card"><h3>${T('Packages and prices', 'الباقات والأسعار')}</h3>
@@ -166,7 +166,7 @@
   /* A trial key is read-only: the write switch stays off and any write action is refused with a reason. */
   const origConfirm = SAD.confirmWrite;
   if (origConfirm) SAD.confirmWrite = async function (o) {
-    if (SAD.isTrial() && !(SAD.db.trial && SAD.db.trial.readonly === false)) { SAD.toast(T('The trial is read-only. Activate to change the car.', 'التجربة للاطلاع بس. فعّل عشان تغيّر في العربية.'), 'warn'); return false; }
+    if (SAD.isTrial() && !(SAD.db.trial && SAD.db.trial.readonly === false)) { SAD.toast(T('The trial is read-only. Activate to change the car.', 'التجربة للاطّلاع بس. فعّل عشان تغيّر في العربية.'), 'warn'); return false; }
     return origConfirm.call(SAD, o);
   };
 

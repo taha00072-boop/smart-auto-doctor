@@ -431,3 +431,15 @@ html[lang="en"] header.top>.tg .en{display:inline}
  .report .rtab td:first-child{grid-column:1/-1;font-weight:600}
  .report .rtab td.pid{white-space:nowrap}
 }
+
+/* numbered lists in Arabic copy use Arabic-Indic digits */
+html[lang="ar"] ol{list-style-type:arabic-indic}html[lang="ar"] ol.plain{list-style:arabic-indic inside;padding-inline-start:0}
+.bguide{border:1px solid rgba(216,180,90,.30);border-radius:14px;background:linear-gradient(180deg,#1e222b,#191d25);padding:.7rem .8rem;margin:.5rem 0}
+.bguide .bg-t{font-weight:700;color:var(--gold2);font-size:.95rem;margin-bottom:.5rem}
+.bguide .bg-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.4rem}
+.bguide .bg-list li{display:flex;align-items:center;gap:.55rem;padding:.4rem .5rem;border-radius:10px;background:#15181f;border:1px solid var(--line)}
+.bguide .bg-n{flex:0 0 26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;color:#1b1500;background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.bguide .bg-list li b{font-weight:700;font-size:.92rem}
+.bguide .bg-tag{margin-inline-start:auto;font-size:.72rem;font-weight:700;color:var(--gold2);border:1px solid rgba(216,180,90,.35);border-radius:999px;padding:.06rem .5rem;background:rgba(212,175,55,.08);white-space:nowrap}
+.bguide .bg-f{display:flex;align-items:center;justify-content:center;gap:.45rem;margin-top:.6rem;padding-top:.5rem;border-top:1px solid rgba(216,180,90,.18);color:var(--muted);font-size:.8rem}
+.bguide .bg-f b{color:var(--gold2)}

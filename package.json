@@ -1,0 +1,17 @@
+{
+  "name": "smart-auto-doctor",
+  "private": true,
+  "version": "1.6.78",
+  "description": "Smart Auto Doctor web app, and the Android shell that adds Bluetooth Classic support.",
+  "scripts": {
+    "web:sync": "node scripts/build-web.mjs",
+    "android:sync": "npm run web:sync && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

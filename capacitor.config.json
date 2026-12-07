@@ -1,0 +1,7 @@
+{
+  "appId": "com.smartautodoctor.app",
+  "appName": "Smart Auto Doctor",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}

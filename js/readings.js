@@ -18,12 +18,21 @@
     if (w[1] != null) return T('expected below ' + w[1], 'المتوقع أقل من ' + w[1]);
     return T('expected above ' + w[0], 'المتوقع أعلى من ' + w[0]);
   };
-  /* a rule of thumb, never a verdict: it only holds at idle, and it moves with throttle, load and altitude */
+  /* a rule of thumb, never a verdict: it only holds at idle, and it moves with throttle, load and altitude.
+     The cell keeps the short form; the sentence lives under the table so the row stays one line high. */
   const HINTS = {
-    '0B': ['rough rule at idle: 30-40 kPa on a healthy engine at Cairo altitude, and near 100 kPa at idle means almost no vacuum. Not a verdict: the number moves with throttle, load and altitude.',
-      'قاعدة تقريبية على السلانسية: من ٣٠ لـ ٤٠ kPa على محرك سليم في ارتفاع القاهرة، وقرب ١٠٠ kPa على السلانسية معناه مفيش تفريغ تقريباً. ودي مش حكم: الرقم بيتغير مع البوابة والحمل والارتفاع.']
+    '0B': {
+      short: ['about 30-40 kPa at idle', 'حوالي ٣٠–٤٠ kPa على السلانسية'],
+      long: ['Why 30-40 kPa at idle: on a healthy engine at Cairo altitude, idle manifold pressure sits roughly there, and a reading near 100 kPa at idle means almost no vacuum. It is not a verdict because the number moves with throttle, load and altitude: 34 kPa at idle and 95 kPa at full throttle are both normal on the same car.',
+        'ليه ٣٠–٤٠ kPa على السلانسية: على محرك سليم في ارتفاع القاهرة، ضغط المانيفولد على السلانسية بيبقى في الحدود دي تقريباً، وقراءة قرب ١٠٠ kPa على السلانسية معناها مفيش تفريغ تقريباً. وهي مش حكم لأن الرقم بيتغير مع البوابة والحمل والارتفاع: ٣٤ kPa على السلانسية و٩٥ kPa على البوابة بالآخر الاتنين طبيعيين على نفس العربية.']
+    }
   };
-  function hintText(p) { const h = HINTS[p.id]; return h ? T(h[0], h[1]) : ''; }
+  const hintShort = (p) => (HINTS[p.id] ? T(HINTS[p.id].short[0], HINTS[p.id].short[1]) : '');
+  function hintNotes() {
+    const ids = Object.keys(HINTS).filter((id) => SAD.PIDS.some((p) => p.id === id));
+    if (!ids.length) return '';
+    return ids.map((id) => `<p class="muted small" style="margin:.45rem 0 0"><bdi dir="auto"><b>${esc(SAD.L(SAD.pidById(id)))}</b></bdi>: ${esc(T(HINTS[id].long[0], HINTS[id].long[1]))}</p>`).join('');
+  }
 
   function verdict(p, v) {
     if (v == null) return { k: 'wait', ar: 'مفيش قراءة لسه', en: 'no reading yet', cls: '' };
@@ -46,7 +55,7 @@
           ? `<span class="chip">${given === true && !sel.has(p.id) ? T('supported, not being read now', 'مدعوم، مش مقروء دلوقتي') : T('no reading yet', 'مفيش قراءة لسه')}</span>`
           : `<span class="chip ${vd.cls}">${esc(T(vd.en, vd.ar))}</span>`;
       const val = given === false ? '—' : (v == null ? '—' : SAD.n(v, Math.abs(v) < 100 ? 1 : 0) + ' ' + p.unit);
-      return `<tr><td>${esc(SAD.L(p))}</td><td><b>${esc(val)}</b></td><td>${chip}</td><td class="muted small">${esc(bandText(p) || hintText(p))}</td></tr>`;
+      return `<tr><td>${esc(SAD.L(p))}</td><td><b>${esc(val)}</b></td><td>${chip}</td><td class="muted small">${esc(bandText(p) || hintShort(p))}</td></tr>`;
     }).join('');
     return rows;
   }
@@ -60,6 +69,7 @@
       ${sup ? '' : `<p class="note warn">${T('The car has not reported which readings it supports yet. Reconnect the adapter and the list fills itself.', 'العربية لسه ما قالتش بتدعم أنهي قراءات. افصل الوصلة ووصلها تاني والقايمة هتتملى.')}</p>`}
       <div class="tablewrap"><table><thead><tr><th>${T('Reading', 'القراءة')}</th><th>${T('Value', 'القيمة')}</th><th>${T('Verdict', 'الحكم')}</th><th>${T('Reference', 'المرجع')}</th></tr></thead><tbody>${rowsHTML()}</tbody></table></div>
       ${notGiven.length ? `<p class="muted small" style="margin-top:.5rem">${T('Sensors this car does not give (' + notGiven.length + '): ', 'حساسات عربيتك مش بتديها (' + notGiven.length + '): ')}${notGiven.map((p) => esc(SAD.L(p))).join('، ')}. ${T('The adapter is not at fault: the car answers only what it was built to answer.', 'الوصلة مش السبب: العربية بترد على اللي اتبنت عشان ترد عليه بس.')}</p>` : ''}
+      ${hintNotes()}
       <div class="row wrap noprint" style="margin-top:.5rem">${sup && SAD.PIDS.some((p) => sup.has(p.id) && !sel.has(p.id) && p.kind !== 'bits' && p.kind !== 'enum') ? `<button class="btn sm" id="readall">${T('Read every reading this car gives', 'اقرا كل اللي العربية بتديه')}</button>` : ''}</div></section>`;
   }
 

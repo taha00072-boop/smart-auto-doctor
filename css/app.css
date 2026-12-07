@@ -1,4 +1,10 @@
-:root{--bg:#0e1015;--card:#171a21;--card2:#1e222b;--line:#2b303b;--text:#eef0f4;--muted:#9aa3b2;--gold:#d4af37;--gold2:#f0d27a;--bad:#ef5350;--good:#66bb6a;--warn:#ffb74d;--info:#4fc3f7;--r:14px;
+:root{
+/* the palette lives in css/tokens.css; these names stay so nothing else has to change today */
+--bg:var(--c-bg);--card:var(--c-card);--card2:var(--c-card2);--line:var(--c-line);
+--text:var(--c-text);--muted:var(--c-muted);
+--gold:var(--c-gold);--gold2:var(--c-gold-soft);
+--bad:var(--c-bad);--good:var(--c-good);--warn:var(--c-warn);--info:var(--c-info);
+--r:var(--r-m);
 --font:system-ui,-apple-system,"Segoe UI","Noto Sans Arabic","Noto Naskh Arabic","Geeza Pro","Tahoma","Arial",sans-serif}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--font);min-height:100vh}

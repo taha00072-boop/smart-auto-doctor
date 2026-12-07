@@ -1,0 +1,172 @@
+/* Workshop mode: the owner of a small workshop keeps his customers, the work done on each car,
+   what it cost, what is due next, and prints the invoice. Everything stays on his phone:
+   no server, no cloud, no message sent by the app. The app suggests and opens the dialler or
+   WhatsApp; the owner makes the call or sends the message himself. */
+(function () {
+  const SAD = window.SAD, T = SAD.T, $ = SAD.$, esc = SAD.esc, V = SAD.views;
+  const shop = () => (SAD.db.shop = SAD.db.shop || { custs: [], jobs: [] });
+  const custs = () => shop().custs;
+  const jobs = () => shop().jobs;
+  const jobsOf = (id) => jobs().filter((j) => j.custId === id).sort((a, b) => b.ts - a.ts);
+  const day = (ts) => (SAD.fmtDate ? SAD.fmtDate(ts) : new Date(ts).toLocaleDateString());
+  const num = (n) => (SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(n) : n);
+  const money = (n) => `<bdi>${num(Math.round(n))} ${esc((SAD.db.settings && SAD.db.settings.currency) || 'EGP')}</bdi>`;
+  const waOf = (phone) => { const d = String(phone || '').replace(/\D/g, ''); if (d.length < 8) return ''; return /^0/.test(d) ? '20' + d.slice(1) : d; };
+  let sel = null;
+
+  /* what is due: the owner sets the next visit in kilometres or in days when he closes a job */
+  function dueList() {
+    const out = [];
+    const today = Date.now();
+    custs().forEach((c) => {
+      const js = jobsOf(c.id); if (!js.length) return;
+      const last = js[0];
+      const km = last.nextKm != null && last.nextKm !== '' ? Number(last.nextKm) : null;
+      const at = last.nextAt ? Number(last.nextAt) : null;
+      let late = 0, why = '';
+      if (at && today >= at) { late = Math.floor((today - at) / 864e5); why = T('date passed by ' + late + ' day(s)', 'فات على الميعاد ' + num(late) + ' يوم'); }
+      else if (km != null && last.km != null && last.km !== '' && Number(last.km) >= km) { late = Number(last.km) - km; why = T('kilometres passed by ' + late, 'فات على القراءة ' + num(late) + ' كم'); }
+      if (why) out.push({ c, last, late, why, km, at });
+    });
+    return out.sort((a, b) => b.late - a.late);
+  }
+
+  V.wshop = function (root) {
+    const s = shop();
+    if (sel && !custs().some((c) => c.id === sel)) sel = null;
+    const c = sel ? custs().find((x) => x.id === sel) : null;
+    const due = dueList();
+
+    if (c) {
+      const js = jobsOf(c.id);
+      const total = js.reduce((a, j) => a + (+j.labour || 0) + (j.parts || []).reduce((b, p) => b + (+p.cost || 0) * (+p.qty || 1), 0), 0);
+      root.innerHTML = `<div class="row between wrap"><h1>${esc(c.name)}</h1><button class="btn sm" id="ws-back">${T('Back', 'رجوع')}</button></div>
+        <section class="card"><p><b>${T('Car', 'العربية')}:</b> ${esc(c.car || '-')}${c.plate ? ' · <bdi>' + esc(c.plate) + '</bdi>' : ''}</p>
+          <p><b>${T('Phone', 'التليفون')}:</b> <bdi>${esc(c.phone || '-')}</bdi></p>
+          <div class="row wrap noprint">${c.phone ? `<a class="btn sm" href="tel:${esc(c.phone)}">${T('Call', 'اتصل')}</a>` : ''}${waOf(c.phone) ? `<a class="btn sm" href="https://wa.me/${waOf(c.phone)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+            <button class="btn sm" id="ws-edit">${T('Edit', 'تعديل')}</button></div>
+          ${c.note ? `<p class="muted small">${esc(c.note)}</p>` : ''}
+          <p class="muted small">${T('Everything about this customer is on this phone only. The app does not send anything: you call or write yourself.', 'كل حاجة عن العميل ده على التليفون ده بس. التطبيق مش بيبعت حاجة: انت بتتصل أو بتكتب بنفسك.')}</p></section>
+        <section class="card"><h3>${T('New job', 'شغل جديد')}</h3>
+          <div class="row wrap"><label>${T('What was done', 'اتعمل إيه')}<input id="ws-work" placeholder="${T('Oil change, brakes', 'تغيير زيت، فرامل')}"></label>
+            <label>${T('Reading (km)', 'العداد (كم)')}<input id="ws-km" inputmode="numeric" placeholder="124000"></label>
+            <label>${T('Next visit in (km)', 'الزيارة الجاية بعد (كم)')}<input id="ws-nextkm" inputmode="numeric" placeholder="10000"></label>
+            <label>${T('Or in (days)', 'أو بعد (يوم)')}<input id="ws-nextdays" inputmode="numeric" placeholder="90"></label></div>
+          <div class="row wrap"><label>${T('Labour', 'المصنعية')}<input id="ws-lab" inputmode="decimal" placeholder="0"></label>
+            <label>${T('Part', 'قطعة')}<input id="ws-pname" placeholder="${T('Name', 'الاسم')}"></label>
+            <label>${T('Qty', 'عدد')}<input id="ws-pqty" inputmode="numeric" placeholder="1"></label>
+            <label>${T('Price', 'السعر')}<input id="ws-pcost" inputmode="decimal" placeholder="0"></label></div>
+          <div class="row wrap"><label>${T('Status', 'الحالة')}<select id="ws-status"><option value="in">${T('Car received', 'العربية استلمت')}</option><option value="working">${T('In progress', 'شغال')}</option><option value="done">${T('Finished', 'خلصت')}</option><option value="delivered">${T('Delivered', 'اتسلمت')}</option></select></label></div>
+          <div class="row wrap noprint"><button class="btn primary" id="ws-addjob">${T('Save the job', 'احفظ الشغل')}</button></div></section>
+        <section class="card"><h3>${T('Work done', 'الشغل اللي اتعمل')} (${js.length})</h3>
+          ${js.length ? js.map((j) => `<div class="ws-job"><div class="ws-h"><b>${esc(day(j.ts))}</b><span class="chip">${esc(statusText(j.status))}</span></div>
+            <p>${esc(j.work || '-')}${j.km ? ' · <bdi>' + esc(j.km) + '</bdi> km' : ''}</p>
+            ${(j.parts || []).length ? `<p class="muted small">${j.parts.map((p) => esc(p.name) + ' ×' + esc(p.qty) + ' ' + money((+p.cost || 0) * (+p.qty || 1))).join(' · ')}</p>` : ''}
+            <p class="muted small">${T('Labour', 'مصنعية')}: ${money(+j.labour || 0)}</p>
+            <div class="row wrap noprint"><button class="btn sm" data-inv="${j.id}">${T('Invoice', 'فاتورة')}</button><button class="btn sm danger" data-del="${j.id}">${T('Delete', 'امسح')}</button></div></div>`).join('') : `<p class="muted">${T('Nothing recorded yet.', 'مفيش شغل متسجل لسه.')}</p>`}
+          ${js.length ? `<p><b>${T('Total on this car', 'إجمالي العربية دي')}: ${money(total)}</b></p>` : ''}</section>`;
+      $('#ws-back', root).addEventListener('click', () => { sel = null; SAD.render(); });
+      $('#ws-edit', root).addEventListener('click', () => editCust(c));
+      $('#ws-addjob', root).addEventListener('click', () => {
+        const km = $('#ws-km', root).value.trim(); const nx = $('#ws-nextkm', root).value.trim(); const nd = $('#ws-nextdays', root).value.trim();
+        const pname = $('#ws-pname', root).value.trim(); const parts = pname ? [{ name: pname, qty: +$('#ws-pqty', root).value || 1, cost: +$('#ws-pcost', root).value || 0 }] : [];
+        const j = { id: SAD.uid(), custId: c.id, ts: Date.now(), work: $('#ws-work', root).value.trim(), km: km, labour: +$('#ws-lab', root).value || 0, parts: parts, status: $('#ws-status', root).value };
+        if (nx) j.nextKm = Number(km || 0) + Number(nx);
+        if (nd) j.nextAt = Date.now() + Number(nd) * 864e5;
+        jobs().push(j); SAD.save(); SAD.toast(T('Saved', 'اتحفظ')); SAD.render();
+      });
+      SAD.$$('[data-inv]', root).forEach((b) => b.addEventListener('click', () => invoice(c, jobs().find((j) => j.id === b.dataset.inv))));
+      SAD.$$('[data-del]', root).forEach((b) => b.addEventListener('click', async () => {
+        if (!(await SAD.modal({ title: T('Delete this job?', 'تمسح الشغل ده؟'), html: `<p>${T('It disappears from the customer file and from the totals.', 'هيتشال من ملف العميل ومن الإجماليات.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Delete', 'امسح'), value: true, danger: true }] }))) return;
+        SAD.db.shop.jobs = jobs().filter((j) => j.id !== b.dataset.del); SAD.save(); SAD.render();
+      }));
+      return;
+    }
+
+    root.innerHTML = `<h1>${T('Workshop', 'وضع الورشة')}</h1>
+      <section class="card"><p>${T('Customers, the car of each one, the work done and what is due next. Everything is on this phone, and the app sends nothing: it opens the call or WhatsApp and you do the rest.', 'العملاء، وعربية كل واحد، والشغل اللي اتعمل، واللي جاي. كله على التليفون ده، والتطبيق مش بيبعت حاجة: بيفتح الاتصال أو واتساب وانت بتكمّل.')}</p></section>
+      <section class="card"><h3>${T('Time for service', 'حان وقت الصيانة')}</h3>
+        ${due.length ? due.map((d) => `<div class="ws-due"><div class="ws-h"><b>${esc(d.c.name)}</b><span class="chip warn">${esc(d.why)}</span></div>
+          <p class="muted small">${esc(d.c.car || '')}${d.c.phone ? ' · <bdi>' + esc(d.c.phone) + '</bdi>' : ''} · ${T('last visit', 'آخر زيارة')} ${esc(day(d.last.ts))}</p>
+          <p class="muted small">${T('Last work', 'آخر شغل')}: ${esc(d.last.work || '-')}</p>
+          <div class="row wrap noprint">${d.c.phone ? `<a class="btn sm" href="tel:${esc(d.c.phone)}">${T('Call', 'اتصل')}</a>` : ''}${waOf(d.c.phone) ? `<a class="btn sm" href="https://wa.me/${waOf(d.c.phone)}?text=${encodeURIComponent(T('Hello ' + d.c.name + ', the car is due for its next service.', 'أهلاً ' + d.c.name + '، العربية جالها ميعاد الصيانة الجاية.'))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button class="btn sm" data-open="${d.c.id}">${T('Open the file', 'افتح الملف')}</button></div></div>`).join('')
+        : `<p class="muted">${T('Nobody is due now. The list fills when a job carries a next visit in kilometres or in days.', 'مفيش حد مستحق دلوقتي. القايمة بتتملا لما تسجل زيارة جاية بالكيلومتر أو بالأيام.')}</p>`}
+        <p class="muted small">${T('The reminder is local: the app shows who is due and opens the call. It never sends a message by itself.', 'التذكير محلي: التطبيق بيوريك مين مستحق ويفتح الاتصال. مش بيبعت رسالة لوحده أبدًا.')}</p></section>
+      <section class="card"><h3>${T('Customers', 'العملاء')} (${custs().length})</h3>
+        ${custs().length ? custs().map((x) => { const js = jobsOf(x.id); return `<div class="ws-cust"><div class="ws-h"><b>${esc(x.name)}</b>${js.length ? `<span class="chip">${T('last visit', 'آخر زيارة')} ${esc(day(js[0].ts))}</span>` : `<span class="chip">${T('no work yet', 'مفيش شغل لسه')}</span>`}</div>
+          <p class="muted small">${esc(x.car || '')}${x.phone ? ' · <bdi>' + esc(x.phone) + '</bdi>' : ''}</p>
+          <div class="row wrap noprint"><button class="btn sm" data-open="${x.id}">${T('Open the file', 'افتح الملف')}</button>${x.phone ? `<a class="btn sm" href="tel:${esc(x.phone)}">${T('Call', 'اتصل')}</a>` : ''}</div></div>`; }).join('')
+        : `<p class="muted">${T('No customers yet.', 'مفيش عملاء لسه.')}</p>`}
+        <div class="row wrap noprint"><button class="btn primary" id="ws-new">${T('Add a customer', 'أضف عميل')}</button></div></section>
+      <section class="card"><h3>${T('Backup', 'نسخة احتياطية')}</h3>
+        <p class="muted small">${T('The customers and the jobs live on this phone only. Save a copy somewhere else so nothing is lost if the phone goes.', 'العملاء والشغل على التليفون ده بس. احفظ نسخة في مكان تاني عشان مفيش حاجة تضيع لو التليفون راح.')}</p>
+        <div class="row wrap noprint"><button class="btn" id="ws-exp">${T('Save a copy', 'احفظ نسخة')}</button><button class="btn" id="ws-imp">${T('Restore from a copy', 'رجّع من نسخة')}</button></div>
+        <input type="file" id="ws-file" accept="application/json,.json" hidden>
+        <p id="ws-bmsg" class="muted small"></p></section>`;
+
+    SAD.$$('[data-open]', root).forEach((b) => b.addEventListener('click', () => { sel = b.dataset.open; SAD.render(); }));
+    $('#ws-new', root).addEventListener('click', () => editCust(null));
+    $('#ws-exp', root).addEventListener('click', () => {
+      try {
+        const data = JSON.stringify({ app: 'smart-auto-doctor', at: Date.now(), db: SAD.db }, null, 1);
+        const b = new Blob([data], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(b);
+        a.download = 'sad-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        $('#ws-bmsg', root).textContent = T('The copy is in your phone\'s downloads.', 'النسخة نزلت في التنزيلات على التليفون.');
+      } catch (e) { $('#ws-bmsg', root).textContent = T('The copy could not be made on this phone.', 'النسخة مش اتقدرت تتعمل على التليفون ده.'); }
+    });
+    $('#ws-imp', root).addEventListener('click', () => $('#ws-file', root).click());
+    $('#ws-file', root).addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        let j = null; try { j = JSON.parse(String(r.result)); } catch (x) { j = null; }
+        if (!j || !j.db || j.app !== 'smart-auto-doctor') { $('#ws-bmsg', root).textContent = T('This file is not a copy from this app.', 'الملف ده مش نسخة من التطبيق.'); return; }
+        if (!(await SAD.modal({ title: T('Restore this copy?', 'ترجّع النسخة دي؟'), html: `<p>${T('Everything on this phone is replaced by what is in the file: cars, records, customers and jobs.', 'كل اللي على التليفون هيتستبدل باللي في الملف: العربيات والسجلات والعملاء والشغل.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Restore', 'رجّع'), value: true, danger: true }] }))) return;
+        SAD.db = j.db; SAD.save(); SAD.toast(T('Restored', 'اترجع')); SAD.render();
+      };
+      r.readAsText(f); e.target.value = '';
+    });
+  };
+
+  function statusText(s) {
+    return ({ in: T('Car received', 'العربية استلمت'), working: T('In progress', 'شغال'), done: T('Finished', 'خلصت'), delivered: T('Delivered', 'اتسلمت') })[s] || '-';
+  }
+
+  async function editCust(c) {
+    const v = (k) => (c ? c[k] || '' : '');
+    const ok = await SAD.modal({ title: c ? T('Edit the customer', 'تعديل العميل') : T('New customer', 'عميل جديد'), html: `<div class="row wrap"><label>${T('Name', 'الاسم')}<input id="c-name" value="${esc(v('name'))}"></label><label>${T('Phone', 'التليفون')}<input id="c-phone" inputmode="tel" dir="ltr" value="${esc(v('phone'))}" placeholder="01xxxxxxxxx"></label><label>${T('Car', 'العربية')}<input id="c-car" value="${esc(v('car'))}" placeholder="${T('Toyota Corolla 2019', 'تويوتا كورولا ٢٠١٩')}"></label><label>${T('Plate', 'النمرة')}<input id="c-plate" value="${esc(v('plate'))}"></label><label>${T('Note', 'ملاحظة')}<input id="c-note" value="${esc(v('note'))}"></label></div>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Save', 'احفظ'), value: true }] });
+    if (!ok) return;
+    const g = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    if (!g('c-name')) { SAD.toast(T('Write the name first.', 'اكتب الاسم الأول.'), 'warn'); return; }
+    if (c) { Object.assign(c, { name: g('c-name'), phone: g('c-phone'), car: g('c-car'), plate: g('c-plate'), note: g('c-note') }); }
+    else { const n = { id: SAD.uid(), name: g('c-name'), phone: g('c-phone'), car: g('c-car'), plate: g('c-plate'), note: g('c-note'), createdAt: Date.now() }; custs().push(n); sel = n.id; }
+    SAD.save(); SAD.render();
+  }
+
+  function invoice(c, j) {
+    if (!j) return;
+    const parts = j.parts || [];
+    const partsTotal = parts.reduce((a, p) => a + (+p.cost || 0) * (+p.qty || 1), 0);
+    const total = partsTotal + (+j.labour || 0);
+    const set = SAD.db.settings || {};
+    const box = document.createElement('section');
+    box.className = 'card report'; box.id = 'ws-inv';
+    box.innerHTML = `<h1>${T('Invoice', 'فاتورة')}</h1>
+      <p>${esc(day(j.ts))}</p>
+      <p><b>${T('Workshop', 'الورشة')}:</b> ${esc(set.workshop || '-')}${set.phone ? ' · <bdi>' + esc(set.phone) + '</bdi>' : ''}</p>
+      <p><b>${T('Customer', 'العميل')}:</b> ${esc(c.name)}${c.phone ? ' · <bdi>' + esc(c.phone) + '</bdi>' : ''}</p>
+      <p><b>${T('Car', 'العربية')}:</b> ${esc(c.car || '-')}${c.plate ? ' · <bdi>' + esc(c.plate) + '</bdi>' : ''}${j.km ? ' · <bdi>' + esc(j.km) + '</bdi> km' : ''}</p>
+      <p><b>${T('Work', 'الشغل')}:</b> ${esc(j.work || '-')}</p>
+      ${parts.length ? `<table class="rtab"><thead><tr><th>${T('Part', 'القطعة')}</th><th>${T('Qty', 'العدد')}</th><th>${T('Total', 'الإجمالي')}</th></tr></thead><tbody>${parts.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.qty)}</td><td>${money((+p.cost || 0) * (+p.qty || 1))}</td></tr>`).join('')}</tbody></table>` : ''}
+      <p>${T('Labour', 'مصنعية')}: ${money(+j.labour || 0)}</p>
+      <p><b>${T('Total', 'الإجمالي')}: ${money(total)}</b></p>
+      <p class="muted small">${T('The numbers on this sheet are the workshop\'s own: the app adds them up and keeps no price of its own.', 'الأرقام اللي في الورقة دي بتاعة الورشة: التطبيق بيجمعها ومالوش سعر من عنده.')}</p>`;
+    document.body.appendChild(box);
+    try { window.print(); } finally { setTimeout(() => box.remove(), 900); }
+  }
+
+  SAD.addTile('wshop', 'wrench', 'Workshop mode', 'وضع الورشة', 'Customers, work and invoices', 'عملاء وشغل وفواتير', 12);
+})();

@@ -689,3 +689,11 @@ body.route-locked .lockchip{align-self:flex-start;margin:0 0 .35rem;font-size:.8
 /* an empty content screen sits in the middle of the content area, like the locked state */
 body.route-empty main#view{min-height:calc(100dvh - var(--hdrH,58px) - var(--navH,72px) - var(--alertH,0px));display:flex;flex-direction:column;justify-content:center}
 .featgrid .sq small{display:block;font-size:10.5px;line-height:1.35;opacity:.85;margin-top:.3rem}
+
+/* the code suggestion form: four small fields in one row when they fit */
+.csug-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.5rem}
+.csug-f label{display:flex;flex-direction:column;gap:.25rem;font-size:.8rem;color:var(--muted,#9aa3ad)}
+.csug-f input{width:100%;padding:.5rem .6rem;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font:inherit}
+.csug-f input:focus{outline:2px solid rgba(255,196,0,.45);outline-offset:1px}
+.csug .cs-note{font-size:.72rem}
+.csug.flat{border:0;background:transparent;padding:0;margin:.2rem 0 0;box-shadow:none}

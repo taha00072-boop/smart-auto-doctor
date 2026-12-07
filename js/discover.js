@@ -18,6 +18,64 @@
     return 'https://www.google.com/search?q=' + encodeURIComponent(code + ' ' + car).trim().replace(/\s+/g, '+');
   }
 
+
+  /* ---- a code the library does not hold ----
+     Two cases, and they are different: a maker-specific range (P1/P2/P3, B1/B2, C1, U1/U2/U3)
+     belongs to one maker and its meaning changes from maker to maker, so it is never given one.
+     A generic-range code that is simply not in the library is said to be missing, not invented. */
+  const MFR_RANGE = (code) => {
+    const c = String(code || '').toUpperCase();
+    if (!/^[PCBU][0-9A-F]{4}$/.test(c)) return false;
+    const d = c[1];
+    return d === '1' || d === '2' || d === '3';
+  };
+  function unknownLog() {
+    SAD.db.unknownCodes = SAD.db.unknownCodes || [];
+    return SAD.db.unknownCodes;
+  }
+  function logUnknown(code, v) {
+    const list = unknownLog();
+    const at = list.find((x) => x.code === code && (!v || x.vehicleId === v.id));
+    if (at) { at.lastSeen = Date.now(); at.seen = (at.seen || 1) + 1; }
+    else list.push({ code, ts: Date.now(), lastSeen: Date.now(), seen: 1, vehicleId: v ? v.id : null, make: v ? v.make : '', model: v ? v.model : '', year: v ? v.year : '' });
+    SAD.save();
+    return list;
+  }
+  function waLink(code, v) {
+    const car = v ? [v.make, v.model, v.year].filter(Boolean).join(' ') : T('make and year not set', 'الماركة والسنة مش متسجلين');
+    const body = T('Code ' + code + ' from a ' + car + '. The app does not have its meaning in the library.',
+      'كود ' + code + ' من عربية ' + car + '. التطبيق مفيهوش معناه في المكتبة.');
+    return 'https://wa.me/201115978012?text=' + encodeURIComponent(body);
+  }
+  function unknownCard(code, v) {
+    logUnknown(code, v);
+    const mfr = MFR_RANGE(code);
+    const head = mfr
+      ? T('Maker-specific code: its meaning is not in the library', 'كود خاص بالشركة المصنعة: معناه مش في المكتبة')
+      : T('This code is not in the library', 'الكود ده مش في المكتبة');
+    const body = mfr
+      ? T('The ' + code[1] + ' range belongs to the car maker, and the same code can mean different things on different makers. The app does not guess a meaning for it.',
+        'النطاق ' + code[1] + ' خاص بالشركة المصنعة، ونفس الكود ممكن يعني حاجة مختلفة عند شركة تانية. التطبيق مش بيخمّن معناه.')
+      : T('It was read from the car, but the app has no description for it. Nothing is invented here.',
+        'اتقرا من العربية، بس التطبيق مالوش وصف ليه. مفيش تخمين هنا.');
+    return `<section class="card dtc sv2">
+      <div class="ac-head"><span><b class="code" dir="ltr">${esc(code)}</b> <b>${esc(head)}</b></span><span class="chip warn">${mfr ? T('maker-specific', 'خاص بالشركة') : T('not in library', 'مش في المكتبة')}</span></div>
+      <p class="muted small" style="margin:.3rem 0 .6rem">${esc(body)}</p>
+      ${SAD.codeSuggest ? SAD.codeSuggest.html({ code: code, make: v ? v.make : '', model: v ? v.model : '', year: v ? v.year : '' }, { compact: true }) : ''}
+    </section>`;
+  }
+
+  function unknownSection(v) {
+    const list = (SAD.db.unknownCodes || []).filter((x) => !v || x.vehicleId === v.id);
+    if (!list.length) return '';
+    return `<section class="card"><h3>${T('Codes from this car that are not in the library', 'أكواد من العربية دي مش في المكتبة')}</h3>
+      <p class="muted small">${T('Saved on this phone only. Every code here is a candidate to add to the library after it is checked.',
+        'محفوظة على الموبايل ده بس. كل كود هنا مرشح يتضاف للمكتبة بعد ما يتأكد.')}</p>
+      ${list.slice().reverse().map((x) => `<div class="acard"><div class="ac-head"><b class="code" dir="ltr">${esc(x.code)}</b><span class="muted small">${esc(SAD.fmtDate ? SAD.fmtDate(x.ts) : '')}</span></div>
+        <div class="row wrap noprint" style="margin-top:.3rem"><a class="btn sm" href="${SAD.codeSuggest ? SAD.codeSuggest.link({ code: x.code, make: x.make, model: x.model, year: x.year }) : waLink(x.code, { make: x.make, model: x.model, year: x.year })}" target="_blank" rel="noopener">${T('Send to be added', 'ابعت يتضاف')}</a></div></div>`).join('')}
+    </section>`;
+  }
+
   V.discover = function (root) {
     if (!SAD.session) {
       root.innerHTML = `<h1>${T('Fault codes', 'أكواد الأعطال')}</h1>
@@ -39,8 +97,10 @@
       <p class="muted small">${T('A code names the system that complained, not the part that failed. Each card below gives the likely causes in order, and how to check each one before you buy anything.', 'الكود بيسمّي النظام اللي اشتكى، مش القطعة اللي باظت. كل كارت تحت بيدي الأسباب المحتملة بالترتيب، وإزاي تتأكد من كل سبب قبل ما تشتري أي حاجة.')}</p></section>`
       : `<section class="card"><p>${T('No codes are stored right now. If the engine light is on, run a full scan.', 'مفيش أكواد مخزّنة دلوقتي. لو لمبة المحرك شغالة، اعمل فحص شامل.')}</p><a class="btn primary" href="#/diagnose">${T('Diagnose', 'التشخيص')}</a></section>`}
     ${uniq.map((d) => {
+      const known = !!(SAD.DTC && SAD.DTC[d.code]);
       const i = SAD.dtcInfo(d.code) || { sev: 1, en: d.code, ar: d.code, desc: {}, causes: [] };
       const cs = causesOf(i);
+      if (!known) return unknownCard(d.code, v);
       return `<section class="card dtc sv${i.sev}">
         <div class="ac-head"><span><b class="code" dir="ltr">${esc(d.code)}</b> <b>${esc(SAD.L(i))}</b></span>${SAD.sevBadge(i.sev)}</div>
         <p class="muted small" style="margin:.3rem 0 .6rem">${esc(SAD.L(i.desc) || '')} ${d.status ? `<span class="chip">${esc(stName(d.status))}</span>` : ''}</p>
@@ -54,7 +114,10 @@
         <p class="muted small">${T('The search opens the browser outside the app and sends the code and the car model only.', 'البحث بيفتح المتصفح بره التطبيق وبيبعت الكود وموديل العربية بس.')}</p>
       </section>`;
     }).join('')}
+    ${unknownSection(v)}
+    ${SAD.codeSuggest ? SAD.codeSuggest.html({ make: v ? v.make : '', model: v ? v.model : '', year: v ? v.year : '' }) : ''}
     <p class="muted small">${T('This is a starting point from the code library, not a diagnosis. Confirm with a test before replacing any part.', 'دي نقطة بداية من مكتبة الأكواد، مش تشخيص. أكّدها باختبار قبل ما تبدّل أي قطعة.')}</p>`;
+    if (SAD.codeSuggest) SAD.codeSuggest.bind(root);
   };
 
   if (SAD.addTile) SAD.addTile('discover', 'list', 'Fault codes', 'أكواد الأعطال', 'One card per code', 'كارت لكل كود', 3);

@@ -105,7 +105,11 @@
 
     <section class="card"><h3>${T('What you get', 'إيه اللي هتاخده')}</h3><div class="featgrid">${FEATURES.map(featCard).join('')}</div></section>
 
-    <section class="card"><h3>${T('Clear answers before you activate', 'إجابات واضحة قبل التفعيل')}</h3><div class="grid2">${ANSWERS.map(ansCard).join('')}</div></section>`;
+    <section class="card"><h3>${T('Clear answers before you activate', 'إجابات واضحة قبل التفعيل')}</h3><div class="grid2">${ANSWERS.map(ansCard).join('')}</div></section>
+
+    ${SAD.codeSuggest ? SAD.codeSuggest.html((() => { const v = SAD.vehicle && SAD.vehicle(); return v ? { make: v.make, model: v.model, year: v.year } : {}; })()) : ''}`;
+
+    if (SAD.codeSuggest) SAD.codeSuggest.bind(root);
 
     const form = $('#actf', root);
     form.addEventListener('submit', async (e) => {

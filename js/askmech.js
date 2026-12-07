@@ -214,6 +214,139 @@
     chips: ['start', 'trim', 'conn']
   }));
 
+
+  /* ---- symptom → systems → codes → causes → test ----
+     Built only from what the library already holds: a symptom names the systems it touches, the systems
+     give the codes the library says produce that symptom, and those codes carry the weighted causes and
+     the verification tests. Every answer says which codes and systems it reasoned from, and when the
+     library has nothing for the symptom it says so instead of guessing. */
+  const SYM = [
+    { id: 'misfire', systems: ['engine'],
+      keys: ['رجه', 'رجة', 'بترعش', 'بترجف', 'تنتيش', 'تقطيع', 'بيسقط', 'ميسفاير', 'خشن', 'بيرتل', 'مش مظبوط', 'misfire', 'shake', 'rough idle'],
+      codes: ['P0300', 'P0301', 'P0302', 'P0303', 'P0304', 'P0305', 'P0306', 'P0171', 'P0172'],
+      causes: ['plug', 'coil', 'inj_dirty', 'compression', 'vacuum', 'maf_dirty'] },
+    { id: 'overheat', systems: ['engine'],
+      keys: ['سخونه', 'سخونة', 'بيسخن', 'حراره عاليه', 'حرارة عالية', 'الميه بتغلي', 'المية بتغلي', 'سخن', 'مؤشر الحراره', 'مؤشر الحرارة', 'overheat', 'hot'],
+      codes: ['P0217', 'P0128', 'P0117', 'P0118', 'P0480', 'P0481', 'P2183'],
+      causes: ['thermo', 'coolant', 'fan', 'ect'] },
+    { id: 'nostart', systems: ['engine', 'network'],
+      keys: ['مش بيدور', 'مش بتدور', 'مش عارف ادور', 'مارش', 'الكونتاكت', 'بطاريه', 'بطارية', 'no start', 'crank'],
+      codes: ['P0335', 'P0336', 'P0340', 'P0341', 'P0562', 'P0563', 'P0625', 'P0650'],
+      causes: ['batt', 'terminal', 'crank', 'cam', 'alt'] },
+    { id: 'weak', systems: ['engine'],
+      keys: ['مفيش سحب', 'بيسحب', 'ضعيف', 'بطه', 'بطة', 'تعليق', 'مش بيسحب', 'تسارع', 'weak', 'no power', 'sluggish'],
+      codes: ['P0087', 'P0299', 'P0234', 'P0101', 'P0102', 'P0171', 'P0420'],
+      causes: ['fuel_press', 'maf_dirty', 'vacuum', 'cat', 'thermo'] },
+    { id: 'fueluse', systems: ['engine'],
+      keys: ['بتاكل بنزين', 'استهلاك', 'صرفيه', 'صرفية', 'بنزين كتير', 'fuel use', 'economy'],
+      codes: ['P0171', 'P0172', 'P0101', 'P0420', 'P0455', 'P0133'],
+      causes: ['o2_up', 'maf_dirty', 'inj_dirty', 'thermo', 'tyre_low'] },
+    { id: 'smoke', systems: ['engine'],
+      keys: ['دخان', 'دخنه', 'دخنة', 'بيطلع دخان', 'smoke'],
+      codes: ['P0172', 'P0300', 'P0420', 'P0524', 'P0011'],
+      causes: ['inj_dirty', 'compression', 'cat', 'vacuum'] },
+    { id: 'oil', systems: ['engine'],
+      keys: ['بياكل زيت', 'زيت ناقص', 'نقص زيت', 'oil'],
+      codes: ['P0524', 'P0011', 'P0012'],
+      causes: ['compression', 'vacuum'] },
+    { id: 'gearbox', systems: ['tcm'],
+      keys: ['الفتيس', 'بينقل', 'نقله', 'نقلة', 'غيار', 'نتعه', 'نتعة', 'تأخير', 'بيزحلق', 'gearbox', 'transmission', 'shift'],
+      codes: ['P0700', 'P0706', 'P0715', 'P0720', 'P0730', 'P0740', 'P0741', 'P0750', 'P0755', 'P0760', 'P0765', 'P0770'],
+      causes: ['atf', 'shift_sol', 'tcc', 'wiring'] },
+    { id: 'brakes', systems: ['abs'],
+      keys: ['فرامل', 'الفرامل', 'دواسه الفرامل', 'دواسة الفرامل', 'abs', 'بترعش في الفرامل', 'brake'],
+      codes: ['C0035', 'C0040', 'C0050', 'C0055', 'C0110', 'C0121', 'C0131', 'P0571'],
+      causes: ['brake_sw', 'wheel_sens', 'tone_ring', 'abs_pump'] },
+    { id: 'charging', systems: ['engine'],
+      keys: ['مش بتشحن', 'الدينامو', 'لمبه البطاريه', 'لمبة البطارية', 'البطاريه بتنام', 'charging', 'alternator'],
+      codes: ['P0562', 'P0563', 'P0620', 'P0625', 'P0650'],
+      causes: ['batt', 'alt', 'terminal'] },
+    { id: 'electric', systems: ['bcm', 'network'],
+      keys: ['كهربا', 'انوار', 'أنوار', 'لمبات', 'بتقطع', 'الاناره', 'الإضاءة', 'electrical', 'lights'],
+      codes: ['U0100', 'U0140', 'U0155', 'U0164', 'B1000', 'P0562'],
+      causes: ['wiring', 'terminal', 'mod_pwr', 'batt'] },
+    { id: 'emissions', systems: ['engine'],
+      keys: ['عادم', 'رشه', 'رشة', 'كاتاليزر', 'انبعاثات', 'فحص الانبعاثات', 'emissions', 'exhaust'],
+      codes: ['P0420', 'P0430', 'P0401', 'P0440', 'P0442', 'P0455', 'P0496', 'P0133'],
+      causes: ['cat', 'exh_leak', 'o2_down', 'evap', 'egr'] },
+    { id: 'ac', systems: ['hvac'],
+      keys: ['تكييف', 'مكيف', 'مش بيبرد', 'الفريون', 'ac', 'air conditioning'],
+      codes: ['P0532', 'P0533', 'P0645', 'B1421'],
+      causes: ['hvac_act', 'wiring'] },
+    { id: 'steering', systems: ['eps'],
+      keys: ['دركسيون', 'الدركسيون', 'باور', 'تقيل في الدركسيون', 'steering'],
+      codes: ['C1511', 'C1512', 'U0131', 'P0569'],
+      causes: ['steer_sens', 'eps_motor', 'wiring'] },
+    { id: 'evcharge', systems: ['ev'],
+      keys: ['مش بيشحن', 'الشحن', 'الشاحن', 'مدى', 'بطاريه الكهربا', 'بطارية الكهربا', 'شحن بطيء', 'charge', 'charging ev'],
+      codes: ['P0A0A', 'P0A0D', 'P0AA6', 'P0A93', 'P0A94', 'P0A95', 'P0D25', 'P0AFA'],
+      causes: ['hv_charger', 'hv_contactor', 'hv_insul', 'hv_cool', 'hv_dcdc'] },
+    { id: 'evpower', systems: ['ev'],
+      keys: ['العربيه الكهربا', 'العربية الكهربا', 'ضعف في الكهربا', 'مش بتسحب الكهربا', 'ev power'],
+      codes: ['P0A0A', 'P0A78', 'P0A7A', 'P0AFA', 'P0A80'],
+      causes: ['hv_inverter', 'hv_pack', 'hv_sensor', 'hv_wiring'] }
+  ];
+  const SYS_AR = { engine: 'المحرك', tcm: 'الفتيس', abs: 'الفرامل و ABS', srs: 'الوسائد الهوائية', bcm: 'الهيكل والكهربا', network: 'شبكة الاتصال', ev: 'منظومة الكهربا', hvac: 'التكييف', eps: 'الدركسيون', tpms: 'الكاوتش' };
+  const SYM_KEYS = (() => {
+    const out = [];
+    SYM.forEach((s) => s.keys.forEach((k) => out.push([normalize(k), s])));
+    return out.sort((a, b) => b[0].length - a[0].length);
+  })();
+  function symMatch(text) {
+    const n = ' ' + normalize(text) + ' ';
+    let best = null, bestScore = 0;
+    SYM.forEach((s) => {
+      let sc = 0;
+      s.keys.forEach((k) => {
+        const kk = normalize(k);
+        if (kk && n.indexOf(kk) >= 0) sc += kk.indexOf(' ') >= 0 ? 3 : 2;
+      });
+      if (sc > bestScore) { bestScore = sc; best = s; }
+    });
+    return { sym: best, score: bestScore };
+  }
+  function codeLine(code) {
+    const i = info(code);
+    const known = !!(SAD.DTC && SAD.DTC[code]);
+    return { code, known, sev: i.sev || 2, ar: i.ar || code, en: i.en || code };
+  }
+  function symAnswer(sym) {
+    const all = scan().map((d) => String(d.code || '').toUpperCase());
+    const inScan = all.filter((c) => sym.codes.indexOf(c) >= 0);
+    const libCodes = sym.codes.filter((c) => SAD.DTC && SAD.DTC[c]).slice(0, 5).map(codeLine);
+    const useCodes = inScan.length ? inScan.slice(0, 4).map(codeLine) : libCodes;
+    const fromScan = inScan.length > 0;
+    const causeIds = [];
+    useCodes.forEach((c) => {
+      ((SAD.DTC && SAD.DTC[c.code] && SAD.DTC[c.code].causes) || []).forEach(([id, w]) => {
+        const at = causeIds.find((x) => x.id === id);
+        if (at) at.w = Math.max(at.w, w); else causeIds.push({ id, w });
+      });
+    });
+    sym.causes.forEach((id, n) => { if (!causeIds.some((x) => x.id === id)) causeIds.push({ id, w: 45 - n * 5 }); });
+    const ranked = causeIds.map((x) => ({ id: x.id, w: x.w, c: (SAD.CAUSES || {})[x.id] })).filter((x) => x.c).sort((a, b) => b.w - a.w).slice(0, 3);
+    const top = ranked[0];
+    const codeListAr = useCodes.map((c) => c.code + ' (' + c.ar + ')').join(' · ');
+    const codeListEn = useCodes.map((c) => c.code + ' (' + c.en + ')').join(' · ');
+    const sysAr = sym.systems.map((x) => SYS_AR[x] || x).join(' و');
+    const headAr = fromScan
+      ? 'العرض اللي وصفته بيخص ' + sysAr + '. في الفحص اللي على الشاشة لقيت ' + codeListAr + '، فالرد ده مبني على الأكواد دي بالظبط.'
+      : 'العرض اللي وصفته بيخص ' + sysAr + '. المكتبة بتقول إن الأكواد اللي بتعمل العرض ده هي: ' + codeListAr + '. ومفيش ولا واحد منها في الفحص اللي على الشاشة دلوقتي.';
+    const headEn = fromScan
+      ? 'That symptom touches ' + sym.systems.join(', ') + '. Your open scan has ' + codeListEn + ', so this answer is built on those codes.'
+      : 'That symptom touches ' + sym.systems.join(', ') + '. The library lists these codes for it: ' + codeListEn + '. None of them is in the scan on screen right now.';
+    if (!top) {
+      return { text: T(headEn + ' The library has no cause list for those codes, so nothing is guessed here.', headAr + ' المكتبة مالها قايمة أسباب للأكواد دي، فمفيش تخمين هنا.'), chips: ['start', 'sev'], state: 'talk' };
+    }
+    const tailAr = fromScan
+      ? ' أرجح سبب: ' + top.c.ar + '. الاختبار: ' + top.c.test.ar
+      : ' لو الفحص مفيهوش كود من دول، يبقى السبب غالبًا ميكانيكي مش كهربائي، والاختبار اللي بعد كده هو اللي يحكم. أرجح سبب في المكتبة: ' + top.c.ar + '، والاختبار: ' + top.c.test.ar;
+    const tailEn = fromScan
+      ? ' Likeliest cause: ' + top.c.en + '. Test: ' + top.c.test.en
+      : ' With no matching code in the scan, the cause is more likely mechanical than electrical, and only the next test decides. The library ranks ' + top.c.en + ' first, and its test is: ' + top.c.test.en;
+    return { text: T(headEn + tailEn, headAr + tailAr), chips: ['causes', 'test', 'sev'], state: 'talk', codes: useCodes.map((c) => c.code) };
+  }
+
   const TOPICS = ['start', 'sev', 'causes', 'test', 'clear', 'ready', 'trim', 'conn'];
 
   function score(text) {
@@ -253,9 +386,16 @@
         const out = best.it.build(normalize(q));
         if (out) return Object.assign({ id: best.it.id, state: out.state || 'talk' }, out);
       }
+      /* a described symptom: build the chain symptom -> systems -> codes -> causes -> test */
+      const sm = symMatch(q);
+      if (sm.sym && sm.score >= 2) {
+        const out = symAnswer(sm.sym);
+        return Object.assign({ id: 'symptom:' + sm.sym.id, state: out.state || 'talk' }, out);
+      }
       /* no confident match: say so, and offer the nearest questions it does know */
-      const near = TOPICS.filter((t) => ranked.slice(0, 4).some((r) => r.it.build && r.it.build(normalize(chip(t))))).slice(0, 3);
-      const chips = (near.length ? near : TOPICS.slice(0, 3)).map(chip);
+      const near = TOPICS.filter((t) => ranked.slice(0, 4).some((r) => r.it.build && r.it.build(normalize(chip(t))))).slice(0, 2);
+      const symNear = SYM.filter((x) => x.keys.some((k) => normalize(q).indexOf(normalize(k).slice(0, 3)) >= 0)).slice(0, 2).map((x) => x.keys[0]);
+      const chips = (near.length ? near : TOPICS.slice(0, 2)).map(chip).concat(symNear);
       return {
         id: 'unknown', state: 'think',
         text: T('I do not have a sure answer for that. What I know well: the codes and their level, the likely causes and the first test, clearing and readiness, the live readings, and the connection. Try one of these:',

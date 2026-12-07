@@ -64,12 +64,12 @@
           <li><span class="bg-n">${T('1', '١')}</span><b><bdi dir="ltr">Vgate iCar Pro BLE 4.0</bdi></b><span class="bg-tag">BLE 4.0</span></li>
           <li><span class="bg-n">${T('2', '٢')}</span><b><bdi dir="ltr">OBDLink CX BLE</bdi></b><span class="bg-tag">BLE</span></li>
           <li><span class="bg-n">${T('3', '٣')}</span><b><bdi dir="ltr">ELM327 V1.5 PIC18F25K80</bdi></b><span class="bg-tag">${T('CLONE', 'كلون')}</span></li>
-          <li><span class="bg-n">${T('4', '٤')}</span><b><bdi dir="ltr">ArCoon ARC-103</bdi></b><span class="bg-tag">${T('EGYPT', 'في مصر')}</span></li>
+          <li><span class="bg-n">${T('4', '٤')}</span><b><bdi dir="ltr">ArCoon ARC-103</bdi></b></li>
         </ol>
         <div class="bg-f"><b><bdi dir="ltr">OBD-II BLE 4.0+</bdi></b><span>·</span><span>${T('16-pin port', 'فيشة ١٦ طرف')}</span></div>
       </div>
       <p class="muted small">${T('Vgate and OBDLink are the makers\u2019 own products, sold on their sites and by OBD sellers. ELM327 is different: the original maker stopped at 1.4b, so “V1.5” is a clone firmware number, and quality differs from seller to seller. On a clone the chip is what matters, and the PIC18F25K80 is the best of them.', 'Vgate وOBDLink منتجات الشركات نفسها، بتتباع على مواقعهم وعند بائعي أجهزة OBD. ELM327 حكايته مختلفة: الشركة الأصلية وقفت عند 1.4b، فـ«V1.5» رقم فيرموير على كلون، والجودة بتختلف من بائع لبائع. في الكلون الشريحة هي اللي تفرق، وأحسن شريحة فيهم هي <bdi dir="ltr">PIC18F25K80</bdi>.')}</p>
-      <p class="muted small">${T('The ArCoon ARC-103 is sold in Egypt, and the seller says it works with Android and iPhone. It does not say BLE outright, so if you buy it, ask the seller first: Bluetooth Low Energy?', 'الـ<bdi dir="ltr">ArCoon ARC-103</bdi> موجودة في مصر، والبائع بيقول إنها متوافقة مع أندرويد وآيفون. مش مكتوب عليها BLE صريحة، فلو هتشتريها اسأل البائع الأول: <bdi dir="ltr">Bluetooth Low Energy</bdi>؟')}</p>
+      <p class="muted small">${T('The ArCoon ARC-103 is sold in Egypt, and the seller says it works with Android and iPhone. No BLE specification is published for it.', 'الـ<bdi dir="ltr">ArCoon ARC-103</bdi> بتتباع في مصر، والبائع بيقول إنها متوافقة مع أندرويد وآيفون. مفيش مواصفة BLE منشورة عليها.')}</p>
       <p class="muted small">${T('Any of them must be BLE 4.0 or newer. A cheap adapter that says only “Bluetooth 2.0/3.0” will not connect from a browser.', 'أي واحدة فيهم لازم تكون BLE 4.0 أو أحدث. الوصلة الرخيصة اللي مكتوب عليها «بلوتوث 2.0/3.0» بس مش هتتصل من المتصفح.')}</p>
       <h4>${T('Three steps', 'تلات خطوات')}</h4>
       <ol class="plain">

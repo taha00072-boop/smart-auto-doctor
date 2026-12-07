@@ -52,8 +52,9 @@ h1{{font-size:{h1size}px;line-height:1.2;font-weight:800;margin:46px 0 12px;colo
 """
 
 def row(n, name, chip):
+    ch = ('<div class="ble">%s</div>' % chip) if chip else ''
     return ('    <div class="row"><div class="num">%s</div>'
-            '<div class="name">%s</div><div class="ble">%s</div></div>' % (n, name, chip))
+            '<div class="name">%s</div>%s</div>' % (n, name, ch))
 
 ar = TPL.format(
     lang='ar', dir='rtl', kicker='دليل التوافق',
@@ -63,7 +64,7 @@ ar = TPL.format(
         row('١', 'Vgate iCar Pro BLE 4.0', 'BLE 4.0'),
         row('٢', 'OBDLink CX BLE', 'BLE'),
         row('٣', 'ELM327 V1.5 PIC18F25K80', 'كلون'),
-        row('٤', 'ArCoon ARC-103', 'في مصر'),
+        row('٤', 'ArCoon ARC-103', ''),
     ]),
     footL='<bdi dir="ltr">OBD-II BLE 4.0+</bdi>', footR='فيشة ١٦ طرف')
 
@@ -75,7 +76,7 @@ en = TPL.format(
         row('1', 'Vgate iCar Pro BLE 4.0', 'BLE 4.0'),
         row('2', 'OBDLink CX BLE', 'BLE'),
         row('3', 'ELM327 V1.5 PIC18F25K80', 'CLONE'),
-        row('4', 'ArCoon ARC-103', 'EGYPT'),
+        row('4', 'ArCoon ARC-103', ''),
     ]),
     footL='OBD-II BLE 4.0+', footR='16-PIN PORT')
 

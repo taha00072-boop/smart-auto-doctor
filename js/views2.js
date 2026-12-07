@@ -120,7 +120,7 @@
     const prev = SAD.scansOf(sc.vehicleId).filter((s) => s.ts < sc.ts).slice(-1)[0]; const cmp = prev ? SAD.engine.compare(prev, sc) : null;
     const reps = SAD.db.repairs.filter((r) => r.vehicleId === sc.vehicleId).slice(-6);
     const lic = SAD.license.current();
-    root.innerHTML = `<div class="noprint row between wrap"><a class="btn" href="#/records">← ${T('Back', 'رجوع')}</a><button class="btn primary" id="print">${T('Print / Save as PDF', 'طباعة / حفظ PDF')}</button></div>
+    root.innerHTML = `<div class="noprint row between wrap"><a class="btn" href="#/records"><svg class="arw back" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg> ${T('Back', 'رجوع')}</a><button class="btn primary" id="print">${T('Print / Save as PDF', 'طباعة / حفظ PDF')}</button></div>
     <article class="report card">${lic.active ? '' : `<div class="wm">${T('UNLICENSED DEMO', 'نسخة تجريبية غير مرخصة')}</div>`}
     <header><h1>${T('Vehicle diagnostic report', 'تقرير فحص السيارة')}</h1><p><b>${esc(set.workshop || 'Smart Auto Doctor')}</b> ${set.technician ? '· ' + esc(set.technician) : ''} ${set.phone ? '· ' + esc(set.phone) : ''}</p><p>${SAD.fmtDate(sc.ts)}</p></header>
     ${sc.simulated ? `<p class="note warn"><b>${T('SIMULATED DATA: this report comes from the demo mode, not from a real car.', 'بيانات محاكاة: هذا التقرير من وضع التجربة وليس من سيارة حقيقية.')}</b></p>` : ''}

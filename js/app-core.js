@@ -190,6 +190,8 @@
     SAD.setStatus(SAD.status || 'off'); SAD.renderAlerts(); SAD.updateNavBadges();
     const root = $('#view'); SAD.views._live = null; SAD.views._tick = null;
     if (document.body) document.body.classList.toggle('route-start', route === 'start');
+    if (document.body) document.body.classList.toggle('route-home', route === 'home');
+    try { const hd = document.querySelector('header.top'); if (hd) { const setH = () => document.documentElement.style.setProperty('--hdrH', hd.offsetHeight + 'px'); setH(); if (!hd._roSAD && window.ResizeObserver) { hd._roSAD = new ResizeObserver(setH); hd._roSAD.observe(hd); } } } catch (e) {}
     const fn = SAD.views[route] || SAD.views.home;
     try { fn(root, arg); } catch (e) { console.error(e); root.innerHTML = `<div class="card bad">${T('Something went wrong on this screen. Go back and open it again.', 'حصلت مشكلة في الشاشة دي. جرّب ترجع وتفتحها تاني.')}</div>`; }
     /* every field gets an accessible name: label text if there is one, else its placeholder or the text beside it */

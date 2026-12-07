@@ -4,10 +4,10 @@
   const TABS = [['home', 'home', 'Home', 'الرئيسية'], ['connect', 'plug', 'Connect', 'الاتصال'], ['diagnose', 'pulse', 'Diagnose', 'التشخيص'], ['live', 'wave', 'Live data', 'البيانات الحية'], ['more', 'grid', 'More', 'المزيد']];
   SAD.TABS = TABS.map((t) => t[0]);
   SAD.TILES = [
-    ['diagnose', 'pulse', 'Diagnose', 'التشخيص', 'Codes, causes, tests', 'الأكواد والأسباب والاختبارات'],
+    ['diagnose', 'pulse', 'Diagnose', 'التشخيص', 'Codes and causes', 'الأكواد والأسباب والاختبارات'],
     ['live', 'wave', 'Live data', 'البيانات الحية', 'Gauges and recording', 'عدادات وتسجيل'],
-    ['analysis', 'list', 'Analysis', 'التحليل', 'Ranked probable causes', 'الأسباب المحتملة مرتبة'],
-    ['car', 'car', 'Car parts map', 'خريطة أجزاء السيارة', 'Where each fault sits', 'مكان كل عطل في العربية'],
+    ['analysis', 'list', 'Analysis', 'التحليل', 'Ranked causes', 'الأسباب المحتملة مرتبة'],
+    ['car', 'car', 'Car parts map', 'خريطة أجزاء السيارة', 'Where faults sit', 'مكان كل عطل في العربية'],
     ['fuel', 'fuel', 'Fuel', 'استهلاك الوقود', 'Litres and trips', 'اللترات والرحلات'],
     ['records', 'folder', 'Records', 'السجلات', 'Scans, repairs, reports', 'الفحوصات والإصلاحات والتقارير'],
     ['compat', 'check', 'Compatibility', 'التوافق', 'Supported cars', 'السيارات المدعومة'],
@@ -48,17 +48,37 @@
     root.innerHTML = `<h1>${T('All tools', 'كل الأدوات')}</h1><section class="grid3 tiles">${SAD.TILES.map(tileHTML).join('')}</section>`;
   };
   const HERO = `<svg class="hero-ic" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d27a"/><stop offset="1" stop-color="#b8902a"/></linearGradient><radialGradient id="hglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#d4af37" stop-opacity=".35"/><stop offset="1" stop-color="#d4af37" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="64" rx="96" ry="52" fill="url(#hglow)"/><path d="M24 78 Q28 56 52 50 L72 34 Q80 30 92 30 H124 Q138 30 148 38 L166 52 Q182 56 184 78 V88 H24Z" fill="#1c1f27" stroke="url(#hg)" stroke-width="2.5" stroke-linejoin="round"/><path d="M78 40 H118 Q130 40 138 48 L146 54 H66Z" fill="#10151c" stroke="#d4af37" stroke-opacity=".5"/><circle cx="62" cy="88" r="13" fill="#0e1015" stroke="url(#hg)" stroke-width="3"/><circle cx="150" cy="88" r="13" fill="#0e1015" stroke="url(#hg)" stroke-width="3"/><circle cx="62" cy="88" r="4" fill="#d4af37"/><circle cx="150" cy="88" r="4" fill="#d4af37"/><path d="M96 14v10M104 10v14M112 14v10" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round" class="hero-pulse"/></svg>`;
+  /* ---------- home: the identity screen ---------- */
+  const count = (o) => (o ? Object.keys(o).length : 0);
+  const realCounts = () => ({
+    cars: (SAD.COMPAT && SAD.COMPAT.list) ? SAD.COMPAT.list.length : 0,
+    codes: count(SAD.DTC),
+    causes: count(SAD.CAUSES)
+  });
+  const statCard = (href, icon, en, ar, n) => `<a class="ct" href="#/${href}">${SAD.icon(icon, 'ci')}<span>${T(en, ar)}</span><b>${n}</b></a>`;
   V.home = function (root) {
-    const s = SAD.session, v = SAD.vehicle(), all = SAD.allDtcs();
-    root.innerHTML = `
-    <section class="hero card"><div><h1 dir="ltr">Smart Auto Doctor</h1><p class="slogan">${T('Understand your car before you fix it', 'افهم عربيتك قبل ما تصلحها')}</p>
-      <p class="muted">${T('Read fault codes, watch live data, get a ranked explanation, and keep a file for every car. Works offline, in Arabic and English.', 'اقرأ أكواد الأعطال، وراقب البيانات الحية، وخد شرح مرتب، واحتفظ بملف لكل عربية. شغال من غير نت، بالعربي والإنجليزي.')}</p>
-      <div class="row wrap"><a class="btn primary lg" href="#/connect">${s ? T('Open connection', 'افتح الاتصال') : T('Start demo / Connect', 'ابدأ التجربة أو اتصل')}</a>${s ? `<a class="btn lg" href="#/diagnose">${T('Diagnose', 'التشخيص')}</a>` : ''}</div></div>${HERO}</section>
-    ${s ? `<section class="card"><div class="row between wrap"><div><h2>${esc(SAD.vehicleLabel(v))}</h2><p class="muted">${esc(s.label)} ${s.simulated ? SAD.tagSim() : ''}</p></div>
-      <div class="stat-row"><div class="stat ${all.length ? 'bad' : 'good'}"><b>${all.length}</b><span>${T('fault codes', 'أكواد أعطال')}</span></div><div class="stat"><b>${SAD.n(SAD.live.last['05'], 0)}</b><span>${T('coolant', 'حرارة المياه')}</span></div><div class="stat"><b>${SAD.n(SAD.live.last['42'], 1)}</b><span>${T('volts', 'فولت')}</span></div></div></div>
-      ${all.length ? `<ul class="plain">${all.slice(0, 4).map((d) => `<li><b class="code">${d.code}</b> ${SAD.sevBadge(SAD.dtcInfo(d.code).sev)} ${esc(SAD.L(SAD.dtcInfo(d.code)))}</li>`).join('')}</ul>` : `<p>${T('No fault codes reported.', 'مفيش أكواد أعطال.')}</p>`}</section>` : ''}
-    <section class="grid3 tiles">${SAD.TILES.map(tileHTML).join('')}</section>
-    <section class="card principle"><h3>${T('Our rule', 'مبدأنا')}</h3><p>${T('The app says what it reads, what it only guesses, and what needs real testing. A code read from the car is a fact. A cause is a probable diagnosis until a test confirms it.', 'التطبيق بيقول إيه اللي بيقراه، وإيه اللي بيخمنه بس، وإيه اللي محتاج اختبار حقيقي. الكود اللي بيتقرا من العربية حقيقة. السبب احتمال لحد ما اختبار يأكده.')}</p></section>`;
+    const s = SAD.session, all = SAD.allDtcs(), n = realCounts();
+    const connected = !!s;
+    const goldHref = connected ? '#/diagnose' : '#/connect';
+    const goldSub = connected
+      ? T('Read the codes and find the cause', 'اقرأ الأكواد واعرف السبب')
+      : T('Connect the car first', 'وصّل العربية الأول');
+    const simBadge = (s && s.simulated) ? `<span class="tbdg">${T('Simulated', 'محاكاة')}</span>` : '';
+    const codeBadge = all.length ? `<span class="tbdg">${T(all.length === 1 ? '1 code' : all.length + ' codes', all.length + ' كود')}</span>` : '';
+    root.innerHTML = `<div class="hx">
+      <a class="gcard" href="${goldHref}"><div class="gt"><b>${T('Start diagnosis', 'ابدأ التشخيص')}</b><small>${goldSub}</small></div><span class="gchev" aria-hidden="true"><svg class="arw fwd" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <div class="sh"><span class="lab">${T('Your tools', 'أدواتك')}</span><i class="rule"></i><a class="all" href="#/more">${T('View all', 'عرض الكل')}</a></div>
+      <div class="g2">
+        <a class="tc" href="#/live">${SAD.icon('wave', 'ti')}<b>${T('Live data', 'البيانات الحية')}</b><small>${T('Gauges and recording', 'عدادات وتسجيل')}</small>${simBadge}</a>
+        <a class="tc" href="#/diagnose">${SAD.icon('pulse', 'ti')}<b>${T('Diagnose', 'التشخيص')}</b><small>${T('Codes and causes', 'الأكواد والأسباب والاختبارات')}</small>${codeBadge}</a>
+        <a class="tc" href="#/car">${SAD.icon('car', 'ti')}<b>${T('Car parts map', 'خريطة أجزاء السيارة')}</b><small>${T('Where faults sit', 'مكان كل عطل في العربية')}</small></a>
+        <a class="tc" href="#/analysis">${SAD.icon('list', 'ti')}<b>${T('Analysis', 'التحليل')}</b><small>${T('Ranked causes', 'الأسباب المحتملة مرتبة')}</small></a>
+      </div>
+      <div class="r3">${statCard('analysis', 'list', 'Possible causes', 'أسباب محتملة', n.causes)}${statCard('compat', 'check', 'Supported cars', 'السيارات المدعومة', n.cars)}${statCard('discover', 'search', 'Fault codes', 'أكواد الأعطال', n.codes)}</div>
+      <a class="wide" href="#/prebuy">${SAD.icon('check', 'wi')}<span class="wt"><b>${T('Pre-purchase inspection', 'فحص السيارة قبل الشراء')}</b><small>${T('A report for a car you are about to buy', 'تقرير لعربية هتشتريها')}</small></span><span class="chev" aria-hidden="true"><svg class="arw fwd" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <section class="principle-q"><h3>${T('Our rule', 'مبدأنا')}</h3><p>${T('The app says what it reads, what it only guesses, and what needs real testing. A code read from the car is a fact. A cause is a probable diagnosis until a test confirms it.', 'التطبيق بيقول إيه اللي بيقراه، وإيه اللي بيخمنه بس، وإيه اللي محتاج اختبار حقيقي. الكود اللي بيتقرا من العربية حقيقة. السبب احتمال لحد ما اختبار يأكده.')}</p></section>
+      <div class="floor" aria-hidden="true"></div>
+    </div>`;
   };
 })();
 (function () {

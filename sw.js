@@ -1,9 +1,13 @@
 /* Service worker: precache every asset, cache-first for same-origin GETs. Bump VERSION to refresh caches. */
-const VERSION = 'sad-v1.3.1';
+const VERSION = 'sad-v1.4.0';
 const ASSETS = [
  "./",
+ "./assets/hero-844.jpg",
+ "./assets/hero-844.webp",
  "./css/app.css",
  "./css/print.css",
+ "./fonts/cairo-ar.woff2",
+ "./fonts/cairo-lat.woff2",
  "./icons/icon-180.png",
  "./icons/icon-192.png",
  "./icons/icon-512.png",

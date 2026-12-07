@@ -643,3 +643,11 @@ body.route-home.more-below main#view{-webkit-mask-image:linear-gradient(to botto
 .ho-rec:last-child{border-bottom:0}
 .ho-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 .ho-print img{width:100%;max-width:520px;display:block;margin:8px 0;border:1px solid #ccc;border-radius:6px}
+
+/* emergency guide */
+.em-c{border-bottom:1px solid var(--line);padding:8px 0}
+.em-c:last-child{border-bottom:0}
+.em-c summary{cursor:pointer;font-size:14.5px;padding:4px 0}
+.em-c summary::marker{color:var(--gold,#e8b93a)}
+.em-do,.em-no{margin:6px 0 6px 0;padding-inline-start:20px;font-size:13.5px;line-height:1.75}
+.em-no li{color:#f0a3a3}

@@ -403,3 +403,8 @@ header.top>.tg .en{display:none}
 html[lang="en"] header.top>.tg .ar{display:none}
 html[lang="en"] header.top>.tg .en{display:inline}
 @media (max-width:380px){header.top>.tg{font-size:8.5px;padding-inline-start:49px}}
+/* short phones: the tile grid keeps its content height instead of being squeezed into the viewport, and the floor band absorbs the difference */
+@media (max-height:700px){
+  .hx>.g2{flex:0 0 auto;align-content:start}
+  .hx .floor{flex:1 1 0;min-height:0}
+}

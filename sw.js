@@ -1,5 +1,5 @@
 /* Service worker: precache every asset, cache-first for same-origin GETs. Bump VERSION to refresh caches. */
-const VERSION = 'sad-v1.5.2';
+const VERSION = 'sad-v1.5.3';
 const ASSETS = [
  "./",
  "./assets/hero-844.jpg",

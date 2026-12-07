@@ -49,6 +49,16 @@
   }
   function unknownCard(code, v) {
     logUnknown(code, v);
+    const knownFam = SAD.mfrKnown ? SAD.mfrKnown(code) : null;
+    if (knownFam) {
+      const F = SAD.MFR.families[knownFam];
+      const FAMN = T(F.label, F.labelAr || F.label);
+      return `<section class="card dtc sv2">
+      <div class="ac-head"><span><b class="code" dir="ltr">${esc(code)}</b> <b>${T('Maker-specific code for', 'كود خاص بـ')} <bdi>${esc(FAMN)}</bdi>: ${T('meaning not in the library', 'معناه مش في المكتبة')}</b></span><span class="chip warn">${T('maker-specific', 'خاص بالشركة')}</span></div>
+      <p class="muted small" style="margin:.3rem 0 .6rem">${T('We know this code is used on', 'إحنا عارفين إن الكود ده مستخدم في عربيات')} <bdi>${esc(FAMN)}</bdi>. ${T('We do not have a verified meaning for it, so the app gives none. Ask the dealer, or a workshop with the maker tool.', 'بس ماليناش معنى متحقق منه، عشان كده التطبيق مش بيدي معنى. اسأل التوكيل، أو ورشة عندها أداة الشركة.')}</p>
+      ${SAD.codeSuggest ? SAD.codeSuggest.html({ code: code, make: v ? v.make : '', model: v ? v.model : '', year: v ? v.year : '' }, { compact: true }) : ''}
+      </section>`;
+    }
     const mfr = MFR_RANGE(code);
     const head = mfr
       ? T('Maker-specific code: its meaning is not in the library', 'كود خاص بالشركة المصنعة: معناه مش في المكتبة')

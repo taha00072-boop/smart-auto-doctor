@@ -240,6 +240,20 @@
     if (SAD.DTC[code]) return SAD.DTC[code];
     const f = { P: ['engine', 'Powertrain', 'نظام الدفع'], B: ['bcm', 'Body', 'الهيكل'], C: ['abs', 'Chassis', 'الشاسيه'], U: ['network', 'Network', 'الشبكة'] }[code[0]] || ['engine', 'Unknown', 'غير معروف'];
     const mfr = code[1] === '1' || code[1] === '3';
+    /* a maker code we know exists for a maker we cover, but whose meaning we have not verified:
+       that is different information from "we know nothing", and the customer is told which one it is */
+    const fam = SAD.mfrKnown ? SAD.mfrKnown(code) : null;
+    if (fam && SAD.MFR && SAD.MFR.families[fam]) {
+      const F = SAD.MFR.families[fam];
+      const L = F.label;
+      return { code, sev: 2, systems: [f[0]], scope: 'mfr-known', knownOnly: true, mfr: L, src: F.src,
+        en: 'Maker-specific code for ' + L + ': meaning not in the library',
+        ar: 'كود خاص بـ' + (F.labelAr || L) + ': معناه مش في المكتبة',
+        desc: {
+          en: 'This code is used on ' + L + ' cars, but the app has no verified meaning for it. Ask the dealer, or a workshop with the maker tool. Nothing is guessed here.',
+          ar: 'الكود ده مستخدم في عربيات ' + (F.labelAr || L) + '، بس التطبيق مالوش معنى متحقق منه ليه. اسأل التوكيل، أو ورشة عندها أداة الشركة. مفيش تخمين هنا.'
+        }, causes: [] };
+    }
     return { code, sev: 2, systems: [f[0]], scope: 'unknown', unknown: true, mfr: null,
       en: f[1] + ' code not in the local database' + (mfr ? ' (manufacturer-specific range)' : ''),
       ar: 'كود ' + f[2] + ' غير موجود في قاعدة البيانات المحلية' + (mfr ? ' (نطاق خاص بالشركة)' : ''),

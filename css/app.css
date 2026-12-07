@@ -278,7 +278,7 @@ body.route-home{background-color:#08090b;background-image:url("../assets/hero-84
 @supports (background-image:image-set(url("../assets/hero-844.webp") type("image/webp"))){body.route-home{background-image:image-set(url("../assets/hero-844.webp") type("image/webp"))}}
 body.route-home header.top{position:relative;top:auto;flex:0 0 auto;min-height:58px;padding:0 16px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;gap:8px}
 body.route-home #app{flex:1 1 auto;min-height:0;display:block;min-height:0}
-body.route-home main#view{height:calc(100dvh - var(--hdrH,58px));padding:0 16px var(--navH);max-width:none;margin:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto}
+body.route-home main#view{height:calc(100dvh - var(--hdrH,58px) - var(--navH) - var(--alertH,0px));padding:0 16px 6px;max-width:none;margin:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto}
 body.route-home .pill{font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:8px;margin:0}
 body.route-home #lang-btn{font-size:10.5px;font-weight:800;min-height:26px;padding:0 9px;border-radius:8px;background:rgba(216,180,90,.10);border:1px solid rgba(216,180,90,.30);color:var(--g1)}
 
@@ -334,7 +334,7 @@ box-shadow:0 16px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45)}
 @media (max-height:700px) and (max-width:899px){
   :root{--navH:calc(58px + env(safe-area-inset-bottom))}
   body.route-home header.top{min-height:50px}
-  body.route-home main#view{padding:0 14px var(--navH)}
+  body.route-home main#view{padding:0 14px 6px}
   .gcard{margin-top:22px;padding:11px 14px}
   .gcard b{font-size:17px}
   .gcard small{font-size:11px}
@@ -392,6 +392,7 @@ body.route-home #status-pill,body.route-home #lang-btn,body.route-home .chip{whi
 /* on the home the alert is a banner above the tab bar, so a warning never pushes the composition or makes it scroll */
 @media (max-width:899px){
   body.route-home #alertbar{position:fixed;left:0;right:0;bottom:var(--navH);z-index:19;border-bottom:0;border-top:1px solid var(--line2);box-shadow:0 -10px 26px rgba(0,0,0,.5)}
+  body.route-home #alertbar::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:34px;pointer-events:none;background:linear-gradient(to top,rgba(8,9,11,.92),rgba(8,9,11,0))}
   body.route-home #alertbar span{font-size:11px;line-height:1.45}
 }
 /* header type that holds the full English tagline at every width, no ellipsis */
@@ -515,3 +516,14 @@ html[lang="ar"] ol{list-style-type:arabic-indic}html[lang="ar"] ol.plain{list-st
 html.sad-quiet *,html.sad-quiet *::before,html.sad-quiet *::after{animation:none!important;transition:none!important}
 .am-note b{display:block;font-weight:700;margin-bottom:.15rem}
 .sw-new{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#1c2536;border:1px solid #d4af37;border-radius:12px;padding:8px 10px;color:#f0d27a;font-size:.85rem;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+
+/* the workshop form: three fields stacked, the save button on its own line - it used to sit
+   beside the phone field and read as part of it */
+#setf{display:grid;grid-template-columns:1fr;gap:var(--s-3);max-width:520px}
+#setf label{display:block}
+#setf input{width:100%}
+#setf .btn{justify-self:start;margin-top:var(--s-2)}
+
+/* more to scroll on the home: the list dissolves at the fold instead of being sliced */
+body.route-home.more-below main#view{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 66px),rgba(0,0,0,.55) calc(100% - 26px),transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 calc(100% - 66px),rgba(0,0,0,.55) calc(100% - 26px),transparent 100%)}

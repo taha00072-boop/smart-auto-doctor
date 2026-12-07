@@ -31,7 +31,7 @@
     const st = (SAD.db.maint && SAD.db.maint[v.id]) || {};
     const cus = (SAD.db.maintIv && SAD.db.maintIv[v.id]) || {};
     const odo = +v.odo || 0;
-    root.innerHTML = `<h1>${T('Maintenance', 'الصيانة')}: ${esc(SAD.vehicleLabel(v))}</h1>
+    root.innerHTML = `<h1>${T('Maintenance', 'الصيانة')}</h1><p class="muted small"><bdi>${esc(SAD.vehicleLabel(v))}</bdi></p>
       <section class="card"><div class="row wrap"><label>${T('Current odometer (km)', 'العداد الحالي (كم)')}<input id="mtodo" autocomplete="off" inputmode="numeric" value="${odo || ''}" placeholder="120000"></label></div>
       <p class="muted small">${T('Intervals here are the common ones in Egypt, not a maker schedule. Change any of them to match your manual: it knows your engine and your driving.', 'المسافات هنا هي الشائعة في مصر، مش جدول الشركة. غيّر أي واحدة زي ما في كتالوجك: هو اللي يعرف محركك وسواقتك.')}</p></section>
       <section class="card"><h3>${T('Items', 'البنود')}</h3>${ITEMS.map(([k, en, ar, defKm, note, noteAr]) => {

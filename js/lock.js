@@ -6,8 +6,9 @@
 (function () {
   'use strict';
   const SAD = window.SAD, T = SAD.T;
-  /* routes a phone without a license can still open */
-  const OPEN = ['home', 'more', 'start', 'license', 'discover', 'emergency', 'prebuy', 'car'];
+  /* routes a phone without a license can still open. Settings is open for language,
+     install and privacy, but nothing inside it saves without a license. */
+  const OPEN = ['home', 'more', 'start', 'license', 'discover', 'emergency', 'prebuy', 'car', 'about'];
 
   SAD.isActive = function () {
     try {

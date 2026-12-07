@@ -249,6 +249,7 @@
         <div class="am-chips" id="am-chips"></div>
         <div class="am-in">
           <input id="am-field" type="text" autocomplete="off" enterkeyhint="send" placeholder="${SAD.esc(T('Type your question…', 'اكتب سؤالك…'))}" aria-label="${SAD.esc(T('Your question', 'سؤالك'))}">
+          <button type="button" class="am-cam" id="am-cam" aria-label="صور مشكلتك" title="صور مشكلتك"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
           <button type="button" class="am-mic" id="am-mic" aria-label="${SAD.esc(T('Speak', 'اتكلم'))}">${SAD.icon('mic', 'ami')}</button>
           <button type="button" class="am-send" id="am-send">${SAD.esc(T('Send', 'ابعت'))}</button>
         </div>
@@ -268,6 +269,9 @@
     /* always shown: when the device cannot listen, the tap explains why instead of the button vanishing */
     mic.hidden = false;
     mic.addEventListener('click', startVoice);
+    const cam = $('#am-cam');
+    /* the photo slot sits next to the mic: it opens the dashboard-light sheet, nothing else */
+    if (cam) cam.addEventListener('click', () => { SAD.beep && SAD.beep('tap'); if (SAD.dashcam) SAD.dashcam.open(); });
     document.addEventListener('keydown', onKey);
     note('');
     /* offline and no model: one line, once, when the panel opens. No dialog and no repeat. */

@@ -65,7 +65,8 @@
       return `<details class="card compat"><summary><b>${esc(c.make)} ${esc(c.model)}</b> <small>${SAD.compatHasYears(c) ? c.from + '–' + c.to : T('year not stated', 'السنة غير محددة')}</small> <span class="chip">${c.kind === 'ev' ? T('electric', 'كهربا') : T('plug-in hybrid / range extender', 'هجين قابل للشحن / ممدد المدى')}</span></summary>
         <dl class="kv"><dt>${T('Battery', 'البطارية')}</dt><dd>${c.kind === 'ev' ? T('traction battery, size not stated', 'بطارية جر، السعة غير مذكورة') : T('petrol engine + electric motor', 'محرك بنزين + موتور كهربا')}</dd>
         <dt>${T('Protocol', 'البروتوكول')}</dt><dd>${esc(c.protocol)}</dd></dl>
-        <div class="chips">${SAD.COMPAT.FUNCS.map((k) => (f[k] === 'n/a' ? '' : `<span class="chip">${FN[k]}: ${st(f[k])}</span>`)).join('')}</div>
+        <div class="chips">${SAD.COMPAT.FUNCS.filter((k) => k !== 'oemModules').map((k) => (f[k] === 'n/a' ? '' : `<span class="chip">${FN[k]}: ${st(f[k])}</span>`)).join('')}</div>
+      <p class="muted small">${T('ABS / airbag / body computer: needs the maker\'s protocol and a workshop tool. A standard adapter, and this app, cannot reach them on this car or any car.', 'الفرامل / الوسادة الهوائية / كمبيوتر الجسم: محتاجين بروتوكول الشركة وأداة ورشة. الوصلة العادية، والتطبيق ده، مش بيوصلوهم على العربية دي ولا على أي عربية.')}</p>
         ${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</details>`;
     };
 

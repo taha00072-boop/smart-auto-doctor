@@ -117,6 +117,9 @@
     <div id="scanprog" class="card hidden"></div>
     <section class="card">${SAD.carMapHtml ? SAD.carMapHtml() : ''}</section>
     <section class="card legend"><span>${SAD.tagConfirmedCode()} ${T('= read from the ECU (fact)', '= مقروء من الكمبيوتر (حقيقة)')}</span><span>${SAD.tagProbable('medium')} ${T('= ranked hypothesis, not a confirmed fault', '= فرضية مرتبة، وليست عطلاً مؤكداً')}</span></section>
+    ${(SAD.clearReturn && (!SAD.clearReturn.vehicleId || SAD.clearReturn.vehicleId === v.id)) ? `<section class="card" style="border-color:rgba(255,90,90,.45)"><p style="margin:0 0 .3rem"><b>${T('The code came back after clearing: the fault is real.', 'الكود رجع بعد المسح: العطل حقيقي.')}</b></p>
+      <p class="muted small" style="margin:0 0 .3rem">${T('Codes', 'الأكواد')}: <bdi>${esc(SAD.clearReturn.codes.join(', '))}</bdi> · ${SAD.fmtDateHTML(SAD.clearReturn.at)}</p>
+      <p class="muted small" style="margin:0">${T('Clearing turned the lamp off; it did not fix anything. Repair the cause, then scan again. If this is an airbag code, the airbag may not deploy until the fault is repaired.', 'المسح طفّى اللمبة؛ وهو مش بيصلّح أي حاجة. صلّح السبب وبعدين اعمل فحص تاني. ولو ده كود وسادة هوائية، الوسادة ممكن متفتحش لحد ما العطل يتصلّح.')}</p></section>` : ''}
     <section class="stat-row card"><div class="stat ${mil ? 'bad' : 'good'}"><b>${mil ? 'ON' : 'OFF'}</b><span>MIL</span></div><div class="stat"><b>${SAD.dtcs.stored.length}</b><span>${T('stored', 'مخزّنة')}</span></div><div class="stat"><b>${SAD.dtcs.pending.length}</b><span>${T('pending', 'معلّقة')}</span></div><div class="stat"><b>${SAD.dtcs.permanent.length}</b><span>${T('permanent', 'دائمة')}</span></div><div class="stat"><b>${SAD.n(SAD.live.last['0D'], 0)}</b><span>km/h</span></div></section>
     ${all.length ? all.map((d) => dtcCard(d, an)).join('') : `<div class="card good"><h3>✔ ${T('No fault codes reported', 'لا توجد أكواد أعطال')}</h3><p>${T('The modules we reached have no faults. Brakes and airbag do not show up on most cars.', 'الوحدات المتاحة مفيش فيها أعطال. الفرامل والوسادة الهوائية مش بتظهر في أغلب السيارات.')}</p></div>`}
     ${SAD.dtcs.errors ? `<p class="note warn">${esc(SAD.dtcs.errors.join(' | '))}</p>` : ''}
@@ -162,12 +165,17 @@
       const r = await SAD.session.clearDTCs();
       SAD.audit({ action: 'Clear DTCs (mode 04)', module: 'ECM (all reachable)', oldValue: codes.join(',') || '(none)', newValue: r.ok ? '(cleared)' : 'no confirmation from ECU', result: r.ok ? 'ok' : 'unconfirmed' });
       await SAD.readCodes(true);
+      /* a code that is still there after the clear was not a stale memory: say it plainly */
+      const after = SAD.allDtcs().map((d) => d.code);
+      const back = codes.filter((c) => after.indexOf(c) >= 0);
+      SAD.clearReturn = back.length ? { codes: back, at: Date.now(), vehicleId: (SAD.vehicle() || {}).id || null } : null;
       /* the clear resets the readiness monitors; read them back so the user sees it */
       if (SAD.session.readReadiness) { try { SAD.readyResult = await SAD.session.readReadiness(); } catch (e) { SAD.readyResult = null; } }
       const rd = SAD.readyResult;
       if (snap) { snap.codesAfter = SAD.allDtcs().map((d) => d.code); snap.clearedAt = Date.now(); snap.clearedOk = !!r.ok; snap.readinessAfter = rd && rd.available ? { ready: rd.available.length - rd.notReady.length, total: rd.available.length } : null; SAD.save(); }
       const mon = rd && rd.available ? T(' Monitors now ' + (rd.available.length - rd.notReady.length) + '/' + rd.available.length + ' ready.', ' والفحوصات دلوقتي ' + (rd.available.length - rd.notReady.length) + '/' + rd.available.length + ' جاهزة.') : '';
       SAD.toast(r.ok ? T('Codes cleared. Re-scan to verify the repair.', 'تم مسح الأكواد. أعد الفحص للتأكد من الإصلاح.') + mon : T('No confirmation from the ECU.', 'لا يوجد تأكيد من الكمبيوتر.'), r.ok ? '' : 'bad');
+      if (back.length) setTimeout(() => SAD.toast(T('The code came back after clearing: the fault is real.', 'الكود رجع بعد المسح: العطل حقيقي.'), 'bad'), 900);
     } catch (e) { SAD.audit({ action: 'Clear DTCs (mode 04)', module: 'ECM', oldValue: codes.join(','), newValue: 'error', result: 'error: ' + e.message }); SAD.toast(e.message, 'bad'); }
     SAD.render();
   }

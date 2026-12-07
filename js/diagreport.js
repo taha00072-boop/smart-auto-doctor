@@ -40,44 +40,44 @@
   function notChecked(scan) {
     const out = [];
     const rd = readinessOf(scan);
-    if (rd && rd.notReady && rd.notReady.length) rd.notReady.forEach((m) => out.push({ why: L('The car has not finished this check yet: ', 'العربية ما خلصتش الفحص ده لسه: '), what: SAD.L(m) }));
-    else if (!rd) out.push({ why: L('Readiness was not read in this scan, so nothing can be said about the checks the car runs on itself.', 'الجاهزية ما اتقريتش في الفحص ده، فمفيش حاجة تتقال عن الفحوصات اللي العربية بتعملها لوحدها.') });
+    if (rd && rd.notReady && rd.notReady.length) rd.notReady.forEach((m) => out.push({ why: L('The car has not finished this check yet: ', 'العربية لسه ما خلصتش الفحص ده: '), what: SAD.L(m) }));
+    else if (!rd) out.push({ why: L('Readiness was not read in this scan, so nothing can be said about the checks the car runs on itself.', 'فحوصات العربية الذاتية ما اتقريتش في الفحص ده، فمفيش حاجة نقولها عنها.') });
     const skipped = SAD.readplan && SAD.readplan.notReported ? SAD.readplan.notReported() : [];
     skipped.forEach((id) => { const p = SAD.pidById(id); if (p) out.push({ why: L('The car does not report this reading: ', 'العربية ما بتبلّغش عن القراءة دي: '), what: SAD.L(p) + ' (' + id + ')' }); });
-    out.push({ why: L('Generic OBD reaches the engine and the emissions systems. It does not reach airbags, ABS, the body computer, the transmission on most cars, or any manufacturer-specific module. Nothing in this report covers them.', 'فحص OBD العام بيوصل للمحرك وأنظمة العادم. ما بيوصلش للوسائد الهوائية ولا ABS ولا كمبيوتر الجسم ولا الفتيس في أغلب العربيات ولا أي وحدة خاصة بالشركة. مفيش حاجة في التقرير ده بتغطيها.') });
+    out.push({ why: L('Generic OBD reaches the engine and the emissions systems. It does not reach airbags, ABS, the body computer, the transmission on most cars, or any manufacturer-specific module. Nothing in this report covers them.', 'فحص OBD العام بيوصل للمحرك ونظام العادم. ما بيوصلش للوسائد الهوائية ولا ABS ولا كمبيوتر العربية ولا الفتيس في أغلب العربيات ولا أي وحدة خاصة بالشركة. التقرير ده مش بيغطي حاجة من دول.') });
     return out;
   }
 
   const STATUS = {
-    ok: L('the two readings agree', 'القراءتين متفقين'),
-    watch: L('slight disagreement, worth watching', 'اختلاف بسيط، يستحق المتابعة'),
+    ok: L('the two readings agree', 'القراءتين متفقين، مفيش حاجة'),
+    watch: L('slight disagreement, worth watching', 'فرق بسيط، يستاهل متابعة'),
     suspect: L('these two readings do not agree', 'القراءتين مش متفقين'),
-    insufficient: L('not enough data to compare', 'البيانات مش كافية للمقارنة')
+    insufficient: L('not enough data to compare', 'البيانات مش كفاية نقارن')
   };
-  const CONF = { low: L('low', 'منخفضة'), medium: L('medium', 'متوسطة'), high: L('high', 'عالية') };
+  const CONF = { low: L('low', 'قليلة'), medium: L('medium', 'متوسطة'), high: L('high', 'عالية') };
 
   function html(scan, prevScans, vehicle) {
     const s1 = readSection(scan), s2 = comparisons(scan, prevScans, vehicle), s3 = notChecked(scan);
     const rd = readinessOf(scan);
     const readyLine = rd ? T((rd.available.length - rd.notReady.length) + ' of ' + rd.available.length + ' self-checks finished', (rd.available.length - rd.notReady.length) + ' من ' + rd.available.length + ' فحص ذاتي خلص') : T('not read', 'ما اتقريتش');
     const fired = s2.filter((r) => r.status === 'suspect' || r.status === 'watch');
-    return `<section class="card" id="rep-read"><h3>${T('Read from the car', 'مقروء من العربية')}</h3>
-      <p class="muted small">${T('Facts. Each one is a reading the car gave, not an opinion.', 'وقائع. كل واحدة قراءة العربية قالته، مش رأي.')} · ${T('self-checks', 'الفحوصات الذاتية')}: ${esc(readyLine)}</p>
-      ${s1.codes.length ? `<ul class="plain">${s1.codes.map((c) => `<li><b class="code" dir="ltr">${esc(c.code)}</b> ${esc(c.text)} <span class="chip">${esc(c.status)}</span></li>`).join('')}</ul>` : `<p class="muted">${T('The car reported no stored, pending or permanent codes in the modules we reached. That is not the same as a healthy car: see what was not checked below.', 'العربية ما بلّغتش عن أكواد مخزنة أو معلّقة أو دائمة في الوحدات اللي وصلنالها. وده مش معناه إنها سليمة: شوف «اللي ما اتفحصش» تحت.')}</p>`}
+    return `<section class="card" id="rep-read"><h3>${T('Read from the car', 'اللي العربية قالته')}</h3>
+      <p class="muted small">${T('Facts. Each one is a reading the car gave, not an opinion.', 'وقائع. كل سطر قراءة العربية قالته، مش رأي حد.')} · ${T('self-checks', 'الفحوصات الذاتية')}: ${esc(readyLine)}</p>
+      ${s1.codes.length ? `<ul class="plain">${s1.codes.map((c) => `<li><b class="code" dir="ltr">${esc(c.code)}</b> ${esc(c.text)} <span class="chip">${esc(c.status === 'stored' ? T('stored', 'مخزّن') : c.status === 'pending' ? T('pending', 'معلّق') : c.status === 'permanent' ? T('permanent', 'دائم') : c.status)}</span></li>`).join('')}</ul>` : `<p class="muted">${T('The car reported no stored, pending or permanent codes in the modules we reached. That is not the same as a healthy car: see what was not checked below.', 'العربية ما بلّغتش عن أي كود مخزّن أو معلّق أو دائم في الوحدات اللي وصلنالها. وده مش معناه إنها سليمة: شوف «اللي ما اتفحصش» تحت.')}</p>`}
       ${s1.freeze ? `<p class="small">${T('Freeze frame', 'إطار التجميد')}: <b class="code" dir="ltr">${esc(s1.freeze.dtc || '-')}</b></p>` : ''}
       <details><summary>${T('The readings behind this report', 'القراءات اللي التقرير اتبنى عليها')} (${s1.readings.length})</summary>
         <div class="tablewrap"><table><thead><tr><th>${T('Reading', 'القراءة')}</th><th>PID</th><th>${T('Average', 'المتوسط')}</th><th>${T('Lowest', 'الأدنى')}</th><th>${T('Highest', 'الأعلى')}</th><th>${T('Samples', 'القراءات')}</th></tr></thead><tbody>
         ${s1.readings.map((r) => `<tr><td>${esc(r.label)}</td><td><bdi>${esc(r.pid)}</bdi></td><td><bdi>${n(r.value)} ${esc(r.unit)}</bdi></td><td><bdi>${n(r.min)}</bdi></td><td><bdi>${n(r.max)}</bdi></td><td>${r.count}</td></tr>`).join('')}
         </tbody></table></div></details></section>
-    <section class="card" id="rep-cmp"><h3>${T('Comparisons', 'مقارنات')}</h3>
-      <p class="muted small">${T('Each line compares two readings the car gave. None of them names a part: a comparison says the numbers do not agree, and which test would settle it.', 'كل سطر بيقارن قراءتين العربية قالتهما. مفيش سطر بيسمّي قطعة: المقارنة بتقول إن الأرقام مش متفقين، وإنهي اختبار يحسم الموضوع.')}</p>
+    <section class="card" id="rep-cmp"><h3>${T('Comparisons', 'مقارنات بين قراءاتها')}</h3>
+      <p class="muted small">${T('Each line compares two readings the car gave. None of them names a part: a comparison says the numbers do not agree, and which test would settle it.', 'كل سطر بيقارن قراءتين العربية قالتهما. مفيش سطر بيقول القطعة الفلانية بايظة: السطر بيقول إن الرقمين مش متفقين، وإنهي اختبار يحسم الموضوع.')}</p>
       ${fired.length ? fired.map((r) => `<article class="cmp ${r.status}"><h4>${esc(SAD.L(r.title))}</h4>
         <p><b>${esc(SAD.L(STATUS[r.status]))}</b> · ${T('confidence', 'الثقة')}: ${esc(SAD.L(CONF[r.confidence] || CONF.low))}</p>
-        ${r.evidence.map((e) => `<p class="small">${esc(SAD.L(e.label))}: <bdi><b>${n(e.valueA)}</b></bdi> ${T('against', 'مقابل')} <bdi><b>${n(e.valueB)}</b></bdi></p>`).join('')}
-        <p class="small">${T('Why it matters', 'ليه ده مهم')}: ${esc(SAD.L(r.whyMatters))}</p>
-        <p class="small">${T('The test that settles it', 'الاختبار اللي يحسمها')}: ${esc(SAD.L(r.test))}</p>
-        <p class="small muted">${T('What can look like this without a fault', 'إيه اللي يبان كده من غير عطل')}: ${esc(SAD.L(r.falsePositiveNote))}</p></article>`).join('')
-      : `<p class="muted">${T('No comparison found two readings that disagree in this scan.', 'مفيش مقارنة لقيت قراءتين مختلفين في الفحص ده.')}</p>`}
+        ${r.evidence.map((e) => `<p class="small">${esc(SAD.L(e.label))}: ${e.valueB == null ? `<bdi><b>${n(e.valueA)}</b></bdi>` : `<bdi><b>${n(e.valueA)}</b></bdi> ${T('against', 'مقابل')} <bdi><b>${n(e.valueB)}</b></bdi>`}</p>`).join('')}
+        <p class="small">${T('Why it matters', 'ليه الكلام ده مهم')}: ${esc(SAD.L(r.whyMatters))}</p>
+        <p class="small">${T('The test that settles it', 'الاختبار اللي يحسم الموضوع')}: ${esc(SAD.L(r.test))}</p>
+        <p class="small muted">${T('What can look like this without a fault', 'إيه تاني بيبان كده ومش عطل')}: ${esc(SAD.L(r.falsePositiveNote))}</p></article>`).join('')
+      : `<p class="muted">${T('No comparison found two readings that disagree in this scan.', 'مفيش مقارنة لقيت رقمين مختلفين في الفحص ده.')}</p>`}
       ${s2.filter((r) => r.status === 'insufficient').map((r) => `<p class="small muted">${esc(SAD.L(r.title))}: ${esc(SAD.L(r.reason || STATUS.insufficient))}</p>`).join('')}
       ${s2.filter((r) => r.status === 'ok').map((r) => `<p class="small good">✓ ${esc(SAD.L(r.title))}: ${esc(SAD.L(STATUS.ok))}</p>`).join('')}
     </section>

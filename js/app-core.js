@@ -21,6 +21,7 @@
   /* ----- connection ----- */
   SAD.connected = () => !!SAD.session;
   SAD.connect = async function (kind, opts) {
+    if (kind === 'sim' || kind === 'emu') { SAD.toast(T('The simulation is gone. Connect a real adapter.', 'المحاكاة اتشالت. وصّل وصلة حقيقية.'), 'warn'); return false; }
     if (SAD.session) await SAD.disconnect(true);
     if (kind !== 'sim' && kind !== 'emu' && !SAD.license.can('realTransport')) { SAD.toast(T('A license is required for real adapters. Demo mode is free.', 'الاتصال بوصلة حقيقية يحتاج ترخيص. وضع التجربة مجاني.'), 'bad'); SAD.go('license'); return false; }
     const s = SAD.createSession(kind, opts); SAD.setStatus('connecting');
@@ -229,8 +230,8 @@
     const nav = $('#nav');
     SAD.renderNav(route);
     $('#lang-btn').textContent = SAD.lang === 'ar' ? 'EN' : 'AR';
-    const lic = SAD.license.current(); const onTrial = !!(SAD.isTrial && SAD.isTrial());
-    $('#lic-chip').textContent = lic.active && !onTrial ? SAD.license.tier().toUpperCase() : onTrial ? T('Trial', 'تجربة') : T('Not activated', 'مش مفعّل');
+    const lic = SAD.license.current();
+    $('#lic-chip').textContent = lic.active ? SAD.license.tier().toUpperCase() : T('Not activated', 'مش مفعّل');
     SAD.setStatus(SAD.status || 'off'); SAD.renderAlerts(); SAD.updateNavBadges(); SAD.reserveAlertBar();
     const root = $('#view'); SAD.views._live = null; SAD.views._tick = null;
     if (document.body) document.body.classList.toggle('route-start', route === 'start');
@@ -245,17 +246,15 @@
     }
     const fn = SAD.views[route] || SAD.views.home;
     try { fn(root, arg); } catch (e) { console.error(e); root.innerHTML = `<div class="card bad">${T('Something went wrong on this screen. Go back and open it again.', 'حصلت مشكلة في الشاشة دي. جرّب ترجع وتفتحها تاني.')}</div>`; }
-
-    /* a trial phone sees its limit on the home screen, not only when it hits a locked screen */
-    if (route === 'home' && SAD.trialBanner && SAD.isTrial && SAD.isTrial()) { try { root.insertAdjacentHTML('afterbegin', SAD.trialBanner()); } catch (e) {} }    /* every field gets an accessible name: label text if there is one, else its placeholder or the text beside it */
+    /* every field gets an accessible name: label text if there is one, else its placeholder or the text beside it */
     try { root.querySelectorAll('input:not([type=hidden]),select,textarea').forEach((el) => { if (el.closest('label') || el.getAttribute('aria-label') || (el.id && root.querySelector('label[for="' + el.id + '"]'))) return; const row = el.closest('tr,li,div,p'); const nm = el.getAttribute('placeholder') || el.title || (row ? row.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : ''); if (nm) el.setAttribute('aria-label', nm); }); } catch (e) {}
     if (SAD.isolateLatin) SAD.isolateLatin(document.body);
     root.focus && window.scrollTo(0, 0);
   };
   SAD.boot = function () {
     SAD.applyLang();
-    /* the demo entry and its skip flag are gone from the app: clear what an older build left */
-    try { if (SAD.db.entry) { delete SAD.db.entry; SAD.save(); } } catch (e) {}
+    /* the trial and the demo entry are gone from the app: clear what an older build left */
+    try { if (SAD.db.entry) { delete SAD.db.entry; SAD.save(); } if ('trial' in SAD.db) { delete SAD.db.trial; SAD.save(); } } catch (e) {}
     $('#lang-btn').addEventListener('click', () => SAD.setLang(SAD.lang === 'ar' ? 'en' : 'ar'));
     window.addEventListener('sad:lang', () => SAD.render());
     window.addEventListener('hashchange', SAD.render);

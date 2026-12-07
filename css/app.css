@@ -657,3 +657,20 @@ body.route-home.more-below main#view{-webkit-mask-image:linear-gradient(to botto
 .ws-cust:last-child,.ws-due:last-child,.ws-job:last-child{border-bottom:0}
 .ws-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;flex-wrap:wrap}
 .ws-h b{font-size:13.5px}
+
+/* activation page: one card per feature (icon, name, one line) and one per answer */
+.feat{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem;padding:.9rem}
+.feat .ci{width:26px;height:26px;color:var(--gold);margin:0 0 .1rem}
+.feat b{display:block;font-size:1rem;line-height:1.45}
+.feat small{display:block;color:var(--muted);font-size:.85rem;line-height:1.65}
+.ans{padding:.9rem}
+.ans summary{display:flex;align-items:center;gap:.55rem;cursor:pointer;font-weight:700;list-style:none}
+.ans summary::-webkit-details-marker{display:none}
+.ans summary::after{content:'⌄';margin-inline-start:auto;color:var(--muted);font-size:1.1rem;line-height:1}
+.ans[open] summary::after{content:'⌃'}
+.ans summary .ci{width:20px;height:20px;color:var(--gold);flex:0 0 auto}
+.ans p{margin:.55rem 0 0;line-height:1.7}
+/* the activation code box: one wide, monospaced field so the whole code is visible */
+#actf label{width:100%}
+#akey{width:100%;font:600 1.1rem/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.07em;text-transform:uppercase;text-align:center;direction:ltr}
+.ans p{text-align:start}

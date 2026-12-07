@@ -31,6 +31,19 @@
 <div id="app"><nav id="nav" aria-label="Main"></nav><main id="view" tabindex="-1"></main></div>
 <div id="toasts" aria-live="polite"></div><div id="modal-host"></div>
 <noscript>The app needs a modern browser. / التطبيق محتاج متصفح حديث.</noscript>
+<script>
+/* Before any app script runs: a phone with no stored license opens on the activation page.
+   This is the first-paint guard, so an older cached bundle can never draw the home screen
+   for a phone that has no key. */
+(function () {
+  try {
+    var db = JSON.parse(localStorage.getItem('sad.db.v1') || '{}');
+    var lic = db && db.license;
+    var h = location.hash.replace(/^#\/?/, '').split('/')[0];
+    if ((!lic || !lic.key) && h !== 'start' && h !== 'license') location.replace('#/start');
+  } catch (e) {}
+})();
+</script>
 <script src="js/core.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/sound.js"></script>

@@ -1,5 +1,5 @@
 /* Service worker: precache every asset, cache-first for same-origin GETs. Bump VERSION to refresh caches. */
-const VERSION = 'sad-v1.6.41';
+const VERSION = 'sad-v1.6.43';
 /* the speech model lives in its own permanent cache: an app update must never delete it */
 const ASR_CACHE = 'sad-asr-v1';
 const ASSETS = [
@@ -93,6 +93,12 @@ self.addEventListener('fetch', (e) => {
      download button, and never copied into the versioned cache */
   if (/\/(models|vendor\/ort)\//.test(new URL(r.url).pathname)) {
     e.respondWith(caches.open(ASR_CACHE).then((c) => c.match(r, { ignoreSearch: true })).then((hit) => hit || fetch(r)));
+    return;
+  }
+  /* a page load goes to the network first, so a phone holding an old copy picks up a new build
+     the next time it opens the app; offline it falls back to the cache as before */
+  if (r.mode === 'navigate') {
+    e.respondWith(fetch(r).then((res) => { if (res && res.ok) { const cp = res.clone(); caches.open(VERSION).then((c) => c.put(r, cp)); } return res; }).catch(() => caches.match(r, { ignoreSearch: true }).then((hit) => hit || caches.match('./index.html'))));
     return;
   }
   e.respondWith(caches.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(VERSION).then((c) => c.put(r, cp)); } return res; }).catch(() => {

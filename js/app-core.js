@@ -237,11 +237,11 @@
     if (document.body) document.body.classList.toggle('route-start', route === 'start');
     if (document.body) document.body.classList.toggle('route-home', route === 'home');
     try { const hd = document.querySelector('header.top'); if (hd) { const setH = () => document.documentElement.style.setProperty('--hdrH', hd.offsetHeight + 'px'); setH(); if (!hd._roSAD && window.ResizeObserver) { hd._roSAD = new ResizeObserver(setH); hd._roSAD.observe(hd); } } } catch (e) {}
-    /* one gate for the whole app: a phone with no license browses the open screens only */
-    if (SAD.routeOpen && !SAD.routeOpen(route) && !SAD.isActive()) {
-      root.innerHTML = SAD.lockHTML();
-      if (SAD.isolateLatin) SAD.isolateLatin(root);
-      window.scrollTo(0, 0);
+    /* one gate for the whole app: a phone with no license gets the activation page and nothing
+       else. No home, no lock card, no way back into the app without a code. */
+    if (SAD.isActive && !SAD.isActive() && route !== 'start' && route !== 'license') {
+      root.innerHTML = '';
+      location.replace('#/start');
       return;
     }
     const fn = SAD.views[route] || SAD.views.home;
@@ -253,6 +253,12 @@
   };
   SAD.boot = function () {
     SAD.applyLang();
+    /* a phone with no license opens on the activation page, not on the home screen */
+    try {
+      const lic = SAD.license.current();
+      const first = location.hash.replace(/^#\/?/, '').split('/')[0];
+      if (!lic.active && (!first || first === 'home')) location.replace('#/start');
+    } catch (e) {}
     /* the trial and the demo entry are gone from the app: clear what an older build left */
     try { if (SAD.db.entry) { delete SAD.db.entry; SAD.save(); } if ('trial' in SAD.db) { delete SAD.db.trial; SAD.save(); } } catch (e) {}
     $('#lang-btn').addEventListener('click', () => SAD.setLang(SAD.lang === 'ar' ? 'en' : 'ar'));
@@ -265,7 +271,7 @@
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       /* an update is ready: one tap reloads into it, so nobody keeps testing an old build
          thinking it is the new one */
-      navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW', e));
+      navigator.serviceWorker.register('sw.js').then((reg) => { try { reg.update(); } catch (e) {} }).catch((e) => console.warn('SW', e));
     }
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); SAD.installEvt = e; if (SAD.currentRoute() === 'about') SAD.render(); });
     window.addEventListener('online', () => SAD.updateNet()); window.addEventListener('offline', () => SAD.updateNet()); SAD.updateNet();

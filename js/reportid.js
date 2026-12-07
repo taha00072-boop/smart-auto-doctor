@@ -36,7 +36,7 @@
     set = set || SAD.db.settings || {};
     return {
       no: numberFor(scan, set),
-      date: SAD.fmtDate(scan.ts || Date.now()),
+      date: SAD.fmtReportDate ? (SAD.fmtReportDate(scan.ts || Date.now()).day + ' · ' + SAD.fmtReportDate(scan.ts || Date.now()).time) : SAD.fmtDate(scan.ts || Date.now()),
       shop: set.workshop || T('Smart Auto Doctor', 'Smart Auto Doctor'),
       technician: set.technician || '', phone: set.phone || '',
       car: SAD.vehicleLabel(vehicle || {}), vin: (scan && scan.vin) || (vehicle && vehicle.vin) || '',
@@ -64,6 +64,23 @@ ul.plain{padding-inline-start:18px}
 footer{margin-top:18px;border-top:1px solid #d8dbe0;padding-top:6px;font-size:11px;color:#5a6068}
 /* an unlicensed copy carries the mark on the paper as well as on the screen */
 .wm{position:fixed;top:42%;left:0;right:0;text-align:center;font-size:34px;font-weight:800;letter-spacing:.08em;color:rgba(0,0,0,.10);transform:rotate(-18deg);pointer-events:none;z-index:5}
+td.c{white-space:nowrap}
+/* a five-column table cannot hold a code, a severity and a meaning on a phone:
+   under 560 every row becomes its own card, exactly as on the screen */
+@media (max-width:560px){
+ .ftab,.rtab{display:block;width:auto}
+ .ftab thead,.rtab thead{display:none}
+ .ftab tbody,.rtab tbody{display:block}
+ .ftab tr,.rtab tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;border:1px solid #d8dbe0;border-radius:8px;padding:6px 8px;margin:6px 0}
+ .ftab td,.rtab td{display:block;border:0;padding:1px 0;text-align:start;overflow-wrap:break-word;word-break:normal;min-width:0}
+ .ftab td.c{grid-column:1/-1;font-size:15px}
+ .ftab td.sev,.ftab td.status{text-align:end;white-space:nowrap}
+ .ftab td.meaning{grid-column:1/-1}
+ .ftab td[data-label]::before,.rtab td[data-label]::before{content:attr(data-label) ": ";color:#555;font-weight:600}
+ .ftab td.c::before,.ftab td.sev::before,.rtab td:first-child::before{content:''}
+ .rtab td:first-child{grid-column:1/-1;font-weight:600}
+ .rtab td.pid{white-space:nowrap}
+}
 @media print{body{padding:0}.noprint{display:none}}
 </style></head><body>${bodyHtml}
 <footer>${esc(idn ? idn.shop : '')} · ${T('Report', 'تقرير')} ${esc(idn ? idn.no : '')} · ${esc(idn ? idn.date : '')} · ${T('This report supports a technician; it is not a substitute for professional inspection.', 'هذا التقرير يدعم الفني ولا يغني عن فحص مهني.')}</footer></body></html>`;

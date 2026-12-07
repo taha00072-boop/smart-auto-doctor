@@ -14,7 +14,7 @@
     P('0A', 'Fuel pressure', 'ضغط الوقود', 'kPa', 1, (A) => A * 3, 0, 765),
     P('0B', 'Intake manifold pressure', 'ضغط مانيفولد السحب', 'kPa', 1, (A) => A, 0, 255),
     P('0C', 'Engine speed', 'سرعة المحرك', 'rpm', 2, (A, B) => (A * 256 + B) / 4, 0, 7000, [null, 6500]),
-    P('0D', 'Vehicle speed', 'سرعة السيارة', 'km/h', 1, (A) => A, 0, 220),
+    P('0D', 'Vehicle speed', 'سرعة العربية', 'km/h', 1, (A) => A, 0, 220),
     P('0E', 'Ignition timing advance', 'توقيت الإشعال', '°', 1, (A) => A / 2 - 64, -64, 64),
     P('0F', 'Intake air temperature', 'حرارة هواء السحب', '°C', 1, (A) => A - 40, -40, 100, [null, 75]),
     P('10', 'Mass air flow (MAF)', 'تدفق الهواء MAF', 'g/s', 2, (A, B) => (A * 256 + B) / 100, 0, 100),

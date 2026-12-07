@@ -127,9 +127,9 @@
     return false;
   }
   const GUARD = {
-    wideband: L('This car reports a wideband oxygen sensor. The switching-rate and two-sensor comparisons only mean something on a narrowband sensor, so this rule does not fire here.', 'العربية دي بتبلّغ عن حساس أكسجين عريض المدى. مقارنة سرعة التبديل والحساسين ليها معنى على الحساس الضيق بس، فالقاعدة دي مش بتشتغل هنا.'),
-    cvt: L('The engine speed and road speed do not hold a fixed ratio on this car, which is normal for a continuously variable transmission or a slipping converter. The comparison cannot be judged, so it does not fire.', 'سرعة المحرك وسرعة العربية مش بيمشوا بنسبة ثابتة على العربية دي، وده طبيعي في فتيس CVT أو كونفرتر بيفلت. المقارنة مش ممكن الحكم عليها، فمش بتشتغل.'),
-    smartCharge: L('The charging voltage stays in a range a smart charging system holds on purpose. Without knowing the car\u2019s charging strategy this cannot be called a fault.', 'جهد الشحن ثابت في مدى أنظمة الشحن الذكية بتحافظ عليه بقصد. من غير معرفة استراتيجية شحن العربية، مش ممكن نسميه عطل.')
+    wideband: L('This car reports a wideband oxygen sensor. The switching-rate and two-sensor comparisons only mean something on a narrowband sensor, so this rule does not fire here.', 'العربية دي بتبلّغ عن حساس أكسجين عريض المدى. مقارنة سرعة التبديل ومقارنة الحساسين معناها بيبان على الحساس الضيق بس، فالقاعدة دي مش بتشتغل هنا.'),
+    cvt: L('The engine speed and road speed do not hold a fixed ratio on this car, which is normal for a continuously variable transmission or a slipping converter. The comparison cannot be judged, so it does not fire.', 'سرعة المحرك وسرعة العربية مش بيمشوا بنسبة ثابتة على العربية دي، وده طبيعي في فتيس CVT أو كونفرتر بيفلت. مش ممكن نحكم على المقارنة دي، فمش بتشتغل.'),
+    smartCharge: L('The charging voltage stays in a range a smart charging system holds on purpose. Without knowing the car\u2019s charging strategy this cannot be called a fault.', 'جهد الشحن ثابت في المدى اللي أنظمة الشحن الذكية بتحافظ عليه بقصد. من غير معرفة استراتيجية شحن العربية، مش ممكن نسميه عطل.')
   };
 
   /* R3 - how fast the upstream sensor switches. Narrowband only. */
@@ -179,13 +179,13 @@
 
   /* R5 - the three temperatures at a cold start should agree. */
   function R5(ctx) {
-    const rule = base('R5', L('Cold-soak agreement', 'العربية باتت باردة: الحرارات المفروض تبقى زي بعض'),
+    const rule = base('R5', L('Cold-soak agreement', 'العربية باتت باردة: درجات الحرارة المفروض تبقى زي بعض'),
       L('After a night standing, the engine, the intake air and the outside air are all at the same temperature. A reading that is far off says that sensor is not telling the truth.', 'بعد ما العربية تبيت واقفة، الموتور وهوا السحب والجو برة كلهم على نفس الحرارة. أي قراءة بعيدة عنهم معناها إن الحساس ده مش بيقول الحقيقة.'),
       L('Leave the car standing overnight and read all three before starting it.', 'سيب العربية واقفة ليلة كاملة، واقرأ التلاتة قبل ما تدوّر.'),
       L('A warm engine bay, sun on one side of the car and a sensor mounted where it soaks heat all break the assumption.', 'لو الكبوت لسه سخن، أو الشمس ضاربة على ناحية واحدة، أو الحساس مركّب في مكان بياخد حرارة: الافتراض ده مابيبقاش صح.'));
     const scan = ctx.currentScan; const st = (scan && scan.stats) || {};
     const ect = st['05'] && st['05'].avg, iat = st['0F'] && st['0F'].avg, amb = st['46'] && st['46'].avg;
-    if (ect == null || (iat == null && amb == null)) return insufficient(rule, L('The car does not report enough temperatures for this comparison.', 'العربية ما بتبلّغش عن حرارات كفاية للمقارنة دي.'));
+    if (ect == null || (iat == null && amb == null)) return insufficient(rule, L('The car does not report enough temperatures for this comparison.', 'العربية ما بتبلّغش عن درجات حرارة كفاية للمقارنة دي.'));
     const others = [iat, amb].filter((x) => x != null);
     const ref = avg(others);
     if (ect > 45) return insufficient(rule, L('The engine was already warm, so this is not a cold start.', 'المحرك كان سخن أصلاً، فده مش بدء بارد.'));
@@ -231,7 +231,7 @@
   /* R9 - idle quality. */
   function R9(ctx) {
     const rule = base('R9', L('Idle quality', 'ثبات السلانسيه'),
-      L('A healthy engine holds a steady idle. A rhythm in the engine speed at idle is the shape a misfire makes before it sets a code.', 'المحرك السليم بيثبت على السلانسيه. لو اللفات بتطلع وتنزل بإيقاع والمحرك واقف، ده شكل الميسفاير قبل ما يعمل كود.'),
+      L('A healthy engine holds a steady idle. A rhythm in the engine speed at idle is the shape a misfire makes before it sets a code.', 'المحرك السليم بيثبت على السلانسيه. لو اللفات بتطلع وتنزل بإيقاع والعربية واقفة، ده شكل الميسفاير قبل ما يعمل كود.'),
       L('Watch the engine speed on the live chart for a minute at idle with everything switched off.', 'راقب لفات المحرك على الرسم دقيقة كاملة على السلانسيه وكل حاجة مقفولة.'),
       L('A cold engine, the air conditioning cutting in and out, and a fan starting all make the idle move without a fault.', 'محرك لسه بارد، أو التكييف بيفصل ويوصل، أو المروحة قامت: كلهم بيحركوا السلانسيه من غير عطل.'));
     if (!CALIBRATED.R9) { rule.reason = HELD; return rule; }
@@ -276,7 +276,7 @@
     const scan = ctx.currentScan; const st = (scan && scan.stats) || {};
     const map = st['0B'] && st['0B'].avg, baro = st['33'] && st['33'].avg, rpm = st['0C'] && st['0C'].avg;
     if (map == null || baro == null) return insufficient(rule, L('The car does not report both pressures.', 'العربية ما بتبلّغش عن الضغطين.'));
-    if (rpm != null && rpm > 300) return insufficient(rule, L('The engine was running; this comparison needs the key on and the engine off.', 'المحرك كان داير؛ المقارنة دي محتاجة الكونتاكت مفتوح والمحرك واقف.'));
+    if (rpm != null && rpm > 300) return insufficient(rule, L('This comparison needs the key on and the engine off. Switch the ignition on without starting the engine, then scan again.', 'المقارنة دي محتاجة الكونتاكت مفتوح والمحرك واقف. افتح الكونتاكت من غير ما تدوّر، واعمل الفحص تاني.'));
     rule.evidence = [{ label: L('Manifold against outside pressure', 'ضغط المانيفولد مقابل ضغط الجو'), valueA: r1(map), valueB: r1(baro) }];
     const d = Math.abs(map - baro);
     rule.status = d <= 4 ? 'ok' : d <= 8 ? 'watch' : 'suspect';

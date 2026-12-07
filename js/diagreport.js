@@ -49,9 +49,9 @@
   }
 
   const STATUS = {
-    ok: L('the two readings agree', 'القراءتين متفقين، مفيش حاجة'),
+    ok: L('the two readings agree', 'القراءتين زي بعض'),
     watch: L('slight disagreement, worth watching', 'فرق بسيط، يستاهل متابعة'),
-    suspect: L('these two readings do not agree', 'القراءتين مش متفقين'),
+    suspect: L('these two readings do not agree', 'القراءتين مش زي بعض'),
     insufficient: L('not enough data to compare', 'البيانات مش كفاية نقارن')
   };
   const CONF = { low: L('low', 'قليلة'), medium: L('medium', 'متوسطة'), high: L('high', 'عالية') };
@@ -69,7 +69,7 @@
   function html(scan, prevScans, vehicle) {
     const s1 = readSection(scan), s2 = comparisons(scan, prevScans, vehicle), s3 = notChecked(scan);
     const rd = readinessOf(scan);
-    const readyLine = rd ? T((rd.available.length - rd.notReady.length) + ' of ' + rd.available.length + ' self-checks finished', (rd.available.length - rd.notReady.length) + ' من ' + rd.available.length + ' فحص ذاتي خلص') : T('not read', 'ما اتقريتش');
+    const readyLine = rd ? T((rd.available.length - rd.notReady.length) + ' of ' + rd.available.length + ' self-checks finished', (rd.available.length - rd.notReady.length) + ' من ' + rd.available.length + ' فحوصات ذاتية اتعملت') : T('not read', 'ما اتقريتش');
     const fired = s2.filter((r) => r.status === 'suspect' || r.status === 'watch');
     return `<section class="card" id="rep-read"><h3>${T('Read from the car', 'اللي العربية قالته')}</h3>
       <p class="muted small">${T('Facts. Each one is a reading the car gave, not an opinion.', 'وقائع. كل سطر قراءة العربية قالته، مش رأي حد.')} · ${T('self-checks', 'الفحوصات الذاتية')}: ${esc(readyLine)}</p>
@@ -77,8 +77,8 @@
       ${s1.freeze ? `<p class="small">${T('Freeze frame', 'إطار التجميد')}: <b class="code" dir="ltr">${esc(s1.freeze.dtc || '-')}</b></p>` : ''}
       ${calHtml(scan)}
       <details><summary>${T('The readings behind this report', 'القراءات اللي التقرير اتبنى عليها')} (${s1.readings.length})</summary>
-        <div class="tablewrap"><table><thead><tr><th>${T('Reading', 'القراءة')}</th><th>PID</th><th>${T('Average', 'المتوسط')}</th><th>${T('Lowest', 'الأدنى')}</th><th>${T('Highest', 'الأعلى')}</th><th>${T('Samples', 'القراءات')}</th></tr></thead><tbody>
-        ${s1.readings.map((r) => `<tr><td>${esc(r.label)}</td><td><bdi>${esc(r.pid)}</bdi></td><td><bdi>${n(r.value)} ${esc(r.unit)}</bdi></td><td><bdi>${n(r.min)}</bdi></td><td><bdi>${n(r.max)}</bdi></td><td>${r.count}</td></tr>`).join('')}
+        <div class="tablewrap"><table class="rtab"><thead><tr><th>${T('Reading', 'القراءة')}</th><th>PID</th><th>${T('Average', 'المتوسط')}</th><th>${T('Lowest', 'الأدنى')}</th><th>${T('Highest', 'الأعلى')}</th><th>${T('Samples', 'القراءات')}</th></tr></thead><tbody>
+        ${s1.readings.map((r) => `<tr><td>${esc(r.label)}</td><td class="pid" data-label="PID"><bdi>${esc(r.pid)}</bdi></td><td data-label="${T('Average', 'المتوسط')}"><bdi>${n(r.value)} ${esc(r.unit)}</bdi></td><td data-label="${T('Lowest', 'الأدنى')}"><bdi>${n(r.min)}</bdi></td><td data-label="${T('Highest', 'الأعلى')}"><bdi>${n(r.max)}</bdi></td><td data-label="${T('Samples', 'القراءات')}">${r.count}</td></tr>`).join('')}
         </tbody></table></div></details></section>
     <section class="card" id="rep-cmp"><h3>${T('Comparisons', 'مقارنات بين قراءاتها')}</h3>
       <p class="muted small">${T('Each line compares two readings the car gave. None of them names a part: a comparison says the numbers do not agree, and which test would settle it.', 'كل سطر بيقارن قراءتين العربية قالتهما. مفيش سطر بيقول القطعة الفلانية بايظة: السطر بيقول إن الرقمين مش متفقين، وإنهي اختبار يحسم الموضوع.')}</p>

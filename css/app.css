@@ -267,7 +267,7 @@ html[lang="en"] .brand .tg .ar{display:none}
 html[lang="en"] .brand .tg .en{display:inline}
 
 /* home canvas: the car photo is the ground, anchored to the top */
-body.route-home{background-color:#08090b;background-image:url("../assets/hero-844.jpg");background-position:top center;background-size:100% auto;background-repeat:no-repeat;background-attachment:fixed;display:flex;flex-direction:column;min-height:100dvh}
+body.route-home{background-color:#08090b;background-image:url("../assets/hero-844.jpg");background-position:center 64px;background-size:100% auto;background-repeat:no-repeat;background-attachment:fixed;display:flex;flex-direction:column;min-height:100dvh}
 @supports (background-image:-webkit-image-set(url("../assets/hero-844.webp") 1x)){body.route-home{background-image:-webkit-image-set(url("../assets/hero-844.webp") 1x)}}
 @supports (background-image:image-set(url("../assets/hero-844.webp") type("image/webp"))){body.route-home{background-image:image-set(url("../assets/hero-844.webp") type("image/webp"))}}
 body.route-home header.top{position:relative;top:auto;flex:0 0 auto;min-height:58px;padding:0 16px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;gap:8px}
@@ -286,6 +286,8 @@ nav#nav a.on::after{content:"";position:absolute;bottom:5px;width:4px;height:4px
 
 /* the column that must fit one screen */
 .hx{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+body.route-home .hx{flex:0 0 auto;padding-top:96px;padding-bottom:28px}
+body.route-home .hx>.g2{flex:0 0 auto}
 .hx .floor{flex:0 0 48px}
 .gcard{flex:0 0 auto;display:flex;align-items:center;gap:12px;margin-top:44px;padding:15px 16px;border-radius:20px;text-decoration:none;
 background:linear-gradient(135deg,#f0d68d 0%,#d3ab4e 45%,#a8822c 100%);color:#14100a;
@@ -443,3 +445,17 @@ html[lang="ar"] ol{list-style-type:arabic-indic}html[lang="ar"] ol.plain{list-st
 .bguide .bg-tag{margin-inline-start:auto;font-size:.72rem;font-weight:700;color:var(--gold2);border:1px solid rgba(216,180,90,.35);border-radius:999px;padding:.06rem .5rem;background:rgba(212,175,55,.08);white-space:nowrap}
 .bguide .bg-f{display:flex;align-items:center;justify-content:center;gap:.45rem;margin-top:.6rem;padding-top:.5rem;border-top:1px solid rgba(216,180,90,.18);color:var(--muted);font-size:.8rem}
 .bguide .bg-f b{color:var(--gold2)}
+
+/* tool cards: one short fade+rise when the home screen opens; never loops, and nothing moves for
+   anyone who asked their phone for reduced motion */
+@keyframes sad-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+  body.route-home .hx .g2>.tc,body.route-home .hx .r3>.ct{animation:sad-rise .26s cubic-bezier(.2,.7,.3,1) both}
+  body.route-home .hx .g2>.tc:nth-child(1){animation-delay:.02s}
+  body.route-home .hx .g2>.tc:nth-child(2){animation-delay:.06s}
+  body.route-home .hx .g2>.tc:nth-child(3){animation-delay:.10s}
+  body.route-home .hx .g2>.tc:nth-child(4){animation-delay:.14s}
+  body.route-home .hx .r3>.ct:nth-child(1){animation-delay:.16s}
+  body.route-home .hx .r3>.ct:nth-child(2){animation-delay:.20s}
+  body.route-home .hx .r3>.ct:nth-child(3){animation-delay:.24s}
+}

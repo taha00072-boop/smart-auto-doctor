@@ -414,7 +414,7 @@ html[lang="en"] header.top>.tg .en{display:inline}
 /* the report is paper: a panel inside it is paper too, never the dark card */
 .report .card{background:#fff;border-color:#d8dbe0}
 .report th{background:#f2f3f5}
-.report td.c{white-space:nowrap}
+.report td.dcode{white-space:nowrap}
 /* a five-column table cannot hold a code, a severity and a meaning on a phone.
    Under 560 every row becomes its own card: code and severity, then module and status, then the meaning. */
 @media (max-width:560px){
@@ -423,11 +423,11 @@ html[lang="en"] header.top>.tg .en{display:inline}
  .report .ftab tbody,.report .rtab tbody{display:block}
  .report .ftab tr,.report .rtab tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .6rem;border:1px solid #d8dbe0;border-radius:8px;padding:.45rem .6rem;margin:.45rem 0;background:#fff}
  .report .ftab td,.report .rtab td{display:block;border:0;padding:.1rem 0;text-align:start;overflow-wrap:break-word;word-break:normal;min-width:0}
- .report .ftab td.c{grid-column:1/-1;font-size:1.05rem;white-space:nowrap}
- .report .ftab td.sev,.report .ftab td.status{text-align:end;white-space:nowrap}
- .report .ftab td.meaning{grid-column:1/-1}
+ .report .ftab td.dcode{font-size:1.05rem;white-space:nowrap;font-weight:800}
+ .report .ftab td.dsev,.report .ftab td.dstatus{text-align:end;white-space:nowrap}
+ .report .ftab td.dmeaning{grid-column:1/-1}
  .report .ftab td[data-label]::before,.report .rtab td[data-label]::before{content:attr(data-label) ": ";color:#555;font-weight:600}
- .report .ftab td.c::before,.report .ftab td.sev::before,.report .rtab td:first-child::before{content:''}
+ .report .ftab td.dcode::before,.report .ftab td.dsev::before,.report .rtab td:first-child::before{content:''}
  .report .rtab td:first-child{grid-column:1/-1;font-weight:600}
  .report .rtab td.pid{white-space:nowrap}
 }

@@ -62,6 +62,8 @@ th{background:#f2f3f5}.small{font-size:12px}.muted{color:#5a6068}
 .card{border:1px solid #d8dbe0;border-radius:8px;padding:10px;margin:10px 0}
 ul.plain{padding-inline-start:18px}
 footer{margin-top:18px;border-top:1px solid #d8dbe0;padding-top:6px;font-size:11px;color:#5a6068}
+/* an unlicensed copy carries the mark on the paper as well as on the screen */
+.wm{position:fixed;top:42%;left:0;right:0;text-align:center;font-size:34px;font-weight:800;letter-spacing:.08em;color:rgba(0,0,0,.10);transform:rotate(-18deg);pointer-events:none;z-index:5}
 @media print{body{padding:0}.noprint{display:none}}
 </style></head><body>${bodyHtml}
 <footer>${esc(idn ? idn.shop : '')} · ${T('Report', 'تقرير')} ${esc(idn ? idn.no : '')} · ${esc(idn ? idn.date : '')} · ${T('This report supports a technician; it is not a substitute for professional inspection.', 'هذا التقرير يدعم الفني ولا يغني عن فحص مهني.')}</footer></body></html>`;

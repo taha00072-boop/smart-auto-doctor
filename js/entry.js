@@ -27,7 +27,7 @@
     ['grid', 'Workshop mode', 'وضع الورشة', 'Customers, jobs and invoices for a shop', 'عملاء وشغل وفواتير لورشة'],
     ['printer', 'Reports', 'التقارير', 'A scan report you print or share', 'تقرير فحص تطبعه أو تشاركه']
   ];
-  const featCard = (f) => `<div class="card inner feat">${SAD.icon(f[0], 'ci')}<b>${T(f[1], f[2])}</b><small>${T(f[3], f[4])}</small></div>`;
+  const featCard = (f) => `<div class="sq">${SAD.icon(f[0], 'ci')}<b>${T(f[1], f[2])}</b></div>`;
 
   /* the questions people ask before they buy a key, answered plainly */
   const ANSWERS = [
@@ -89,19 +89,19 @@
       <p class="muted small" style="margin:.35rem 0 0">${T('One code opens the whole app on this phone. Before that you can browse the fault codes, the emergency steps, the mechanic, the car parts map and the pre-purchase page.', 'كود واحد بيفتح التطبيق كله على الموبايل ده. قبل كده بتتصفح أكواد الأعطال، وخطوات الطوارئ، والميكانيكي، وخريطة أجزاء العربية، وصفحة الفحص قبل الشراء.')}</p>
     </div></div></section>
 
-    <section class="card"><h3>${T('What you get', 'إيه اللي هتاخده')}</h3><div class="grid2">${FEATURES.map(featCard).join('')}</div></section>
-
-    <section class="card"><h3>${T('Activation code', 'كود التفعيل')}</h3>
+    <section class="keybox"><h3>${T('Activation code', 'كود التفعيل')}</h3>
       <form id="actf" autocomplete="off">
-        <div class="row wrap"><label>${T('Write the code here', 'اكتب الكود هنا')}<input id="akey" placeholder="SAD-XXXX-XXXX-XXXX" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label></div>
-        <div class="row wrap noprint"><button class="btn primary" type="submit" id="ago">${T('Activate', 'فعّل')}</button></div>
+        <input id="akey" placeholder="SAD-XXXX-XXXX-XXXX" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${T('Activation code', 'كود التفعيل')}" required>
+        <button class="btn primary" type="submit" id="ago">${T('Activate', 'فعّل')}</button>
       </form>
       <p id="amsg" class="muted small" role="status"></p></section>
 
     <section class="card"><h3>${T('Order a code on WhatsApp', 'اطلب الكود عبر واتساب')}</h3>
       <p class="muted small">${T('The message already carries your device id, so the key comes back tied to this phone.', 'الرسالة فيها معرف الجهاز جاهز، عشان الكود يرجع مربوط بالموبايل ده.')}</p>
-      <dl class="kv"><dt>${T('Device id', 'معرف الجهاز')}</dt><dd><bdi>${esc(dev)}</bdi></dd></dl>
+      <p class="devid"><span>${T('Device id', 'معرف الجهاز')}:</span> <bdi>${esc(dev)}</bdi></p>
       <div class="row wrap"><a class="btn wa" id="wa" href="${waHref}" target="_blank" rel="noopener">${waIcon()}<span>${T('WhatsApp', 'واتساب')}</span></a></div></section>
+
+    <section class="card"><h3>${T('What you get', 'إيه اللي هتاخده')}</h3><div class="featgrid">${FEATURES.map(featCard).join('')}</div></section>
 
     <section class="card"><h3>${T('Clear answers before you activate', 'إجابات واضحة قبل التفعيل')}</h3><div class="grid2">${ANSWERS.map(ansCard).join('')}</div></section>`;
 

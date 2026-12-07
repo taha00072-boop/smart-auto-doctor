@@ -658,11 +658,15 @@ body.route-home.more-below main#view{-webkit-mask-image:linear-gradient(to botto
 .ws-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;flex-wrap:wrap}
 .ws-h b{font-size:13.5px}
 
-/* activation page: one card per feature (icon, name, one line) and one per answer */
-.feat{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem;padding:.9rem}
-.feat .ci{width:26px;height:26px;color:var(--gold);margin:0 0 .1rem}
-.feat b{display:block;font-size:1rem;line-height:1.45}
-.feat small{display:block;color:var(--muted);font-size:.85rem;line-height:1.65}
+/* activation page: the code box stands on its own, then ten equal squares, then the answers */
+.keybox{border:1.5px solid var(--gold);border-radius:16px;padding:1rem;margin:.9rem 0;background:linear-gradient(180deg,rgba(212,175,55,.12),rgba(212,175,55,.03))}
+.keybox h3{margin:0 0 .7rem}
+.keybox #akey{width:100%;font:700 1.15rem/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;text-align:center;direction:ltr;padding:.9rem .7rem;border-radius:12px}
+.keybox .btn{width:100%;margin-top:.65rem;font-size:1.05rem;padding:.85rem}
+.featgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.sq{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;padding:.45rem;text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:14px;min-width:0}
+.sq .ci{width:26px;height:26px;color:var(--gold);flex:0 0 auto}
+.sq b{font-size:.86rem;line-height:1.3;font-weight:700;max-width:100%;overflow-wrap:anywhere}
 .ans{padding:.9rem}
 .ans summary{display:flex;align-items:center;gap:.55rem;cursor:pointer;font-weight:700;list-style:none}
 .ans summary::-webkit-details-marker{display:none}
@@ -670,7 +674,6 @@ body.route-home.more-below main#view{-webkit-mask-image:linear-gradient(to botto
 .ans[open] summary::after{content:'⌃'}
 .ans summary .ci{width:20px;height:20px;color:var(--gold);flex:0 0 auto}
 .ans p{margin:.55rem 0 0;line-height:1.7}
-/* the activation code box: one wide, monospaced field so the whole code is visible */
-#actf label{width:100%}
-#akey{width:100%;font:600 1.1rem/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.07em;text-transform:uppercase;text-align:center;direction:ltr}
 .ans p{text-align:start}
+.devid{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-size:.9rem}
+.devid bdi{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;color:var(--text);overflow-wrap:anywhere}

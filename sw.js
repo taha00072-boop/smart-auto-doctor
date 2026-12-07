@@ -1,5 +1,5 @@
 /* Service worker: precache every asset, cache-first for same-origin GETs. Bump VERSION to refresh caches. */
-const VERSION = 'sad-v1.6.61';
+const VERSION = 'sad-v1.6.62';
 /* the speech model lives in its own permanent cache: an app update must never delete it */
 const ASR_CACHE = 'sad-asr-v1';
 const ASSETS = [
@@ -25,6 +25,7 @@ const ASSETS = [
  "./js/data/cars2.js",
  "./js/data/cylinders.js",
  "./js/data/dtc.js",
+ "./js/data/dtc2.js",
  "./js/data/pids.js",
  "./js/data/readiness.js",
  "./js/data/evdtc.js",

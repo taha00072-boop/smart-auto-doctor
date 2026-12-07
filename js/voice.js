@@ -43,7 +43,9 @@
       try { rec.stop(); } catch (e) {}
       rec = null;
     },
-    /* listen once. opts: {local, onState('listening'|'done'), onText(text), onError(code)} */
+    /* listen once. opts: {local, onState('listening'|'done'), onPartial(t), onText(t), onError(code)}
+       Every way this can end reaches onError: a recognizer that ends without words, and one
+       that never answers at all, both say so instead of leaving the mic lit and silent. */
     listen: function (opts) {
       const o = opts || {};
       if (!Ctor) { o.onError && o.onError('none'); return false; }
@@ -57,26 +59,41 @@
       r.maxAlternatives = 1;
       /* only force on-device when the pack is really there, otherwise start() throws service-not-allowed */
       try { if (o.local && 'processLocally' in r) r.processLocally = true; } catch (e) {}
-      let finalText = '';
+      let finalText = '', settled = false, alive = false, stuck = null, cap = null;
+      const clear = () => { try { clearTimeout(stuck); clearTimeout(cap); } catch (e) {} };
+      const end = (code) => {
+        if (settled) return;
+        settled = true; clear(); rec = null;
+        o.onState && o.onState('done');
+        o.onError && o.onError(code);
+      };
+      const heard = () => { alive = true; try { clearTimeout(stuck); } catch (e) {} };
+      r.onstart = heard;
+      r.onaudiostart = heard;
+      r.onspeechstart = heard;
       r.onresult = (ev) => {
+        heard();
         let txt = '';
         for (let i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
         if (ev.results[ev.results.length - 1].isFinal) finalText = txt;
         o.onPartial && o.onPartial(txt.trim());
       };
-      r.onerror = (ev) => {
-        rec = null;
-        o.onState && o.onState('done');
-        o.onError && o.onError(ev.error || 'failed');
-      };
+      r.onerror = (ev) => end(ev && ev.error ? ev.error : 'failed');
       r.onend = () => {
-        rec = null;
+        if (settled) return;
+        settled = true; clear(); rec = null;
         o.onState && o.onState('done');
         const t = finalText.trim();
-        if (t) o.onText && o.onText(t);
+        if (t) { o.onText && o.onText(t); return; }
+        o.onError && o.onError('no-speech');
       };
-      try { r.start(); } catch (e) { o.onState && o.onState('done'); o.onError && o.onError('failed'); return false; }
+      try { r.start(); } catch (e) { end('failed'); return false; }
       o.onState && o.onState('listening');
+      /* nothing at all after 8s means the recognizer never really started (a webview that
+         swallowed the call): say it instead of leaving the button lit */
+      stuck = setTimeout(() => { if (!alive && !settled) { try { r.stop(); } catch (e) {} end('no-speech'); } }, 8000);
+      /* and a hard cap so a recognizer that keeps the mic open can never hang the panel */
+      cap = setTimeout(() => { if (!settled) { try { r.stop(); } catch (e) {} } }, 20000);
       return true;
     }
   });

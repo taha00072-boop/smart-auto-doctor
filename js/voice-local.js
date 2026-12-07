@@ -137,7 +137,7 @@
       (async () => {
         let s;
         try { s = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }); }
-        catch (e) { fail(e && e.name === 'NotAllowedError' ? 'not-allowed' : 'failed'); return; }
+        catch (e) { fail(gumCode(e)); return; }
         if (stopFlag) { s.getTracks().forEach((t) => t.stop()); return; }
         stream = s;
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -185,10 +185,27 @@
         try { rec.start(); } catch (e) { fail('failed'); return; }
         o.onState && o.onState('listening');
         setTimeout(() => { if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) {} } }, 12000);
+        /* if the recorder never hands the clip back, say so: no path leaves the panel waiting */
+        setTimeout(() => {
+          if (!stream) return;
+          try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {}
+          try { stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+          stream = null;
+          fail('failed');
+        }, 18000);
       })();
       return true;
     }
   });
+
+  /* every getUserMedia refusal has its own reason, and each one gets its own line on screen */
+  function gumCode(e) {
+    const n = (e && e.name) || '';
+    if (n === 'NotAllowedError' || n === 'PermissionDeniedError' || n === 'SecurityError') return 'not-allowed';
+    if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') return 'not-readable';
+    if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError') return 'no-device';
+    return 'failed';
+  }
 
   /* 16 kHz mono float - what whisper wants */
   async function decode(blob) {

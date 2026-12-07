@@ -98,11 +98,23 @@
   function onVoiceError(code) {
     const mic = $('#am-mic');
     if (mic) mic.classList.remove('on');
-    if (code === 'not-allowed' || code === 'service-not-allowed') { micHelp(); return; }
+    if (code === 'not-allowed') { micHelp(); return; }
     setState('idle');
-    note(code === 'no-speech' ? T('I did not hear anything. Try again, or type it.', 'مسمعتش حاجة. جرّب تاني أو اكتبها.')
-      : code === 'nosupport' ? T('This browser cannot record sound. Type your question and I answer the same way.', 'المتصفح ده مش قادر يسجل صوت. اكتب سؤالك وأنا برد بنفس الطريقة.')
-      : T('The mic stopped. Type your question.', 'المايك وقف. اكتب سؤالك.'));
+    /* one line per reason: a refused mic, a busy mic, no mic, a silent recognizer and a
+       service that never answers each read differently, and none of them is silent */
+    const RETRY = { label: T('Try again', 'جرّب تاني'), run: () => { note(''); startVoice(); } };
+    let line, retry = true;
+    if (code === 'not-readable') line = T('Another app on the phone is using the mic. Close it and try again, or type your question.', 'الميكروفون مشغول في تطبيق تاني على التليفون. اقفله وجرّب تاني، أو اكتب سؤالك.');
+    else if (code === 'no-device') { line = T('This device has no microphone I can reach. Type your question and I answer the same way.', 'مفيش ميكروفون متاح للتطبيق على الجهاز ده. اكتب سؤالك وأنا برد بنفس الطريقة.'); retry = false; }
+    else if (code === 'service-not-allowed') line = T('The browser refused the speech service. If the mic is blocked for this site, allow it from the site settings, or type your question.', 'المتصفح رفض خدمة الصوت. لو المايك مقفول للموقع ده اسمح به من إعدادات الموقع، أو اكتب سؤالك.');
+    else if (code === 'network') line = T('The browser speech service is not answering: it needs internet and it can be off in this browser. Try again, or type your question.', 'خدمة الصوت في المتصفح مش واصلة: محتاجة نت وممكن تكون مقفولة في المتصفح ده. جرّب تاني أو اكتب سؤالك.');
+    else if (code === 'aborted') line = T('The mic closed before I heard anything. Try again, or type your question.', 'المايك اتقفل قبل ما أسمع حاجة. جرّب تاني أو اكتب سؤالك.');
+    else if (code === 'language-not-supported') { line = T('This browser cannot listen in Arabic. Type your question.', 'المتصفح ده مش بيعرف يسمع بالعربي. اكتب سؤالك.'); retry = false; }
+    else if (code === 'no-speech') line = T('I did not hear anything. Try again, or type it.', 'مسمعتش حاجة. جرّب تاني أو اكتبها.');
+    else if (code === 'nosupport') { line = T('This browser cannot record sound. Type your question and I answer the same way.', 'المتصفح ده مش قادر يسجل صوت. اكتب سؤالك وأنا برد بنفس الطريقة.'); retry = false; }
+    else if (code === 'none') { line = T('Speech is not available in this browser. Type your question.', 'الصوت مش متاح في المتصفح ده. اكتب سؤالك.'); retry = false; }
+    else line = T('The mic stopped. Type your question.', 'المايك وقف. اكتب سؤالك.');
+    note(line, retry ? RETRY : null);
     const f = $('#am-field'); if (f) f.focus();
   }
 

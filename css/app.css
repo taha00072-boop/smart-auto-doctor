@@ -274,9 +274,17 @@ html[lang="en"] .brand .tg .ar{display:none}
 html[lang="en"] .brand .tg .en{display:inline}
 
 /* home canvas: the car photo is the ground, anchored to the top */
-body.route-home{position:relative;background-color:#08090b;background-image:url("../assets/hero-844.jpg");background-position:center 64px;background-size:100% auto;background-repeat:no-repeat;display:flex;flex-direction:column;min-height:100dvh}
-@supports (background-image:-webkit-image-set(url("../assets/hero-844.webp") 1x)){body.route-home{background-image:-webkit-image-set(url("../assets/hero-844.webp") 1x)}}
-@supports (background-image:image-set(url("../assets/hero-844.webp") type("image/webp"))){body.route-home{background-image:image-set(url("../assets/hero-844.webp") type("image/webp"))}}
+body.route-home{position:relative;background-color:#08090b;display:flex;flex-direction:column;min-height:100dvh}
+/* The photo is a real box now, not a background. Its own 780x1688 ratio sets its height, so
+   neither edge of the picture is ever cut, and the name can sit at a share of that height
+   instead of a share of the screen width. The box begins where the header ends. */
+body.route-home .hphoto{position:absolute;top:0;left:calc(50% - 50vw);width:100vw;z-index:0;pointer-events:none;background:#08090b}
+/* everything in the column sits above the picture, so the gold card and the section heading
+   are never painted behind it */
+body.route-home .hx>*{position:relative;z-index:1}
+body.route-home .hx>.hphoto{position:absolute;top:0;left:calc(50% - 50vw);width:100vw;z-index:0}
+body.route-home .hphoto picture{display:block}
+body.route-home .hphoto img{display:block;width:100%;height:auto}
 /* the app name on the hero: a text layer, not baked into the photo, so the photo can move
    under it without the words moving with it. Same size, tracking, colour and centre as the
    version that used to be printed on the image. */
@@ -285,7 +293,7 @@ body.route-home{position:relative;background-color:#08090b;background-image:url(
 body.route-home .hx{position:relative}
 /* the app name sits on the dark floor under the car, inside the home column, so it moves
    with the page on every browser (iOS ignores background-attachment:fixed) */
-body.route-home .hx .hname{position:absolute;left:0;right:0;top:calc(-29px + 33.33vw);z-index:1;text-align:center;font-family:"Quicksand SAD",system-ui,sans-serif;font-weight:300;font-size:4.359vw;line-height:4.359vw;letter-spacing:1.41vw;color:#D8B24A;pointer-events:none;user-select:none;direction:ltr;unicode-bidi:isolate}
+body.route-home .hx .hname{position:absolute;left:0;right:0;top:16.825%;z-index:1;text-align:center;font-family:"Quicksand SAD",system-ui,sans-serif;font-weight:300;font-size:4.359vw;line-height:4.359vw;letter-spacing:1.41vw;color:#D8B24A;pointer-events:none;user-select:none;direction:ltr;unicode-bidi:isolate}
 body.route-home .hx .g2{position:relative}
 body.route-home .hx .g2::before{content:"SMART AUTO DOCTOR";position:absolute;inset:0 -20px;z-index:0;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;font-family:"Quicksand SAD",system-ui,sans-serif;font-weight:300;font-size:30vw;line-height:1;letter-spacing:.02em;color:#D8B24A;opacity:.09;pointer-events:none;user-select:none}
 body.route-home .hx .g2>*{position:relative;z-index:1}
@@ -306,7 +314,10 @@ nav#nav a.on::after{content:"";position:absolute;bottom:5px;width:4px;height:4px
 
 /* the column that must fit one screen */
 .hx{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-body.route-home .hx{flex:0 0 auto;padding-top:96px;padding-bottom:28px}
+/* the column starts a fixed share of the photo's height below its top, so the car, the name
+   and the gold card keep the same distance from each other at every width */
+body.route-home .hx{flex:0 0 auto;padding-top:calc(40.77vw + 22px);padding-bottom:28px}
+body.route-home .gcard{margin-top:0}
 body.route-home .hx>.g2{flex:0 0 auto}
 .hx .floor{flex:0 0 48px}
 .gcard{flex:0 0 auto;display:flex;align-items:center;gap:12px;margin-top:44px;padding:15px 16px;border-radius:20px;text-decoration:none;

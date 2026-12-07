@@ -139,7 +139,11 @@
     lamps: LAMPS,
     sev: SEV,
     meaningOf: (id) => { const l = byId(id); return l ? { name: name(l), sev: l.sev, decision: T(SEV[l.sev].en, SEV[l.sev].ar), meaning: meaning(l), causes: causes(l), check: check(l) } : null; },
-    async last() { const a = (SAD.db.photos || []).slice(-1)[0]; return a ? await getShot(a.id) : null; }
+    async last() { const a = (SAD.db.photos || []).slice(-1)[0]; return a ? await getShot(a.id) : null; },
+    /* the store is shared: other screens save their own pictures with their own kind */
+    put: putShot,
+    get: getShot,
+    drop: async (id) => { try { const d = await db(); return await new Promise((res) => { const tx = d.transaction('shots', 'readwrite'); tx.objectStore('shots').delete(id); tx.oncomplete = () => res(true); tx.onerror = () => res(false); }); } catch (e) { return false; } }
   };
 
   /* ---- the sheet ---- */

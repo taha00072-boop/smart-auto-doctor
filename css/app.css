@@ -633,3 +633,13 @@ body.route-home.more-below main#view{-webkit-mask-image:linear-gradient(to botto
 .cn-row label{flex:1 1 130px;min-width:0;font-size:11px;font-weight:700;color:var(--ink2)}
 .cn-row input,.cn-row select{width:100%;margin-top:3px;font:inherit;font-size:12.5px;padding:8px 9px;border-radius:10px;background:#171a21;border:1px solid var(--line);color:var(--ink)}
 .cn-custom{flex:0 0 90px}
+
+/* photos before handover */
+.ho-grid{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ho-ph{position:relative;width:74px;height:74px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--card2)}
+.ho-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ho-x{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:12px;line-height:1;cursor:pointer}
+.ho-rec{padding:10px 0;border-bottom:1px solid var(--line)}
+.ho-rec:last-child{border-bottom:0}
+.ho-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.ho-print img{width:100%;max-width:520px;display:block;margin:8px 0;border:1px solid #ccc;border-radius:6px}

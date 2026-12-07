@@ -1,5 +1,5 @@
 /* Service worker: precache every asset, cache-first for same-origin GETs. Bump VERSION to refresh caches. */
-const VERSION = 'sad-v1.4.1';
+const VERSION = 'sad-v1.5.0';
 const ASSETS = [
  "./",
  "./assets/hero-844.jpg",
@@ -24,6 +24,11 @@ const ASSETS = [
  "./js/data/pids.js",
  "./js/data/readiness.js",
  "./js/engine.js",
+ "./js/readplan.js",
+ "./js/diagrules.js",
+ "./js/diagreport.js",
+ "./js/reportid.js",
+ "./js/freezewatch.js",
  "./js/icons.js",
  "./js/sound.js",
  "./js/mode06view.js",
@@ -55,6 +60,7 @@ const ASSETS = [
  "./js/transports/serial.js",
  "./js/transports/session.js",
  "./js/transports/sim.js",
+ "./js/transports/port.js",
  "./js/ui-kit.js",
  "./js/views1.js",
  "./js/views2.js",

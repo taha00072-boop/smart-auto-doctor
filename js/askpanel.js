@@ -55,6 +55,53 @@
     }, wait);
   }
 
+  /* one line under the input: what the mic is doing, or why it cannot */
+  function note(txt, act) {
+    const n = $('#am-note'); if (!n) return;
+    if (!txt) { n.hidden = true; n.textContent = ''; return; }
+    n.hidden = false; n.textContent = txt;
+    if (act) {
+      const b = el('<button type="button" class="am-note-b"></button>');
+      b.textContent = act.label;
+      b.addEventListener('click', act.run);
+      n.appendChild(document.createTextNode(' ')); n.appendChild(b);
+    }
+  }
+
+  async function startVoice() {
+    const mic = $('#am-mic');
+    if (!SAD.voice) return;
+    if (mic && mic.classList.contains('on')) { SAD.voice.stop(); return; }
+    const mode = await SAD.voice.mode();
+    if (mode === 'none') {
+      note(T('This browser has no speech input. Type your question and I answer the same way.', 'المتصفح ده مفيهوش إدخال صوتي. اكتب سؤالك وأنا برد بنفس الطريقة.'));
+      const f = $('#am-field'); if (f) f.focus();
+      return;
+    }
+    if (mode === 'download') {
+      note(T('The Arabic pack for offline speech is not on this phone yet: a one-time download that needs internet.', 'حزمة العربي للصوت الأوفلاين مش على التليفون لسه: تحميل مرة واحدة ومحتاج إنترنت.'),
+        { label: T('Download it', 'حمّلها'), run: async () => { note(T('Downloading…', 'بيتحمّل…')); const ok = await SAD.voice.install(); note(ok ? T('Done. Tap the mic and speak.', 'خلص. دوس المايك واتكلم.') : T('The download did not finish. Type your question for now.', 'التحميل مكملش. اكتب سؤالك دلوقتي.')); } });
+      return;
+    }
+    if (mode === 'net') note(T('On this phone the mic uses the browser service and needs internet. The typed question works offline.', 'على التليفون ده المايك بيمشي على خدمة المتصفح وبيحتاج إنترنت. السؤال المكتوب شغال أوفلاين.'));
+    else note(T('Listening… speak, and I will answer.', 'بسمعك… اتكلم وأنا برد.'));
+    SAD.voice.listen({
+      local: mode === 'offline',
+      onState: (st) => { if (mic) mic.classList.toggle('on', st === 'listening'); setState(st === 'listening' ? 'listen' : 'idle'); },
+      onPartial: (t) => { const f = $('#am-field'); if (f && t) f.value = t; },
+      onText: (t) => { note(''); submit(t, 'voice'); },
+      onError: (code) => {
+        if (mic) mic.classList.remove('on');
+        setState('idle');
+        note(code === 'not-allowed' || code === 'service-not-allowed'
+          ? T('I cannot use the mic: permission was refused, or the on-device pack is missing. Type your question.', 'مش قادر أستخدم المايك: الإذن مرفوض، أو حزمة الصوت مش موجودة. اكتب سؤالك.')
+          : code === 'no-speech' ? T('I did not hear anything. Try again, or type it.', 'مسمعتش حاجة. جرّب تاني أو اكتبها.')
+          : T('The mic stopped. Type your question.', 'المايك وقف. اكتب سؤالك.'));
+        const f = $('#am-field'); if (f) f.focus();
+      }
+    });
+  }
+
   function openPanel(o) {
     o = o || {};
     if (open) return;
@@ -73,9 +120,10 @@
         <div class="am-chips" id="am-chips"></div>
         <div class="am-in">
           <input id="am-field" type="text" autocomplete="off" enterkeyhint="send" placeholder="${SAD.esc(T('Type your question…', 'اكتب سؤالك…'))}" aria-label="${SAD.esc(T('Your question', 'سؤالك'))}">
-          <button type="button" class="am-mic" id="am-mic" hidden aria-label="${SAD.esc(T('Speak', 'اتكلم'))}">🎙</button>
+          <button type="button" class="am-mic" id="am-mic" aria-label="${SAD.esc(T('Speak', 'اتكلم'))}">${SAD.icon('mic', 'ami')}</button>
           <button type="button" class="am-send" id="am-send">${SAD.esc(T('Send', 'ابعت'))}</button>
         </div>
+        <p class="am-note" id="am-note" hidden></p>
       </div></div>`);
     document.body.appendChild(host);
     host.addEventListener('click', (e) => { if (e.target === host) closePanel(); });
@@ -84,9 +132,11 @@
     $('#am-field').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(e.target.value, 'text'); } });
     $('#am-field').addEventListener('input', () => { if (!busy) setState($('#am-field').value.trim() ? 'listen' : 'idle'); });
     const mic = $('#am-mic');
-    mic.hidden = !voice;
-    mic.addEventListener('click', () => { if (voice) voice((txt) => submit(txt, 'voice')); });
+    /* always shown: when the device cannot listen, the tap explains why instead of the button vanishing */
+    mic.hidden = false;
+    mic.addEventListener('click', startVoice);
     document.addEventListener('keydown', onKey);
+    note('');
     $('#am-field').focus();
     /* the opening line: what it knows, plus the suggestions for this screen */
     const hello = o.code

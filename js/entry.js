@@ -101,7 +101,7 @@
       <p class="devid"><span>${T('Device id', 'معرف الجهاز')}:</span> <bdi>${esc(dev)}</bdi></p>
       <div class="row wrap"><a class="btn wa" id="wa" href="${waHref}" target="_blank" rel="noopener">${waIcon()}<span>${T('WhatsApp', 'واتساب')}</span></a></div>
       <p class="muted small" style="margin:.85rem 0 .35rem">${T('Want to look around first? Browsing is open, and nothing is saved or computed until the code is in.', 'عايز تتفرج الأول؟ التصفح مفتوح، ومفيش أي حفظ أو حساب قبل الكود.')}</p>
-      <div class="row wrap"><a class="btn browse-in" id="browse-in" href="#/home">${T('Browse the app first', 'استعرض التطبيق الأول')}</a></div></section>
+      <div class="row wrap"><a class="btn browse-in" id="browse-in" href="#/home">${T('Browse', 'تصفح')}</a></div></section>
 
     <section class="card"><h3>${T('What you get', 'إيه اللي هتاخده')}</h3><div class="featgrid">${FEATURES.map(featCard).join('')}</div></section>
 

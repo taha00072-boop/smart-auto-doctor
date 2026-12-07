@@ -196,15 +196,20 @@
   /* ---------------- LICENSE ---------------- */
   V.license = function (root) {
     const lic = SAD.license.current(); const msg = window._licmsg || '';
-    root.innerHTML = `<h1>${T('License / activation', 'الترخيص / التفعيل')}</h1>
-    <section class="card ${lic.active ? 'good' : ''}"><h3>${lic.active ? '✔ ' + T('Active', 'مفعّل') + ': ' + SAD.license.tier().toUpperCase() : T('Not activated (demo mode)', 'غير مفعّل (وضع تجريبي)')}</h3>
-      ${lic.active ? `<dl class="kv"><dt>${T('Key', 'الكود')}</dt><dd>${esc(lic.key)}</dd><dt>${T('Expires', 'ينتهي')}</dt><dd>${lic.expires ? SAD.fmtDate(lic.expires) : T('never', 'لا ينتهي')}</dd><dt>${T('Last checked', 'آخر تأكيد')}</dt><dd>${SAD.db.license.checkedAt ? SAD.fmtDate(SAD.db.license.checkedAt) : T('on this phone', 'على الموبايل ده')}</dd></dl><button class="btn danger" id="deact">${T('Remove license from this device', 'إزالة الترخيص من الجهاز')}</button>` : `<p>${T('Without a license: demo / simulation only, up to 2 vehicles, reports carry a "demo" watermark.', 'بدون ترخيص: وضع التجربة والمحاكاة فقط، حتى سيارتين، وتظهر على التقارير علامة «تجريبي».')}</p>${lic.reason ? `<p class="note bad">${T('The key on this phone was rejected: ', 'الكود اللي على الموبايل مرفوض: ')}${esc(SAD.licenseClient.reasonText(lic.reason, T))}</p>` : ''}
-      <form id="actf" class="row wrap"><label>${T('Activation key', 'كود التفعيل')}<input id="key" placeholder="SAD-XXXX-XXXX-XXXX" autocomplete="off" dir="ltr" required></label><button class="btn primary">${T('Activate', 'تفعيل')}</button></form><p><a class="lic-page-link" href="license.html">${T('Open the activation screen', 'افتح شاشة التفعيل')}</a></p>${msg ? `<p id="licmsg" class="note bad">${esc(msg)}</p>` : ''}`}</section>
-    <section class="card"><h3>${T('Tiers', 'المستويات')}</h3><div class="tablewrap"><table class="tiers"><thead><tr><th></th><th>${T('Demo', 'تجريبي')}</th><th>Basic</th><th>Pro</th><th>Advanced</th></tr></thead><tbody>
-      <tr><td>${T('Demo mode', 'وضع التجربة')}</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td></tr><tr><td>${T('Real adapters', 'وصلات حقيقية')}</td><td>-</td><td>✔</td><td>✔</td><td>✔</td></tr><tr><td>${T('Vehicles', 'السيارات')}</td><td>2</td><td>5</td><td>∞</td><td>∞</td></tr><tr><td>${T('Bidirectional tests', 'اختبارات ثنائية الاتجاه')}</td><td>-</td><td>-</td><td>✔</td><td>✔</td></tr><tr><td>${T('Clean reports (no watermark)', 'تقارير بدون علامة')}</td><td>-</td><td>✔</td><td>✔</td><td>✔</td></tr></tbody></table></div></section>
-    <p class="muted">${T('You need internet the first time. After that the app works as usual.', 'أول مرة محتاج نت. بعدها التطبيق شغال عادي.')}</p>`;
-    const f = $('#actf', root); if (f) f.addEventListener('submit', async (e) => { e.preventDefault(); const b = f.querySelector('button'); if (b) b.disabled = true; const r = await SAD.license.activate($('#key', root).value); if (r.ok) { window._licmsg = ''; SAD.toast(T('Activated', 'تم التفعيل')); } else window._licmsg = T('Invalid key: ', 'كود غير صالح: ') + SAD.licenseClient.reasonText(r.reason, T); SAD.render(); });
-    const d = $('#deact', root); if (d) d.addEventListener('click', () => { SAD.license.deactivate(); SAD.render(); });
+    const days = !lic.active && SAD.db.trial && SAD.db.trial.until > Date.now() ? Math.max(0, Math.ceil((SAD.db.trial.until - Date.now()) / 864e5)) : null;
+    root.innerHTML = `<h1>${T('License', 'الترخيص')}</h1>
+    <section class="card ${lic.active ? 'good' : ''}">
+      ${lic.active ? `<p><b>${T('License: activated', 'الترخيص: مفعّل')}</b> · <bdi>${esc(SAD.license.tier().toUpperCase())}</bdi></p>
+        <p class="muted small">${T('Expires: ', 'ينتهي: ')}${lic.expires ? SAD.fmtDate(lic.expires) : T('no expiry', 'بلا انتهاء')}</p>
+        <button class="btn danger" id="deact">${T('Remove license from this device', 'إزالة الترخيص من الجهاز')}</button>`
+      : `<p><b>${days != null ? T('Trial', 'تجربة') : T('Not activated', 'مش مفعّل')}</b>${days != null ? ' · ' + T('days left: ', 'باقي: ') + '<bdi>' + days + '</bdi> · ' + T('ends ', 'تنتهي ') + SAD.fmtDate(SAD.db.trial.until) : ''}</p>
+        <p class="muted small">${T('Activation and renewal happen outside the app. If you have a code, write it here.', 'التفعيل والتجديد بيحصلوا برة التطبيق. لو معاك كود، اكتبه هنا.')}</p>
+        <form id="actf" class="row wrap"><label>${T('Activation key', 'كود التفعيل')}<input id="key" placeholder="SAD-XXXX-XXXX-XXXX" autocomplete="off" dir="ltr" required></label><button class="btn primary">${T('Activate', 'تفعيل')}</button></form>
+        ${msg ? `<p id="licmsg" class="note bad">${esc(msg)}</p>` : ''}`}
+    </section>
+    <p class="muted small">${T('The app reads the state of the license on this phone. It does not sell anything and it takes no payment.', 'التطبيق بيقرأ حالة الترخيص على الموبايل. مش بيبيع حاجة ومش بياخد أي دفع.')}</p>`;
+    const f = $('#actf', root); if (f) f.addEventListener('submit', async (e) => { e.preventDefault(); const b = f.querySelector('button'); if (b) b.disabled = true; const r = await SAD.license.activate($('#key', root).value); if (r.ok) { window._licmsg = ''; if (SAD.syncActivationTile) SAD.syncActivationTile(); SAD.toast(T('Activated', 'تم التفعيل')); } else window._licmsg = T('Invalid key: ', 'كود غير صالح: ') + SAD.licenseClient.reasonText(r.reason, T); SAD.render(); });
+    const d = $('#deact', root); if (d) d.addEventListener('click', () => { SAD.license.deactivate(); if (SAD.syncActivationTile) SAD.syncActivationTile(); SAD.render(); });
   };
 
   /* ---------------- AUDIT ---------------- */
@@ -222,7 +227,11 @@
   /* ---------------- ABOUT / SETTINGS ---------------- */
   V.about = function (root) {
     const set = SAD.db.settings; const demoTests = SAD.session && SAD.session.kind === 'sim';
+    const lic0 = SAD.license.current();
+    const trial0 = !lic0.active && SAD.db.trial && SAD.db.trial.until > Date.now() ? Math.max(0, Math.ceil((SAD.db.trial.until - Date.now()) / 864e5)) : null;
     root.innerHTML = `<h1>${T('Settings and help', 'الإعدادات والمساعدة')}</h1>
+    <section class="card"><p><b>${lic0.active ? T('License: activated', 'الترخيص: مفعّل') : trial0 != null ? T('Trial', 'تجربة') : T('Not activated', 'مش مفعّل')}</b>${lic0.active ? (lic0.expires ? ' · ' + T('expires ', 'ينتهي ') + SAD.fmtDate(lic0.expires) : ' · ' + T('no expiry', 'بلا انتهاء')) : (trial0 != null ? ' · ' + T('days left: ', 'باقي: ') + '<bdi>' + trial0 + '</bdi>' : '')}</p>
+      ${lic0.active ? `<p class="muted small"><a href="#/license">${T('Remove the license from this device', 'إزالة الترخيص من الجهاز')}</a></p>` : `<a class="btn sm primary" href="#/start">${T('Activate', 'فعّل')}</a>`}</section>
     <section class="card"><h3>${T('Workshop details (printed on reports)', 'بيانات الورشة (تُطبع في التقارير)')}</h3><form id="setf" class="row wrap"><label>${T('Workshop', 'الورشة')}<input name="workshop" value="${esc(set.workshop)}"></label><label>${T('Technician (used in the audit log)', 'الفني (يظهر في سجل العمليات)')}<input name="technician" value="${esc(set.technician)}"></label><label>${T('Phone', 'الهاتف')}<input name="phone" value="${esc(set.phone)}"></label><button class="btn primary">${T('Save', 'حفظ')}</button></form></section>
     <section class="card ${set.writeEnabled ? 'warn' : ''}"><h3>${T('Safety: allowing changes', 'الأمان: السماح بالتغيير')}</h3><p>${T('The app only reads by default. To clear codes or run tests, turn this switch on: each action is confirmed on its own, the car must be stationary, and everything is recorded.', 'التطبيق بيقرأ بس في الأصل. لو عايز تمسح أكواد أو تشغّل اختبارات، فعّل المفتاح ده: كل عملية بتتأكد لوحدها، والسيارة لازم تكون واقفة، وكل حاجة بتتسجل.')}</p>
       <label class="check"><input type="checkbox" id="wr" ${set.writeEnabled ? 'checked' : ''}> ${T('Allow clearing codes and running tests', 'السماح بمسح الأكواد وتشغيل الاختبارات')}</label></section>

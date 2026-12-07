@@ -1,6 +1,5 @@
-/* Entry screen: free trial, packages and prices from the panel, activation code, WhatsApp and support.
-   Nothing here invents a price or a trial: what the panel sends is what is shown, and when it cannot be
-   reached the screen says so and offers WhatsApp. */
+/* Entry screen: free trial, activation code, WhatsApp and support. No prices and no packages:
+   activation and renewal happen outside the app, and the app only reads the state on this phone. */
 (function () {
   const SAD = window.SAD, T = SAD.T, $ = SAD.$, esc = SAD.esc, V = SAD.views;
   const CFG_KEY = 'sad.entrycfg.v1';
@@ -76,10 +75,18 @@
     const wTitle = pick(wel.title); const wSub = pick(wel.subtitle); const wNote = pick(wel.note);
     const offText = offers.map((o) => pick(o.text)).filter(Boolean); const supText = pick(supportText);
     const lic = SAD.license.current();
+    /* an activated phone has nothing to do on this screen: no trial, no code, no packages */
+    if (lic.active) {
+      root.innerHTML = `<h1>${T('Welcome', 'أهلاً بيك')}</h1>
+        <section class="card good"><p><b>${T('This phone is activated', 'الموبايل ده مفعّل')}</b> · <bdi>${esc(SAD.license.tier().toUpperCase())}</bdi></p>
+        <p class="muted small">${lic.expires ? T('Expires: ', 'ينتهي: ') + SAD.fmtDate(lic.expires) : T('No expiry.', 'بلا تاريخ انتهاء.')}</p>
+        <a class="btn primary" href="#/home">${T('Go to the app', 'افتح التطبيق')}</a></section>`;
+      return;
+    }
     root.innerHTML = `<h1>${T('Welcome', 'أهلاً بيك')}</h1>
     <section class="card"><div class="row wrap" style="align-items:center;gap:12px">${SAD.mascot ? SAD.mascot(96) : ''}<div style="flex:1;min-width:180px">${wTitle || wSub ? `${wTitle ? `<p style="margin:0"><b>${esc(wTitle)}</b></p>` : ''}${wSub ? `<p style="margin:.2rem 0 0">${esc(wSub)}</p>` : ''}` : `<p style="margin:0">${T('Smart Auto Doctor reads your car, explains the fault and keeps the record. Start with a free trial, or activate with a code.', 'Smart Auto Doctor بيقرأ عربيتك، ويفسّر العطل، ويحفظ السجل. ابدأ بتجربة مجانية، أو فعّل بكود.')}</p>`}</div></div>
       ${wNote ? `<p class="muted small">${esc(wNote)}</p>` : ''}
-      ${lic.active ? `<p class="note">${T('This phone is activated: ', 'الموبايل ده مفعّل: ')}<b>${esc(SAD.license.tier().toUpperCase())}</b></p>` : ''}
+      ${lic.active ? `<p class="note">${T('This phone is activated: ', 'الموبايل ده مفعّل: ')}<b>${esc(SAD.license.tier().toUpperCase())}</b>${lic.expires ? ' · ' + T('expires ', 'ينتهي ') + SAD.fmtDate(lic.expires) : ''}</p>` : ''}
       ${SAD.isTrial() ? `<p class="note warn">${T('Trial version: reading and viewing only. Changing the car settings stays locked until activation.', 'نسخة تجريبية: قراءة واطلاع بس. التحكم في إعدادات العربية مقفول لحد التفعيل.')}</p>` : ''}
     </section>
 
@@ -93,15 +100,6 @@
       <div class="row wrap noprint"><button class="btn primary" id="tstart">${T('Start the trial', 'ابدأ التجربة')}</button></div>
       <p id="tmsg" class="note warn" hidden></p>
       ${roNote ? `<p class="muted small">${T('The trial is read-only on purpose: it shows you the app without changing the car.', 'التجربة للاطّلاع فقط عن قصد: بتوريك التطبيق من غير ما تغيّر حاجة في العربية.')}</p>` : ''}`}
-    </section>
-
-    <section class="card"><h3>${T('Packages and prices', 'الباقات والأسعار')}</h3>
-      ${plans.length ? `${plans.map((p) => `<label class="acard" style="display:block"><div class="ac-head"><span><input type="radio" name="plan" value="${esc(p.id)}" ${e.plan === p.id ? 'checked' : ''}> <b>${esc(p.label || p.id)}</b></span>${p.price != null && p.price !== '' ? `<span class="chip"><bdi>${esc(SAD.lang === 'ar' ? SAD.arNum(p.price) : String(p.price))}</bdi> ${T('EGP', 'ج.م')}</span>` : ''}</div>${pick(p.note) ? `<small class="muted">${esc(pick(p.note))}</small>` : ''}</label>`).join('')}
-        ${offText.length ? `<p class="note">${offText.map(esc).join(' · ')}</p>` : ''}
-        ${pays.length ? `<h4>${T('How you pay', 'طريقة الدفع')}</h4><div class="chips">${pays.map((p) => `<label class="chip pick"><input type="radio" name="pay" value="${esc(p.id)}" ${e.pay === p.id ? 'checked' : ''}> ${esc(SAD.lang === 'ar' ? p.ar || p.en || p.id : p.en || p.ar || p.id)}</label>`).join('')}</div>` : ''}`
-        : `<p class="note warn">${T('The prices are set in the licensing panel and were not reachable now.', 'الأسعار بتتحدد من لوحة التراخيص، ومش متاحة دلوقتي.')}</p><p class="muted small">${T('Send us a message on WhatsApp and we will tell you the current price and how to pay.', 'كلّمنا على واتساب وهنقولك السعر الحالي وطريقة الدفع.')}</p>`}
-      ${cfg && plans.length ? `<p class="muted small">${T('Prices last read: ' + rdate(cfg.at).day + ' · ' + rdate(cfg.at).time, 'آخر مرة اتقرت فيها الأسعار: ' + rdate(cfg.at).day + ' · ' + rdate(cfg.at).time)}</p>` : ''}
-      <div class="row wrap noprint">${wa ? `<a class="btn wa" href="https://wa.me/${wa}?text=${encodeURIComponent(T('Hello, I want to know the packages and subscriptions.', 'السلام عليكم، عايز أعرف الباقات والاشتراكات.'))}" target="_blank" rel="noopener">${waIcon()}<span>${T('WhatsApp: packages and subscriptions', 'واتساب: الباقات والاشتراكات')}</span></a>` : `<p class="muted small">${T('The WhatsApp number is set in the panel. Open Support below to reach us.', 'رقم الواتساب بيتحدد من اللوحة. افتح الدعم تحت عشان توصلنا.')}</p>`}</div>
     </section>
 
     <section class="card"><h3>${T('I have an activation code', 'عندي كود تفعيل')}</h3>
@@ -147,7 +145,7 @@
       SAD.db.trial = { name: e.name, phone: e.phone, until: r.expires ? Date.parse(r.expires) : Date.now() + (r.days || 7) * 864e5, readonly: r.readonly !== false, tier: r.tier || '', plan: r.plan || '' };
       const a = await SAD.license.activate(r.key);
       SAD.save();
-      if (a.ok) { SAD.toast(T('The trial started. Reading and viewing only.', 'التجربة بدأت. قراءة واطلاع بس.'), 'good'); location.hash = '#/home'; }
+      if (a.ok) { if (SAD.syncActivationTile) SAD.syncActivationTile(); SAD.toast(T('The trial started. Reading and viewing only.', 'التجربة بدأت. قراءة واطلاع بس.'), 'good'); location.hash = '#/home'; }
       else SAD.toast(T('The trial code came back but the app could not store it: ', 'كود التجربة وصل بس التطبيق مش قادر يخزنه: ') + SAD.licenseClient.reasonText(a.reason, T), 'bad');
     });
 
@@ -155,7 +153,7 @@
       const b = $('#ago', root); b.disabled = true;
       const r = await SAD.license.activate($('#akey', root).value);
       b.disabled = false;
-      if (r.ok) { SAD.db.trial = null; SAD.save(); SAD.toast(T('Activated', 'تم التفعيل'), 'good'); location.hash = '#/home'; }
+      if (r.ok) { SAD.db.trial = null; SAD.save(); if (SAD.syncActivationTile) SAD.syncActivationTile(); SAD.toast(T('Activated', 'تم التفعيل'), 'good'); location.hash = '#/home'; }
       else $('#amsg', root).textContent = T('Invalid key: ', 'كود غير صالح: ') + SAD.licenseClient.reasonText(r.reason, T);
     });
     $('#skip', root).addEventListener('click', () => { e.skip = true; SAD.save(); });
@@ -170,5 +168,19 @@
     return origConfirm.call(SAD, o);
   };
 
-  if (SAD.addTile) SAD.addTile('start', 'key', 'Activation', 'التفعيل', 'Trial, packages, code', 'تجربة وباقات وكود', 9);
+  /* The activation card belongs in More only while the phone is not activated. An activated
+     user sees one small line in Settings instead: no trial, no packages, no payment. */
+  function syncTile() {
+    const on = !!(SAD.license && SAD.license.current().active);
+    const has = (r) => SAD.TILES.some((t) => t[0] === r);
+    if (on) {
+      /* an activated phone has no activation card and no license card: one line in Settings */
+      SAD.TILES = SAD.TILES.filter((t) => t[0] !== 'start' && t[0] !== 'license');
+    } else {
+      if (has('license')) SAD.TILES = SAD.TILES.filter((t) => t[0] !== 'license');
+      if (!has('start') && SAD.addTile) SAD.addTile('start', 'key', 'Activation', 'التفعيل', 'Trial and code', 'تجربة وكود', 9);
+    }
+  }
+  SAD.syncActivationTile = syncTile;
+  syncTile();
 })();

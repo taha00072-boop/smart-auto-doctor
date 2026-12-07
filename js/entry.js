@@ -16,7 +16,7 @@
 
   /* what a key opens: ten cards, icon + name + one honest line */
   const FEATURES = [
-    ['scan', 'Diagnosis', 'التشخيص', 'Reads the fault codes from the car', 'بيقرأ أكواد الأعطال من العربية'],
+    ['scan', 'Fault scanner', 'ماسح الأعطال', 'Reads the fault codes from your car over OBD-II', 'بيقرأ أكواد عربيتك من وصلة OBD-II'],
     ['wave', 'Live data', 'بيانات حية', 'Sensor readings that keep updating', 'قراءات حساسات بتتحدث وهي شغالة'],
     ['pulse', 'Fault codes', 'أكواد الأعطال', 'Each code, its meaning and the first test', 'كل كود ومعناه وأول اختبار تعمله'],
     ['shield', 'Emergency', 'الطوارئ', 'The first minute of a fault, step by step', 'أول دقيقة في العطل، خطوة بخطوة'],
@@ -27,7 +27,7 @@
     ['grid', 'Workshop mode', 'وضع الورشة', 'Customers, jobs and invoices for a shop', 'عملاء وشغل وفواتير لورشة'],
     ['printer', 'Reports', 'التقارير', 'A scan report you print or share', 'تقرير فحص تطبعه أو تشاركه']
   ];
-  const featCard = (f) => `<div class="sq">${SAD.icon(f[0], 'ci')}<b>${T(f[1], f[2])}</b></div>`;
+  const featCard = (f) => `<div class="sq">${SAD.icon(f[0], 'ci')}<b>${T(f[1], f[2])}</b><small>${T(f[3], f[4])}</small></div>`;
 
   /* the questions people ask before they buy a key, answered plainly */
   const ANSWERS = [

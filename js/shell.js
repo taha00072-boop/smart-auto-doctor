@@ -51,23 +51,23 @@
     const connected = !!s;
     const goldHref = connected ? '#/diagnose' : '#/connect';
     const goldSub = connected
-      ? T('Read the codes and find the cause', 'اقرأ الأكواد واعرف السبب')
-      : T('Connect the car first', 'وصّل العربية الأول');
+      ? T('Read the codes and find the cause', 'افتح الماسح واقرأ أكواد عربيتك')
+      : T('Plug the OBD-II adapter and read your car', 'وصّل وصلة OBD-II واقرأ أكواد عربيتك');
     const simBadge = (s && s.simulated) ? `<span class="tbdg">${T('Simulated', 'محاكاة')}</span>` : '';
     const codeBadge = all.length ? `<span class="tbdg">${T(all.length === 1 ? '1 code' : all.length + ' codes', SAD.arCount(all.length, {one:'كود واحد',two:'كودين',few:'أكواد',many:'كود'}))}</span>` : '';
     root.innerHTML = `<div class="hx">
       <div class="hphoto" aria-hidden="true"><picture><source srcset="assets/hero-844.webp" type="image/webp"><img src="assets/hero-844.jpg" alt="" width="780" height="1688" decoding="async"></picture><div class="hname">SMART AUTO DOCTOR</div></div>
-      <a class="gcard" href="${goldHref}"><div class="gt"><b>${T('Start diagnosis', 'ابدأ التشخيص')}</b><small>${goldSub}</small></div><span class="gchev" aria-hidden="true"><svg class="arw fwd" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <a class="gcard" href="${goldHref}"><div class="gt"><b>${T('Scan your car', 'امسح أعطال عربيتك')}</b><small>${goldSub}</small></div><span class="gchev" aria-hidden="true"><svg class="arw fwd" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
             <button type="button" class="am-entry" data-ask>${SAD.mascot ? SAD.mascot(44, { state: 'talk' }) : ''}<span class="am-et"><b>${T('Ask the mechanic', 'اسأل الميكانيكي')}</b><small>${T('Answers about the codes and the readings, offline', 'ردود عن الأكواد والقراءات، أوفلاين')}</small></span><span class="chev" aria-hidden="true">›</span></button>
       ${SAD.install ? SAD.install.bar('home') : ''}
       <div class="sh"><span class="lab">${T('Your tools', 'أدواتك')}</span><i class="rule"></i><a class="all" href="#/more">${T('View all', 'عرض الكل')}</a></div>
       <div class="g2">
         <a class="tc" href="#/live">${SAD.icon('wave', 'ti')}<b>${T('Live data', 'البيانات الحية')}</b><small>${T('Gauges and recording', 'عدادات وتسجيل')}</small>${simBadge}</a>
-        <a class="tc" href="#/diagnose">${SAD.icon('pulse', 'ti')}<b>${T('Diagnose', 'التشخيص')}</b><small>${T('Codes and causes', 'الأكواد والأسباب والاختبارات')}</small>${codeBadge}</a>
+        <a class="tc" href="#/records">${SAD.icon('folder', 'ti')}<b>${T('Vehicle records', 'سجلات السيارات')}</b><small>${T('Every scan kept for each car', 'كل فحص محفوظ لكل عربية')}</small>${codeBadge}</a>
         <a class="tc" href="#/car">${SAD.icon('car', 'ti')}<b>${T('Car parts map', 'خريطة أجزاء السيارة')}</b><small>${T('Where faults sit', 'مكان كل عطل في العربية')}</small></a>
         <a class="tc" href="#/analysis">${SAD.icon('list', 'ti')}<b>${T('Analysis', 'التحليل')}</b><small>${T('Ranked causes', 'الأسباب المحتملة مرتبة')}</small></a>
       </div>
-      <div class="r3">${statCard('analysis', 'list', 'Possible causes', 'أسباب محتملة', 'Analysis ranks the causes', 'التحليل بيرتب الأسباب')}${statCard('compat', 'check', 'Supported cars', 'السيارات المدعومة', 'Pick your car and connect it', 'اختار عربيتك ووصلها')}${statCard('discover', 'search', 'Fault codes', 'أكواد الأعطال', 'The code, its causes and the checks', 'الكود وأسبابه وخطوات الفحص')}</div>
+      <div class="r2">${statCard('compat', 'check', 'Supported cars', 'السيارات المدعومة', 'Pick your car and connect it', 'اختار عربيتك ووصلها')}${statCard('discover', 'search', 'Fault codes', 'أكواد الأعطال', 'Every code, its meaning and the first test', 'كل كود ومعناه وأول اختبار تعمله')}</div>
       <a class="wide" href="#/prebuy">${SAD.icon('check', 'wi')}<span class="wt"><b>${T('Pre-purchase inspection', 'فحص السيارة قبل الشراء')}</b><small>${T('A report for a car you are about to buy', 'تقرير لعربية هتشتريها')}</small></span><span class="chev" aria-hidden="true"><svg class="arw fwd" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       <section class="principle-q"><h3>${T('Our rule', 'مبدأنا')}</h3><p>${T('The app says what it reads, what it only guesses, and what needs real testing. A code read from the car is a fact. A cause is a probable diagnosis until a test confirms it.', 'التطبيق بيقول إيه اللي بيقراه، وإيه اللي بيخمنه بس، وإيه اللي محتاج اختبار حقيقي. الكود اللي بيتقرا من العربية حقيقة. السبب احتمال لحد ما اختبار يأكده.')}</p></section>
       <div class="floor" aria-hidden="true"></div>

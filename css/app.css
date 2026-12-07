@@ -339,6 +339,7 @@ box-shadow:0 16px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45)}
 .tc small{font-size:11px;font-weight:600;color:var(--ink2);line-height:1.35;margin-top:3px;display:block}
 .tbdg{align-self:flex-start;margin-top:7px;font-size:10px;font-weight:700;color:var(--g1);background:rgba(216,180,90,.12);border:1px solid rgba(216,180,90,.28);border-radius:7px;padding:2px 7px}
 .r3{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+.r2{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .ct{display:flex;flex-direction:column;align-items:flex-start;min-height:106px;padding:11px 9px;border-radius:17px;background:var(--glass);border:1px solid var(--line2);text-decoration:none;color:var(--ink);
 -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .ct .ci{width:22px;height:22px;color:var(--g2c);flex:0 0 auto}
@@ -372,6 +373,7 @@ box-shadow:0 16px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45)}
   .tc small{font-size:10px}
   .tbdg{font-size:9px;padding:1px 6px;margin-top:5px}
   .r3{gap:8px;margin-top:8px}
+  .r2{gap:8px;margin-top:8px}
   .ct{min-height:90px;padding:9px 10px}
   .ct .ci{width:19px;height:19px}
   .ct span{font-size:10.5px;margin-top:4px}
@@ -686,3 +688,4 @@ body.route-locked main#view>h1{margin-bottom:.2rem}
 body.route-locked .lockchip{align-self:flex-start;margin:0 0 .35rem;font-size:.82rem}
 /* an empty content screen sits in the middle of the content area, like the locked state */
 body.route-empty main#view{min-height:calc(100dvh - var(--hdrH,58px) - var(--navH,72px) - var(--alertH,0px));display:flex;flex-direction:column;justify-content:center}
+.featgrid .sq small{display:block;font-size:10.5px;line-height:1.35;opacity:.85;margin-top:.3rem}

@@ -49,7 +49,19 @@
     const capBle = portOk('ble', cap.ble), capSer = portOk('serial', cap.serial);
     const why = (k) => ({ ios: T('iPhone and iPad do not support connecting to the adapter. Try demo mode, or open the app in Bluefy.', 'الإيفون والآيباد مش بتدعم الاتصال بالوصلة. جرّب وضع التجربة، أو افتح التطبيق من <bdi dir="ltr">Bluefy.</bdi>'), firefox: T('Firefox does not support it. Use Chrome or Edge.', 'فايرفوكس لا يدعمه. استخدم كروم أو إيدج.'), safari: T('Safari does not support it. Use Chrome or Edge.', 'سفاري لا يدعمه. استخدم كروم أو إيدج.'), insecure: T('Open the app from its own link.', 'افتح التطبيق من اللينك بتاعه.'), unsupported: T('Not available on this phone.', 'مش متاح على الموبايل ده.') }[k] || '');
     const capRow = (name, ok, w) => `<li class="${ok ? 'ok' : 'no'}"><b>${ok ? '✔' : '✖'}</b> ${name}: <span>${ok ? T('available on this phone', 'متاح على الموبايل ده') : why(w)}</span></li>`;
+    const firstTime = !(SAD.db.flags && SAD.db.flags.firstConnectDone);
+    const lastErr = SAD.lastConnect;
     root.innerHTML = `<h1>${T('Connect to a vehicle', 'الاتصال بسيارة')}</h1>
+    ${lastErr ? `<section class="card warn"><h3>${T('The last attempt', 'آخر محاولة')}</h3><p>${esc(T(lastErr.en, lastErr.ar))}</p></section>` : ''}
+    ${firstTime ? `<section class="card"><h3>${T('First time: do these in order', 'أول مرة توصل — اعمل الحاجات دي بالترتيب')}</h3>
+      <ol class="plain">
+        <li>${T('The adapter goes in the OBD-II socket under the steering wheel, not the cigarette lighter.', 'الوصلة بتركب في فيشة <bdi dir="ltr">OBD-II</bdi> تحت الطارة، مش في ولاعة السجاير.')}</li>
+        <li>${T('Switch the ignition on so the dashboard lights come on. Reading codes is fine with the engine off; for live readings the engine is better running.', 'افتح الكونتاكت لحد ما لمبات التابلوه تنور. قراءة الأكواد عادي والمحرك مطفأ، والقراءات الحية أحسن والعربية دايرة.')}</li>
+        <li>${T('Keep the phone next to the adapter, and switch off any other Bluetooth (headset, watch, speaker) for the first try.', 'خلي الموبايل جنب الوصلة، واقفل أي بلوتوث تاني (سماعة، ساعة، سبيكر) في أول محاولة.')}</li>
+        <li>${T('Open the app from its own link, then press the Bluetooth button and pick your adapter from the list the browser shows.', 'افتح التطبيق من اللينك بتاعه، وبعدين دوس زرار البلوتوث واختار وصلتك من الليستة اللي المتصفح هيفتحها.')}</li>
+        <li>${T('The first minute: the app sets the adapter up, asks the car which protocol it speaks, reads the chassis number and the battery voltage, then reads the codes. A slow car can take up to half a minute.', 'أول دقيقة: التطبيق بيظبّط الوصلة، بيسأل العربية بتتكلم أنهي بروتوكول، بيقرا رقم الشاسيه وجهد البطارية، وبعدين بيقرا الأكواد. العربية البطيئة ممكن تاخد لحد نص دقيقة.')}</li>
+        <li>${T('If something goes wrong, read the last line on the screen. Every message in the app tells you what to do next.', 'لو حصلت مشكلة، اقرا آخر سطر على الشاشة. كل رسالة في التطبيق بتقولك تعمل إيه بعدها.')}</li>
+      </ol></section>` : ''}
     <section class="card"><h3>${T('What this phone can do', 'إيه اللي الموبايل ده يقدر يعمله')}</h3><ul class="caps">
       <li class="ok"><b>✔</b> ${T('Demo mode: works on any phone, without an adapter.', 'وضع التجربة: شغال على أي موبايل من غير وصلة.')}</li>
       ${capRow(T('Bluetooth', 'بلوتوث'), capBle, cap.why.ble)}${capRow(T('USB cable', 'كابل <bdi dir="ltr">USB</bdi>'), capSer, cap.why.serial)}</ul>
@@ -85,8 +97,8 @@
       <p class="note">${T('Reading from a real car follows the standards, but has not been tried on real adapters or cars yet. Start with the ignition on and the engine off. The app only reads; clearing needs confirmation.', 'القراءة من سيارة حقيقية اتعملت حسب المعايير، بس لسه ما اتجربتش على وصلات وسيارات فعلية. جرّب الأول والمفتاح على وضع التشغيل والمحرك مطفأ. التطبيق بيقرأ بس، والمسح محتاج تأكيد.')}</p>
 </section>    ${s ? connectedCard(s) : ''}
 `;
-    const bl = $('#c-ble', root); if (bl) bl.addEventListener('click', async () => { if (await SAD.connect('ble')) SAD.go('diagnose'); });
-    const se = $('#c-ser', root); if (se) se.addEventListener('click', async () => { if (await SAD.connect('serial', { baud: +$('#baud', root).value })) SAD.go('diagnose'); });
+    const bl = $('#c-ble', root); if (bl) bl.addEventListener('click', async () => { if (await SAD.connect('ble')) SAD.go('diagnose'); else SAD.render(); });
+    const se = $('#c-ser', root); if (se) se.addEventListener('click', async () => { if (await SAD.connect('serial', { baud: +$('#baud', root).value })) SAD.go('diagnose'); else SAD.render(); });
     bindDemoPanel(root);
   };
   function connectedCard(s) {

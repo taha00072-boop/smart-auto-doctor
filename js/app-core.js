@@ -18,16 +18,45 @@
     return s;
   };
 
+
+  /* Why the connection failed, in words that tell him what to do next.
+     One sentence per real cause; no error codes on screen. */
+  SAD.connectWhy = function (e) {
+    const m = String((e && (e.message || e.name)) || '') + ' ' + String((e && e.name) || '');
+    const pick = (ar, en) => ({ ar: ar, en: en });
+    const c = SAD.capabilities ? SAD.capabilities() : {};
+    const kindText = () => c.ios
+      ? 'المتصفح ده (سفاري على آيفون) مش بيدعم الاتصال بالوصلة. افتح التطبيق من متصفح بيدعمها زي Bluefy، أو استخدم موبايل أندرويد.'
+      : c.firefox || c.safari
+        ? 'المتصفح ده مش بيدعم الاتصال بالوصلة. افتح التطبيق بكروم أو إيدج.'
+        : !c.secure
+          ? 'افتح التطبيق من اللينك بتاعه (https) عشان الاتصال يشتغل.'
+          : 'المتصفح ده مش بيدعم نوع الوصلة ده. على الموبايل استخدم وصلة BLE 4.0 وكروم.';
+    let r;
+    if (/NotFoundError/.test(m)) r = pick('مختارتش وصلة. دوس «اتصال بوصلة بلوتوث» تاني واختار وصلتك من الليستة اللي المتصفح هيفتحها.', 'No adapter was chosen. Press connect again and pick your adapter from the list.');
+    else if (/No usable serial-over-BLE|characteristics/.test(m)) r = pick('الوصلة دي بلوتوث كلاسيك (زي الزرقاء القديمة)، والمتصفح مش بيقدر يفتحها. رجّعها وهات وصلة BLE 4.0.', 'This adapter is classic Bluetooth, which a browser cannot open. Return it and get a BLE 4.0 one.');
+    else if (/not available here|unsupported/.test(m)) r = pick(kindText(), 'This adapter type is not available in this browser.');
+    else if (/Web Bluetooth is not available/.test(m)) r = pick('المتصفح ده مش بيدعم البلوتوث. افتح التطبيق بكروم على أندرويد.', 'This browser has no Bluetooth support. Open the app in Chrome on Android.');
+    else if (/Web Serial is not available/.test(m)) r = pick('المتصفح ده مش بيدعم الكابل. الكابل بيشتغل على كمبيوتر بكروم أو إيدج، مش على الموبايل.', 'This browser cannot use a cable. A cable works on a computer with Chrome or Edge, not on a phone.');
+    else if (/Adapter timeout/.test(m)) r = pick('الوصلة مش بترد على الأوامر. طلّعها من الفيشة ودخّلها تاني، واتأكد إن لمبتها شغالة.', 'The adapter is not answering commands. Unplug it, plug it back in, and check its light is on.');
+    else if (/did not answer|UNABLE TO CONNECT|BUS INIT/i.test(m)) r = pick('الوصلة شغالة بس العربية مش بترد. افتح الكونتاكت (اللمبات في التابلوه شغالة) وجرّب تاني.', 'The adapter works but the car is not answering. Switch the ignition on and try again.');
+    else if (/GATT|NetworkError|SecurityError|disconnected/.test(m)) r = pick('الموبايل فقد الاتصال بالوصلة في النص. قرّب الموبايل من الوصلة وجرّب تاني.', 'The phone lost the adapter mid-way. Move the phone closer and try again.');
+    else r = pick('مش قادر أتصل بالوصلة. اتأكد إنها متوصلة ومشغولة، وجرّب تاني.', 'I cannot reach the adapter. Check it is plugged in and on, then try again.');
+    return r;
+  };
   /* ----- connection ----- */
   SAD.connected = () => !!SAD.session;
   SAD.connect = async function (kind, opts) {
     if (kind === 'sim' || kind === 'emu') { SAD.toast(T('The simulation is gone. Connect a real adapter.', 'المحاكاة اتشالت. وصّل وصلة حقيقية.'), 'warn'); return false; }
     if (SAD.session) await SAD.disconnect(true);
     if (kind !== 'sim' && kind !== 'emu' && !SAD.license.can('realTransport')) { SAD.toast(T('A license is required for real adapters. Demo mode is free.', 'الاتصال بوصلة حقيقية يحتاج ترخيص. وضع التجربة مجاني.'), 'bad'); SAD.go('license'); return false; }
-    const s = SAD.createSession(kind, opts); SAD.setStatus('connecting');
+    let s = null;
     try {
+      s = SAD.createSession(kind, opts); SAD.setStatus('connecting');
       await s.open(); const info = await s.identify();
-      SAD.session = s; s.info = info;
+      SAD.session = s; s.info = info; SAD.lastConnect = null;
+      if (!SAD.db.flags) SAD.db.flags = {};
+      if (!SAD.db.flags.firstConnectDone) { SAD.db.flags.firstConnectDone = Date.now(); SAD.save(); }
       let v = SAD.db.vehicles.find((x) => (info.vin && x.vin === info.vin) || (opts && opts.def && x.simId === opts.def.simId && s.simulated));
       if (!v) {
         if (SAD.db.vehicles.length >= SAD.license.maxVehicles()) { SAD.toast(T('Vehicle limit reached for your license tier.', 'وصلت للحد الأقصى للسيارات في مستوى ترخيصك.'), 'bad'); await s.close(); SAD.session = null; SAD.setStatus('off'); return false; }
@@ -47,7 +76,8 @@
     } catch (e) {
       console.warn(e); SAD.session = null; SAD.setStatus('off');
       try { await s.close(); } catch (_) {}
-      SAD.toast(T('I cannot reach the adapter. Check that it is plugged in and on, then try again.', 'مش قادر أتصل بالوصلة. اتأكد إنها متوصلة ومشغولة، وجرّب تاني.'), 'bad'); return false;
+      const w = SAD.connectWhy(e); SAD.lastConnect = { ar: w.ar, en: w.en, kind: kind, at: Date.now() };
+      SAD.toast(T(w.en, w.ar), 'bad'); return false;
     }
   };
   SAD.disconnect = async function (silent) {
@@ -56,7 +86,7 @@
     SAD.session = null; SAD.dtcs = { stored: [], pending: [], permanent: [], at: 0 }; SAD.live.alerts = {};
     SAD.setStatus('off'); SAD.renderAlerts(); if (!silent) SAD.render();
   };
-  window.addEventListener('sad:transport-lost', () => { if (SAD.session) { SAD.toast(T('Adapter connection lost.', 'انقطع الاتصال بالوصلة.'), 'bad'); SAD.disconnect(); } });
+  window.addEventListener('sad:transport-lost', () => { if (SAD.session) { SAD.lastConnect = { ar: 'الاتصال بالوصلة انقطع في نص القراءة. قرّب الموبايل من الوصلة، وابعد أي بلوتوث تاني (سماعة أو ساعة)، وجرّب القراءة تاني.', en: 'The adapter connection dropped mid-read. Move the phone closer, keep other Bluetooth devices away, and read again.', at: Date.now() }; SAD.toast(T('The adapter connection dropped mid-read. Move the phone closer and read again.', 'الاتصال بالوصلة انقطع في نص القراءة. قرّب الموبايل من الوصلة وجرّب تاني.'), 'bad'); SAD.disconnect(); } });
 
   SAD.readCodes = async function (quiet) {
     if (!SAD.session) return null;

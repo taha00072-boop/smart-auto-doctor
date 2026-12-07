@@ -256,6 +256,7 @@ select:focus,input:focus,textarea:focus{outline:2px solid var(--gold2);outline-o
 }
 
 /* ================= visual identity: home ================= */
+@font-face{font-family:"Quicksand SAD";src:url("../fonts/quicksand-lat-light.woff2") format("woff2");font-weight:300;font-style:normal;font-display:swap}
 @font-face{font-family:"Cairo SAD";src:url("../fonts/cairo-ar.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Cairo SAD";src:url("../fonts/cairo-lat.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 :root{--font:"Cairo SAD",system-ui,-apple-system,"Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,Arial,sans-serif;
@@ -276,6 +277,10 @@ html[lang="en"] .brand .tg .en{display:inline}
 body.route-home{background-color:#08090b;background-image:url("../assets/hero-844.jpg");background-position:center 64px;background-size:100% auto;background-repeat:no-repeat;background-attachment:fixed;display:flex;flex-direction:column;min-height:100dvh}
 @supports (background-image:-webkit-image-set(url("../assets/hero-844.webp") 1x)){body.route-home{background-image:-webkit-image-set(url("../assets/hero-844.webp") 1x)}}
 @supports (background-image:image-set(url("../assets/hero-844.webp") type("image/webp"))){body.route-home{background-image:image-set(url("../assets/hero-844.webp") type("image/webp"))}}
+/* the app name on the hero: a text layer, not baked into the photo, so the photo can move
+   under it without the words moving with it. Same size, tracking, colour and centre as the
+   version that used to be printed on the image. */
+body.route-home::before{content:"SMART AUTO DOCTOR";position:fixed;top:calc(64px + 50.77vw);left:0;right:0;z-index:0;text-align:center;font-family:"Quicksand SAD",system-ui,sans-serif;font-weight:300;font-size:4.359vw;line-height:4.359vw;letter-spacing:1.41vw;color:#D8B24A;pointer-events:none;direction:ltr;unicode-bidi:isolate}
 body.route-home header.top{position:relative;top:auto;flex:0 0 auto;min-height:58px;padding:0 16px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;gap:8px}
 body.route-home #app{flex:1 1 auto;min-height:0;display:block;min-height:0}
 body.route-home main#view{height:calc(100dvh - var(--hdrH,58px) - var(--navH) - var(--alertH,0px));padding:0 16px 6px;max-width:none;margin:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto}

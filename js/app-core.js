@@ -241,6 +241,7 @@
     /* a phone with no license browses the open screens and gets a short locked state for the rest */
     if (SAD.syncActBtn) SAD.syncActBtn();
     document.body.classList.remove('route-locked');
+    document.body.classList.remove('route-empty');
     if (SAD.routeOpen && !SAD.routeOpen(route) && !SAD.isActive()) {
       document.body.classList.add('route-locked');
       root.innerHTML = SAD.lockHTML(SAD.navLabel ? SAD.navLabel(route) : '');

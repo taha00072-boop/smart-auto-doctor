@@ -130,3 +130,35 @@
   SAD.syncActivationTile = syncTile;
   syncTile();
 })();
+
+
+/* Screens that exist in the shell but hold the app's own library. Without a code they show the
+   screen's title and an empty state: browsing shows the shape of the app and none of its content. */
+(function () {
+  const SAD = window.SAD; if (!SAD || !SAD.views) return;
+  const T = SAD.T;
+  const EMPTY = [
+    ['discover', T('Fault codes', 'أكواد الأعطال'), T('the code library', 'مكتبة الأكواد')],
+    ['emergency', T('Emergency', 'الطوارئ'), T('the first-minute steps', 'خطوات أول دقيقة')],
+    ['car', T('Car parts map', 'خريطة أجزاء السيارة'), T('the parts and where faults sit', 'أجزاء العربية وأماكن الأعطال')],
+    ['compat', T('Supported cars', 'السيارات المدعومة'), T('the list of supported cars', 'قائمة السيارات المدعومة')],
+    ['analysis', T('Analysis', 'التحليل'), T('the ranked causes', 'الأسباب المحتملة')],
+    ['audit', T('Audit log', 'سجل العمليات'), T('the log', 'سجل العمليات')]
+  ];
+  EMPTY.forEach(function (e) {
+    const route = e[0], title = e[1], what = e[2], fn = SAD.views[route];
+    if (!fn) return;
+    SAD.views[route] = function (root) {
+      if (SAD.isActive()) return fn.apply(this, arguments);
+      root.innerHTML = '<h1>' + title + '</h1><section class="card"><h3>' +
+        T('This content opens with a code', 'المحتوى ده بيتفتح بكود') + '</h3><p class="muted">' +
+        T('The screen is here, but ' + what + ' opens with an activation code. Without the code you see the shape of the app only.',
+          'الشاشة موجودة في التطبيق، لكن ' + what + ' بتتفتح بكود التفعيل. من غير الكود بتشوف شكل التطبيق بس.') +
+        '</p><div class="row wrap"><a class="btn primary" href="#/start">' +
+        T('Ask for an activation code', 'اطلب كود تفعيل') + '</a><a class="btn" href="#/home">' +
+        T('Back to home', 'رجوع للرئيسية') + '</a></div></section>';
+      document.body.classList.add('route-empty');
+      if (SAD.isolateLatin) SAD.isolateLatin(root);
+    };
+  });
+})();

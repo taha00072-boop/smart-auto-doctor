@@ -146,7 +146,8 @@ ol.steps{padding-inline-start:1.1rem;margin:.3rem 0}ol.steps li{margin:.4rem 0}
 .report .rdate{font-size:.8em;color:#555;white-space:nowrap}
 .report{padding-bottom:2.5rem}
 /* entry screen before activation: the tabs stay, so browsing is one tap from the code */
-body.route-start .browse-in{font-size:.9rem;opacity:.92}
+body.route-start .browse-in{font-size:1rem;font-weight:600;min-height:46px;padding:.62rem 1.4rem;display:inline-flex;align-items:center;justify-content:center;background:#2b313d;border-color:#59616f;color:var(--ink,#e9edf4)}
+body.route-start .browse-in:hover,body.route-start .browse-in:focus-visible{background:#343b49;border-color:#7c8595}
 
 /* WhatsApp buttons are green so they read as WhatsApp */
 .btn.wa{background:#25D366;border-color:#1da851;color:#04210e;font-weight:700}.btn.wa:hover,.btn.wa:focus-visible{background:#2fe272}
@@ -682,3 +683,5 @@ body.route-home.more-below main#view{-webkit-mask-image:linear-gradient(to botto
 body.route-locked main#view{min-height:calc(100dvh - var(--hdrH,58px) - var(--navH,72px) - var(--alertH,0px));display:flex;flex-direction:column;justify-content:center;gap:.2rem}
 body.route-locked main#view>h1{margin-bottom:.2rem}
 body.route-locked .lockchip{align-self:flex-start;margin:0 0 .35rem;font-size:.82rem}
+/* an empty content screen sits in the middle of the content area, like the locked state */
+body.route-empty main#view{min-height:calc(100dvh - var(--hdrH,58px) - var(--navH,72px) - var(--alertH,0px));display:flex;flex-direction:column;justify-content:center}

@@ -1,0 +1,64 @@
+/* Design tokens - one file the screens read from.
+   The colours, radius and font already lived in :root inside app.css; this file names the
+   rest of the system (type scale, spacing, elevation, motion, icon sizes) and lists the icon
+   family, so a screen never invents its own number.
+   Not linked yet: it is staged for the identity pass and changes nothing until app.css and
+   the views are pointed at it. */
+:root{
+  /* ---- colour (existing values, named) ---- */
+  --c-bg:#0e1015; --c-card:#171a21; --c-card2:#1e222b; --c-line:#2b303b;
+  --c-text:#eef0f4; --c-muted:#9aa3b2;
+  --c-gold:#d4af37; --c-gold-soft:#f0d27a;
+  --c-bad:#ef5350; --c-good:#66bb6a; --c-warn:#ffb74d; --c-info:#4fc3f7;
+  --c-ink:#0e1015;                 /* the icon background, same as --c-bg */
+  --c-paper:#f3efe6;               /* print / light surfaces */
+
+  /* ---- type: five sizes, nothing else ---- */
+  --t-xs:12px;   /* captions, unit suffixes */
+  --t-s:13px;    /* secondary lines, table cells */
+  --t-m:15px;    /* body */
+  --t-l:18px;    /* card titles */
+  --t-xl:22px;   /* screen titles */
+  --t-xxl:28px;  /* one number that matters */
+  --lh-tight:1.35; --lh-body:1.6;
+  --w-body:400; --w-strong:700; --w-heavy:900;
+
+  /* ---- space: multiples of 4, six steps ---- */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:22px; --s-6:28px;
+
+  /* ---- shape ---- */
+  --r-s:10px; --r-m:14px; --r-l:18px; --r-xl:26px; --r-pill:999px;
+
+  /* ---- elevation: three levels, no colour outside the palette ---- */
+  --e-1:0 1px 3px rgba(0,0,0,.28);
+  --e-2:0 6px 18px rgba(0,0,0,.38);
+  --e-3:0 14px 40px rgba(0,0,0,.5);
+
+  /* ---- motion: short, and quiet mode switches all of it off (html.sad-quiet) ---- */
+  --m-fast:120ms; --m-base:200ms; --m-slow:320ms;
+  --ease:cubic-bezier(.2,.7,.3,1);
+
+  /* ---- icons: two sizes, one stroke weight, never an emoji, never a remote image ---- */
+  --i-s:18px; --i-m:24px; --i-stroke:2.4;   /* stroke width at --i-m */
+
+  /* ---- touch ---- */
+  --tap:44px;                      /* smallest tappable square */
+}
+
+/* Icon family. App mark = the gold gauge with a needle (chosen by the owner).
+   Functional icons are line drawings
+   in --c-gold, 24px box, --i-stroke, round caps, no fills except where a dot carries meaning.
+   diag      car from the side, two wheel cut-outs (the A2 silhouette; the app mark used to be this)
+   scan      car with a magnifier
+   live      three bars
+   code      hexagon with a dot
+   report    sheet with a folded corner
+   car       car front, two headlights
+   fuel      pump
+   records   stacked lines
+   mic       microphone
+   sound     speaker
+   quiet     speaker with a stroke through it
+   alert     triangle with a bang
+   ok        circle with a tick
+   Settings and About never get their own icon: they use the gear from the app bar. */

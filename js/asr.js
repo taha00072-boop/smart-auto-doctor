@@ -13,7 +13,13 @@
   /* words that carry no meaning for choosing a question */
   const STOP = new Set(('من في على عن الى الي انا انت هو هي احنا عايز عاوز عايزه محتاج ممكن لو يا ايه ايش هو ده دي دا كده ازاي إزاي ليه ليش ايه بقى طب طيب مش مش عارف يعنى يعني كان كنت يكون عشان علشان بس و او ثم ان لا اة اها تمام ok please the a is it to of').split(/\s+/).filter(Boolean));
 
-  const toks = (s) => norm(s).split(' ').filter((w) => w && !STOP.has(w) && w.length > 1);
+  /* a recognizer often splits one word into two pieces ("خطي ر"); glue a stray single
+     letter back onto the word before it, so the word still counts */
+  const toks = (s) => {
+    const raw = norm(s).split(' ').filter(Boolean), merged = [];
+    raw.forEach((w) => { if (w.length === 1 && merged.length) merged[merged.length - 1] += w; else merged.push(w); });
+    return merged.filter((w) => !STOP.has(w) && w.length > 1);
+  };
 
   /* character-level similarity: survives a transcript that misspells a word */
   function dice(a, b) {
@@ -51,15 +57,15 @@
       if (!heard.length || !SAD.askMech || !SAD.askMech.phrases) return [];
       const out = [];
       SAD.askMech.phrases().forEach((p) => {
-        let best = 0;
+        let best = 0, bestKey = '';
         p.keys.forEach((k) => {
           const kt = toks(k);
           const cov = coverage(kt, heard);
           const sim = dice(all, k);
           const s = 0.7 * cov + 0.3 * sim;
-          if (s > best) best = s;
+          if (s > best) { best = s; bestKey = k; }
         });
-        out.push({ id: p.id, score: best });
+        out.push({ id: p.id, score: best, key: bestKey });
       });
       return out.sort((a, b) => b.score - a.score);
     },
@@ -72,6 +78,8 @@
       return {
         id: confident ? top.id : null,
         score: top.score,
+        /* the library's own phrase: the answer engine then matches it exactly */
+        phrase: confident ? top.key : '',
         alts: ranked.slice(0, 3).map((r) => ({ id: r.id, score: r.score, label: label(r.id) }))
       };
     }

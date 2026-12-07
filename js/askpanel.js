@@ -94,7 +94,7 @@
         /* a rough transcript is normal: pick the nearest question, and when it is not
            sure, ask with buttons instead of guessing an answer */
         const p = SAD.asr && SAD.asr.pick ? SAD.asr.pick(t) : null;
-        if (!p || p.id || !p.alts || !p.alts.length) { submit(t, 'voice'); return; }
+        if (!p || p.id || !p.alts || !p.alts.length) { submit((p && p.phrase) || t, 'voice'); return; }
         bubble(T('I did not catch that exactly. Is it one of these?', 'مسكتش كلامك بالظبط. واحدة من دول؟'), 'bot');
         chips(p.alts.map((a) => a.label));
         setState('think');

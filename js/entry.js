@@ -21,7 +21,7 @@
      works whatever build of core.js it lands on. */
   function rdate(ts) {
     try {
-      const d = new Date(ts); const loc = SAD.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
+      const d = new Date(ts); const loc = SAD.lang === 'ar' ? 'ar-EG-u-nu-arab' : 'en-GB';
       const day = d.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
       const time = d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' }).replace(/[\s\u202f]+(?=(ص|م|AM|PM|am|pm)$)/, '\u00a0');
       return { day, time };
@@ -96,7 +96,7 @@
     </section>
 
     <section class="card"><h3>${T('Packages and prices', 'الباقات والأسعار')}</h3>
-      ${plans.length ? `${plans.map((p) => `<label class="acard" style="display:block"><div class="ac-head"><span><input type="radio" name="plan" value="${esc(p.id)}" ${e.plan === p.id ? 'checked' : ''}> <b>${esc(p.label || p.id)}</b></span>${p.price != null && p.price !== '' ? `<span class="chip"><bdi>${esc(String(p.price))}</bdi> ${T('EGP', 'ج.م')}</span>` : ''}</div>${pick(p.note) ? `<small class="muted">${esc(pick(p.note))}</small>` : ''}</label>`).join('')}
+      ${plans.length ? `${plans.map((p) => `<label class="acard" style="display:block"><div class="ac-head"><span><input type="radio" name="plan" value="${esc(p.id)}" ${e.plan === p.id ? 'checked' : ''}> <b>${esc(p.label || p.id)}</b></span>${p.price != null && p.price !== '' ? `<span class="chip"><bdi>${esc(SAD.lang === 'ar' ? SAD.arNum(p.price) : String(p.price))}</bdi> ${T('EGP', 'ج.م')}</span>` : ''}</div>${pick(p.note) ? `<small class="muted">${esc(pick(p.note))}</small>` : ''}</label>`).join('')}
         ${offText.length ? `<p class="note">${offText.map(esc).join(' · ')}</p>` : ''}
         ${pays.length ? `<h4>${T('How you pay', 'طريقة الدفع')}</h4><div class="chips">${pays.map((p) => `<label class="chip pick"><input type="radio" name="pay" value="${esc(p.id)}" ${e.pay === p.id ? 'checked' : ''}> ${esc(SAD.lang === 'ar' ? p.ar || p.en || p.id : p.en || p.ar || p.id)}</label>`).join('')}</div>` : ''}`
         : `<p class="note warn">${T('The prices are set in the licensing panel and were not reachable now.', 'الأسعار بتتحدد من لوحة التراخيص، ومش متاحة دلوقتي.')}</p><p class="muted small">${T('Send us a message on WhatsApp and we will tell you the current price and how to pay.', 'كلّمنا على واتساب وهنقولك السعر الحالي وطريقة الدفع.')}</p>`}

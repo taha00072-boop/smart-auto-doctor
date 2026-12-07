@@ -39,7 +39,7 @@
   SAD.arCount = (n, f) => { n = Number(n) || 0; return n === 1 ? f.one : n === 2 ? f.two : n <= 10 ? SAD.arNum(n) + ' ' + f.few : SAD.arNum(n) + ' ' + f.many; };
   SAD.fmtDate = (ts) => {
     try {
-      const d = new Date(ts), ar = SAD.lang === 'ar'; const loc = ar ? 'ar-EG-u-nu-latn' : 'en-GB';
+      const d = new Date(ts), ar = SAD.lang === 'ar'; const loc = ar ? 'ar-EG-u-nu-arab' : 'en-GB';
       const day = d.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
       const tm = d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' }).replace(/[\s\u202f]+(?=(ص|م|AM|PM|am|pm)$)/, '\u00a0');
       return day + (ar ? '، ' : ', ') + tm;

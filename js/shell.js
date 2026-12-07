@@ -11,7 +11,6 @@
     ['fuel', 'fuel', 'Fuel', 'استهلاك الوقود', 'Litres and trips', 'اللترات والرحلات'],
     ['records', 'folder', 'Records', 'السجلات', 'Scans, repairs, reports', 'الفحوصات والإصلاحات والتقارير'],
     ['compat', 'check', 'Compatibility', 'التوافق', 'Supported cars', 'السيارات المدعومة'],
-    ['license', 'key', 'License', 'الترخيص', 'Your key and devices', 'الكود والأجهزة'],
     ['audit', 'clock', 'Audit log', 'سجل العمليات', 'What the app did', 'اللي التطبيق عمله'],
     ['about', 'gear', 'Settings & help', 'الإعدادات والمساعدة', 'Language, sound, privacy', 'اللغة والصوت والخصوصية']
   ];

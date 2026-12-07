@@ -229,32 +229,38 @@
     const nav = $('#nav');
     SAD.renderNav(route);
     $('#lang-btn').textContent = SAD.lang === 'ar' ? 'EN' : 'AR';
-    const lic = SAD.license.current(); $('#lic-chip').textContent = lic.active ? SAD.license.tier().toUpperCase() : T('DEMO LICENSE', 'تجريبي');
+    const lic = SAD.license.current(); const onTrial = !!(SAD.isTrial && SAD.isTrial());
+    $('#lic-chip').textContent = lic.active && !onTrial ? SAD.license.tier().toUpperCase() : onTrial ? T('Trial', 'تجربة') : T('Not activated', 'مش مفعّل');
     SAD.setStatus(SAD.status || 'off'); SAD.renderAlerts(); SAD.updateNavBadges(); SAD.reserveAlertBar();
     const root = $('#view'); SAD.views._live = null; SAD.views._tick = null;
     if (document.body) document.body.classList.toggle('route-start', route === 'start');
     if (document.body) document.body.classList.toggle('route-home', route === 'home');
     try { const hd = document.querySelector('header.top'); if (hd) { const setH = () => document.documentElement.style.setProperty('--hdrH', hd.offsetHeight + 'px'); setH(); if (!hd._roSAD && window.ResizeObserver) { hd._roSAD = new ResizeObserver(setH); hd._roSAD.observe(hd); } } } catch (e) {}
+    /* one gate for the whole app: a phone with no license browses the open screens only */
+    if (SAD.routeOpen && !SAD.routeOpen(route) && !SAD.isActive()) {
+      root.innerHTML = SAD.lockHTML();
+      if (SAD.isolateLatin) SAD.isolateLatin(root);
+      window.scrollTo(0, 0);
+      return;
+    }
     const fn = SAD.views[route] || SAD.views.home;
     try { fn(root, arg); } catch (e) { console.error(e); root.innerHTML = `<div class="card bad">${T('Something went wrong on this screen. Go back and open it again.', 'حصلت مشكلة في الشاشة دي. جرّب ترجع وتفتحها تاني.')}</div>`; }
-    /* every field gets an accessible name: label text if there is one, else its placeholder or the text beside it */
+
+    /* a trial phone sees its limit on the home screen, not only when it hits a locked screen */
+    if (route === 'home' && SAD.trialBanner && SAD.isTrial && SAD.isTrial()) { try { root.insertAdjacentHTML('afterbegin', SAD.trialBanner()); } catch (e) {} }    /* every field gets an accessible name: label text if there is one, else its placeholder or the text beside it */
     try { root.querySelectorAll('input:not([type=hidden]),select,textarea').forEach((el) => { if (el.closest('label') || el.getAttribute('aria-label') || (el.id && root.querySelector('label[for="' + el.id + '"]'))) return; const row = el.closest('tr,li,div,p'); const nm = el.getAttribute('placeholder') || el.title || (row ? row.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : ''); if (nm) el.setAttribute('aria-label', nm); }); } catch (e) {}
     if (SAD.isolateLatin) SAD.isolateLatin(document.body);
     root.focus && window.scrollTo(0, 0);
   };
   SAD.boot = function () {
     SAD.applyLang();
+    /* the demo entry and its skip flag are gone from the app: clear what an older build left */
+    try { if (SAD.db.entry) { delete SAD.db.entry; SAD.save(); } } catch (e) {}
     $('#lang-btn').addEventListener('click', () => SAD.setLang(SAD.lang === 'ar' ? 'en' : 'ar'));
     window.addEventListener('sad:lang', () => SAD.render());
     window.addEventListener('hashchange', SAD.render);
     $('#alertbar').addEventListener('click', () => {});
     SAD.render();
-    /* before activation the app opens on the entry screen: trial, packages, activation code, WhatsApp */
-    try {
-      const lic = SAD.license.current();
-      const skipped = SAD.db.entry && SAD.db.entry.skip;
-      if (!lic.active && !skipped && SAD.currentRoute() !== 'start' && location.hash.indexOf('start') < 0) location.hash = '#/start';
-    } catch (e) {}
     const recheck = () => { if (SAD.license && SAD.license.refresh) SAD.license.refresh().then((removed) => { if (removed) { SAD.toast(T('The key was stopped.', 'الكود اتوقف.'), 'bad'); } SAD.render(); }).catch(() => {}); };
     recheck(); window.addEventListener('online', recheck);
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {

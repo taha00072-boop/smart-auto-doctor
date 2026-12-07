@@ -195,3 +195,56 @@ body.route-start main#view{padding-bottom:calc(40px + env(safe-area-inset-bottom
 @keyframes sad-pulse{0%,100%{opacity:1}50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.carmap .hot.on .dot{animation:none}}
 .cm-item .chip{font-size:.7rem;padding:.1rem .4rem;border-radius:999px}
+
+/* ---- form controls on the app identity: gold when chosen, clear edges, 44px to hit ---- */
+input[type=checkbox],input[type=radio]{
+  appearance:none;-webkit-appearance:none;
+  width:1.4rem;height:1.4rem;min-width:1.4rem;min-height:1.4rem;
+  margin:0;flex:0 0 auto;position:relative;cursor:pointer;
+  background:#0b0f16;border:2px solid #3b4557;border-radius:7px;
+  display:inline-grid;place-content:center;
+  transition:background-color .14s,border-color .14s,box-shadow .14s;
+}
+input[type=radio]{border-radius:50%}
+/* the tick: physical borders so it looks the same in Arabic and English */
+input[type=checkbox]::after{
+  content:"";width:.6rem;height:.3rem;margin-top:-.1rem;
+  border-left:2.4px solid #14181f;border-bottom:2.4px solid #14181f;
+  transform:rotate(-45deg) scale(0);transform-origin:center;
+  transition:transform .12s ease-out;
+}
+input[type=radio]::after{
+  content:"";width:.62rem;height:.62rem;border-radius:50%;background:#14181f;
+  transform:scale(0);transition:transform .12s ease-out;
+}
+input[type=checkbox]:checked,input[type=radio]:checked{
+  background:linear-gradient(180deg,var(--gold2),var(--gold));
+  border-color:var(--gold);box-shadow:0 0 0 1px rgba(212,175,55,.22);
+}
+input[type=checkbox]:checked::after{transform:rotate(-45deg) scale(1)}
+input[type=radio]:checked::after{transform:scale(1)}
+input[type=checkbox]:hover,input[type=radio]:hover{border-color:var(--gold2)}
+input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+input[type=checkbox]:disabled,input[type=radio]:disabled{opacity:.45;cursor:not-allowed}
+/* the label is the target and it is tall enough for a thumb; the text wraps under itself */
+label.check{min-height:44px;align-items:flex-start;gap:.65rem;padding:.35rem 0;line-height:1.5;cursor:pointer}
+label.check input[type=checkbox]{margin-top:.15rem}
+/* radios inside the package cards */
+.acard{min-height:44px;padding:.55rem .7rem}
+.acard .ac-head{min-height:32px;align-items:flex-start}
+.acard b{color:var(--text);font-size:1rem}
+/* selects and text fields keep the app edges; focus draws the gold ring */
+select,input[type=text],input[type=tel],input[type=number],input[type=search],textarea{background:#0b0f16;border:1px solid #3b4557;color:var(--text);min-height:44px}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--gold2);outline-offset:1px}
+/* high contrast: solid edges, and the real system control when the OS forces colours */
+@media(prefers-contrast:more){
+  input[type=checkbox],input[type=radio]{border-color:#fff;background:#000}
+  input[type=checkbox]:checked,input[type=radio]:checked{background:var(--gold);border-color:#fff}
+  input[type=checkbox]::after{border-left-color:#000;border-bottom-color:#000}
+  input[type=radio]::after{background:#000}
+}
+@media(forced-colors:active){
+  input[type=checkbox],input[type=radio]{appearance:auto;-webkit-appearance:auto;forced-color-adjust:auto;background:ButtonFace;border-color:ButtonText;box-shadow:none}
+  input[type=checkbox]:checked,input[type=radio]:checked{background:ButtonFace;border-color:ButtonText}
+  input[type=checkbox]::after,input[type=radio]::after{content:none;display:none}
+}

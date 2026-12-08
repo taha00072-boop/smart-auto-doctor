@@ -5,11 +5,62 @@
 (function () {
   const SAD = window.SAD, T = SAD.T, $ = SAD.$;
   let voice = null, open = false, host = null, busy = false, ctx = null, heardNote = false;
+  let saidNoArabic = false, saidSoundOff = false;
 
   const STATE_TEXT = () => T('Offline. Answers come from what the app already knows.', 'أوفلاين. الردود من اللي التطبيق عارفه أصلاً.');
   function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
   function scrollDown() { const b = $('#am-body'); if (b) b.scrollTop = b.scrollHeight; }
   function setState(st) { const s = $('#am-face'); if (s) s.innerHTML = SAD.mascot(56, { state: st, force: true }); }
+
+  /* ---------- the voice: the answer is read out, and the switch in the header turns it off ---------- */
+  const ASK = () => { if (!SAD.db.ask) SAD.db.ask = { voice: true }; return SAD.db.ask; };
+  const voiceOn = () => !!ASK().voice;
+  const VOICE_LABEL = (on) => T(on ? 'Voice answers on' : 'Voice answers off', on ? 'الرد بالصوت شغال' : 'الرد بالصوت مقفول');
+
+  function syncVox() {
+    const b = $('#am-vox'); if (!b) return;
+    const on = voiceOn();
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', VOICE_LABEL(on));
+    b.title = VOICE_LABEL(on);
+    b.innerHTML = SAD.icon(on ? 'speaker' : 'speakerOff', 'avx');
+  }
+  /* the two honest lines: a phone with no Arabic voice, and the app's sound switch off */
+  function noArabic() {
+    if (saidNoArabic) return; saidNoArabic = true;
+    note(T('This phone has no Arabic voice, so the answer stays written. Install an Arabic voice from the phone settings and I read it out.',
+      'التليفون ده مفيهوش صوت عربي، فالرد هيفضل مكتوب. نزّل صوت عربي من إعدادات التليفون وأنا هقراه.'), null);
+  }
+  function soundOffNote(quiet) {
+    if (saidSoundOff) return; saidSoundOff = true;
+    note(quiet
+      ? T('Quiet mode is on, so the answer stays written. Turn quiet mode off in Settings and I read it out.',
+        'وضع الهدوء شغال، فالرد هيفضل مكتوب. اقفل وضع الهدوء من الإعدادات وأنا هقراه.')
+      : T('Sound is off in the app settings, so the answer stays written. Turn the tone switch on in Settings and I read it out.',
+        'الصوت مقفول من إعدادات التطبيق، فالرد هيفضل مكتوب. شغّل مفتاح النغمة من الإعدادات وأنا هقراه.'), null);
+  }
+  function speakAnswer(text) {
+    if (!open || !voiceOn() || !SAD.say) return;
+    const r = SAD.say.speak(text);
+    if (r === 'no-arabic') noArabic();
+    else if (r === 'sound-off') soundOffNote(false);
+    else if (r === 'quiet') soundOffNote(true);
+  }
+  function toggleVoice() {
+    if (!SAD.say || !SAD.say.can()) {
+      note(T('This browser cannot speak. The answers stay on the screen.', 'المتصفح ده مش بيعرف يتكلم. الردود هتفضل على الشاشة.'), null);
+      return;
+    }
+    const on = !voiceOn();
+    ASK().voice = on; SAD.save();
+    if (!on) SAD.say.stop();
+    syncVox();
+    if (!on) { note(T('The voice is off. The answers stay on the screen.', 'الصوت مقفول. الردود هتفضل على الشاشة.'), null); return; }
+    const r = SAD.say.speak(T('The voice is on.', 'الصوت شغال.'));
+    if (r === 'no-arabic') noArabic();
+    else if (r === 'sound-off') soundOffNote(false);
+    else if (r === 'quiet') soundOffNote(true);
+  }
 
   function bubble(text, who) {
     const b = $('#am-body'); if (!b) return;
@@ -36,6 +87,8 @@
   function submit(text, source) {
     const q = String(text || '').trim();
     if (!q || busy || !SAD.askMech) return;
+    /* iOS allows speech only from inside a tap: unlock here, and stop the last answer */
+    if (SAD.say) { SAD.say.prime(); SAD.say.stop(); }
     busy = true;
     /* the question is on its way: the line that told them to check it has done its job */
     note('');
@@ -50,6 +103,7 @@
       catch (e) { r = { text: T('Something went wrong in my head. Try the question again.', 'حصلت مشكلة عندي. جرّب السؤال تاني.'), chips: [] }; }
       typing(false);
       bubble(r.text, 'bot');
+      speakAnswer(r.text);
       setState(r.state || 'talk');
       chips((r.chips || []).map((c) => (SAD.askMech.chipLabel ? SAD.askMech.chipLabel(c) : c)));
       busy = false;
@@ -243,6 +297,7 @@
         <div class="am-hd">
           <span id="am-face">${SAD.mascot(56, { state: 'idle', force: true })}</span>
           <span><b>${SAD.esc(title)}</b><small>${SAD.esc(sub)}</small></span>
+          <button type="button" class="am-vox" id="am-vox" aria-pressed="true" aria-label="${SAD.esc(VOICE_LABEL(true))}" title="${SAD.esc(VOICE_LABEL(true))}"></button>
           <button type="button" class="am-x" id="am-x" aria-label="${SAD.esc(T('Close', 'إغلاق'))}">✕</button>
         </div>
         <div class="am-body" id="am-body"></div>
@@ -258,6 +313,8 @@
     document.body.appendChild(host);
     host.addEventListener('click', (e) => { if (e.target === host) closePanel(); });
     $('#am-x').addEventListener('click', closePanel);
+    syncVox();
+    $('#am-vox').addEventListener('click', toggleVoice);
     $('#am-send').addEventListener('click', () => submit($('#am-field').value, 'text'));
     $('#am-field').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(e.target.value, 'text'); } });
     $('#am-field').addEventListener('input', () => {
@@ -289,6 +346,7 @@
   function closePanel() {
     if (!open) return;
     open = false;
+    if (SAD.say) SAD.say.stop();
     document.removeEventListener('keydown', onKey);
     if (host) host.remove();
     host = null;

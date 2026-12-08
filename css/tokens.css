@@ -9,6 +9,7 @@
   --c-bg:#0e1015; --c-card:#171a21; --c-card2:#1e222b; --c-line:#2b303b;
   --c-text:#eef0f4; --c-muted:#9aa3b2;
   --c-gold:#e3bf45; --c-gold-soft:#f7dc92;
+  --c-surface-raised:#1d2330;   /* the first four home tiles sit one step above the page */
   --c-bad:#ef5350; --c-good:#66bb6a; --c-warn:#ffb74d; --c-info:#4fc3f7;
   --c-ink:#0e1015;                 /* the icon background, same as --c-bg */
   --c-paper:#f3efe6;               /* print / light surfaces */
@@ -25,6 +26,11 @@
 
   /* ---- space: multiples of 4, six steps ---- */
   --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:22px; --s-6:28px;
+
+  /* ---- the hero card: one height per size, so the photo crop is a decision, not a side effect ---- */
+  --hero-h:210px;        /* phone */
+  --hero-h-mid:300px;    /* tablet */
+  --hero-h-wide:320px;   /* desktop */
 
   /* ---- shape ---- */
   --r-s:10px; --r-m:14px; --r-l:18px; --r-xl:26px; --r-pill:999px;
@@ -92,7 +98,8 @@
 html[data-theme="light"]{
   --c-bg:#f5f2ea; --c-card:#fffdf9; --c-card2:#efeade; --c-line:#dcd4c2;
   --c-text:#171a20; --c-muted:#59606c;
-  --c-gold:#b98c16; --c-gold-soft:#96690a;
+  --c-gold:#b98c16; --c-gold-soft:#996308;
+  --c-surface-raised:#ffffff;
   --c-bad:#b3261e; --c-good:#1e7a3c; --c-warn:#8a5300; --c-info:#0b6ea8;
   --c-ink:#f5f2ea; --c-paper:#ffffff;
 

@@ -285,7 +285,7 @@ body.route-home{position:relative;background-color:#08090b;display:flex;flex-dir
    instead of a share of the screen width. The box begins where the header ends. */
 /* the hero is a card of its own at the top of the column: it ends where it ends, and the
    tools below it sit on one flat page colour instead of on the picture */
-body.route-home .hphoto{position:relative;top:auto;left:auto;width:auto;height:265px;z-index:1;pointer-events:none;background:#08090b;border-radius:20px;overflow:hidden;border:1px solid rgba(216,180,90,.20)}
+body.route-home .hphoto{position:relative;top:auto;left:auto;width:auto;height:var(--hero-h);z-index:1;pointer-events:none;background:#08090b;border-radius:20px;overflow:hidden;border:1px solid rgba(216,180,90,.20)}
 /* everything in the column sits above the picture, so the gold card and the section heading
    are never painted behind it */
 body.route-home .hx>*{position:relative;z-index:1}
@@ -839,7 +839,7 @@ html[data-theme="light"] .alertbar.bad{animation-name:sadflashLight}
   main#view{max-width:var(--wrap);margin-inline:auto;padding-bottom:110px}
   /* home: hero and tiles share the column, and the last row clears the floating bar */
   body.route-home main#view{max-width:var(--wrap);margin-inline:auto;padding:0 20px 96px}
-  body.route-home .hphoto{height:300px}
+  body.route-home .hphoto{height:var(--hero-h-mid)}
   /* the name is printed on the hero, so it grows with the column and then stops */
   body.route-home .hx .hname{font-size:min(4.359vw,34px);line-height:1.15;letter-spacing:min(1.41vw,11px);bottom:48px}
   /* the tools grid: three across, taller cells, and a subtitle is never cut */
@@ -879,7 +879,7 @@ html[data-theme="light"] .alertbar.bad{animation-name:sadflashLight}
 @media (min-width:1200px){
   :root{--wrap:1160px}
   .g2.tiles-uni>.tc{flex-basis:calc((100% - 36px) / 4);width:calc((100% - 36px) / 4);min-height:134px}
-  body.route-home .hphoto{height:320px}
+  body.route-home .hphoto{height:var(--hero-h-wide)}
 }
 
 /* ---- the tools grid holds any number of tiles ----
@@ -902,3 +902,7 @@ html[data-theme="light"] .alertbar.bad{animation-name:sadflashLight}
 @media (min-width:1200px){
   .g2.tiles-uni>.tc{flex-basis:calc((100% - 36px) / 4);width:calc((100% - 36px) / 4);min-height:134px}
 }
+
+/* the first four tools are the daily loop: they sit one step above the page, from one token */
+.g2.tiles-uni>.tc:nth-child(-n+4){background:var(--c-surface-raised);border-color:rgba(216,180,90,.26)}
+html[data-theme="light"] .g2.tiles-uni>.tc:nth-child(-n+4){border-color:rgba(185,140,22,.34)}

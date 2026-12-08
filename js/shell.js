@@ -44,6 +44,12 @@
     root.innerHTML = `<h1>${T('All tools', 'كل الأدوات')}</h1>${SAD.install ? SAD.install.bar('row') : ''}<section class="grid3 tiles">${SAD.TILES.map(tileHTML).join('')}</section>
       <section class="principle-q"><h3>${T('Our rule', 'مبدأنا')}</h3><p>${T('The app says what it reads, what it only guesses, and what needs real testing. A code read from the car is a fact. A cause is a probable diagnosis until a test confirms it.', 'التطبيق بيقول إيه اللي بيقراه، وإيه اللي بيخمنه بس، وإيه اللي محتاج اختبار حقيقي. الكود اللي بيتقرا من العربية حقيقة. السبب احتمال لحد ما اختبار يأكده.')}</p></section>`;
   };
+  /* a hash the app does not know: one short page in the app's own styling, one way back */
+  V.notfound = function (root) {
+    root.innerHTML = `<div class="row between wrap"><h1>${T('This page is not here', 'الصفحة مش موجودة')}</h1></div>
+      <section class="card"><p class="muted">${T('The link you opened does not lead to a screen in the app. It may be from an older version.', 'اللينك اللي فتحته مش بيوصّل لشاشة في التطبيق. ممكن يكون من نسخة قديمة.')}</p>
+      <p><a class="btn" href="#/home">${T('Go to the home screen', 'ارجع للرئيسية')}</a></p></section>`;
+  };
   const HERO = `<svg class="hero-ic" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d27a"/><stop offset="1" stop-color="#b8902a"/></linearGradient><radialGradient id="hglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#d4af37" stop-opacity=".35"/><stop offset="1" stop-color="#d4af37" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="64" rx="96" ry="52" fill="url(#hglow)"/><path d="M24 78 Q28 56 52 50 L72 34 Q80 30 92 30 H124 Q138 30 148 38 L166 52 Q182 56 184 78 V88 H24Z" fill="#1c1f27" stroke="url(#hg)" stroke-width="2.5" stroke-linejoin="round"/><path d="M78 40 H118 Q130 40 138 48 L146 54 H66Z" fill="#10151c" stroke="#d4af37" stroke-opacity=".5"/><circle cx="62" cy="88" r="13" fill="#0e1015" stroke="url(#hg)" stroke-width="3"/><circle cx="150" cy="88" r="13" fill="#0e1015" stroke="url(#hg)" stroke-width="3"/><circle cx="62" cy="88" r="4" fill="#d4af37"/><circle cx="150" cy="88" r="4" fill="#d4af37"/><path d="M96 14v10M104 10v14M112 14v10" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round" class="hero-pulse"/></svg>`;
   /* ---------- home: the identity screen ---------- */
   const count = (o) => (o ? Object.keys(o).length : 0);

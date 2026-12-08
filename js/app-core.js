@@ -306,7 +306,19 @@
   
   SAD.render = function () {
     SAD.applyLang();
-    const route = SAD.currentRoute(); const arg = location.hash.replace(/^#\/?/, '').split('/')[1];
+    let route = SAD.currentRoute(); const arg = location.hash.replace(/^#\/?/, '').split('/')[1];
+    /* A hash that is not a screen. An old link we can still honour goes to its real screen and the
+       address bar is rewritten, so a reload lands on the same place; anything else gets the plain
+       "not here" page, never the home view drawn without the home styling. */
+    if (!Object.prototype.hasOwnProperty.call(SAD.views, route)) {
+      const ALIAS = { dtc: 'discover', codes: 'discover', faults: 'discover', symptoms: 'symptom', dashboard: 'dash', trips: 'fuel' };
+      const to = ALIAS[route];
+      if (to && SAD.views[to]) {
+        route = to;
+        try { history.replaceState(null, '', '#/' + to + (arg ? '/' + arg : '')); } catch (e) {}
+      }
+    }
+    const unknown = !Object.prototype.hasOwnProperty.call(SAD.views, route);
     const nav = $('#nav');
     SAD.renderNav(route);
     $('#lang-btn').textContent = SAD.lang === 'ar' ? 'EN' : 'AR';
@@ -316,6 +328,7 @@
     const root = $('#view'); SAD.views._live = null; SAD.views._tick = null;
     if (document.body) document.body.classList.toggle('route-start', route === 'start');
     if (document.body) document.body.classList.toggle('route-home', route === 'home');
+    if (document.body) document.body.classList.toggle('route-404', unknown);
     try { const hd = document.querySelector('header.top'); if (hd) { const setH = () => document.documentElement.style.setProperty('--hdrH', hd.offsetHeight + 'px'); setH(); if (!hd._roSAD && window.ResizeObserver) { hd._roSAD = new ResizeObserver(setH); hd._roSAD.observe(hd); } } } catch (e) {}
     /* a phone with no license browses the open screens and gets a short locked state for the rest */
     if (SAD.syncActBtn) SAD.syncActBtn();
@@ -328,7 +341,7 @@
       window.scrollTo(0, 0);
       return;
     }
-    const fn = SAD.views[route] || SAD.views.home;
+    const fn = SAD.views[route] || SAD.views.notfound;
     try { fn(root, arg); } catch (e) { console.error(e); root.innerHTML = `<div class="card bad">${T('Something went wrong on this screen. Go back and open it again.', 'حصلت مشكلة في الشاشة دي. جرّب ترجع وتفتحها تاني.')}</div>`; }
     /* every field gets an accessible name: label text if there is one, else its placeholder or the text beside it */
     try { root.querySelectorAll('input:not([type=hidden]),select,textarea').forEach((el) => { if (el.closest('label') || el.getAttribute('aria-label') || (el.id && root.querySelector('label[for="' + el.id + '"]'))) return; const row = el.closest('tr,li,div,p'); const nm = el.getAttribute('placeholder') || el.title || (row ? row.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : ''); if (nm) el.setAttribute('aria-label', nm); }); } catch (e) {}

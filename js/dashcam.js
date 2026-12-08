@@ -163,6 +163,10 @@
   const HONEST = () => T('The lamps you marked on your own photo. The app does not read the picture: it gives you the meaning of the lamp you marked, not a diagnosis of your car.',
     'اللمبات اللي انت علّمتها بنفسك على صورتك. التطبيق مش بيقرا الصورة: هو بيقولك معنى اللمبة اللي علّمتها، مش تشخيص لعربيتك.');
 
+  /* the disclosure stays on the photo sheet, but as one quiet line: the full wording lives on
+     the «كل اللمبات» screen */
+  const QUIET = () => T('You marked these yourself on your own photo. The app does not read the picture.', 'انت علّمت اللمبات دي بنفسك على صورتك. التطبيق مش بيقرا الصورة.');
+  const shortOf = (l) => { const m = meaning(l); const i = m.indexOf('. '); return i > 20 ? m.slice(0, i + 1) : m; };
   const sel = () => (state && state.sel) || [];
   const ar = (n, one, two, few, many) => (n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? few.replace('N', n) : many.replace('N', n));
 
@@ -202,6 +206,10 @@
 
   function render() {
     const b = document.getElementById('dc-body'); if (!b) return;
+    /* a new step starts at the top: he scrolled down to reach the button, so the screen he
+       opens must not land him in the middle of it */
+    const stepKey = (state ? state.step : 'none') + ':' + (state && state.other ? '1' : '0');
+    if (b.dataset.step !== stepKey) { b.dataset.step = stepKey; try { b.scrollTop = 0; } catch (e) {} }
     if (!state) {
       b.innerHTML = `<button type="button" class="dc-shot" id="dc-pick">
           <span class="dc-ic">${GLYPH.mil}</span>
@@ -232,7 +240,8 @@
         <div class="dc-acts">
           <button type="button" class="dc-go" id="dc-go" ${sel().length ? '' : 'disabled'}>${T('Show me what they mean', 'ورّيني معناها')}</button>
         </div>
-        <p class="dc-honest">${esc(HONEST())}</p>
+        <p class="dc-quiet">${esc(QUIET())}</p>
+        <button type="button" class="dc-all" id="dc-all"><span>${esc(T('All twelve lamps and what each one means', 'كل اللمبات ومعنى كل واحدة'))}</span><b aria-hidden="true">›</b></button>
         <p class="dc-priv">${esc(PRIV())}</p>
         <input type="file" id="dc-file2" accept="image/*" capture="environment" hidden>`;
       wireStage();
@@ -246,12 +255,31 @@
         state.armed = state.armed === id ? null : id;
         paintChrome(); SAD.beep && SAD.beep('tap');
       });
+      const allB = document.getElementById('dc-all');
+      if (allB) allB.addEventListener('click', () => { state.prev = 'pick'; state.step = 'all'; render(); });
       document.getElementById('dc-go').addEventListener('click', () => { state.step = 'result'; render(); });
       const rt = document.getElementById('dc-retake');
       rt.addEventListener('click', () => document.getElementById('dc-file2').click());
       document.getElementById('dc-file2').addEventListener('change', onFile);
       return;
     }
+    /* كل اللمبات: the twelve lamps with a short meaning each, readable any time without a photo */
+    if (state.step === 'all') {
+      b.innerHTML = `<button type="button" class="dc-alt" id="dc-allback">${T('Back', 'رجوع')}</button>
+        <h2 class="dc-allh">${esc(T('The twelve lamps', 'اللمبات الاثنا عشر'))}</h2>
+        ${LAMPS.map((l) => `<section class="dc-li ${SEV[l.sev].c}">
+          <div class="dc-lit"><span class="dc-lig">${GLYPH[l.g]}</span><div><b>${esc(name(l))}</b><i class="dc-sev">${esc(T(SEV[l.sev].en, SEV[l.sev].ar))}</i></div></div>
+          <p class="dc-m">${esc(shortOf(l))}</p>
+        </section>`).join('')}
+        <p class="dc-honest">${esc(HONEST())}</p>
+        <p class="dc-priv">${esc(PRIV())}</p>`;
+      document.getElementById('dc-allback').addEventListener('click', () => {
+        if (state.prev) { state.step = state.prev; state.prev = null; render(); return; }
+        state = null; render();
+      });
+      return;
+    }
+
     /* result: his photo with his marks, then one card per mark, same numbers */
     const picked = sel().filter((m) => byId(m.id));
     const cards = picked.map((m, i) => {
@@ -265,14 +293,17 @@
     }).join('');
     const other = state.other ? `<section class="dc-card watch"><div class="dc-t"><span class="dc-num">؟</span><div><b>${esc(T('A lamp not in this list', 'لمبة مش في القايمة'))}</b></div></div>
       <p class="dc-m">${esc(T('I only know the twelve common lamps. For anything else, describe the shape to the mechanic or send the photo to him: I will not guess at a lamp I do not know.', 'أنا عارف الـ12 لمبة الشائعة بس. لأي حاجة تانية، اوصف شكلها للميكانيكي أو ابعتله الصورة: مش هخمّن لمبة مش عارفها.'))}</p></section>` : '';
-    b.innerHTML = `<p class="dc-honest">${esc(HONEST())}</p>
+    b.innerHTML = `<p class="dc-quiet">${esc(QUIET())}</p>
       ${picked.length ? `<div class="dc-thumb"><img alt="" src="${url}">${picked.map((m, i) => markHtml(m, i)).join('')}</div>` : ''}
       ${cards}${other}
       <div class="dc-acts"><button type="button" class="dc-go" id="dc-save">${T('Save to the car report', 'احفظ في تقرير العربية')}</button>
         <button type="button" class="dc-alt" id="dc-print">${T('Print', 'اطبع')}</button>
-        <button type="button" class="dc-alt" id="dc-back">${T('Change the lamps', 'غيّر اللمبات')}</button></div>
+        <button type="button" class="dc-alt" id="dc-back">${T('Change the lamps', 'غيّر اللمبات')}</button>
+        <button type="button" class="dc-alt" id="dc-all2">${T('All twelve lamps and what each one means', 'كل اللمبات ومعنى كل واحدة')}</button></div>
       <p class="dc-priv">${esc(PRIV())}</p>`;
     document.getElementById('dc-back').addEventListener('click', () => { state.step = 'pick'; state.other = false; render(); });
+    const allB2 = document.getElementById('dc-all2');
+    if (allB2) allB2.addEventListener('click', () => { state.prev = 'result'; state.step = 'all'; render(); });
     document.getElementById('dc-print').addEventListener('click', printSheet);
     document.getElementById('dc-save').addEventListener('click', saveShot);
   }
@@ -430,5 +461,21 @@
     document.addEventListener('keydown', onKey);
     state = null; render();
   };
+  /* opened on its own, without a photo: the twelve lamps and their meanings, nothing to mark */
+  SAD.dashcam.openAll = function () {
+    if (host) return;
+    host = el(shell()); document.body.appendChild(host);
+    document.getElementById('dc-x').addEventListener('click', close);
+    host.addEventListener('click', (e) => { if (e.target === host) close(); });
+    document.addEventListener('keydown', onKey);
+    state = { step: 'all', sel: [], prev: null }; render();
+  };
   SAD.dashcam.close = close;
+  /* the home screen's quick access opens the list of the twelve lamps with no photo */
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-lamps]') : null;
+    if (!b) return;
+    e.preventDefault();
+    SAD.dashcam.openAll();
+  });
 })();

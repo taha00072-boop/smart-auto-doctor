@@ -643,6 +643,20 @@ body.route-home.more-below main#view{-webkit-mask-image:linear-gradient(to botto
 .dc-tile-other{grid-column:1/-1;min-height:60px;flex-direction:row;gap:10px;padding:10px 12px}
 .dc-tile-other .dc-tile-nm{font-size:12.5px;text-align:start}
 .dc-tile-other .q{font-size:19px;font-weight:800;color:var(--gold2);line-height:20px}
+
+/* the disclosure as one quiet line, and the way into the full list */
+.dc-quiet{flex:0 0 auto;margin:0;font-size:11px;line-height:1.5;font-weight:600;color:var(--ink2);text-align:center}
+.dc-all{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(216,180,90,.45);background:rgba(216,180,90,.10);color:var(--gold2);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.dc-all b{font-size:19px;line-height:1;font-weight:800}
+.dc-allh{flex:0 0 auto;margin:2px 0 0;font-size:15px;font-weight:800;color:var(--ink);text-align:center}
+.dc-li{flex:0 0 auto;border-radius:14px;border:1px solid var(--line);background:var(--c-tint-w);padding:11px 12px;display:flex;flex-direction:column;gap:7px}
+.dc-li.bad{border-color:rgba(239,83,80,.5)}
+.dc-li.warn{border-color:rgba(224,166,60,.5)}
+.dc-li.ok{border-color:rgba(111,191,115,.4)}
+.dc-lit{display:flex;align-items:center;gap:10px}
+.dc-lig{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;color:var(--gold2)}
+.dc-lig svg{width:26px;height:26px}
+.dc-lit b{display:block;font-size:14px;font-weight:800;color:var(--ink)}
 /* the honest line, in its own block instead of a muted whisper */
 .dc-honest{flex:0 0 auto;margin:0;padding:8px 10px;border-radius:12px;border:1px solid rgba(216,180,90,.42);background:rgba(216,180,90,.10);color:var(--ink);font-size:11.5px;font-weight:700;line-height:1.55}
 .dc-num{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#f0d27a;color:#14100a;font-size:13px;font-weight:900;display:grid;place-items:center}

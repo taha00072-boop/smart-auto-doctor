@@ -177,6 +177,8 @@
       let r;
       try { r = (SAD.askFlow || SAD.askMech).ask(q, { source: source, code: ctx && ctx.code }); }
       catch (e) { r = { text: T('Something went wrong in my head. Try the question again.', 'حصلت مشكلة عندي. جرّب السؤال تاني.'), chips: [] }; }
+      /* the engine says so itself when it could not place the question: that phrase is the one worth keeping */
+      if (SAD.unheard && r && r.id === 'unknown') SAD.unheard.log(q, wsOn() ? 'workshop' : 'panel');
       typing(false);
       const ansEl = bubble(r.text, 'bot');
       const labels = (r.chips || []).map((c) => (SAD.askMech.chipLabel ? SAD.askMech.chipLabel(c) : c));
@@ -235,13 +237,10 @@
       const k = wsNumber(nq);
       if (k >= 0 && WS.last[k]) { submit(WS.last[k], 'voice'); return; }
       if (k >= 0 && !WS.last[k]) { wsSay(T('There is no option with that number. Say the symptom again.', 'مفيش اختيار بالرقم ده. قول العرض تاني.'), wsListen); return; }
-      /* a phrase workshop mode could not match is the one worth keeping */
-      if (SAD.unheard && !(SAD.asr && SAD.asr.pick && SAD.asr.pick(txt).id)) SAD.unheard.log(txt, 'workshop');
       submit(txt, 'voice');
       return;
     }
     const p = SAD.asr && SAD.asr.pick ? SAD.asr.pick(txt) : null;
-    if (SAD.unheard && (!p || !p.id)) SAD.unheard.log(txt, 'panel');
     note(T('That is what I heard. Fix a word if you need to, then tap Send.', 'ده اللي سمعته. عدّل كلمة لو محتاج، وبعدين دوس ابعت.'));
     heardNote = true;
     chips(p && !p.id && p.alts && p.alts.length ? p.alts.map((a) => a.label) : []);

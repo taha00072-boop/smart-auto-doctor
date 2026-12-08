@@ -13,7 +13,7 @@
   const PX = 0.761, PY = 0.0770, PR = 0.0127;
   const REST = -118, SWEEP = 236, PEAK = REST + SWEEP * 0.7;
   /* the hood runs slightly downhill to the right in the drawn photo: light follows it, not a circle */
-  const HOOD = -11;
+  const HOOD = 14;
   const RISE = 500, FALL = 1900, COOLDOWN = 4600;
 
   const reduce = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -69,8 +69,8 @@
     glow.style.opacity = (0.26 + 0.74 * p).toFixed(3);
     glow.style.transform = 'translate(-50%,-50%) rotate(' + HOOD + 'deg) scale(' + (0.88 + 0.30 * p).toFixed(3) + ')';
     if (spill) {
-      spill.style.opacity = (0.12 + 0.72 * q).toFixed(3);
-      spill.style.transform = 'translate(-50%,-50%) rotate(' + HOOD + 'deg) scale(' + (0.80 + 0.46 * p).toFixed(3) + ')';
+      spill.style.opacity = (0.15 + 0.85 * q).toFixed(3);
+      spill.style.transform = 'translate(-50%,-50%) rotate(' + HOOD + 'deg) scale(' + (0.86 + 0.34 * p).toFixed(3) + ')';
     }
   }
 

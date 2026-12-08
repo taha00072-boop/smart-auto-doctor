@@ -588,8 +588,9 @@ body.route-home.more-below main#view{-webkit-mask-image:linear-gradient(to botto
 .wide-inst.ok{background:linear-gradient(135deg,#c9e3b0,#8fbf6a);}
 
 /* the camera slot next to the mic in the ask panel, and the dashboard-light sheet it opens */
-.am-cam{font:inherit;display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:0 10px;border-radius:12px;border:1px solid rgba(216,180,90,.5);background:rgba(216,180,90,.16);color:var(--gold2);cursor:pointer}
-.am-cam svg{width:18px;height:18px}
+.am-cam{font:inherit;display:inline-flex;align-items:center;justify-content:center;min-width:46px;padding:0 11px;border-radius:12px;border:1.5px solid var(--gold2);background:rgba(216,180,90,.30);color:var(--gold2);cursor:pointer;box-shadow:0 0 0 1px rgba(216,180,90,.14) inset}
+.am-cam svg{width:21px;height:21px}
+.am-cam:active{background:rgba(216,180,90,.46)}
 .dc-bg{position:fixed;inset:0;z-index:9100;background:rgba(4,5,7,.72);display:flex;align-items:flex-end}
 .dc{width:100%;max-width:520px;margin:0 auto;max-height:92vh;display:flex;flex-direction:column;background:var(--c-sheet);border:1px solid rgba(216,180,90,.22);border-radius:20px 20px 0 0;box-shadow:0 -18px 40px #000a;overflow:hidden}
 .dc-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid rgba(216,180,90,.18);background:linear-gradient(180deg,rgba(216,180,90,.10),transparent)}
@@ -601,21 +602,46 @@ body.route-home.more-below main#view{-webkit-mask-image:linear-gradient(to botto
 .dc-shot .dc-ic svg{width:34px;height:34px}
 .dc-shot b{font-size:14px;font-weight:800;color:var(--gold2)}
 .dc-shot small{font-size:11.5px;color:var(--ink2);font-weight:600}
-.dc-priv{margin:0;font-size:10.5px;line-height:1.5;color:var(--ink2);font-weight:600;text-align:center}
-.dc-prev{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--c-deep)}
-.dc-prev img{display:block;width:100%;max-height:190px;object-fit:cover}
-.dc-lead{margin:0;font-size:11.5px;line-height:1.55;color:var(--ink2);font-weight:600}
-.dc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.dc-l{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px;border-radius:12px;border:1px solid var(--line);background:var(--c-tint-w);color:var(--ink2);font:inherit;font-size:9.5px;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;min-height:74px}
-.dc-l svg{width:24px;height:24px;flex:0 0 auto}
-.dc-l.on{border-color:rgba(216,180,90,.75);background:rgba(216,180,90,.16);color:var(--gold2);box-shadow:0 0 0 1px rgba(216,180,90,.35) inset}
-.dc-l .q{font-size:20px;font-weight:800;color:var(--gold2);line-height:24px}
-.dc-acts{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.dc-priv{flex:0 0 auto;margin:0;font-size:10.5px;line-height:1.5;color:var(--ink2);font-weight:600;text-align:center}
+/* his own photo: whole picture on open, never cropped; zoom and pan are his */
+.dc-stage{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#05070a;height:min(42vh,330px);min-height:150px;flex:0 0 auto;touch-action:none;overscroll-behavior:contain;user-select:none}
+.dc-frame{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.dc-frame img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;-webkit-user-drag:none}
+.dc-mks{position:absolute;inset:0}
+.dc-mk{position:absolute;width:46px;height:46px;padding:0;border:0;background:transparent;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dc-mk .dc-mki{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(6,8,12,.86);border:2px solid #f0d27a;color:#f0d27a;box-shadow:0 2px 10px rgba(0,0,0,.65)}
+.dc-mk .dc-mki svg{width:19px;height:19px}
+.dc-mk.bad .dc-mki{border-color:#ff6b66;color:#ff8b88}
+.dc-mk.warn .dc-mki{border-color:#f0a93a;color:#ffc46b}
+.dc-mk.ok .dc-mki{border-color:#6fbf73;color:#8fd394}
+.dc-mk .dc-mkn{position:absolute;top:0;right:0;min-width:18px;height:18px;padding:0 3px;border-radius:9px;background:#f0d27a;color:#14100a;font-size:11px;font-weight:900;font-style:normal;line-height:18px;text-align:center}
+.dc-zrow{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.dc-zsp{flex:1 1 auto;min-width:4px}
+.dc-zb{flex:0 0 auto;min-width:44px;height:36px;max-height:36px;border-radius:10px;border:1px solid rgba(216,180,90,.42);background:rgba(216,180,90,.12);color:var(--gold2);font:inherit;font-size:17px;font-weight:800;line-height:1;cursor:pointer;align-self:center}
+.dc-zb.dc-zfull{font-size:11.5px;padding:0 12px;min-width:0;margin:0}
+.dc-zlbl{flex:0 0 auto;min-width:34px;text-align:center;font-size:11.5px;font-weight:800;color:var(--ink2)}
+.dc-hint{margin:0;font-size:11.5px;line-height:1.5;font-weight:700;color:var(--gold2);min-height:1.5em}
+/* the strip of lamps: tap one to arm it, then tap it on the photo */
+.dc-tray{display:flex;flex:0 0 auto;gap:6px;overflow-x:auto;padding:7px 0 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.dc-tray::-webkit-scrollbar{display:none}
+.dc-chip{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:42px;padding:7px 10px;border-radius:11px;border:1px solid var(--line);background:var(--c-tint-w);color:var(--ink2);font:inherit;font-size:10.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+.dc-chip svg{width:18px;height:18px;flex:0 0 auto}
+.dc-chip.on{border-color:var(--gold2);background:rgba(216,180,90,.26);color:var(--gold2);box-shadow:0 0 0 1px var(--gold2) inset}
+.dc-chip.pl{border-color:rgba(216,180,90,.72);color:var(--gold2)}
+.dc-chip .q{font-size:17px;font-weight:800;color:var(--gold2);line-height:18px}
+.dc-cn{position:absolute;top:-5px;inset-inline-end:-4px;min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:#f0d27a;color:#14100a;font-size:10.5px;font-weight:900;font-style:normal;line-height:17px;text-align:center}
+/* the honest line, in its own block instead of a muted whisper */
+.dc-honest{flex:0 0 auto;margin:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(216,180,90,.42);background:rgba(216,180,90,.10);color:var(--ink);font-size:12px;font-weight:700;line-height:1.65}
+.dc-num{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#f0d27a;color:#14100a;font-size:13px;font-weight:900;display:grid;place-items:center}
+.dc-thumb{flex:0 0 auto;position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#05070a;line-height:0}
+.dc-thumb img{display:block;width:100%;height:auto}
+.dc-thumb .dc-mk{transform:translate(-50%,-50%) scale(.85)}
+.dc-acts{display:flex;flex:0 0 auto;flex-direction:column;gap:8px;margin-top:2px}
 .dc-go{min-height:44px;border-radius:12px;border:0;background:linear-gradient(135deg,#f0d68d,#d3ab4e 45%,#a8822c);color:#14100a;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
 .dc-go:disabled{opacity:.45;cursor:default}
 .dc-alt{min-height:38px;border-radius:12px;border:1px solid rgba(216,180,90,.34);background:transparent;color:var(--gold2);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .dc-fixed{margin:0;padding:9px 11px;border-radius:12px;background:rgba(216,180,90,.10);border:1px solid rgba(216,180,90,.30);color:#f0e3c2;font-size:11.5px;font-weight:700;line-height:1.5}
-.dc-card{border-radius:14px;border:1px solid var(--line);background:var(--c-tint-w);padding:11px 12px;display:flex;flex-direction:column;gap:8px}
+.dc-card{flex:0 0 auto;border-radius:14px;border:1px solid var(--line);background:var(--c-tint-w);padding:11px 12px;display:flex;flex-direction:column;gap:8px}
 .dc-card.bad{border-color:rgba(239,83,80,.55)}
 .dc-card.warn{border-color:rgba(224,166,60,.55)}
 .dc-card.ok{border-color:rgba(111,191,115,.45)}

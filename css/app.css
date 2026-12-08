@@ -925,3 +925,18 @@ header.top>.tg{font-size:11px;font-weight:400;color:var(--c-gold-text);opacity:.
   header.top .brand .bt b{font-size:13.5px}
   header.top>.tg{font-size:10px;padding-inline-start:38px}
 }
+
+/* THE HEADER IS ONE ROW, ALWAYS (Taha, 8 Dec 11:47pm). The controls never wrap at any width
+   or in any state; the status pill gives up its width first (ellipsis), and the tagline sits
+   in a line reserved inside the same 58px, so the header height is identical everywhere. */
+header.top{flex-wrap:nowrap;position:relative;align-items:center;height:58px;padding-bottom:16px}
+header.top>i.tg{position:absolute;left:0;right:0;bottom:2px;margin:0;order:0;flex:0 0 auto;
+  font-size:11px;font-weight:400;color:var(--c-gold-text);opacity:.75;
+  padding-inline-start:44px;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.top .brand{flex:0 0 auto}
+header.top #status-pill,header.top #lic-chip,header.top #veh-chip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.top #lang-btn,header.top #theme-btn,header.top #act-btn{flex:0 0 auto}
+@media (max-width:340px){
+  header.top #status-pill{display:none}
+  header.top>i.tg{padding-inline-start:38px;font-size:10px}
+}

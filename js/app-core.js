@@ -311,7 +311,7 @@
        address bar is rewritten, so a reload lands on the same place; anything else gets the plain
        "not here" page, never the home view drawn without the home styling. */
     if (!Object.prototype.hasOwnProperty.call(SAD.views, route)) {
-      const ALIAS = { dtc: 'discover', codes: 'discover', faults: 'discover', symptoms: 'symptom', dashboard: 'dash', trips: 'fuel' };
+      const ALIAS = SAD.routes.aliases();
       const to = ALIAS[route];
       if (to && SAD.views[to]) {
         route = to;

@@ -77,6 +77,8 @@
         <a class="tc" href="#/car">${SAD.icon('car', 'ti')}<b>${T('Car parts map', 'خريطة أجزاء السيارة')}</b><small>${T('Where faults sit', 'مكان كل عطل في العربية')}</small></a>
         <button type="button" class="tc" data-lamps>${SAD.icon('gauge', 'ti')}<b>${T('All twelve lamps', 'كل اللمبات')}</b><small>${T('What each dashboard lamp means', 'معنى كل لمبة في الطابلوة')}</small></button>
         <a class="tc" href="#/quick">${SAD.icon('clock', 'ti')}<b>${T('60-second quick check', 'الفحص السريع')}</b><small>${T('One pass, one answer: does it need attention?', 'فحصة واحدة وإجابة واحدة: محتاجة وقفة؟')}</small></a>
+        <a class="tc" href="#/wshop">${SAD.icon('wrench', 'ti')}<b>${T('Workshop mode', 'وضع الورشة')}</b><small>${T('Customers, work and invoices', 'عملاء وشغل وفواتير')}</small></a>
+        <a class="tc" href="#/carreport">${SAD.icon('printer', 'ti')}<b>${T('Car report', 'تقرير العربية')}</b><small>${T('One sheet: car, papers, service, fuel', 'ورقة واحدة: العربية والأوراق والصيانة والوقود')}</small></a>
         <a class="tc" href="#/compat">${SAD.icon('check', 'ti')}<b>${T('Supported cars', 'السيارات المدعومة')}</b><small>${T('Pick your car and connect it', 'اختار عربيتك ووصلها')}</small></a>
         <a class="tc" href="#/prebuy">${SAD.icon('shield', 'ti')}<b>${T('Pre-purchase inspection', 'فحص السيارة قبل الشراء')}</b><small>${T('A report for a car you are about to buy', 'تقرير لعربية هتشتريها')}</small></a>
         <a class="tc" href="#/ev">${SAD.icon('battery', 'ti')}<b>${T('Electric cars', 'قسم الكهربا')}</b><small>${T('EV models, EV faults and the 12 V battery', 'موديلات الكهربا وأعطالها وبطارية ١٢ فولت')}</small></a>

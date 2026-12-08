@@ -387,8 +387,10 @@
   (function () {
     if (!('serviceWorker' in navigator)) return;
     let took = false;
+    /* a first install also fires controllerchange; only an update of an existing worker reloads */
+    const hadWorker = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (took || !navigator.serviceWorker.controller) return;
+      if (took || !hadWorker || !navigator.serviceWorker.controller) return;
       took = true;
       let busy = false;
       try {

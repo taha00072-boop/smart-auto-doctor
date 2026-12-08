@@ -1052,6 +1052,7 @@ header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:elli
   -webkit-tap-highlight-color:transparent}
 .lg-toggle.is-on{background:transparent;color:var(--c-gold-text,#e6c76a);border:1px solid var(--c-gold,#d4af37);box-shadow:none;font-weight:700}
 html[data-theme="light"] .lg-toggle.is-on{color:#5d4708;border-color:#a8871f}
+.lg-toggle-txt{text-wrap:balance}
 .lg-caret{width:.62rem;height:.62rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
   transform:rotate(45deg) translateY(-2px);transition:transform .25s ease;opacity:.8}
 .lg-set.open .lg-caret{transform:rotate(-135deg) translateY(-2px)}

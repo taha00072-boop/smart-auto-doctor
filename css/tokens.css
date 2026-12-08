@@ -11,7 +11,10 @@
   --c-gold-mark:#f2c93f;   /* icons and strokes: brighter, the dark theme can carry it */
   --c-gold-text:#f7dc92;   /* gold text on cards and on the page */
   --c-gold:var(--c-gold-mark); --c-gold-soft:var(--c-gold-text);
-  --c-surface-raised:#1d2330;   /* the first four home tiles sit one step above the page */
+  --c-tile-title-lead:#fffdf7;  /* the first four tiles: their title one step brighter */
+  /* RULE (Taha, 8 Dec 11:37pm): in the dark theme a tile's surface never gets lighter to
+     show importance. A raised tile reads cheaper, not more important. Tell the first four
+     apart by order, a gold hairline border, a heavier weight or a brighter title. */
   --c-bad:#ef5350; --c-good:#66bb6a; --c-warn:#ffb74d; --c-info:#4fc3f7;
   --c-ink:#0e1015;                 /* the icon background, same as --c-bg */
   --c-paper:#f3efe6;               /* print / light surfaces */
@@ -103,7 +106,7 @@ html[data-theme="light"]{
   --c-gold-mark:#b98500;   /* full saturation, same lightness: the olive was 88% sat at 1.8px */
   --c-gold-text:#996308;
   --c-gold:var(--c-gold-mark); --c-gold-soft:var(--c-gold-text);
-  --c-surface-raised:#fdf6e6;
+  --c-tile-title-lead:#0f0d0a;
   --c-bad:#b3261e; --c-good:#1e7a3c; --c-warn:#8a5300; --c-info:#0b6ea8;
   --c-ink:#f5f2ea; --c-paper:#ffffff;
 

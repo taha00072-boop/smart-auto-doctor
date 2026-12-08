@@ -72,12 +72,13 @@
     const old = $('#am-typing'); if (old) old.remove();
     if (on) { b.appendChild(el(`<div class="am-m bot am-typing" id="am-typing"><i></i><i></i><i></i></div>`)); scrollDown(); }
   }
-  function chips(list) {
+  function chips(list, kind) {
     const c = $('#am-chips'); if (!c) return;
     c.innerHTML = '';
+    c.classList.toggle('opt', kind === 'opt');
     (list || []).forEach((label) => {
       const t = String(label || '').trim(); if (!t) return;
-      const btn = el(`<button type="button" class="am-chip">${SAD.esc(t)}</button>`);
+      const btn = el(`<button type="button" class="am-chip${kind === 'opt' ? ' am-opt' : ''}">${SAD.esc(t)}</button>`);
       btn.addEventListener('click', () => submit(t, 'chip'));
       c.appendChild(btn);
     });
@@ -99,13 +100,13 @@
     const wait = source === 'voice' ? 420 : 300;
     setTimeout(() => {
       let r;
-      try { r = SAD.askMech.ask(q, { source: source, code: ctx && ctx.code }); }
+      try { r = (SAD.askFlow || SAD.askMech).ask(q, { source: source, code: ctx && ctx.code }); }
       catch (e) { r = { text: T('Something went wrong in my head. Try the question again.', 'حصلت مشكلة عندي. جرّب السؤال تاني.'), chips: [] }; }
       typing(false);
       bubble(r.text, 'bot');
       speakAnswer(r.text);
       setState(r.state || 'talk');
-      chips((r.chips || []).map((c) => (SAD.askMech.chipLabel ? SAD.askMech.chipLabel(c) : c)));
+      chips((r.chips || []).map((c) => (SAD.askMech.chipLabel ? SAD.askMech.chipLabel(c) : c)), r.follow ? 'opt' : '');
       busy = false;
       setTimeout(() => setState('idle'), 1400);
     }, wait);

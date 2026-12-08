@@ -178,6 +178,11 @@
     };
   });
 
+  add('read', ['ازاي اقرا الاكواد', 'اقرا الاكواد', 'قراءة الاكواد', 'ازاي اقرا', 'افتح الماسح', 'ماسح الاعطال', 'read the codes', 'how do i read', 'how to read the codes'], () => ({
+    text: T('Reading happens on the Fault scanner tab. Connect the adapter first, on the Connect tab, then press "Run full scan": the app reads the stored and pending codes. "Re-read codes" reads them again without a full scan. Every code then gets its own card with the causes and the first test. Nothing is uploaded: the scan stays on this phone.',
+      'القراية من تبويب ماسح الأعطال. وصّل الوصلة الأول من تبويب الاتصال، وبعدها دوس «فحص شامل»: التطبيق بيقرا الأكواد المخزّنة والمعلّقة. و«إعادة قراءة الأكواد» بتقرا تاني من غير فحص كامل. كل كود بياخد كارت لوحده فيه الأسباب وأول اختبار. مفيش حاجة بتترفع: الفحص كله على التليفون ده.'),
+    chips: ['conn', 'live']
+  }));
   add('connect', ['الوصلة مش', 'مش بيتصل', 'مش عارف اوصل', 'ازاي اوصل', 'إزاي أوصل', 'بلوتوث', 'bluefy', 'connect', 'الوصلة'], () => ({
     text: T('Three things decide it: the adapter must be Bluetooth BLE 4.0 or newer with a genuine chip (Classic 2.0/3.0 and Wi-Fi adapters do not connect from a browser), it goes into the OBD-II socket under the steering wheel and not the cigarette lighter, and the ignition must be on. On iPhone use the Bluefy browser.',
       'تلات حاجات بتحكم الموضوع: الوصلة لازم بلوتوث BLE 4.0 أو أحدث بشريحة أصلية (الكلاسيك 2.0/3.0 والواي فاي مش بتتصل من المتصفح)، وتركب في فيشة OBD-II تحت الطارة مش في ولاعة السجاير، والكونتاكت لازم يكون مفتوح. وعلى الآيفون استخدم متصفح Bluefy.'),

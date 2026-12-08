@@ -529,6 +529,9 @@ html[lang="ar"] ol{list-style-type:arabic-indic}html[lang="ar"] ol.plain{list-st
 .am-typing i:nth-child(3){animation-delay:.32s}
 .am-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
 .am-chips:empty{display:none}
+.am-chips.opt{flex-direction:column;align-items:stretch;gap:7px;padding-bottom:12px}
+.am-chip.am-opt{display:flex;align-items:center;gap:9px;min-height:44px;font-size:12.5px;line-height:1.4;padding:10px 12px;border-radius:12px;text-align:start;background:rgba(216,180,90,.14);border-color:rgba(216,180,90,.46)}
+.am-chip.am-opt::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto;opacity:.85}
 .am-chip{font:inherit;font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:10px;background:rgba(216,180,90,.10);border:1px solid rgba(216,180,90,.30);color:var(--gold2);cursor:pointer}
 .am-in{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(216,180,90,.18);background:var(--c-sheet-in)}
 .am-in input{flex:1;min-width:0;font:inherit;font-size:12.5px;padding:10px 12px;border-radius:12px;background:var(--c-sheet-in);border:1px solid var(--line);color:var(--ink)}

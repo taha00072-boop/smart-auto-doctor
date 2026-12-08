@@ -350,8 +350,9 @@
     window.addEventListener('hashchange', SAD.render);
     $('#alertbar').addEventListener('click', () => {});
     SAD.render();
-    const recheck = () => { if (SAD.license && SAD.license.refresh) SAD.license.refresh().then((removed) => { if (removed) { SAD.toast(T('The key was stopped.', 'الكود اتوقف.'), 'bad'); } SAD.render(); }).catch(() => {}); };
-    recheck(); window.addEventListener('online', recheck);
+    /* the license is checked at start, on every return to the app, on coming back online and every
+       30 minutes while it stays open: a stop from the panel lands while the owner is watching */
+    if (SAD.license && SAD.license.watch) SAD.license.watch();
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       /* an update is ready: one tap reloads into it, so nobody keeps testing an old build
          thinking it is the new one */

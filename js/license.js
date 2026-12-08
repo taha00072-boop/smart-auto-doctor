@@ -22,20 +22,69 @@
       if (r.offline) return false;
       SAD.db.license = null; SAD.save(); SAD.audit({ action: 'License removed by server', module: 'app', newValue: r.reason, vehicle: null }); return true;
     },
-    /* A plan change on the server lands the moment the app asks. The periodic check only runs once
-       every recheckHours, so the license screen asks for itself instead of waiting a day. */
-    async forceRefresh() {
-      const lic = SAD.db.license; if (!lic || lic.provider !== 'supabase' || !navigator.onLine) return { offline: true };
-      const r = await C().refresh(lic);
-      if (r.ok) {
-        lic.tier = r.tier; lic.expires = r.expires; lic.checkedAt = r.checkedAt; SAD.save();
-        /* the notice rides inside the same check_license answer: show it here too, not only on the
-           scheduled check, so opening the license screen to look for a message always finds it */
-        if (r.notice && SAD.showNotice) SAD.showNotice(r.notice, lic.key);
-        return { ok: true, tier: r.tier, expires: r.expires };
-      }
-      if (r.offline) return { offline: true };
-      SAD.db.license = null; SAD.save(); SAD.audit({ action: 'License removed by server', module: 'app', newValue: r.reason, vehicle: null }); return { ok: false, reason: r.reason };
+    /* ---- when a stop from the panel lands on a phone that is already open ----
+       A check runs at start, every time the app comes back to the front, when the phone comes back
+       online, and every 30 minutes while the app stays open. One check in flight at a time. A
+       network failure never locks anybody out: only a real answer from the server (revoked,
+       expired, unknown, not activated) removes the key. After a failure the next check waits
+       1, 2, 4 ... up to 60 minutes, so a phone with no signal is not retried in a loop. */
+    _w: { busy: false, fails: 0, timer: null, last: 0, started: false },
+    async checkNow() {
+      const st = L._w;
+      if (st.busy) return { busy: true };
+      const lic = SAD.db.license;
+      if (!lic || lic.provider !== 'supabase') return { offline: true };
+      if (!navigator.onLine) { st.fails += 1; st.last = Date.now(); return { offline: true }; }
+      st.busy = true;
+      try {
+        const r = await C().refresh(lic);
+        st.last = Date.now();
+        if (r.ok) {
+          st.fails = 0;
+          const cur = SAD.db.license;
+          if (cur && cur.key === lic.key) { cur.tier = r.tier; cur.expires = r.expires; cur.checkedAt = r.checkedAt; SAD.save(); }
+          /* the notice rides inside the same check_license answer: show it on every check that
+             returns one, so opening the license screen to look for a message always finds it */
+          if (r.notice && SAD.showNotice) SAD.showNotice(r.notice, lic.key);
+          return { ok: true, tier: r.tier, expires: r.expires };
+        }
+        if (r.offline) { st.fails += 1; return { offline: true }; }
+        st.fails = 0;
+        SAD.db.license = null; SAD.save();
+        SAD.audit({ action: 'License removed by server', module: 'app', newValue: r.reason, vehicle: null });
+        return { ok: false, reason: r.reason };
+      } finally { st.busy = false; }
+    },
+    /* The license screen asks for itself instead of waiting for the next tick. */
+    async forceRefresh() { return L.checkNow(); },
+    watch() {
+      const st = L._w;
+      if (st.started) return;
+      st.started = true;
+      const BASE = 30 * 60 * 1000;      /* while the app stays open */
+      const MIN_GAP = 30 * 1000;        /* two foregrounds inside half a minute are one check */
+      const MAX_BACKOFF = 60 * 60 * 1000;
+      const plan = () => {
+        clearTimeout(st.timer);
+        const wait = st.fails ? Math.min(MAX_BACKOFF, 60000 * Math.pow(2, Math.min(st.fails - 1, 6))) : BASE;
+        st.timer = setTimeout(() => tick('timer'), wait);
+      };
+      const tick = async (why) => {
+        if (st.busy) { plan(); return; }
+        if (why !== 'timer' && Date.now() - st.last < MIN_GAP) { plan(); return; }
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') { plan(); return; }
+        const r = await L.checkNow();
+        if (r && r.ok === false && r.reason) {
+          if (SAD.toast) SAD.toast(SAD.T('The key was stopped.', 'الكود اتوقف.'), 'bad');
+          if (SAD.render) SAD.render();
+        }
+        plan();
+      };
+      L._tick = tick;
+      tick('boot');
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick('foreground'); });
+      window.addEventListener('pageshow', () => tick('foreground'));
+      window.addEventListener('online', () => { st.fails = 0; tick('online'); });
     },
     tier() { return L.current().tier; },
     can(feature) {

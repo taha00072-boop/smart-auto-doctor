@@ -113,6 +113,7 @@
   function wsSet(on) {
     ASK().workshop = !!on; SAD.save();
     const b = $('#am-ws'); if (b) { b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', String(!!on)); }
+    const wn = $('#am-wsnote'); if (wn) wn.hidden = !on;
     if (!on) { try { SAD.voice.stop(); } catch (e) {} if (SAD.say) SAD.say.stop(); note(''); return; }
     if (!SAD.voice || !SAD.voice.available) {
       ASK().workshop = false; SAD.save();
@@ -368,6 +369,7 @@
           <button type="button" class="am-vox" id="am-vox" aria-pressed="true" aria-label="${SAD.esc(VOICE_LABEL(true))}" title="${SAD.esc(VOICE_LABEL(true))}"></button>
           <button type="button" class="am-x" id="am-x" aria-label="${SAD.esc(T('Close', 'إغلاق'))}">✕</button>
         </div>
+        <p class="am-wsnote" id="am-wsnote"${wsOn() ? '' : ' hidden'}>${SAD.esc(T('Workshop mode listens with the internet, and the numbers are one to five only.', 'وضع الورشة بيسمع كلامك بالنت، والأرقام من واحد لخمسة بس.'))}</p>
         <div class="am-body" id="am-body"></div>
         <div class="am-chips" id="am-chips"></div>
         <div class="am-in">

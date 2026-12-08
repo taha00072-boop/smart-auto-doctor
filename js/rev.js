@@ -8,7 +8,9 @@
   if (!window.SAD) return;
   const T = (en, ar) => (SAD.T ? SAD.T(en, ar) : ((document.documentElement.lang === 'en') ? en : ar));
   /* measured on the live hero: badge centre and radius as fractions of the DRAWN image */
-  const PX = 0.759, PY = 0.4654, PR = 0.0261;
+  /* measured on the rendered hero at 390, 768 and 1440: the badge centre and its radius as
+     fractions of the DRAWN photo (the photo overflows the card, so the card clips it) */
+  const PX = 0.761, PY = 0.0770, PR = 0.0127;
   const REST = -118, SWEEP = 236, PEAK = REST + SWEEP * 0.7;
   const RISE = 500, FALL = 1200, KEY = 'sad.rev.spin';
 

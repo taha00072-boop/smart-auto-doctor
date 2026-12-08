@@ -84,7 +84,7 @@
   V.records = function (root, arg) {
     const vs = SAD.db.vehicles;
     root.innerHTML = `<div class="row between wrap"><h1>${T('Vehicle records', 'سجلات السيارات')}</h1><button class="btn primary" id="addv">${T('Add vehicle', 'إضافة سيارة')}</button></div>
-    ${vs.length ? `<div class="grid2">${vs.map((v) => `<div class="card inner veh ${v.id === SAD.db.activeVehicleId ? 'active' : ''}"><b>${esc(SAD.vehicleLabel(v))}</b> ${v.simulated ? SAD.tagSim() : ''}<small><bdi>${esc(v.engine || '')}</bdi> <bdi>${esc(v.trans || '')}</bdi></small><small>VIN: ${esc(v.vin || '-')}</small><div class="row wrap"><button class="btn sm primary" data-open="${v.id}">${T('Open file', 'فتح الملف')}</button><button class="btn sm" data-edit="${v.id}">${T('Edit', 'تعديل')}</button></div></div>`).join('')}</div>` : `<div class="card empty"><p>${T('No vehicles yet. Start the demo or add a vehicle manually.', 'لا توجد سيارات. ابدأ التجربة أو أضف سيارة يدوياً.')}</p></div>`}
+    ${vs.length ? `<div class="grid2">${vs.map((v) => `<div class="card inner veh ${v.id === SAD.db.activeVehicleId ? 'active' : ''}"><b>${esc(SAD.vehicleLabel(v))}</b> ${v.simulated ? SAD.tagSim() : ''}${v.plate ? `<small>${T('Plate', 'اللوحة')}: <bdi>${esc(v.plate)}</bdi></small>` : ''}<small><bdi>${esc(v.engine || '')}</bdi> <bdi>${esc(v.trans || '')}</bdi></small><small>VIN: ${esc(v.vin || '-')}</small><div class="row wrap"><button class="btn sm primary" data-open="${v.id}">${T('Open file', 'فتح الملف')}</button><button class="btn sm" data-edit="${v.id}">${T('Edit', 'تعديل')}</button></div></div>`).join('')}</div>` : `<div class="card empty"><p>${T('No vehicles yet. Start the demo or add a vehicle manually.', 'لا توجد سيارات. ابدأ التجربة أو أضف سيارة يدوياً.')}</p></div>`}
     <div id="vfile">${SAD.recordsOpen ? fileHTML(SAD.recordsOpen) : ''}</div>`;
     $('#addv', root).addEventListener('click', () => editVehicle());
     SAD.$$('[data-edit]', root).forEach((b) => b.addEventListener('click', () => editVehicle(b.dataset.edit)));
@@ -92,6 +92,12 @@
     bindFile(root);
   };
   /* A table cell date: two lines at most, Latin digits, Arabic month. */
+  /* the day only, one piece: the "came back" line is a sentence, not a table cell */
+  function dayOnly(ts) {
+    const r = SAD.fmtReportDate ? SAD.fmtReportDate(ts) : null;
+    if (r && r.day) return String(r.day).replace(/\s+/g, ' ').trim();
+    return SAD.fmtDate(ts);
+  }
   function dcell(ts) {
     const r = SAD.fmtReportDate ? SAD.fmtReportDate(ts) : null;
     if (!r) return esc(SAD.fmtDate(ts));
@@ -108,6 +114,11 @@
     return `<section class="card"><h2>${esc(SAD.vehicleLabel(v))}</h2><dl class="kv"><dt>${T('Engine', 'المحرك')}</dt><dd>${esc(v.engine || '-')}</dd><dt>${T('Transmission', 'ناقل الحركة')}</dt><dd>${esc(v.trans || '-')}</dd><dt>VIN</dt><dd>${esc(v.vin || '-')}</dd><dt>${T('Plate / Owner', 'اللوحة / المالك')}</dt><dd>${esc(v.plate || '-')} / ${esc(v.owner || '-')}</dd><dt>${T('Odometer', 'العداد')}</dt><dd>${esc(v.odo || '-')} km</dd></dl>
     <h3>${T('Scans and reports', 'الفحوصات والتقارير')} (${scans.length})</h3>${scans.length ? `<ul class="plain">${scans.map((s) => `<li>${SAD.fmtDate(s.ts)} · ${s.dtcs.length} ${T('codes', 'أكواد')} ${s.simulated ? SAD.tagSim() : ''} <a class="btn sm" href="#/report/${s.id}">${T('Report', 'تقرير')}</a> <button class="btn sm" data-sdel="${s.id}">×</button></li>`).join('')}</ul>` : `<p class="muted">${T('No scans yet.', 'لا توجد فحوصات.')}</p>`}
     ${sc2 ? `<h3>${T('Latest vs previous scan', 'آخر فحص مقابل السابق')}</h3><p>${T('Fixed', 'اختفت')}: ${sc2.fixed.join(', ') || '-'} · ${T('still', 'باقية')}: ${sc2.still.join(', ') || '-'} · ${T('new', 'جديدة')}: ${sc2.added.join(', ') || '-'}</p>` : ''}
+    ${(() => {
+      const back = Object.keys(hist).filter((c) => hist[c].n >= 3).sort((a, b) => hist[b].n - hist[a].n);
+      if (!back.length) return '';
+      return `<h3>${T('Codes that keep coming back', 'أكواد بتترجع تاني')}</h3><ul class="plain">${back.map((c) => `<li><b class="code">${esc(c)}</b> ${T('came back in', 'رجع في')} ${hist[c].n} ${T('scans', 'فحوصات')} · ${T('first seen', 'أول ظهور')} ${esc(dayOnly(hist[c].first))} · ${T('last seen', 'آخر ظهور')} ${esc(dayOnly(hist[c].last))}</li>`).join('')}</ul>`;
+    })()}
     <h3>${T('Code history', 'تاريخ الأكواد')}</h3>${Object.keys(hist).length ? `<div class="tablewrap"><table><thead><tr><th>${T('Code', 'الكود')}</th><th>${T('First seen', 'أول ظهور')}</th><th>${T('Last seen', 'آخر ظهور')}</th><th>${T('Scans', 'فحوصات')}</th></tr></thead><tbody>${Object.keys(hist).map((c) => `<tr><td><b class="code">${c}</b></td><td>${dcell(hist[c].first)}</td><td>${dcell(hist[c].last)}</td><td>${hist[c].n}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">-</p>'}
     ${clrs.length ? `<h3>${T('Code clears', 'مسح الأكواد')} (${clrs.length})</h3><p class="muted small">${T('Every clear keeps a snapshot of what was there before: the codes, their meanings and likely causes, the readiness state, the freeze frame, the odometer and the date.', 'كل مسح بيحفظ لقطة لللي كان موجود قبله: الأكواد بمعانيها وأسبابها المحتملة، وحالة الجاهزية، وإطار التجميد، والعداد والتاريخ.')}</p>${clrs.map((s) => SAD.clearCardHTML(s)).join('')}` : ''}
     <h3>${T('Repairs', 'الإصلاحات')} (${reps.length})</h3>${reps.length ? `<div class="tablewrap"><table><tbody>${reps.map((r) => `<tr><td>${SAD.fmtDate(r.ts)}</td><td>${esc(r.desc)} ${r.code ? `<span class="chip code">${esc(r.code)}</span>` : ''}</td><td>${esc(r.part || '')}</td><td>${r.cost ? r.cost : ''}</td><td><button class="btn sm" data-rdel="${r.id}">×</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">-</p>'}

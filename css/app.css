@@ -340,6 +340,12 @@ box-shadow:0 16px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45)}
 .tc .ti{width:26px;height:26px;color:var(--g2c);flex:0 0 auto;margin-bottom:auto}
 .tc b{font-size:13.5px;font-weight:800;line-height:1.28}
 .tc small{font-size:11px;font-weight:600;color:var(--ink2);line-height:1.35;margin-top:3px;display:block}
+/* a lone tile in the tools grid spans the row instead of leaving a hole beside it */
+.tc.tc-full{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;text-align:start;min-height:70px}
+.tc.tc-full .ti{margin-bottom:0}
+.tc.tc-full .wt{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.tc.tc-full .wt b{font-size:14px}
+.tc.tc-full .wt small{margin-top:0}
 .tbdg{align-self:flex-start;margin-top:7px;font-size:10px;font-weight:700;color:var(--g1);background:rgba(216,180,90,.12);border:1px solid rgba(216,180,90,.28);border-radius:7px;padding:2px 7px}
 .r3{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
 .r2{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}

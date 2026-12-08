@@ -65,7 +65,7 @@
         <li>${T('The adapter goes in the OBD-II socket under the steering wheel, not the cigarette lighter.', 'الوصلة بتركب في فيشة <bdi dir="ltr">OBD-II</bdi> تحت الطارة، مش في ولاعة السجاير.')}</li>
         <li>${T('Switch the ignition on so the dashboard lights come on. Reading codes is fine with the engine off; for live readings the engine is better running.', 'افتح الكونتاكت لحد ما لمبات التابلوه تنور. قراءة الأكواد عادي والمحرك مطفأ، والقراءات الحية أحسن والعربية دايرة.')}</li>
         <li>${T('Keep the phone next to the adapter, and switch off any other Bluetooth (headset, watch, speaker) for the first try.', 'خلي الموبايل جنب الوصلة، واقفل أي بلوتوث تاني (سماعة، ساعة، سبيكر) في أول محاولة.')}</li>
-        <li>${T('Open the app from its own link, then press the Bluetooth button and pick your adapter from the list the browser shows.', 'افتح التطبيق من اللينك بتاعه، وبعدين دوس زرار البلوتوث واختار وصلتك من الليستة اللي المتصفح هيفتحها.')}</li>
+        <li>${T('Open the app from its own link, then press the Bluetooth button and pick your adapter from the list the browser shows.', 'افتح التطبيق من اللينك بتاعه، وبعدين دوس زرار البلوتوث واختار وصلتك من الليستة اللي ' + (SAD.isNativeApp && SAD.isNativeApp() ? 'التطبيق' : 'المتصفح') + ' هيفتحها.')}</li>
         <li>${T('The first minute: the app sets the adapter up, asks the car which protocol it speaks, reads the chassis number and the battery voltage, then reads the codes. A slow car can take up to half a minute.', 'أول دقيقة: التطبيق بيظبّط الوصلة، بيسأل العربية بتتكلم أنهي بروتوكول، بيقرا رقم الشاسيه وجهد البطارية، وبعدين بيقرا الأكواد. العربية البطيئة ممكن تاخد لحد نص دقيقة.')}</li>
         <li>${T('If something goes wrong, read the last line on the screen. Every message in the app tells you what to do next.', 'لو حصلت مشكلة، اقرا آخر سطر على الشاشة. كل رسالة في التطبيق بتقولك تعمل إيه بعدها.')}</li>
       </ol></section>` : ''}
@@ -94,7 +94,7 @@
       <ol class="plain">
         <li>${T('Plug it into the OBD-II socket under the steering wheel, not the cigarette lighter.', 'الوصلة بتركب في فيشة <bdi dir="ltr">OBD-II</bdi> تحت الطارة، مش في ولاعة السجاير.')}</li>
         <li>${T('Switch the ignition on. Leaving the engine off is fine for reading codes.', 'افتح الكونتاكت. المحرك مطفأ عادي لقراءة الأكواد.')}</li>
-        <li>${T('Press “Connect a Bluetooth adapter” and pick the adapter from the list the browser shows.', 'دوس «اتصال بوصلة بلوتوث» واختار الوصلة من الليستة اللي المتصفح هيفتحها.')}</li>
+        <li>${T('Press “Connect a Bluetooth adapter” and pick the adapter from the list the browser shows.', 'دوس «اتصال بوصلة بلوتوث» واختار الوصلة من الليستة اللي ' + (SAD.isNativeApp && SAD.isNativeApp() ? 'التطبيق' : 'المتصفح') + ' هيفتحها.')}</li>
       </ol></section>
     <section class="card"><h3>${T('Real adapter', 'وصلة حقيقية')}</h3>
       <div class="row wrap"><button class="btn primary" id="c-ble" ${capBle ? '' : 'disabled'}>${T('Connect a Bluetooth adapter', 'اتصال بوصلة بلوتوث')}</button>

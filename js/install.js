@@ -29,6 +29,8 @@
      a person who already installed the app to go and install it. */
   const nativeApp = () => { try { const c = window.Capacitor; return !!(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } };
 
+  SAD.isNativeApp = nativeApp;
+
   SAD.install = {
     get available() { return !nativeApp() && !standalone(); },
     /* the home button and the row on the More page share this one piece of markup */

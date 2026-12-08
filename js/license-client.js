@@ -98,9 +98,19 @@
   };
 
   /* Offline decision about a stored record (no network). */
+  /* What a definitive answer from the server means for the key that is on the phone.
+     A stop keeps the key: the panel can undo it, and the next ok puts the app back with nobody
+     typing the code again. Gone means that key can never work again, so keeping it only
+     confuses the customer. Anything not listed here is not an answer at all (see refresh). */
+  C.STOP_REASONS = ['revoked', 'expired', 'device_blocked'];
+  C.GONE_REASONS = ['unknown', 'not_activated', 'format'];
+
   C.evaluate = function (lic, now) {
     now = now || Date.now();
     if (!lic || !lic.key) return { active: false, tier: 'demo' };
+    /* A stopped licence is locked whatever its dates say. This runs before the expiry, grace and
+       age branches below, and only a fresh ok from the server clears the flag (js/license.js). */
+    if (lic.stopped) return { active: false, tier: 'demo', reason: lic.stopped.reason, stopped: true };
     if (lic.provider === 'supabase') {
       if (lic.expires && now > lic.expires) return { active: false, tier: 'demo', reason: 'expired' };
       const age = now - (lic.checkedAt || 0);
@@ -118,7 +128,9 @@
     const r = await C.rpc('check_license', lic.key);
     if (r.net) return { offline: true };
     if (r.ok) return { ok: true, tier: r.tier, expires: r.expires ? Date.parse(r.expires) : null, checkedAt: Date.now(), notice: r.notice || null };
-    if (['revoked', 'expired', 'unknown', 'not_activated', 'format'].indexOf(r.reason) >= 0) return { ok: false, reason: r.reason };
+    /* a notice still reaches a stopped phone: it rides on the answer, not on the ok */
+    const notice = r.notice || null;
+    if (C.STOP_REASONS.indexOf(r.reason) >= 0 || C.GONE_REASONS.indexOf(r.reason) >= 0) return { ok: false, reason: r.reason, notice: notice };
     return { offline: true }; // rate_limited, bad_request, anything else: do not punish the user
   };
 
@@ -129,6 +141,7 @@
       unknown: T('key not found. Check the key.', 'الكود غير موجود. راجع الكود.'),
       expired: T('this key has expired', 'الكود منتهي'),
       revoked: T('this key was revoked', 'الكود ملغي'),
+      device_blocked: T('this copy was stopped', 'النسخة دي متوقفة'),
       device_limit: T('this key is already used on another device. If this is the same phone after clearing the app data, send us the device id above and we will free it.', 'الكود مستخدم بالفعل على جهاز آخر. لو ده نفس الموبايل بعد ما مسحت بيانات التطبيق، ابعتلنا معرف الجهاز اللي فوق وهنفكّه.'),
       not_activated: T('this key is not activated on this device', 'الكود غير مفعّل على هذا الجهاز'),
       rate_limited: T('too many wrong attempts. Try again in a few minutes.', 'محاولات خاطئة كثيرة. جرّب بعد دقائق.'),

@@ -8,25 +8,21 @@
     current() { // offline decision on the stored activation (re-checked every launch: expiry, grace, server mode)
       return C().evaluate(SAD.db.license);
     },
-    /* Online re-check of a server activation. Returns true when the activation was removed (revoked/expired on the server). */
+    /* Older launch-time path, kept because the licence screen and the app share this object.
+       It no longer carries its own rule: it asks the same checkNow, so there is one place that
+       decides what a server answer means. Returns true when the key can no longer work here. */
     async refresh() {
       const lic = SAD.db.license; if (!lic || lic.provider !== 'supabase' || !navigator.onLine) return false;
-      const ev = C().evaluate(lic);
-      if (!ev.needsRecheck) return false;
-      const r = await C().refresh(lic);
-      if (r.ok) {
-        lic.tier = r.tier; lic.expires = r.expires; lic.checkedAt = r.checkedAt; SAD.save();
-        if (r.notice && SAD.showNotice) SAD.showNotice(r.notice, lic.key);
-        return false;
-      }
-      if (r.offline) return false;
-      SAD.db.license = null; SAD.save(); SAD.audit({ action: 'License removed by server', module: 'app', newValue: r.reason, vehicle: null }); return true;
+      const r = await L.checkNow();
+      return !!(r && r.gone);
     },
     /* ---- when a stop from the panel lands on a phone that is already open ----
        A check runs at start, every time the app comes back to the front, when the phone comes back
        online, and every 5 minutes while the app stays open. One check in flight at a time. A
-       network failure never locks anybody out: only a real answer from the server (revoked,
-       expired, unknown, not activated) removes the key. After a failure the wait only ever grows
+       network failure never locks anybody out. An answer that means the key is gone (unknown,
+       not activated, a broken code) removes it; an answer that means stopped (revoked, expired,
+       this device blocked) keeps the key on the phone, locks the app and keeps asking, so the
+       panel can put it back with nobody typing the code again. After a failure the wait only ever grows
        (5, 5, 5, 8, 16, 32, 60, 60 minutes), so a phone with no signal is never retried faster than
        the normal interval and never in a loop. */
     _w: { busy: false, fails: 0, timer: null, last: 0, started: false },
@@ -43,17 +39,34 @@
         if (r.ok) {
           st.fails = 0;
           const cur = SAD.db.license;
-          if (cur && cur.key === lic.key) { cur.tier = r.tier; cur.expires = r.expires; cur.checkedAt = r.checkedAt; SAD.save(); }
+          let restored = false;
+          if (cur && cur.key === lic.key) {
+            cur.tier = r.tier; cur.expires = r.expires; cur.checkedAt = r.checkedAt;
+            /* the only thing that ever clears a stop: a real ok from the server */
+            if (cur.stopped) { restored = true; delete cur.stopped; SAD.audit({ action: 'License restored by server', module: 'app', newValue: cur.key, vehicle: null }); }
+            SAD.save();
+          }
           /* the notice rides inside the same check_license answer: show it on every check that
              returns one, so opening the license screen to look for a message always finds it */
           if (r.notice && SAD.showNotice) SAD.showNotice(r.notice, lic.key);
-          return { ok: true, tier: r.tier, expires: r.expires };
+          return { ok: true, tier: r.tier, expires: r.expires, restored: restored };
         }
         if (r.offline) { st.fails += 1; return { offline: true }; }
         st.fails = 0;
-        SAD.db.license = null; SAD.save();
-        SAD.audit({ action: 'License removed by server', module: 'app', newValue: r.reason, vehicle: null });
-        return { ok: false, reason: r.reason };
+        if (r.notice && SAD.showNotice) SAD.showNotice(r.notice, lic.key);
+        /* gone: that key can never work on this phone again, so it leaves */
+        if ((C().GONE_REASONS || []).indexOf(r.reason) >= 0) {
+          SAD.db.license = null; SAD.save();
+          SAD.audit({ action: 'License removed by server', module: 'app', newValue: r.reason, vehicle: null });
+          return { ok: false, reason: r.reason, gone: true };
+        }
+        /* stopped: the key stays on the phone, the app locks, and the same 5-minute check keeps
+           asking, so the panel can put it back with nobody typing the code again */
+        const was = lic.stopped ? lic.stopped.reason : null;
+        lic.stopped = { reason: r.reason, at: was === r.reason ? lic.stopped.at : Date.now() };
+        SAD.db.license = lic; SAD.save();
+        SAD.audit({ action: 'License stopped by server', module: 'app', newValue: r.reason, vehicle: null });
+        return { ok: false, reason: r.reason, stopped: true, fresh: was !== r.reason };
       } finally { st.busy = false; }
     },
     /* The license screen asks for itself instead of waiting for the next tick. */
@@ -76,8 +89,13 @@
         if (why !== 'timer' && Date.now() - st.last < MIN_GAP) { plan(); return; }
         if (typeof document !== 'undefined' && document.visibilityState === 'hidden') { plan(); return; }
         const r = await L.checkNow();
-        if (r && r.ok === false && r.reason) {
+        /* one toast when a stop lands or a key leaves, not one on every tick of a stopped phone */
+        if (r && r.ok === false && r.reason && (r.gone || r.fresh)) {
           if (SAD.toast) SAD.toast(SAD.T('The key was stopped.', 'الكود اتوقف.'), 'bad');
+          if (SAD.render) SAD.render();
+        }
+        if (r && r.ok === true && r.restored) {
+          if (SAD.toast) SAD.toast(SAD.T('The licence is back.', 'الترخيص رجع شغال.'), 'ok');
           if (SAD.render) SAD.render();
         }
         plan();

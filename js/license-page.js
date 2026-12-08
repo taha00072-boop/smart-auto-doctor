@@ -30,8 +30,19 @@
     const r = await CL().refresh(lic);
     if (r.offline) return;
     const db2 = readDb();
-    if (r.ok) { db2.license = Object.assign({}, db2.license, { tier: r.tier, expires: r.expires, checkedAt: r.checkedAt }); if (r.notice && SAD.showNotice) SAD.showNotice(r.notice); }
-    else { db2.license = null; audit(db2, 'License removed by server', r.reason); message = { ok: false, text: T('This key was stopped: ', 'الكود اتوقف: ') + reasonText(r.reason) }; }
+    if (r.ok) {
+      const back = !!(db2.license && db2.license.stopped);
+      db2.license = Object.assign({}, db2.license, { tier: r.tier, expires: r.expires, checkedAt: r.checkedAt });
+      delete db2.license.stopped;
+      if (back) { audit(db2, 'License restored by server', db2.license.key); message = { ok: true, text: T('The licence is back on this phone.', 'الترخيص رجع شغال على الموبايل ده.') }; }
+      if (r.notice && SAD.showNotice) SAD.showNotice(r.notice);
+    } else if ((CL().GONE_REASONS || []).indexOf(r.reason) >= 0) {
+      db2.license = null; audit(db2, 'License removed by server', r.reason); message = { ok: false, text: T('This key was stopped: ', 'الكود اتوقف: ') + reasonText(r.reason) };
+    } else {
+      /* stopped: the key stays, the app stays locked, the check keeps running */
+      db2.license = Object.assign({}, db2.license, { stopped: { reason: r.reason, at: Date.now() } });
+      audit(db2, 'License stopped by server', r.reason);
+    }
     writeDb(db2); render();
   }
   function el(tag, attrs, kids) {
@@ -48,6 +59,8 @@
     const root = $('#lp'); root.textContent = '';
     root.appendChild(el('h1', { text: T('License / activation', 'الترخيص / التفعيل') }));
     const cur = current();
+    const licNow = readDb().license;
+    const stopRec = licNow && licNow.stopped ? licNow : null;
     const card = el('section', { class: 'card' + (cur.active ? ' good' : '') });
     if (cur.active) {
       card.appendChild(el('h3', { text: '✔ ' + T('Activated', 'مفعّل') }));
@@ -63,8 +76,18 @@
       rm.addEventListener('click', () => { const db = readDb(); db.license = null; audit(db, 'License removed'); writeDb(db); message = null; render(); });
       acts.appendChild(rm); card.appendChild(acts);
     } else {
-      card.appendChild(el('h3', { text: T('Not activated (demo level)', 'غير مفعّل (مستوى تجريبي)') }));
-      if (cur.reason) card.appendChild(el('p', { class: 'note bad', text: T('The stored license is not valid: ', 'الترخيص المخزّن غير صالح: ') + reasonText(cur.reason) }));
+      if (stopRec) {
+        card.appendChild(el('h3', { text: T('The code is stopped', 'الكود متوقف') }));
+        card.appendChild(el('p', { text: stopRec.stopped.reason === 'expired' ? T('The time on this code has run out.', 'الكود ده خلصت مدته.') : T('The workshop stopped this code on this phone.', 'الورشة وقّفت الكود ده على الموبايل.') }));
+        card.appendChild(el('p', { class: 'muted', text: T('The code is still saved on this phone and the app stays locked. It comes back by itself; you do not need to type it again.', 'الكود لسه محفوظ على الموبايل، والتطبيق قافل. هيرجع يشتغل لوحده، مش محتاج تكتبه تاني.') }));
+        const dl0 = el('dl', { class: 'kv' });
+        row(dl0, T('Key', 'الكود'), stopRec.key);
+        if (stopRec.stopped.at) row(dl0, T('Stopped on', 'اتوقف في'), fmtDate(stopRec.stopped.at));
+        card.appendChild(dl0);
+      } else {
+        card.appendChild(el('h3', { text: T('Not activated (demo level)', 'غير مفعّل (مستوى تجريبي)') }));
+        if (cur.reason) card.appendChild(el('p', { class: 'note bad', text: T('The stored license is not valid: ', 'الترخيص المخزّن غير صالح: ') + reasonText(cur.reason) }));
+      }
       const form = el('form', { id: 'actf', autocomplete: 'off' });
       form.appendChild(el('label', { for: 'key', text: T('Activation key', 'كود التفعيل') }));
       form.appendChild(el('input', { id: 'key', class: 'key', placeholder: 'SAD-XXXX-XXXX-XXXX', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', required: 'required' }));
@@ -92,7 +115,8 @@
     }
     root.appendChild(el('p', { class: 'muted', text: T('You need internet the first time. After that this screen and the app work without internet. Activating here activates the app on this phone.', 'أول مرة محتاج نت. بعدها الشاشة والتطبيق شغالين بدون نت. التفعيل هنا بيفعّل التطبيق على الموبايل ده.') }));
     if (CL().serverConfigured()) root.appendChild(el('p', { class: 'muted', text: T('A key works on a limited number of devices, and can be stopped if it is cancelled.', 'الكود بيشتغل على عدد محدود من الأجهزة، وممكن يتوقف لو اتلغى.') }));
-    if (!cur.active) { const k = $('#key'); if (k && !message) k.focus(); }
+    /* a stopped customer has nothing to type: do not open the keyboard on him */
+    if (!cur.active && !stopRec) { const k = $('#key'); if (k && !message) k.focus(); }
   }
   $('#lang-btn').addEventListener('click', () => { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem(LANG_KEY, lang); } catch (e) {} render(); });
   render();

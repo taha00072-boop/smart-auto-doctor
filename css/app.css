@@ -442,6 +442,8 @@ header.top{flex-wrap:wrap;align-content:center;row-gap:0}
 @media (max-width:430px){header.top{gap:6px}header.top .brand .bt b{font-size:12px}header.top #status-pill{font-size:10px;padding:1px 5px;margin:0}header.top .btn.sm{padding:.4rem .5rem;min-height:30px;font-size:11px}}
 @media (max-width:374px){header.top .brand .bt b{font-size:11px}header.top #status-pill{font-size:10px;padding:1px 5px}}
 header.top>.tg{flex:0 0 100%;order:99;display:block;font-size:9.5px;font-weight:700;color:var(--g2c);margin-top:2px;padding-inline-start:57px;white-space:nowrap;font-style:normal;text-shadow:0 1px 6px rgba(0,0,0,.85);overflow:visible;max-width:none}
+/* the dark glow behind the gold tagline is for the dark theme; on the light one it reads as a grey double */
+html[data-theme="light"] header.top>.tg,html[data-theme="light"] .brand .tg{text-shadow:none}
 header.top>.tg .en{display:none}
 html[lang="en"] header.top>.tg .ar{display:none}
 html[lang="en"] header.top>.tg .en{display:inline}
@@ -689,6 +691,8 @@ body.route-home.more-below main#view{-webkit-mask-image:linear-gradient(to botto
 body.route-locked main#view{min-height:calc(100dvh - var(--hdrH,58px) - var(--navH,72px) - var(--alertH,0px));display:flex;flex-direction:column;justify-content:center;gap:.2rem}
 body.route-locked main#view>h1{margin-bottom:.2rem}
 body.route-locked .lockchip{align-self:flex-start;margin:0 0 .35rem;font-size:.82rem}
+/* the key on the stopped card: it must be readable on a 360 phone without breaking in half */
+body.route-locked .stopkey{font:700 1.02rem/1.45 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.03em;margin:.1rem 0 .55rem;word-break:break-all}
 /* an empty content screen sits in the middle of the content area, like the locked state */
 body.route-empty main#view{min-height:calc(100dvh - var(--hdrH,58px) - var(--navH,72px) - var(--alertH,0px));display:flex;flex-direction:column;justify-content:center}
 .featgrid .sq small{display:block;font-size:10.5px;line-height:1.35;opacity:.85;margin-top:.3rem}

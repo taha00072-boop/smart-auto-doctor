@@ -10,12 +10,40 @@
 
   const lockLine = () => T('This needs an activation code.', 'ده محتاج كود تفعيل.');
 
+  /* A stopped licence is not a missing one: the key is still on the phone, the app stays locked,
+     and the workshop can put it back. This card says only that. No date, no price, no promise. */
+  SAD.licenseStopped = function () {
+    try {
+      const lic = SAD.db && SAD.db.license;
+      return lic && lic.stopped ? { key: lic.key, reason: lic.stopped.reason, at: lic.stopped.at } : null;
+    } catch (e) { return null; }
+  };
+  const stopWhy = (reason) => (reason === 'expired'
+    ? T('The time on this code has run out.', 'الكود ده خلصت مدته.')
+    : T('The workshop stopped this code on this phone.', 'الورشة وقّفت الكود ده على الموبايل.'));
+  const stoppedHTML = (stop, label) => {
+    const what = label ? `<span class="chip lockchip">${label}</span>` : '';
+    const key = SAD.esc ? SAD.esc(stop.key) : String(stop.key || '');
+    return `${what}<h1>${T('The code is stopped', 'الكود متوقف')}</h1>
+    <section class="card">
+      <p>${stopWhy(stop.reason)}</p>
+      <p class="muted">${T('The code is still saved on this phone and the app stays locked.', 'الكود لسه محفوظ على الموبايل، والتطبيق قافل.')}</p>
+      <p class="muted">${T('It comes back by itself. You do not need to type the code again.', 'هيرجع يشتغل لوحده، مش محتاج تكتب الكود تاني.')}</p>
+      <p class="muted small">${T('Code', 'الكود')}</p>
+      <p class="stopkey"><bdi dir="ltr">${key}</bdi></p>
+      <p class="muted small">${T('It asks the workshop every <bdi dir="ltr">5</bdi> minutes.', 'بيتأكد من الورشة كل <bdi dir="ltr">5</bdi> دقايق.')}</p>
+      <div class="row wrap"><button class="btn primary" type="button" data-lock-check>${T('Check now', 'حدّث دلوقتي')}</button><a class="btn" href="#/home" data-lock-home>${T('Back to home', 'رجوع للرئيسية')}</a></div>
+    </section>`;
+  };
+
   /* screens a phone without a code may open and read */
   const OPEN = ['home', 'more', 'start', 'license', 'about', 'discover', 'emergency', 'car', 'compat', 'analysis', 'audit', 'ev'];
   SAD.routeOpen = (r) => OPEN.indexOf(r) >= 0;
 
   /* the locked state: two lines and two buttons, shown instead of a screen that does work */
   SAD.lockHTML = function (label) {
+    const stop = SAD.licenseStopped();
+    if (stop) return stoppedHTML(stop, label);
     const what = label ? `<span class="chip lockchip">${label}</span>` : '';
     return `${what}<h1>${T('Activation', 'التفعيل')}</h1>
     <section class="card">
@@ -29,8 +57,11 @@
   SAD.syncActBtn = function () {
     const a = document.getElementById('act-btn'); if (!a) return;
     const on = !SAD.isActive();
-    a.hidden = !on; a.textContent = T('Ask for an activation code', 'اطلب كود تفعيل');
-    a.setAttribute('href', '#/start');
+    /* a stopped phone must not be told to ask for a code: it has one, the workshop stopped it */
+    const stop = SAD.licenseStopped();
+    a.hidden = !on;
+    a.textContent = stop ? T('The code is stopped', 'الكود متوقف') : T('Ask for an activation code', 'اطلب كود تفعيل');
+    a.setAttribute('href', stop ? '#/license' : '#/start');
     /* the button says the state, so the small chip beside it is not repeated,
        and nothing connects before activation, so the connection pill is not either */
     const chip = document.getElementById('lic-chip'); if (chip) chip.hidden = on;
@@ -58,6 +89,25 @@
     document.body.classList.remove('route-locked');
     document.body.classList.remove('route-empty');
     if (location.hash === '#/home') { SAD.render(); } else { location.hash = '#/home'; }
+  });
+
+  /* «Check now» on the stopped card: one check, no waiting for the timer. */
+  document.addEventListener('click', function (e) {
+    const b = e.target && e.target.closest ? e.target.closest('[data-lock-check]') : null;
+    if (!b) return;
+    e.preventDefault();
+    if (b.disabled) return;
+    const old = b.textContent; b.disabled = true;
+    b.textContent = T('Checking...', 'بيتأكد...');
+    Promise.resolve(SAD.license && SAD.license.checkNow ? SAD.license.checkNow() : null).then(function (r) {
+      if (r && r.ok) {
+        if (SAD.toast) SAD.toast(T('The licence is back.', 'الترخيص رجع شغال.'), 'ok');
+        if (SAD.render) SAD.render();
+        return;
+      }
+      b.disabled = false; b.textContent = old;
+      if (SAD.toast) SAD.toast(r && r.offline ? T('No internet right now.', 'مفيش نت دلوقتي.') : T('Still stopped.', 'لسه متوقف.'), 'warn');
+    }).catch(function () { b.disabled = false; b.textContent = old; });
   });
 
   /* Called by any action that needs the license. Returns true when the app is open. */

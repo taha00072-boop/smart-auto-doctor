@@ -911,3 +911,17 @@ html[data-theme="light"] .alertbar.bad{animation-name:sadflashLight}
 /* gold marks: a 1.8px hairline of a mid gold reads olive on a cream page, so the
    icons take a heavier stroke (the text keeps its own weight). */
 .tc .ti,.ct .ci,.wide .wi{stroke-width:2.2}
+
+/* THE HEADER LOCKUP (Taha, 8 Dec 11:44pm): the name is the strongest thing in the header,
+   the tagline is only its helper, and the car mark sits 6px from the name so the two read
+   as one lockup instead of an icon parked at the edge. This block comes last on purpose:
+   it replaces the pile of width-by-width overrides above it. */
+header.top .brand{gap:6px;align-items:center}
+header.top .brand svg.mk{width:38px}
+header.top .brand .bt b{font-size:15px;font-weight:800;letter-spacing:normal;line-height:1.15}
+header.top>.tg{font-size:11px;font-weight:400;color:var(--c-gold-text);opacity:.75;padding-inline-start:44px}
+@media (max-width:374px){
+  header.top .brand svg.mk{width:32px}
+  header.top .brand .bt b{font-size:13.5px}
+  header.top>.tg{font-size:10px;padding-inline-start:38px}
+}

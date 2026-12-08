@@ -1,3 +1,7 @@
+/* COLOUR INVENTORY, 9 Dec: 139 hex values in this file, 9 of them (2 distinct colours) had a
+   token with exactly the same value in both themes and were converted. The other 130 (68 colours)
+   are independent of the palette and are listed in the 9 Dec report. No bulk conversion without a
+   design decision: a near colour is a change, not a conversion. */
 :root{
 /* the palette lives in css/tokens.css; these names stay so nothing else has to change today */
 --bg:var(--c-bg);--card:var(--c-card);--card2:var(--c-card2);--line:var(--c-line);
@@ -948,3 +952,40 @@ header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:elli
   header.top #status-pill.ok,header.top #status-pill.demo{background:var(--c-gold-mark);opacity:1}
   header.top>i.tg{padding-inline-start:38px;font-size:10px}
 }
+
+/* ---------- app lock: the gate, and its card on the all-tools screen ---------- */
+.lg-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;
+  background:rgba(6,8,12,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.lg-gate[hidden]{display:none}
+.lg-card{width:100%;max-width:360px;background:var(--glass);border:1px solid var(--c-hairline-gold);border-radius:22px;
+  padding:20px 18px 14px;text-align:center;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.lg-card h2{margin:6px 0 2px;font-size:1.15rem}
+.lg-sub{margin:0 0 14px;color:var(--ink2);font-size:.85rem}
+.lg-mk{display:flex;justify-content:center}
+.lg-bio{width:100%;padding:13px;border-radius:14px;border:1px solid var(--c-hairline-gold);
+  background:linear-gradient(135deg,#f0d68d,#d3ab4e);color:#14100a;font-weight:800;font-size:.95rem;cursor:pointer}
+.lg-bio[hidden]{display:none}
+.lg-dots{display:flex;gap:10px;justify-content:center;margin:14px 0 12px}
+.lg-dots i{width:12px;height:12px;border-radius:50%;border:1px solid var(--c-gold-mark);opacity:.45}
+.lg-dots i.on{background:var(--c-gold-mark);opacity:1}
+.lg-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 auto 10px;max-width:250px}
+.lg-pad button{height:48px;border-radius:14px;border:1px solid var(--line2);background:var(--c-gold-tint);
+  color:var(--ink);font-size:1.05rem;font-weight:700;cursor:pointer}
+.lg-pad button:active{transform:scale(.97)}
+.lg-pad .lg-ok{color:var(--c-gold-mark)}
+.lg-err{color:var(--bad,#ff8b88);font-size:.82rem;margin:2px 0 6px}
+.lg-forgot{background:none;border:0;color:var(--ink2);font-size:.8rem;text-decoration:underline;cursor:pointer;padding:6px}
+.lg-note{margin:8px 0 0;color:var(--ink2);font-size:.72rem;line-height:1.45}
+.lg-set .lg-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.lg-set .lg-row small{display:block;color:var(--ink2);font-size:.78rem;margin-top:3px;line-height:1.4}
+.lg-state{flex:0 0 auto;font-size:.72rem;font-weight:700;color:var(--ink2);border:1px solid var(--line2);
+  border-radius:9px;padding:3px 8px;white-space:nowrap}
+.lg-state.on{color:var(--c-gold-text);border-color:var(--c-hairline-gold)}
+.lg-setup{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lg-lbl{flex:0 0 100%;font-size:.8rem;color:var(--ink2)}
+.lg-in{width:96px;padding:10px;border-radius:12px;border:1px solid var(--line2);background:var(--c-gold-tint);
+  color:var(--ink);font-size:1rem;text-align:center;letter-spacing:.25em}
+.lg-msg{flex:0 0 100%;margin:0;font-size:.8rem;min-height:1em}
+.lg-msg.bad{color:var(--bad,#ff8b88)}
+.lg-msg.ok{color:var(--good,#8fd394)}
+.lg-set .row{margin-top:10px;gap:8px}

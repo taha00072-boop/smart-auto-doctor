@@ -50,7 +50,7 @@
   /* One silent retry before any error is shown: most first-connection failures are a timing
      problem, not a wrong adapter. */
   SAD.connect = async function (kind, opts) {
-    if (kind === 'sim' || kind === 'emu') { SAD.toast(T('The simulation is gone. Connect a real adapter.', 'المحاكاة اتشالت. وصّل وصلة حقيقية.'), 'warn'); return false; }
+    if (kind === 'emu') { SAD.toast(T('The emulator is gone. Connect a real adapter.', 'المحاكي اتشال. وصّل وصلة حقيقية.'), 'warn'); return false; }
     if (SAD.session) await SAD.disconnect(true);
     if (kind !== 'sim' && kind !== 'emu' && !SAD.license.can('realTransport')) { SAD.toast(T('A license is required for real adapters. Demo mode is free.', 'الاتصال بوصلة حقيقية يحتاج ترخيص. وضع التجربة مجاني.'), 'bad'); SAD.go('license'); return false; }
     let err = null;

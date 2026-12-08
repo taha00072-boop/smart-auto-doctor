@@ -239,7 +239,7 @@
       <div class="lg-row">
         <div><small class="lg-eyebrow">${T('App lock fingerprint', 'بصمة قفل التطبيق')}</small>
         <b>${T('App lock', 'قفل التطبيق')}</b>
-        <small>${T('Fingerprint or face, asked for when the app opens after five minutes away.', 'البصمة أو الوش، بيطلبه بعد ٥ دقايق بره التطبيق.')}</small></div>
+        <small>${T('Fingerprint or face, asked for when the app opens after five minutes away.', 'البصمة أو الوش، بيطلبه بعد خمس دقايق بره التطبيق.')}</small></div>
         <span class="lg-state ${on ? 'on' : ''}">${on ? (bio ? T('On - fingerprint + PIN', 'مفعّل — بصمة + PIN') : T('On - PIN only', 'مفعّل — PIN بس')) : T('Off', 'مقفول')}</span>
       </div>
       ${on

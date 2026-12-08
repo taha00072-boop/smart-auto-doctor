@@ -22,7 +22,30 @@
     if (m === 'never') return false;
     return ['localhost', '127.0.0.1', '[::1]'].indexOf(location.hostname) >= 0;
   };
+  /* The installed app carries an id that survives clearing the app data and reinstalling:
+     Settings.Secure.ANDROID_ID through the native DeviceInfo plugin, hashed on the phone. A browser
+     keeps the stored random id. The id is read once at startup and kept in memory, so every call
+     below stays synchronous. */
+  let nativeId = null;
+  (function () {
+    try {
+      const cap = window.Capacitor;
+      if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return;
+      const p = cap.Plugins && cap.Plugins.DeviceInfo;
+      if (!p) return;
+      p.get().then(function (r) {
+        if (r && typeof r.id === 'string' && r.id.length >= 8 && r.id.length <= 100) nativeId = r.id;
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+  C.nativeDeviceId = function () { return nativeId; };
+
   C.deviceId = function () {
+    /* an activation the server already bound keeps the id it was bound with, so an update never
+       makes a working phone look like a second device */
+    let lic = null; try { lic = (SAD.db && SAD.db.license) || null; } catch (e) {}
+    if (lic && lic.provider === 'supabase' && lic.device) return lic.device;
+    if (nativeId) return nativeId;
     let d = null; try { d = localStorage.getItem('sad.device'); } catch (e) {}
     if (!d) { d = 'dev-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); try { localStorage.setItem('sad.device', d); } catch (e) {} }
     return d;
@@ -106,7 +129,7 @@
       unknown: T('key not found. Check the key.', 'الكود غير موجود. راجع الكود.'),
       expired: T('this key has expired', 'الكود منتهي'),
       revoked: T('this key was revoked', 'الكود ملغي'),
-      device_limit: T('this key is already used on another device', 'الكود مستخدم بالفعل على جهاز آخر'),
+      device_limit: T('this key is already used on another device. If this is the same phone after clearing the app data, send us the device id above and we will free it.', 'الكود مستخدم بالفعل على جهاز آخر. لو ده نفس الموبايل بعد ما مسحت بيانات التطبيق، ابعتلنا معرف الجهاز اللي فوق وهنفكّه.'),
       not_activated: T('this key is not activated on this device', 'الكود غير مفعّل على هذا الجهاز'),
       rate_limited: T('too many wrong attempts. Try again in a few minutes.', 'محاولات خاطئة كثيرة. جرّب بعد دقائق.'),
       server: T('I could not confirm the key. Check the internet and try again.', 'مش قادر أتأكد من الكود. اتأكد من النت وجرّب تاني.'),

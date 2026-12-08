@@ -22,6 +22,15 @@
       if (r.offline) return false;
       SAD.db.license = null; SAD.save(); SAD.audit({ action: 'License removed by server', module: 'app', newValue: r.reason, vehicle: null }); return true;
     },
+    /* A plan change on the server lands the moment the app asks. The periodic check only runs once
+       every recheckHours, so the license screen asks for itself instead of waiting a day. */
+    async forceRefresh() {
+      const lic = SAD.db.license; if (!lic || lic.provider !== 'supabase' || !navigator.onLine) return { offline: true };
+      const r = await C().refresh(lic);
+      if (r.ok) { lic.tier = r.tier; lic.expires = r.expires; lic.checkedAt = r.checkedAt; SAD.save(); return { ok: true, tier: r.tier, expires: r.expires }; }
+      if (r.offline) return { offline: true };
+      SAD.db.license = null; SAD.save(); SAD.audit({ action: 'License removed by server', module: 'app', newValue: r.reason, vehicle: null }); return { ok: false, reason: r.reason };
+    },
     tier() { return L.current().tier; },
     can(feature) {
       const t = L.tier(); const K = SAD.licenseKeys || {};

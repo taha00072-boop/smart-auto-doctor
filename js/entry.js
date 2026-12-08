@@ -50,6 +50,7 @@
       'If the key does not work, message us on WhatsApp and we will look at it with you. If you changed the phone or the browser, send your number and a picture of the payment and we will send a new key; the old one stops.',
       'لو الكود مشتغلش، كلّمنا على واتساب وهنراجعه معاك. ولو غيّرت التليفون أو المتصفح، ابعت رقمك وصورة الدفع وهنبعتلك كود جديد والقديم يتوقف.']
   ];
+  let licAsked = false;
   const ansCard = (a) => `<details class="card inner ans"><summary>${SAD.icon(a[0], 'ci')}<b>${T(a[1], a[2])}</b></summary><p class="muted small">${T(a[3], a[4])}</p></details>`;
 
   V.start = function (root) {
@@ -74,8 +75,28 @@
             <dt>${T('Device id', 'معرف الجهاز')}</dt><dd><bdi>${esc(dev)}</bdi></dd>
           </dl>
           ${soon ? `<p class="note warn">${T('This license ends on ', 'الترخيص ده بينتهي في ')}${SAD.fmtDate(lic.expires)}. ${T('Renewal happens outside the app.', 'التجديد بيحصل برة التطبيق.')}</p>` : ''}
-          <a class="btn primary" href="#/home">${T('Go to the app', 'افتح التطبيق')}</a>
+          <div class="row wrap"><a class="btn primary" href="#/home">${T('Go to the app', 'افتح التطبيق')}</a>
+          ${rec.provider === 'supabase' ? `<button class="btn" id="lref" type="button">${T('Check the license now', 'حدّث حالة الترخيص')}</button>` : ''}</div>
+          <p class="muted small" id="lrefmsg">${rec.checkedAt ? T('Last check with the server: ', 'آخر تحقق مع السيرفر: ') + SAD.fmtDate(rec.checkedAt) : ''}</p>
         </section>`;
+      /* A plan change on the server shows up the moment this screen opens, not a day later: the
+         periodic check only runs once every recheckHours. Asked once per visit, so a phone with no
+         internet is not asked again on every render. */
+      const lb = $('#lref', root);
+      const ask = async (manual) => {
+        const msg = $('#lrefmsg', root);
+        if (msg) msg.textContent = T('Checking...', 'بيتحقق...');
+        const r = await SAD.license.forceRefresh();
+        if (r && r.ok) { if (manual) SAD.toast(T('The license was updated', 'الترخيص اتحدّث'), 'good'); SAD.render(); return; }
+        if (r && r.offline) {
+          if (msg) msg.textContent = T('No internet right now. The license on this phone still works.', 'مفيش نت دلوقتي. الترخيص اللي على الموبايل شغال زي ما هو.');
+          if (manual) SAD.toast(T('No internet right now', 'مفيش نت دلوقتي'), 'warn');
+          return;
+        }
+        SAD.render();
+      };
+      if (lb) lb.addEventListener('click', () => { lb.disabled = true; ask(true); });
+      if (!licAsked && rec.provider === 'supabase' && navigator.onLine && (!rec.checkedAt || Date.now() - rec.checkedAt > 120000)) { licAsked = true; ask(false); }
       return;
     }
 

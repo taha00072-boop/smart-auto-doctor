@@ -1007,11 +1007,19 @@ header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:elli
    Both sit on the badge by two numbers measured on the live photo, recomputed on resize. */
 .rev-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
 .rev-glow{position:absolute;left:var(--rev-x,50%);top:var(--rev-y,50%);width:calc(var(--rev-r,10px)*6.4);height:calc(var(--rev-r,10px)*6.4);border-radius:50%;
-  background:radial-gradient(circle,rgba(255,228,150,.60) 0%,rgba(212,175,55,.30) 36%,rgba(212,175,55,0) 70%);
-  transform:translate(-50%,-50%);opacity:.18;will-change:transform,opacity;pointer-events:none}
+  background:radial-gradient(circle,rgba(255,246,214,.92) 0%,rgba(255,226,150,.62) 22%,rgba(224,178,64,.34) 46%,rgba(200,150,40,0) 74%);
+  mix-blend-mode:screen;filter:blur(calc(var(--rev-r,10px)*.10));
+  transform:translate(-50%,-50%);opacity:.26;will-change:transform,opacity;pointer-events:none}
+/* the light that lands on the bonnet in front of the badge: wider, warmer, softer, and shaped
+   along the hood instead of a ring around the badge */
+.rev-spill{position:absolute;left:calc(var(--rev-x,50%) + var(--rev-r,10px)*.55);top:calc(var(--rev-y,50%) + var(--rev-r,10px)*1.05);
+  width:calc(var(--rev-r,10px)*15);height:calc(var(--rev-r,10px)*7.6);border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,238,178,.55) 0%,rgba(255,214,120,.34) 30%,rgba(226,176,60,.18) 55%,rgba(200,150,40,0) 80%);
+  mix-blend-mode:screen;filter:blur(calc(var(--rev-r,10px)*.55));
+  transform:translate(-50%,-50%);opacity:.12;will-change:transform,opacity;pointer-events:none}
 .rev-needle{position:absolute;left:var(--rev-x,50%);top:var(--rev-y,50%);width:calc(var(--rev-r,10px)*2);height:calc(var(--rev-r,10px)*2);
   transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
 .rev-needle line{stroke:#ffeaa9;stroke-width:7;stroke-linecap:round}
 .rev-needle circle{fill:#f0d27a;stroke:rgba(50,32,0,.65);stroke-width:2}
 .rev-tap{position:absolute;inset:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;background:transparent}
-@media(prefers-reduced-motion:reduce){.rev-glow{opacity:.30!important;transform:translate(-50%,-50%) scale(1)!important}}
+@media(prefers-reduced-motion:reduce){.rev-glow{opacity:.30!important;transform:translate(-50%,-50%) scale(1)!important}.rev-spill{opacity:.14!important;transform:translate(-50%,-50%) scale(1)!important}}

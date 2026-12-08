@@ -12,10 +12,12 @@
      fractions of the DRAWN photo (the photo overflows the card, so the card clips it) */
   const PX = 0.761, PY = 0.0770, PR = 0.0127;
   const REST = -118, SWEEP = 236, PEAK = REST + SWEEP * 0.7;
-  const RISE = 500, FALL = 1200, KEY = 'sad.rev.spin';
+  /* the hood runs slightly downhill to the right in the drawn photo: light follows it, not a circle */
+  const HOOD = -11;
+  const RISE = 500, FALL = 1900, COOLDOWN = 4600;
 
   const reduce = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  let layer = null, glow = null, needle = null, grp = null, raf = 0, ang = REST;
+  let layer = null, glow = null, spill = null, needle = null, grp = null, raf = 0, ang = REST, lastRev = 0;
 
   function geom() {
     const box = document.querySelector('.hphoto');
@@ -58,10 +60,17 @@
 
   function paint() {
     if (grp) grp.setAttribute('transform', 'rotate(' + ang.toFixed(2) + ' 50 50)');
-    if (glow) {
-      const p = Math.max(0, Math.min(1, (ang - REST) / (PEAK - REST)));
-      glow.style.opacity = (0.18 + 0.82 * p).toFixed(3);
-      glow.style.transform = 'translate(-50%,-50%) scale(' + (0.85 + 0.35 * p).toFixed(3) + ')';
+    if (!glow) return;
+    const p = Math.max(0, Math.min(1, (ang - REST) / (PEAK - REST)));
+    /* the core is the badge's own light; the spill is what lands on the bonnet in front of it.
+       both follow the hood angle (a rotated ellipse), the spill lags a little so the tail reads
+       as fading light rather than a switch. */
+    const q = Math.pow(p, 0.72);
+    glow.style.opacity = (0.26 + 0.74 * p).toFixed(3);
+    glow.style.transform = 'translate(-50%,-50%) rotate(' + HOOD + 'deg) scale(' + (0.88 + 0.30 * p).toFixed(3) + ')';
+    if (spill) {
+      spill.style.opacity = (0.12 + 0.72 * q).toFixed(3);
+      spill.style.transform = 'translate(-50%,-50%) rotate(' + HOOD + 'deg) scale(' + (0.80 + 0.46 * p).toFixed(3) + ')';
     }
   }
 
@@ -95,6 +104,7 @@
     if (!box || box.querySelector('.rev-layer')) return;
     box.insertAdjacentHTML('beforeend',
       '<div class="rev-layer" aria-hidden="true">' +
+        '<div class="rev-spill"></div>' +
         '<div class="rev-glow"></div>' +
         '<svg class="rev-needle" viewBox="0 0 100 100"><g class="rev-g" transform="rotate(' + REST + ' 50 50)">' +
           '<line x1="50" y1="50" x2="50" y2="18"/>' +
@@ -104,6 +114,7 @@
       '</div>');
     layer = box.querySelector('.rev-layer');
     glow = box.querySelector('.rev-glow');
+    spill = box.querySelector('.rev-spill');
     needle = box.querySelector('.rev-needle');
     grp = box.querySelector('.rev-g');
     ang = REST; paint(); place();
@@ -122,10 +133,19 @@
     if (window.ResizeObserver) { try { new ResizeObserver(place).observe(box); } catch (e) {} }
     window.addEventListener('resize', place);
     window.addEventListener('orientationchange', place);
-    /* one rev when the home screen first appears in this session */
-    try {
-      if (!sessionStorage.getItem(KEY)) { sessionStorage.setItem(KEY, '1'); setTimeout(rev, 420); }
-    } catch (e) {}
+    /* the automatic rev: every time the home screen becomes visible, not once per session.
+       A short cooldown keeps a fast back-and-forth from machine-gunning it, and a hidden tab
+       never starts one. The tap on the hero is always available on top of this. */
+    autoRev();
+  }
+
+  function autoRev() {
+    if (!layer || reduce()) return;
+    if (document.hidden) return;
+    const now = performance.now();
+    if (now - lastRev < COOLDOWN) return;
+    lastRev = now;
+    setTimeout(() => { if (!document.hidden) rev(); }, 420);
   }
 
   function hook() {
@@ -138,9 +158,16 @@
     w.__revHooked = true;
     SAD.views.home = w;
   }
-  function boot() { hook(); }
+  function boot() {
+    hook();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      const home = document.querySelector('.hphoto');
+      if (home) autoRev();
+    });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  SAD.rev = { rev, place, geom, reduced: reduce };
+  SAD.rev = { rev, place, geom, reduced: reduce, autoRev };
 })();

@@ -281,13 +281,14 @@ body.route-home{position:relative;background-color:#08090b;display:flex;flex-dir
 /* The photo is a real box now, not a background. Its own 780x1688 ratio sets its height, so
    neither edge of the picture is ever cut, and the name can sit at a share of that height
    instead of a share of the screen width. The box begins where the header ends. */
-body.route-home .hphoto{position:absolute;top:0;left:calc(50% - 50vw);width:100vw;z-index:0;pointer-events:none;background:#08090b}
+/* the hero is a card of its own at the top of the column: it ends where it ends, and the
+   tools below it sit on one flat page colour instead of on the picture */
+body.route-home .hphoto{position:relative;top:auto;left:auto;width:auto;height:212px;z-index:1;pointer-events:none;background:#08090b;border-radius:20px;overflow:hidden;border:1px solid rgba(216,180,90,.20)}
 /* everything in the column sits above the picture, so the gold card and the section heading
    are never painted behind it */
 body.route-home .hx>*{position:relative;z-index:1}
-body.route-home .hx>.hphoto{position:absolute;top:0;left:calc(50% - 50vw);width:100vw;z-index:0}
 body.route-home .hphoto picture{display:block}
-body.route-home .hphoto img{display:block;width:100%;height:auto}
+body.route-home .hphoto img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 44%}
 /* the app name on the hero: a text layer, not baked into the photo, so the photo can move
    under it without the words moving with it. Same size, tracking, colour and centre as the
    version that used to be printed on the image. */
@@ -296,9 +297,8 @@ body.route-home .hphoto img{display:block;width:100%;height:auto}
 body.route-home .hx{position:relative}
 /* the app name sits on the dark floor under the car, inside the home column, so it moves
    with the page on every browser (iOS ignores background-attachment:fixed) */
-body.route-home .hx .hname{position:absolute;left:0;right:0;top:16.825%;z-index:1;text-align:center;font-family:"Quicksand SAD",system-ui,sans-serif;font-weight:300;font-size:4.359vw;line-height:4.359vw;letter-spacing:1.41vw;color:#D8B24A;pointer-events:none;user-select:none;direction:ltr;unicode-bidi:isolate}
+body.route-home .hx .hname{position:absolute;left:0;right:0;top:auto;bottom:12px;z-index:1;text-align:center;font-family:"Quicksand SAD",system-ui,sans-serif;font-weight:300;font-size:4.359vw;line-height:4.359vw;letter-spacing:1.41vw;color:#D8B24A;pointer-events:none;user-select:none;direction:ltr;unicode-bidi:isolate}
 body.route-home .hx .g2{position:relative}
-body.route-home .hx .g2::before{content:"SMART AUTO DOCTOR";position:absolute;inset:0 -20px;z-index:0;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;font-family:"Quicksand SAD",system-ui,sans-serif;font-weight:300;font-size:30vw;line-height:1;letter-spacing:.02em;color:#D8B24A;opacity:.09;pointer-events:none;user-select:none}
 body.route-home .hx .g2>*{position:relative;z-index:1}
 
 body.route-home header.top{position:relative;top:auto;flex:0 0 auto;min-height:58px;padding:0 16px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;gap:8px}
@@ -319,7 +319,7 @@ nav#nav a.on::after{content:"";position:absolute;bottom:5px;width:4px;height:4px
 .hx{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 /* the column starts a fixed share of the photo's height below its top, so the car, the name
    and the gold card keep the same distance from each other at every width */
-body.route-home .hx{flex:0 0 auto;padding-top:calc(40.77vw + 22px);padding-bottom:28px}
+body.route-home .hx{flex:0 0 auto;padding-top:10px;padding-bottom:28px}
 body.route-home .gcard{margin-top:0}
 body.route-home .hx>.g2{flex:0 0 auto}
 .hx .floor{flex:0 0 48px}

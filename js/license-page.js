@@ -30,7 +30,7 @@
     const r = await CL().refresh(lic);
     if (r.offline) return;
     const db2 = readDb();
-    if (r.ok) { db2.license = Object.assign({}, db2.license, { tier: r.tier, expires: r.expires, checkedAt: r.checkedAt }); }
+    if (r.ok) { db2.license = Object.assign({}, db2.license, { tier: r.tier, expires: r.expires, checkedAt: r.checkedAt }); if (r.notice && SAD.showNotice) SAD.showNotice(r.notice); }
     else { db2.license = null; audit(db2, 'License removed by server', r.reason); message = { ok: false, text: T('This key was stopped: ', 'الكود اتوقف: ') + reasonText(r.reason) }; }
     writeDb(db2); render();
   }
@@ -76,6 +76,7 @@
         const res = await CL().activate($('#key').value);
         if (res.ok) {
           const db = readDb(); db.license = res.record; audit(db, 'License activated', res.record.tier); writeDb(db);
+          if (res.record && res.record.notice && SAD.showNotice) SAD.showNotice(res.record.notice);
           message = { ok: true, text: T('Activated. Tier: ', 'تم التفعيل. المستوى: ') + res.record.tier.toUpperCase() };
         } else message = { ok: false, text: T('Invalid key: ', 'كود غير صالح: ') + reasonText(res.reason) };
         render();

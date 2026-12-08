@@ -1,5 +1,5 @@
 /* Service worker: precache every asset, cache-first for same-origin GETs. Bump VERSION to refresh caches. */
-const VERSION = 'sad-v1.6.84';
+const VERSION = 'sad-v1.6.85';
 /* the speech model lives in its own permanent cache: an app update must never delete it */
 const ASR_CACHE = 'sad-asr-v1';
 const ASSETS = [
@@ -8,6 +8,7 @@ const ASSETS = [
  "./assets/hero-844.webp",
  "./css/app.css",
  "./css/print.css",
+ "./css/tokens.css",
  "./fonts/cairo-ar.woff2",
  "./fonts/cairo-lat.woff2",
  "./fonts/quicksand-lat-light.woff2",
@@ -19,6 +20,8 @@ const ASSETS = [
  "./license.html",
  "./privacy.html",
  "./js/app-core.js",
+ "./js/theme.js",
+ "./js/signpad.js",
  "./js/config.js",
  "./js/core.js",
  "./js/data/cars.js",

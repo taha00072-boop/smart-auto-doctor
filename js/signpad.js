@@ -1,0 +1,151 @@
+/* Finger signatures on the printed reports.
+   The technician and the customer sign in a box with a finger; the drawing is kept on this
+   phone with the car (SAD.db.sigs), printed on the matching line of the report, and never
+   sent anywhere. No signature means the line prints empty: nothing is ever filled in for
+   someone who did not sign, and a report opened on another phone shows the line empty. */
+(function () {
+  'use strict';
+  const SAD = window.SAD, T = SAD.T, esc = SAD.esc;
+  const INK = '#16181c';
+
+  const store = function () { if (!SAD.db.sigs) SAD.db.sigs = {}; return SAD.db.sigs; };
+  const keyOf = function (vid, kind, who) { return [vid || 'no-car', kind, who].join('|'); };
+
+  function get(vid, kind, who) {
+    const r = store()[keyOf(vid, kind, who)];
+    return r && r.png ? r : null;
+  }
+  function put(vid, kind, who, png) {
+    const s = store(); const k = keyOf(vid, kind, who);
+    if (!png) delete s[k]; else s[k] = { png: png, at: Date.now() };
+    return SAD.save();
+  }
+  function clockOf(ts) {
+    try { return SAD.fmtReportDate(ts).time; } catch (e) { return ''; }
+  }
+  const SAVED = function (at) { return T('Signed on this phone · ', 'متوقّع على الموبايل ده · ') + clockOf(at); };
+  const EMPTY = function () { return T('Empty: the line prints blank.', 'فاضي: الخط هيطلع فاضي.'); };
+
+  function box(vid, kind, who, label) {
+    const r = get(vid, kind, who);
+    return `<div class="sigbox" data-who="${who}">
+      <div class="sigbox-h"><b>${label}</b><button type="button" class="btn sm" data-sigclear="${who}">${T('Clear', 'امسح')}</button></div>
+      <canvas class="sigcanvas" data-who="${who}" aria-label="${label}"></canvas>
+      <span class="sigstate muted small" data-sigstate="${who}">${r ? SAVED(r.at) : EMPTY()}</span>
+    </div>`;
+  }
+
+  /* the signing card that sits above the report; it never prints */
+  function padHTML(vid, kind) {
+    return `<section class="card noprint sigcard">
+      <h4>${T('Signatures on this report', 'التوقيعات على التقرير')}</h4>
+      <p class="muted small">${T('Sign inside the box with a finger. The signature is kept on this phone with this car and printed on its line in the report. It is never uploaded or sent anywhere.', 'وقّع بصبعك جوه المربع. التوقيع بيتخزن على الموبايل ده مع العربية، وبيتطبع على خطه في التقرير. وعمره ما بيترفع ولا بيتبعت لأي حتة.')}</p>
+      <div class="sigrow">
+        ${box(vid, kind, 'tech', T('Technician signature', 'توقيع الفني'))}
+        ${box(vid, kind, 'cust', T('Customer signature', 'توقيع العميل'))}
+      </div>
+      <p class="muted small">${T('A signature lives on the phone that drew it. Open the same report on another phone and the line is empty, not copied.', 'التوقيع مربوط بالموبايل اللي اتوقّع عليه. لو نفس التقرير اتفتح على موبايل تاني، الخط بيطلع فاضي، مش منقول.')}</p>
+    </section>`;
+  }
+
+  /* the two lines inside the printed report */
+  function reportHTML(vid, kind) {
+    const t = get(vid, kind, 'tech'); const c = get(vid, kind, 'cust');
+    const line = function (who, src, label) {
+      return `<div class="sig"><img class="sigimg" data-sigimg="${who}" alt="" src="${src ? esc(src) : ''}"${src ? '' : ' hidden'}><span>${label}</span></div>`;
+    };
+    return `<div class="sign">${line('tech', t && t.png, T('Technician signature', 'توقيع الفني'))}${line('cust', c && c.png, T('Customer signature', 'توقيع العميل'))}</div>`;
+  }
+
+  function refresh(root, vid, kind) {
+    ['tech', 'cust'].forEach(function (who) {
+      const img = root.querySelector('.report .sign img[data-sigimg="' + who + '"]');
+      if (!img) return;
+      const r = get(vid, kind, who);
+      if (r) { img.src = r.png; img.hidden = false; }
+      else { img.removeAttribute('src'); img.hidden = true; }
+    });
+  }
+
+  function mount(root, vid, kind) {
+    const boxes = root.querySelectorAll ? root.querySelectorAll('.sigbox') : [];
+    Array.prototype.forEach.call(boxes, function (bx) {
+      const who = bx.getAttribute('data-who');
+      const cv = bx.querySelector('canvas'); if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const dpr = Math.min(3, window.devicePixelRatio || 1);
+      const state = bx.querySelector('[data-sigstate]');
+
+      function fit() {
+        const r = cv.getBoundingClientRect();
+        const w = Math.max(120, Math.round(r.width)); const h = Math.max(90, Math.round(r.height));
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.strokeStyle = INK; ctx.fillStyle = INK;
+        const saved = get(vid, kind, who);
+        if (!saved) return;
+        const im = new Image();
+        im.onload = function () {
+          const k = Math.min(w / im.width, h / im.height);
+          const dw = im.width * k; const dh = im.height * k;
+          ctx.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        };
+        im.src = saved.png;
+      }
+      cv._fitSAD = fit;
+      fit();
+
+      let drawing = false; let last = null;
+      const at = function (e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      const save = function () {
+        let png = '';
+        try { png = cv.toDataURL('image/png'); } catch (e) { png = ''; }
+        if (!png) { SAD.toast(T('The signature could not be saved on this phone.', 'التوقيع مش اتخزن على الموبايل ده.'), 'bad'); return; }
+        if (!put(vid, kind, who, png)) { SAD.toast(T('The phone is full, the signature was not saved.', 'الموبايل مليان، التوقيع مش اتخزن.'), 'bad'); return; }
+        if (state) state.textContent = SAVED(Date.now());
+        refresh(root, vid, kind);
+      };
+      cv.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault(); drawing = true; last = at(e);
+        try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+        ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(last.x + 0.1, last.y); ctx.stroke();
+      });
+      cv.addEventListener('pointermove', function (e) {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = at(e); const mx = (last.x + p.x) / 2; const my = (last.y + p.y) / 2;
+        ctx.quadraticCurveTo(last.x, last.y, mx, my); ctx.stroke(); last = p;
+      });
+      const end = function (e) {
+        if (!drawing) return;
+        drawing = false;
+        try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
+        save();
+      };
+      cv.addEventListener('pointerup', end);
+      cv.addEventListener('pointercancel', end);
+
+      const clr = bx.querySelector('[data-sigclear]');
+      if (clr) clr.addEventListener('click', function () {
+        const r = cv.getBoundingClientRect();
+        ctx.clearRect(0, 0, r.width, r.height);
+        put(vid, kind, who, '');
+        if (state) state.textContent = EMPTY();
+        refresh(root, vid, kind);
+      });
+    });
+  }
+
+  SAD.sign = { get: get, put: put, padHTML: padHTML, reportHTML: reportHTML, refresh: refresh, mount: mount };
+
+  /* the boxes keep their drawing when the phone turns or the keyboard closes */
+  let t = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(t);
+    t = setTimeout(function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.sigcanvas'), function (cv) { if (cv._fitSAD) cv._fitSAD(); });
+    }, 180);
+  });
+})();

@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e1015">
+<script>/* the licence page follows the theme chosen in the app, before the first paint */
+try{document.documentElement.setAttribute("data-theme",localStorage.getItem("sad.theme")==="light"?"light":"dark")}catch(e){}</script>
 <title>Smart Auto Doctor - License</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
@@ -32,6 +34,7 @@
 <script src="js/license-keys.js"></script>
 <script src="js/license-core.js"></script>
 <script src="js/license-client.js"></script>
+<script src="js/notice.js"></script>
 <script src="js/license-page.js"></script>
 </body>
 </html>

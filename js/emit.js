@@ -27,10 +27,12 @@
       <h2>${T('Notes', 'ملاحظات')}</h2><p class="small">${esc(notes) || '-'}</p>
       <p class="disc">${T('This report is what the car sent through the adapter on the date above. It is not an emissions certificate and it does not replace the official test. A monitor that has not run can finish after normal driving.', 'التقرير ده هو اللي العربية بعتته من خلال الوصلة في التاريخ اللي فوق. مش شهادة انبعاثات ومش بديل عن الفحص الرسمي. الفحص اللي ما خلصش ممكن يخلص بعد مشوار عادي.')}</p>
       ${r && r.simulated ? `<p class="note warn">${T('Read in demo mode: the numbers are not from a real car.', 'مقروء في وضع التجربة: الأرقام مش من عربية حقيقية.')}</p>` : ''}
-      <div class="sign"><span>${T('Technician signature', 'توقيع الفني')}</span><span>${T('Customer signature', 'توقيع العميل')}</span></div>
+      ${SAD.sign.reportHTML(v.id, 'emit')}
     </article>
+    ${SAD.sign.padHTML(v.id, 'emit')}
     <section class="card noprint"><h4>${T('Notes for this report', 'ملاحظات على التقرير')}</h4><textarea id="enotes" rows="3" placeholder="${T('What you saw, what you told the owner', 'اللي شفته واللي قلته لصاحب العربية')}">${esc(notes)}</textarea><div class="row wrap"><button class="btn" id="esave">${T('Save', 'احفظ')}</button></div></section>`;
     const p = $('#eprint', root); if (p) p.addEventListener('click', () => window.print());
+    SAD.sign.mount(root, v.id, 'emit');
     $('#esave', root).addEventListener('click', () => { SAD.db.emitNotes = SAD.db.emitNotes || {}; SAD.db.emitNotes[v.id] = $('#enotes', root).value; SAD.save(); SAD.toast(T('Saved on this device.', 'اتحفظ على الجهاز ده.'), 'good'); SAD.render(); });
   };
   SAD.addTile('emit', 'leaf', 'Emissions report', 'تقرير الانبعاثات', 'Printable readiness sheet', 'ورقة جاهزية للطباعة', 17);

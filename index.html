@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e1015">
+<script>/* the theme is on the <html> element before the first paint, so the app never flashes the wrong one */
+try{document.documentElement.setAttribute("data-theme",localStorage.getItem("sad.theme")==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <meta name="description" content="Smart Auto Doctor: offline car diagnostics, Arabic and English">
 <title>Smart Auto Doctor</title>
 <link rel="manifest" href="manifest.json">
@@ -24,6 +26,7 @@
  </g><path d="M82 46 L184 46 L196 22 L210 64 L220 46 L280 46" fill="none" stroke="url(#sadg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bt"><b dir="ltr">Smart Auto Doctor</b></span></a>
   <span id="veh-chip" class="chip"></span><span class="grow"></span>
   <span id="net-chip" hidden></span><a href="#/start" id="act-btn" class="btn sm" hidden></a><span id="lic-chip" class="chip"></span><span id="status-pill" class="pill off">-</span>
+  <button class="btn sm ico" id="theme-btn" aria-label="Theme / المظهر"></button>
   <button class="btn sm" id="lang-btn" aria-label="Language / اللغة">EN</button>
   <i class="tg"><span class="ar">خبير سيارتك... في جيبك</span><span class="en">Your car expert... in your pocket</span></i>
 </header>
@@ -48,6 +51,7 @@
 <script src="js/icons.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/theme.js"></script>
 <script src="js/data/pids.js"></script>
 <script src="js/readplan.js"></script>
 <script src="js/data/dtc.js"></script>
@@ -77,6 +81,7 @@
 <script src="js/ui-kit.js"></script>
 <script src="js/lock.js"></script>
 <script src="js/app-core.js"></script>
+<script src="js/signpad.js"></script>
 <script src="js/views1.js"></script>
 <script src="js/views2.js"></script>
 <script src="js/scancar.js"></script>

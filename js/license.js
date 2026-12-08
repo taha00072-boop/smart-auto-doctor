@@ -27,7 +27,13 @@
     async forceRefresh() {
       const lic = SAD.db.license; if (!lic || lic.provider !== 'supabase' || !navigator.onLine) return { offline: true };
       const r = await C().refresh(lic);
-      if (r.ok) { lic.tier = r.tier; lic.expires = r.expires; lic.checkedAt = r.checkedAt; SAD.save(); return { ok: true, tier: r.tier, expires: r.expires }; }
+      if (r.ok) {
+        lic.tier = r.tier; lic.expires = r.expires; lic.checkedAt = r.checkedAt; SAD.save();
+        /* the notice rides inside the same check_license answer: show it here too, not only on the
+           scheduled check, so opening the license screen to look for a message always finds it */
+        if (r.notice && SAD.showNotice) SAD.showNotice(r.notice, lic.key);
+        return { ok: true, tier: r.tier, expires: r.expires };
+      }
       if (r.offline) return { offline: true };
       SAD.db.license = null; SAD.save(); SAD.audit({ action: 'License removed by server', module: 'app', newValue: r.reason, vehicle: null }); return { ok: false, reason: r.reason };
     },

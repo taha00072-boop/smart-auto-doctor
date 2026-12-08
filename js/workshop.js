@@ -50,8 +50,10 @@
       <h2>${T('Work done and costs', 'الشغل اللي اتعمل والتكاليف')}</h2>${reps.length ? `<table><thead><tr><th>${T('Work', 'الشغل')}</th><th>${T('Part', 'القطعة')}</th><th>${T('Cost', 'التكلفة')}</th></tr></thead><tbody>${reps.map((r) => `<tr><td>${esc(r.desc || '-')}<br><small class="rdate">${SAD.fmtReportDate(r.ts).day} · ${SAD.fmtReportDate(r.ts).time}</small></td><td>${esc(r.part || '-')}</td><td><bdi>${SAD.lang === 'ar' ? SAD.arNum(SAD.n(+r.cost || 0, 0)) : SAD.n(+r.cost || 0, 0)} ${esc(cur3)}</bdi></td></tr>`).join('')}</tbody>
         <tfoot><tr><th colspan="2">${T('Total', 'الإجمالي')}</th><th><bdi>${SAD.lang === 'ar' ? SAD.arNum(SAD.n(total, 0)) : SAD.n(total, 0)} ${esc(cur3)}</bdi></th></tr></tfoot></table>` : `<p>${T('No repairs recorded for this car yet.', 'مفيش إصلاحات مسجلة للعربية دي.')}</p>`}
       <p class="disc">${T('Codes are read from the car. The work and costs above are what the workshop recorded in the app, not an estimate by the app.', 'الأكواد مقروءة من العربية. الشغل والتكاليف اللي فوق هي اللي الورشة سجلتها في التطبيق، مش تقدير من التطبيق.')}</p>
-      <div class="sign"><span>${T('Technician signature', 'توقيع الفني')}</span><span>${T('Customer signature', 'توقيع العميل')}</span></div>
-    </article>`;
+      ${SAD.sign.reportHTML(cur.id, 'workshop')}
+    </article>
+    ${SAD.sign.padHTML(cur.id, 'workshop')}`;
+    SAD.sign.mount(root, cur.id, 'workshop');
     $('#wprint', root).addEventListener('click', () => window.print());
   };
   SAD.addTile('workshop', 'printer', 'Workshop report', 'تقرير الورشة', 'Your name, logo and costs', 'اسمك وشعارك والتكاليف', 12);

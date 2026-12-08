@@ -219,7 +219,7 @@
 
   /* ---------------- ABOUT / SETTINGS ---------------- */
   V.about = function (root) {
-    const set = SAD.db.settings; const demoTests = SAD.session && SAD.session.kind === 'sim';
+    const set = SAD.db.settings; const demoTests = SAD.session && SAD.session.kind === 'sim' && (SAD.SIM_TESTS || []).length > 0;
     const lic0 = SAD.license.current();
     root.innerHTML = `<h1>${T('Settings and help', 'الإعدادات والمساعدة')}</h1>
     <section class="card"><p><b>${lic0.active ? T('License: activated', 'الترخيص: مفعّل') : T('Not activated', 'مش مفعّل')}</b>${lic0.active ? (lic0.expires ? ' · ' + T('expires ', 'ينتهي ') + SAD.fmtDate(lic0.expires) : ' · ' + T('no expiry', 'بلا انتهاء')) : ''}</p>

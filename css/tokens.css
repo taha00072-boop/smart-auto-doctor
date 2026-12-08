@@ -62,3 +62,60 @@
    alert     triangle with a bang
    ok        circle with a tick
    Settings and About never get their own icon: they use the gear from the app bar. */
+
+/* ---- component tokens: every surface a screen sits on, so a theme change is one place ---- */
+:root{
+  --c-header:rgba(14,16,21,.94);      /* sticky header over the page */
+  --c-nav:#12151b;                    /* bottom / side navigation */
+  --c-deep:#0b0f16;                   /* fields, wells, previews */
+  --c-field-line:#3b4557;             /* field edge when it is not the card edge */
+  --c-sheet:#12151c;                  /* bottom sheets: ask panel, dashboard lights, install */
+  --c-sheet-in:#171a21;               /* a field inside a sheet */
+  --c-bubble:#1a1e27;                 /* a chat bubble */
+  --c-toast:#262b36;
+  --c-gold-tint:#1b1a12;              /* gold-washed card */
+  --c-gold-tint2:#2a2412;
+  --c-gold-edge:#4a3f1a;
+  --c-good-line:#2f6b36; --c-warn-line:#8a6330;
+  --c-good-ink:#a5d6a7; --c-warn-ink:#ffd8a0; --c-bad-ink:#ffb4b2;
+  --c-good-surf:#14261a; --c-warn-surf:#2c2410; --c-bad-surf:#341314; --c-bad-surf2:#3a1717;
+  --c-sev3:#ff8a65;
+  --c-btn1:#f0d27a; --c-btn2:#d4af37;   /* the brand gold button: same in both themes, dark ink on gold */
+  --c-tint-w:rgba(255,255,255,.03);   /* a faint panel on a sheet */
+  --c-well:rgba(0,0,0,.28);           /* a recess inside a card */
+  --c-scrim:rgba(0,0,0,.65);          /* behind a modal */
+}
+
+/* ---- light: daylight and outdoors. Same names, same layout, no inverted photo tricks.
+   Gold is kept, one step darker so it still reads on paper-white; verdicts keep their
+   meaning and their contrast (green stays green, amber stays amber, red stays red). ---- */
+html[data-theme="light"]{
+  --c-bg:#f5f2ea; --c-card:#fffdf9; --c-card2:#efeade; --c-line:#dcd4c2;
+  --c-text:#171a20; --c-muted:#59606c;
+  --c-gold:#b08c2a; --c-gold-soft:#8a6812;
+  --c-bad:#b3261e; --c-good:#1e7a3c; --c-warn:#8a5300; --c-info:#0b6ea8;
+  --c-ink:#f5f2ea; --c-paper:#ffffff;
+
+  --c-header:rgba(255,253,249,.94);
+  --c-nav:#fffdf9;
+  --c-deep:#f8f5ee;
+  --c-field-line:#c9c0ad;
+  --c-sheet:#fffdf9;
+  --c-sheet-in:#f7f3ea;
+  --c-bubble:#f4f0e6;
+  --c-toast:#20242c;
+  --c-gold-tint:#fbf5e2;
+  --c-gold-tint2:#f7edd4;
+  --c-gold-edge:#dcc78d;
+  --c-good-line:#8dbb95; --c-warn-line:#c9a45c;
+  --c-good-ink:#1c6b34; --c-warn-ink:#7a4a00; --c-bad-ink:#a01d16;
+  --c-good-surf:#e8f4e9; --c-warn-surf:#fbf1d9; --c-bad-surf:#fbe7e5; --c-bad-surf2:#f9dfdc;
+  --c-sev3:#b45309;
+  --c-tint-w:rgba(0,0,0,.03);
+  --c-well:rgba(0,0,0,.05);
+  --c-scrim:rgba(24,22,18,.45);
+
+  /* the identity names app.css declares (ink on the photo, gold wash, hairlines) */
+  --ink:#1a1d24; --ink2:#5b6270; --g1:#a8842a; --g2c:#8a6812;
+  --line2:rgba(168,132,42,.28); --glass:rgba(255,253,249,.86);
+}

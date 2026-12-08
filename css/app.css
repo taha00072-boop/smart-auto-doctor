@@ -939,6 +939,6 @@ header.top #lang-btn,header.top #theme-btn{flex:0 0 auto}
 /* the activation prompt is a status too: it ellipses before anything else gives way */
 header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:340px){
-  header.top #status-pill,header.top #act-btn,header.top #veh-chip{display:none}
+  header.top #act-btn,header.top #veh-chip{display:none}
   header.top>i.tg{padding-inline-start:38px;font-size:10px}
 }

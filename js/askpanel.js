@@ -63,9 +63,31 @@
   }
 
   function bubble(text, who) {
-    const b = $('#am-body'); if (!b) return;
-    b.appendChild(el(`<div class="am-m ${who}">${SAD.esc(text)}</div>`));
+    const b = $('#am-body'); if (!b) return null;
+    const d = el(`<div class="am-m ${who}">${SAD.esc(text)}</div>`);
+    b.appendChild(d);
     scrollDown();
+    return d;
+  }
+  /* workshop mode: one quiet line under the answer with what was heard, and the only tap
+     that exists there, which throws the wrong question away and opens the mic again */
+  function heardLine(heard, ansEl, qEl) {
+    const b = $('#am-body'); if (!b) return;
+    const old = b.querySelector('.am-heard'); if (old) old.remove();
+    const d = el(`<div class="am-heard"><span>${SAD.esc(T('I heard you say: ', 'سمعتك بتقول: '))}<b>${SAD.esc(heard)}</b></span><button type="button" class="am-notme">${SAD.esc(T('Not that', 'مش ده'))}</button></div>`);
+    if (ansEl && ansEl.parentNode) ansEl.insertAdjacentElement('afterend', d); else b.appendChild(d);
+    d.querySelector('.am-notme').addEventListener('click', () => notThat(qEl, ansEl, d));
+    scrollDown();
+  }
+  function notThat(qEl, ansEl, heardEl) {
+    if (SAD.beep) SAD.beep('tap');
+    if (SAD.say) { try { SAD.say.stop(); } catch (e) {} }
+    if (heardEl && heardEl.parentNode) heardEl.remove();
+    /* the wrong question and the answer it got go away: the next one replaces them */
+    if (qEl && qEl.parentNode) qEl.remove();
+    if (ansEl && ansEl.parentNode) ansEl.remove();
+    WS.last = []; WS.said = '';
+    wsListen();
   }
   function typing(on) {
     const b = $('#am-body'); if (!b) return;
@@ -147,7 +169,7 @@
     /* the question is on its way: the line that told them to check it has done its job */
     note('');
     const field = $('#am-field'); if (field) field.value = '';
-    bubble(q, 'me');
+    const qEl = bubble(q, 'me');
     chips([]);
     setState('think'); typing(true);
     const wait = source === 'voice' ? 420 : 300;
@@ -156,10 +178,11 @@
       try { r = (SAD.askFlow || SAD.askMech).ask(q, { source: source, code: ctx && ctx.code }); }
       catch (e) { r = { text: T('Something went wrong in my head. Try the question again.', 'حصلت مشكلة عندي. جرّب السؤال تاني.'), chips: [] }; }
       typing(false);
-      bubble(r.text, 'bot');
+      const ansEl = bubble(r.text, 'bot');
       const labels = (r.chips || []).map((c) => (SAD.askMech.chipLabel ? SAD.askMech.chipLabel(c) : c));
       WS.last = labels;
       WS.said = r.text;
+      if (wsOn()) heardLine(q, ansEl, qEl);
       if (wsOn() && voiceOn()) wsSay(r.text, () => wsSpeakOptions(labels, wsListen));
       else speakAnswer(r.text);
       setState(r.state || 'talk');
@@ -194,7 +217,11 @@
      match a question cleanly, the nearest ones are offered as buttons under the field. */
   function onTranscript(t) {
     const txt = String(t || '').trim();
-    if (!txt) { onVoiceError('no-speech'); return; }
+    /* nothing usable: in workshop mode he hears it and says it again, and the engine is never called */
+    if (!txt || !/[\u0621-\u064Aa-zA-Z]/.test(txt)) {
+      if (wsOn()) { wsSay(T('I did not hear you. Say it again.', 'ماسمعتكش، قول تاني.'), wsListen); return; }
+      onVoiceError('no-speech'); return;
+    }
     const f = $('#am-field');
     if (f) {
       f.value = txt;

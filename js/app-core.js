@@ -394,9 +394,19 @@
       took = true;
       let busy = false;
       try {
-        busy = !!document.querySelector('.am-bg, .modal, input:focus, textarea:focus');
+        busy = !!document.querySelector('.am-bg, .modal, #modal-host:not(:empty), input:focus, textarea:focus');
+        /* a half-typed value counts as being busy, even when the field lost focus */
+        if (!busy) {
+          busy = [].some.call(document.querySelectorAll('input, textarea'), (el) => el.type !== 'hidden' && !!el.value);
+        }
       } catch (e) {}
-      if (!busy && document.visibilityState === 'visible') { try { location.reload(); return; } catch (e) {} }
+      /* once per session at most: a reload that comes back to the same page must not loop */
+      let done = false;
+      try { done = sessionStorage.getItem('sad-sw-reloaded') === '1'; } catch (e) {}
+      if (!busy && !done && document.visibilityState === 'visible') {
+        try { sessionStorage.setItem('sad-sw-reloaded', '1'); } catch (e) {}
+        try { location.reload(); return; } catch (e) {}
+      }
       const add = () => {
         if (!document.body || document.getElementById('sw-new')) return;
         const bar = document.createElement('div'); bar.className = 'sw-new'; bar.id = 'sw-new';

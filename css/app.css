@@ -1006,6 +1006,12 @@ header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:elli
 /* the rev on the home hero: a needle on the golden badge and a glow that follows it.
    Both sit on the badge by two numbers measured on the live photo, recomputed on resize. */
 .rev-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
+/* FROZEN 2026-12-09: Taha approved the rev light ("الاضاءة بقت روعة" / "اثبت على كدة").
+   These are the settled 1.6.146 values: xenon white core 5.6r, gradient rgba(255,255,255,1) 0% /
+   rgba(250,253,255,.97) 14% / rgba(214,234,255,.60) 33% / rgba(150,190,255,.48) 50% / rgba(96,146,244,0) 76%;
+   bonnet spill 29r x 12.5r, rotate 14deg, blur .72r, gradient rgba(255,255,255,.95) 0% / rgba(230,242,255,.72) 26% /
+   rgba(168,204,255,.44) 50% / rgba(110,150,232,0) 78%; core opacity .26 -> 1.00, spill .20 -> 1.00,
+   tail 1900ms, blend screen. Do not change without a new word from him. */
 .rev-glow{position:absolute;left:var(--rev-x,50%);top:var(--rev-y,50%);width:calc(var(--rev-r,10px)*5.6);height:calc(var(--rev-r,10px)*5.6);border-radius:50%;
   background:radial-gradient(circle,rgba(255,255,255,1) 0%,rgba(250,253,255,.97) 14%,rgba(214,234,255,.60) 33%,rgba(150,190,255,.48) 50%,rgba(96,146,244,0) 76%);
   mix-blend-mode:screen;filter:blur(calc(var(--rev-r,10px)*.10));

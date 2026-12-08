@@ -176,17 +176,19 @@
     if (a) return T('Tap ' + name(a) + ' on the photo.', 'دوس على ' + name(a) + ' في الصورة.');
     const n = sel().length;
     if (n) return T(n + ' marked. Tap a mark to remove it.', 'علّمت ' + ar(n, 'لمبة واحدة', 'لمبتين', 'N لمبات', 'N لمبة') + '. دوس على أي علامة عشان تشيلها.');
-    return T('Pick the lamp from the strip, then tap it on your photo. Tap twice to zoom on a lamp, pinch to zoom and drag to move.',
-      'اختار اللمبة من الشريط اللي تحت، وبعدها دوس عليها في الصورة. دوس مرتين عشان تزوّم على اللمبة، وبإصبعين تكبّر وتتنقّل.');
+    return T('Pick the lamp from the grid under the photo, then tap it on your photo. Tap a mark to remove it, pinch to zoom and drag to move.',
+      'اختار اللمبة من المربعات اللي تحت الصورة، وبعدها دوس عليها في الصورة. دوس على أي علامة عشان تشيلها، وبإصبعين تكبّر وتتنقّل.');
   }
 
+  /* the lamps as a grid of big tiles: every lamp on one screen he can read at arm's length,
+     and nothing that needs a sideways swipe with the hand holding the phone */
   function trayHtml() {
     const s = sel();
     return LAMPS.map((l) => {
       const i = s.findIndex((m) => m.id === l.id);
       const on = state.armed === l.id;
-      return `<button type="button" class="dc-chip${on ? ' on' : ''}${i >= 0 ? ' pl' : ''}" data-l="${l.id}" aria-pressed="${on || i >= 0}">${GLYPH[l.g]}<span>${esc(name(l))}</span>${i >= 0 ? `<i class="dc-cn">${i + 1}</i>` : ''}</button>`;
-    }).join('') + `<button type="button" class="dc-chip dc-other" data-other="1"><span class="q">؟</span><span>${esc(T('A lamp not in this list', 'لمبة مش في القايمة'))}</span></button>`;
+      return `<button type="button" class="dc-tile${on ? ' on' : ''}${i >= 0 ? ' pl' : ''}" data-l="${l.id}" aria-pressed="${on || i >= 0}"><span class="dc-tile-ic">${GLYPH[l.g]}</span><span class="dc-tile-nm">${esc(name(l))}</span>${i >= 0 ? `<i class="dc-tile-n">${i + 1}</i>` : ''}</button>`;
+    }).join('') + `<button type="button" class="dc-tile dc-tile-other" data-other="1"><span class="dc-tile-ic"><span class="q">؟</span></span><span class="dc-tile-nm">${esc(T('A lamp not in this list', 'لمبة مش في القايمة'))}</span></button>`;
   }
 
   function paintMarks() {
@@ -194,7 +196,7 @@
     if (box) { box.innerHTML = sel().map((m, i) => markHtml(m, i)).join(''); if (state && state.syncScale) state.syncScale(); }
   }
   function paintChrome() {
-    const t = document.getElementById('dc-tray'); if (t) t.innerHTML = trayHtml();
+    const t = document.getElementById('dc-grid'); if (t) t.innerHTML = trayHtml();
     const h = document.getElementById('dc-hint'); if (h) h.textContent = hintText();
     const g = document.getElementById('dc-go'); if (g) g.disabled = !sel().length;
   }
@@ -215,7 +217,7 @@
     }
     if (state.step === 'pick') {
       b.innerHTML = `
-        <div class="dc-stage" id="dc-stage">
+        <div class="dc-stage dc-stage-sm" id="dc-stage">
           <div class="dc-frame" id="dc-frame"><img alt="" id="dc-img" src="${url}"><div class="dc-mks" id="dc-mks">${sel().map((m, i) => markHtml(m, i)).join('')}</div></div>
         </div>
         <div class="dc-zrow">
@@ -226,7 +228,7 @@
           <button type="button" class="dc-zb dc-zfull" id="dc-zfit">${T('Whole photo', 'الصورة كلها')}</button>
         </div>
         <p class="dc-hint" id="dc-hint">${esc(hintText())}</p>
-        <div class="dc-tray" id="dc-tray">${trayHtml()}</div>
+        <div class="dc-gridwrap"><div class="dc-grid" id="dc-grid">${trayHtml()}</div></div>
         <div class="dc-acts">
           <button type="button" class="dc-go" id="dc-go" ${sel().length ? '' : 'disabled'}>${T('Show me what they mean', 'ورّيني معناها')}</button>
           <button type="button" class="dc-alt" id="dc-retake">${T('Another photo', 'صوّر تاني')}</button>
@@ -235,7 +237,7 @@
         <p class="dc-priv">${esc(PRIV())}</p>
         <input type="file" id="dc-file2" accept="image/*" capture="environment" hidden>`;
       wireStage();
-      const tray = document.getElementById('dc-tray');
+      const tray = document.getElementById('dc-grid');
       tray.addEventListener('click', (e) => {
         const o = e.target.closest('[data-other]');
         if (o) { state.other = true; state.step = 'result'; render(); return; }

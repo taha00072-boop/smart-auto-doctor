@@ -8,7 +8,7 @@
   /* ---- colour (existing values, named) ---- */
   --c-bg:#0e1015; --c-card:#171a21; --c-card2:#1e222b; --c-line:#2b303b;
   --c-text:#eef0f4; --c-muted:#9aa3b2;
-  --c-gold:#d4af37; --c-gold-soft:#f0d27a;
+  --c-gold:#e3bf45; --c-gold-soft:#f7dc92;
   --c-bad:#ef5350; --c-good:#66bb6a; --c-warn:#ffb74d; --c-info:#4fc3f7;
   --c-ink:#0e1015;                 /* the icon background, same as --c-bg */
   --c-paper:#f3efe6;               /* print / light surfaces */
@@ -92,7 +92,7 @@
 html[data-theme="light"]{
   --c-bg:#f5f2ea; --c-card:#fffdf9; --c-card2:#efeade; --c-line:#dcd4c2;
   --c-text:#171a20; --c-muted:#59606c;
-  --c-gold:#b08c2a; --c-gold-soft:#8a6812;
+  --c-gold:#b98c16; --c-gold-soft:#96690a;
   --c-bad:#b3261e; --c-good:#1e7a3c; --c-warn:#8a5300; --c-info:#0b6ea8;
   --c-ink:#f5f2ea; --c-paper:#ffffff;
 
@@ -116,6 +116,6 @@ html[data-theme="light"]{
   --c-scrim:rgba(24,22,18,.45);
 
   /* the identity names app.css declares (ink on the photo, gold wash, hairlines) */
-  --ink:#1a1d24; --ink2:#5b6270; --g1:#a8842a; --g2c:#8a6812;
-  --line2:rgba(168,132,42,.28); --glass:rgba(255,253,249,.86);
+  --ink:#1a1d24; --ink2:#5b6270;
+  --line2:rgba(185,140,22,.30); --glass:rgba(255,253,249,.86);
 }

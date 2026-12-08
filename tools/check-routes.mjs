@@ -67,6 +67,16 @@ for (const [from, to] of Object.entries(aliases)) {
 for (const k of SAD.routes.tabs()) if (!SAD.routes.has(k)) problems.push(`tab "${k}" is not a route`);
 for (const k of SAD.routes.home()) if (!SAD.routes.has(k)) problems.push(`home tile "${k}" is not a route`);
 
+/* 3b. a tool and its tile are the same thing: one cannot exist without the other */
+for (const e of routes) {
+  if (!e.tool) continue;
+  if (!SAD.routes.tools().some((t) => t[0] === e.key)) problems.push(`tool route "${e.key}" is missing from the tile list (it would vanish from «كل الأدوات»)`);
+}
+for (const t of SAD.routes.tools()) {
+  if (!SAD.routes.has(t[0])) problems.push(`tile "${t[0]}" is not a route`);
+  if (!t[1] || !t[2] || !t[3]) problems.push(`tile "${t[0]}" is missing its icon or its title`);
+}
+
 /* 4. a screen nobody can reach: a view with no route and no registry entry */
 for (const v of views) {
   if (INTERNAL.has(v)) continue;

@@ -59,6 +59,7 @@
   /* the nine tools that have always been in the list; modules add the rest through addTile */
   const SEED = [
     ['diagnose', 'pulse', 'Fault scanner', 'ماسح الأعطال', 'Codes and causes', 'الأكواد والأسباب والاختبارات'],
+    ['live', 'wave', 'Live data', 'البيانات الحية', 'Gauges and recording', 'عدادات وتسجيلات'],
     ['analysis', 'list', 'Analysis', 'التحليل', 'Ranked causes', 'الأسباب المحتملة مرتبة'],
     ['car', 'car', 'Car parts map', 'خريطة أجزاء السيارة', 'Where faults sit', 'مكان كل عطل في العربية'],
     ['fuel', 'fuel', 'Fuel', 'استهلاك الوقود', 'Litres and trips', 'اللترات والرحلات'],

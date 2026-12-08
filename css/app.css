@@ -1006,16 +1006,16 @@ header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:elli
 /* the rev on the home hero: a needle on the golden badge and a glow that follows it.
    Both sit on the badge by two numbers measured on the live photo, recomputed on resize. */
 .rev-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
-.rev-glow{position:absolute;left:var(--rev-x,50%);top:var(--rev-y,50%);width:calc(var(--rev-r,10px)*7.0);height:calc(var(--rev-r,10px)*7.0);border-radius:50%;
-  background:radial-gradient(circle,rgba(248,251,255,.92) 0%,rgba(222,236,255,.62) 22%,rgba(168,200,255,.34) 46%,rgba(120,160,235,0) 74%);
+.rev-glow{position:absolute;left:var(--rev-x,50%);top:var(--rev-y,50%);width:calc(var(--rev-r,10px)*5.6);height:calc(var(--rev-r,10px)*5.6);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,1) 0%,rgba(250,253,255,.97) 14%,rgba(214,234,255,.60) 33%,rgba(150,190,255,.48) 50%,rgba(96,146,244,0) 76%);
   mix-blend-mode:screen;filter:blur(calc(var(--rev-r,10px)*.10));
   transform:translate(-50%,-50%);opacity:.26;will-change:transform,opacity;pointer-events:none}
 /* the light that lands on the bonnet in front of the badge: wider, warmer, softer, and shaped
    along the hood instead of a ring around the badge */
 .rev-spill{position:absolute;left:calc(var(--rev-x,50%) - var(--rev-r,10px)*1.35);top:calc(var(--rev-y,50%) - var(--rev-r,10px)*.55);
-  width:calc(var(--rev-r,10px)*24);height:calc(var(--rev-r,10px)*10);border-radius:50%;
-  background:radial-gradient(ellipse at 50% 50%,rgba(252,254,255,.80) 0%,rgba(216,234,255,.52) 24%,rgba(158,196,252,.28) 48%,rgba(112,152,230,0) 76%);
-  mix-blend-mode:screen;filter:blur(calc(var(--rev-r,10px)*.9));
+  width:calc(var(--rev-r,10px)*29);height:calc(var(--rev-r,10px)*12.5);border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.95) 0%,rgba(230,242,255,.72) 26%,rgba(168,204,255,.44) 50%,rgba(110,150,232,0) 78%);
+  mix-blend-mode:screen;filter:blur(calc(var(--rev-r,10px)*.72));
   transform:translate(-50%,-50%);opacity:.15;will-change:transform,opacity;pointer-events:none}
 .rev-needle{position:absolute;left:var(--rev-x,50%);top:var(--rev-y,50%);width:calc(var(--rev-r,10px)*2);height:calc(var(--rev-r,10px)*2);
   transform:translate(-50%,-50%);overflow:visible;pointer-events:none}

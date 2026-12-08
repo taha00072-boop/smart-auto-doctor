@@ -69,7 +69,7 @@
     glow.style.opacity = (0.26 + 0.74 * p).toFixed(3);
     glow.style.transform = 'translate(-50%,-50%) rotate(' + HOOD + 'deg) scale(' + (0.88 + 0.30 * p).toFixed(3) + ')';
     if (spill) {
-      spill.style.opacity = (0.15 + 0.85 * q).toFixed(3);
+      spill.style.opacity = (0.20 + 0.80 * q).toFixed(3);
       spill.style.transform = 'translate(-50%,-50%) rotate(' + HOOD + 'deg) scale(' + (0.86 + 0.34 * p).toFixed(3) + ')';
     }
   }

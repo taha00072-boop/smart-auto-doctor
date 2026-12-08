@@ -96,6 +96,9 @@
         <li>${T('Switch the ignition on. Leaving the engine off is fine for reading codes.', 'افتح الكونتاكت. المحرك مطفأ عادي لقراءة الأكواد.')}</li>
         <li>${T('Press “Connect a Bluetooth adapter” and pick the adapter from the list the browser shows.', 'دوس «اتصال بوصلة بلوتوث» واختار الوصلة من الليستة اللي ' + (SAD.isNativeApp && SAD.isNativeApp() ? 'التطبيق' : 'المتصفح') + ' هيفتحها.')}</li>
       </ol></section>
+    <section class="card" id="cdemo"><h3>${T('No adapter? Try the demo car', 'مفيش وصلة؟ جرّب عربية التجربة')}</h3>
+      <p class="muted small">${T('A simulated car that answers live readings and faults, so you can see every screen without an adapter. Nothing here comes from a real car, and the app marks it as simulated everywhere.', 'عربية محاكاة بترد على القراءات الحية والأعطال، تشوف بيها كل الشاشات من غير وصلة. مفيش حاجة هنا من عربية حقيقية، والتطبيق بيعلّم عليها إنها محاكاة في كل مكان.')}</p>
+      <div class="row wrap"><button class="btn" id="c-sim">${T('Start the demo car', 'شغّل عربية التجربة')}</button></div></section>
     <section class="card"><h3>${T('Real adapter', 'وصلة حقيقية')}</h3>
       <div class="row wrap"><button class="btn primary" id="c-ble" ${capBle ? '' : 'disabled'}>${T('Connect a Bluetooth adapter', 'اتصال بوصلة بلوتوث')}</button>
       <button class="btn" id="c-ser" ${capSer ? '' : 'disabled'}>${T('Connect over a USB cable', 'اتصال بكابل <bdi dir="ltr">USB</bdi>')}</button>
@@ -109,6 +112,7 @@
     const bl = $('#c-ble', root); if (bl) bl.addEventListener('click', async () => { if (await SAD.connect('ble')) SAD.go('diagnose'); else SAD.render(); });
     const se = $('#c-ser', root); if (se) se.addEventListener('click', async () => { if (await SAD.connect('serial', { baud: +$('#baud', root).value })) SAD.go('diagnose'); else SAD.render(); });
     const sp = $('#c-spp', root); if (sp) sp.addEventListener('click', async () => { if (await SAD.connect('spp')) SAD.go('diagnose'); else SAD.render(); });
+    const si = $('#c-sim', root); if (si) si.addEventListener('click', async () => { if (await SAD.connect('sim', { def: { simId: 'demo', make: 'Fiat', model: '128', year: 2019, engine: '1100', trans: 'manual', fuel: 'petrol', odo: 120000 } })) SAD.go('diagnose'); else SAD.render(); });
     bindDemoPanel(root);
   };
   function connectedCard(s) {

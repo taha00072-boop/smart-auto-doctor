@@ -19,8 +19,9 @@
 
   SAD.renderNav = function (route) {
     const nav = $('#nav'); const cur = route;
-    const wide = window.matchMedia('(min-width:900px)').matches;
-    const items = wide ? [['home', 'home', 'Home', 'الرئيسية'], ['connect', 'plug', 'Connect', 'الاتصال']].concat(SAD.TILES.map((t) => [t[0], t[1], t[2], t[3]])) : TABS;
+    /* one navigation on every screen size: the same five tabs. The wide screen used to swap
+       them for a long side rail of every tile; the rail is gone, so the five stay. */
+    const items = TABS;
     const onTab = (k) => cur === k || (k === 'more' && !SAD.TABS.includes(cur));
     nav.innerHTML = items.map(([k, ic, en, ar]) => `<a href="#/${k}" data-tab="${k}" class="${onTab(k) ? 'on' : ''}" ${cur === k ? 'aria-current="page"' : ''}>${SAD.icon(ic)}<span class="lb">${T(en, ar)}</span>${k === 'diagnose' ? '<i class="badge" data-badge hidden></i>' : ''}</a>`).join('');
     SAD.$$('a[data-tab]', nav).forEach((a) => a.addEventListener('click', (e) => {

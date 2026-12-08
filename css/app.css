@@ -826,3 +826,59 @@ html[data-theme="light"] .modal-bg,html[data-theme="light"] .am-bg,html[data-the
 /* the alarm bar blinks twice when a dangerous code lands; the blink keeps the theme's own red */
 @keyframes sadflashLight{50%{background:#f4c9c3}}
 html[data-theme="light"] .alertbar.bad{animation-name:sadflashLight}
+
+/* ============ bigger than a phone: the same app, balanced ============
+   One column width for the whole app. The header content, the page column, the
+   home hero and the tools grid all line up on it instead of stretching to the
+   edges of a tablet or a desktop window. Nothing changes below 600px. */
+:root{--wrap:1100px}
+@media (min-width:600px){
+  /* header: its content sits on the column, the bar keeps its full-width background */
+  header.top,body.route-home header.top{padding-inline:max(16px,calc((100% - var(--wrap)) / 2))}
+  /* the page column */
+  main#view{max-width:var(--wrap);margin-inline:auto;padding-bottom:110px}
+  /* home: hero and tiles share the column, and the last row clears the floating bar */
+  body.route-home main#view{max-width:var(--wrap);margin-inline:auto;padding:0 20px 96px}
+  body.route-home .hphoto{height:300px}
+  /* the name is printed on the hero, so it grows with the column and then stops */
+  body.route-home .hx .hname{font-size:min(4.359vw,34px);line-height:1.15;letter-spacing:min(1.41vw,11px);bottom:48px}
+  /* the tools grid: three across, taller cells, and a subtitle is never cut */
+  .g2.tiles-uni{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .g2.tiles-uni>.tc{min-height:126px}
+  .g2.tiles-uni>.tc small{display:block;-webkit-line-clamp:none;overflow:visible}
+
+  /* the bottom bar: the same five items, floating in the middle as one rounded pill
+     instead of a phone bar glued to the full width of the screen */
+  nav#nav,body.route-home nav#nav{
+    position:fixed;top:auto;bottom:max(14px,env(safe-area-inset-bottom));inset-inline:0;
+    width:min(560px,calc(100% - 32px));margin-inline:auto;height:auto;min-height:0;
+    flex-direction:row;flex-wrap:nowrap;justify-content:space-around;align-items:center;
+    padding:6px;border:1px solid var(--line2);border-inline-end:1px solid var(--line2);
+    border-radius:18px;overflow:visible;box-shadow:0 12px 32px rgba(0,0,0,.55),0 2px 0 rgba(216,180,90,.06) inset;
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  nav#nav a{flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;padding:.4rem .3rem;font-size:10.5px}
+  body.route-home nav#nav a{border-radius:12px}
+  /* the phone-bar height no longer sits under the page, so the strips that avoid it move too */
+  body.route-home #alertbar{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .sw-new{left:auto;right:auto;width:min(560px,calc(100% - 32px));margin-inline:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
+
+  /* dialogs: a window in the middle of the screen, never a sheet on its edge */
+  .am-bg,.dc-bg,.inst-bg{align-items:center;justify-content:center;padding:24px}
+  .am,.dc{max-width:600px;max-height:85vh;border-radius:20px;margin:0 auto;animation:am-fade .18s ease both}
+  .am-in{padding-bottom:10px}
+  .dc-stagewrap{box-shadow:0 -16px 0 0 var(--c-sheet),0 8px 18px rgba(0,0,0,.35)}
+  .inst-sheet{max-width:600px;margin:0 auto;border-radius:20px;border:1px solid rgba(216,180,90,.32);max-height:85vh;overflow:auto;padding-bottom:16px}
+  .modal-bg{padding:24px}
+  .modal{max-width:600px;max-height:85vh}
+}
+@media (min-width:900px){
+  /* no side rail and no top bar: one navigation, the same floating bar on every size */
+  #app{grid-template-columns:minmax(0,1fr)}
+  main#view{padding-bottom:110px}
+}
+@media (min-width:1200px){
+  :root{--wrap:1160px}
+  .g2.tiles-uni{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .g2.tiles-uni>.tc{min-height:134px}
+  body.route-home .hphoto{height:320px}
+}

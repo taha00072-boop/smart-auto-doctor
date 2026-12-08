@@ -705,7 +705,7 @@
           lastTopic = A.id;
           return { id: 'which', state: 'talk', chips: [ENGINE.PICK[A.id], ENGINE.PICK[B2.id]],
             text: T('Do you mean: ' + A.q.en + ' Or: ' + B2.q.en + ' Tap one and I take it from there.',
-              'تقصد أنهي: ' + ENGINE.PICK[A.id] + ' ولا ' + ENGINE.PICK[B2.id] + '؟ دوس على واحدة وأنا أكمّل.') };
+              'تقصد إيه بالظبط: ' + ENGINE.PICK[A.id] + ' ولا ' + ENGINE.PICK[B2.id] + '؟ دوس على واحدة وأنا أكمّل.') };
         }
       }
       const b2 = matchBranch(nq);

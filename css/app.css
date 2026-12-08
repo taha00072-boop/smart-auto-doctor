@@ -843,8 +843,8 @@ html[data-theme="light"] .alertbar.bad{animation-name:sadflashLight}
   /* the name is printed on the hero, so it grows with the column and then stops */
   body.route-home .hx .hname{font-size:min(4.359vw,34px);line-height:1.15;letter-spacing:min(1.41vw,11px);bottom:48px}
   /* the tools grid: three across, taller cells, and a subtitle is never cut */
-  .g2.tiles-uni{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-  .g2.tiles-uni>.tc{min-height:126px}
+  .g2.tiles-uni{gap:12px}
+  .g2.tiles-uni>.tc{flex-basis:calc((100% - 24px) / 3);width:calc((100% - 24px) / 3);min-height:126px}
   .g2.tiles-uni>.tc small{display:block;-webkit-line-clamp:none;overflow:visible}
 
   /* the bottom bar: the same five items, floating in the middle as one rounded pill
@@ -878,7 +878,18 @@ html[data-theme="light"] .alertbar.bad{animation-name:sadflashLight}
 }
 @media (min-width:1200px){
   :root{--wrap:1160px}
-  .g2.tiles-uni{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .g2.tiles-uni>.tc{min-height:134px}
+  .g2.tiles-uni>.tc{flex-basis:calc((100% - 36px) / 4);width:calc((100% - 36px) / 4);min-height:134px}
   body.route-home .hphoto{height:320px}
+}
+
+/* ---- the tools grid holds any number of tiles ----
+   A grid leaves the empty cells at the end of a short last row, which reads as missing tiles.
+   As a wrapping row the last line centres itself, so the leftover space splits evenly on both
+   sides and the row looks placed, not short. Same columns, same tile size, same order. */
+.g2.tiles-uni{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:10px}
+.g2.tiles-uni>.tc{flex:0 0 calc((100% - 10px) / 2);width:calc((100% - 10px) / 2);min-width:0}
+.g2.tiles-uni>.tc.tc-full{flex-basis:100%;width:100%}
+@media (max-height:700px) and (max-width:899px){
+  .g2.tiles-uni{gap:8px}
+  .g2.tiles-uni>.tc{flex-basis:calc((100% - 8px) / 2);width:calc((100% - 8px) / 2)}
 }

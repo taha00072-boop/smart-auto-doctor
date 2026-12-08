@@ -1023,3 +1023,12 @@ header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:elli
 .rev-needle circle{fill:#f0d27a;stroke:rgba(50,32,0,.65);stroke-width:2}
 .rev-tap{position:absolute;inset:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;background:transparent}
 @media(prefers-reduced-motion:reduce){.rev-glow{opacity:.30!important;transform:translate(-50%,-50%) scale(1)!important}.rev-spill{opacity:.16!important;transform:translate(-50%,-50%) scale(1)!important}}
+
+/* the app-lock card: the fingerprint is the lock, the four digits are its named backup */
+.lg-eyebrow{display:block;font-size:.72rem;letter-spacing:.02em;color:var(--c-gold,#d4af37);font-weight:700;margin-bottom:.15rem}
+.lg-why{margin:.55rem 0 .6rem;font-size:.86rem;line-height:1.6;opacity:.92}
+.lg-pinbox{margin-top:.7rem;padding:.6rem .7rem;border:1px dashed var(--line,#333);border-radius:10px;opacity:.94}
+.lg-pinbox .row{gap:.5rem;margin:.35rem 0}
+.lg-pinbox .lg-in{flex:1;min-width:0}
+.lg-opt{font-size:.72rem;font-weight:600;opacity:.75;margin-inline-start:.35rem}
+.lg-hint{display:block;font-size:.75rem;line-height:1.5;opacity:.75;margin-top:.2rem}

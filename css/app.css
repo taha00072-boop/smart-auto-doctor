@@ -1038,3 +1038,17 @@ header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:elli
 .lg-pinbox .lg-lbl{display:block;margin-top:.15rem}
 .lg-full{display:block;width:100%;margin-top:.7rem}
 .lg-forgot-note{font-size:.74rem;line-height:1.5;opacity:.8;margin:.35rem auto 0;max-width:19rem}
+
+/* the app-lock card, collapsed by default: one big gold control, the rest opens under it */
+.lg-toggle{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;
+  padding:1.05rem 1.15rem;border:0;border-radius:14px;cursor:pointer;font:inherit;font-weight:800;font-size:1.06rem;
+  background:linear-gradient(180deg,#f3d572,#d4af37);color:#241a00;box-shadow:0 6px 18px rgba(0,0,0,.28);
+  -webkit-tap-highlight-color:transparent}
+.lg-toggle.is-on{background:transparent;color:var(--c-fg,#eee);border:1px solid var(--c-gold,#d4af37);box-shadow:none;font-weight:700}
+.lg-caret{width:.62rem;height:.62rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(45deg) translateY(-2px);transition:transform .25s ease;opacity:.8}
+.lg-set.open .lg-caret{transform:rotate(-135deg) translateY(-2px)}
+.lg-panel{max-height:0;opacity:0;overflow:hidden;transition:max-height .3s ease,opacity .22s ease,margin-top .25s ease;margin-top:0}
+.lg-set.open .lg-panel{max-height:1200px;opacity:1;margin-top:.85rem}
+.lg-title{display:block;font-size:1rem;margin-top:.1rem}
+.lg-sub{display:block;font-size:.8rem;line-height:1.5;opacity:.85;margin-top:.2rem}

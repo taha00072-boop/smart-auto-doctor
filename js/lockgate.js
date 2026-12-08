@@ -231,38 +231,64 @@
   });
 
   /* ---------- the settings card on the all-tools screen ---------- */
+  /* collapsed by default: one gold button, nothing else. Tapping it opens the whole panel in
+     place. The control is a real button with aria-expanded/aria-controls so it is not an
+     invisible wall for a keyboard or a screen reader. */
   function card() {
     const st = gate.state();
     const on = !!st.on;
     const bio = !!st.credId;
+    const sum = on
+      ? (bio ? T('App lock is on - fingerprint + PIN', 'قفل التطبيق مفعّل — بصمة + PIN') : T('App lock is on - PIN only', 'قفل التطبيق مفعّل — PIN بس'))
+      : T('Turn on the app lock', 'فعّل قفل التطبيق');
     return `<section class="card lg-set" id="lg-set">
-      <div class="lg-row">
-        <div><small class="lg-eyebrow">${T('App lock fingerprint', 'بصمة قفل التطبيق')}</small>
-        <b>${T('App lock', 'قفل التطبيق')}</b>
-        <small>${T('Fingerprint or face, asked for when the app opens after five minutes away.', 'البصمة أو الوش، بيطلبه بعد خمس دقايق بره التطبيق.')}</small></div>
-        <span class="lg-state ${on ? 'on' : ''}">${on ? (bio ? T('On - fingerprint + PIN', 'مفعّل — بصمة + PIN') : T('On - PIN only', 'مفعّل — PIN بس')) : T('Off', 'مقفول')}</span>
+      <button type="button" class="lg-toggle ${on ? 'is-on' : ''}" id="lg-toggle" aria-expanded="false" aria-controls="lg-panel">
+        <span class="lg-toggle-txt">${sum}</span><span class="lg-caret" aria-hidden="true"></span>
+      </button>
+      <div class="lg-panel" id="lg-panel" role="region" aria-label="${T('App lock', 'قفل التطبيق')}">
+        <small class="lg-eyebrow">${T('App lock fingerprint', 'بصمة قفل التطبيق')}</small>
+        <b class="lg-title">${T('App lock', 'قفل التطبيق')}</b>
+        <small class="lg-sub">${T('Fingerprint or face, asked for when the app opens after five minutes away.', 'البصمة أو الوش، بيطلبه بعد خمس دقايق بره التطبيق.')}</small>
+        ${on
+          ? `<div class="row wrap"><button type="button" class="btn" id="lg-now">${T('Lock now', 'اقفل دلوقتي')}</button><button type="button" class="btn" id="lg-off">${T('Turn the lock off', 'اقفل القفل')}</button>${bio ? '' : `<button type="button" class="btn" id="lg-addbio">${T('Add fingerprint', 'ضيف البصمة')}</button>`}</div>`
+          : `<div class="lg-setup" id="lg-setup">
+               <p class="lg-why">${T('The four digits are the backup for the fingerprint: you choose them, and none come from us.', 'الأربع أرقام بديل للبصمة: انت اللي بتختارهم، ومفيش أرقام جاهزة مننا.')}</p>
+               <div class="lg-pinbox">
+                 <label class="lg-lbl" for="lg-p1">${T('The four digits', 'الأربع أرقام')}</label>
+                 <input class="lg-in lg-in-full" id="lg-p1" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">
+                 <label class="lg-lbl" for="lg-p2">${T('Type them again', 'اكتبهم تاني')}</label>
+                 <input class="lg-in lg-in-full" id="lg-p2" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">
+                 <small class="lg-hint">${T('Forgot them later? The lock screen has “I forgot the PIN”.', 'نسيتهم بعدين؟ في شاشة القفل زرار «نسيت الـPIN».')}</small>
+               </div>
+               <button type="button" class="btn primary lg-full" id="lg-on">${T('Turn on the app lock', 'فعّل قفل التطبيق')}</button>
+               <p class="lg-msg" id="lg-msg"></p>
+             </div>`}
+        <p class="lg-note">${T('This is a usage lock on this device, not encryption.', 'ده قفل استخدام على الجهاز ده، مش تشفير.')}</p>
       </div>
-      ${on
-        ? `<div class="row wrap"><button type="button" class="btn" id="lg-now">${T('Lock now', 'اقفل دلوقتي')}</button><button type="button" class="btn" id="lg-off">${T('Turn the lock off', 'اقفل القفل')}</button>${bio ? '' : `<button type="button" class="btn" id="lg-addbio">${T('Add fingerprint', 'ضيف البصمة')}</button>`}</div>`
-        : `<div class="lg-setup" id="lg-setup">
-             <p class="lg-why">${T('The four digits are the backup for the fingerprint: you choose them, and none come from us.', 'الأربع أرقام بديل للبصمة: انت اللي بتختارهم، ومفيش أرقام جاهزة مننا.')}</p>
-             <div class="lg-pinbox">
-               <label class="lg-lbl" for="lg-p1">${T('The four digits', 'الأربع أرقام')}</label>
-               <input class="lg-in lg-in-full" id="lg-p1" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">
-               <label class="lg-lbl" for="lg-p2">${T('Type them again', 'اكتبهم تاني')}</label>
-               <input class="lg-in lg-in-full" id="lg-p2" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">
-               <small class="lg-hint">${T('Forgot them later? The lock screen has “I forgot the PIN”.', 'نسيتهم بعدين؟ في شاشة القفل زرار «نسيت الـPIN».')}</small>
-             </div>
-             <button type="button" class="btn primary lg-full" id="lg-on">${T('Turn on the app lock', 'فعّل قفل التطبيق')}</button>
-             <p class="lg-msg" id="lg-msg"></p>
-           </div>`}
-      <p class="lg-note">${T('This is a usage lock on this device, not encryption.', 'ده قفل استخدام على الجهاز ده، مش تشفير.')}</p>
     </section>`;
   }
 
   function bind(root) {
     const host = root.querySelector('#lg-set');
     if (!host) return;
+    const tog = host.querySelector('#lg-toggle');
+    const panel = host.querySelector('#lg-panel');
+    if (tog && panel) {
+      /* open in place, animated, and pull the panel into view when it grows past the fold */
+      const setOpen = (want) => {
+        tog.setAttribute('aria-expanded', want ? 'true' : 'false');
+        host.classList.toggle('open', want);
+        panel.setAttribute('aria-hidden', want ? 'false' : 'true');
+        if (!want) return;
+        setTimeout(() => {
+          const r = host.getBoundingClientRect();
+          if (r.bottom > window.innerHeight - 8) host.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          const f = panel.querySelector('#lg-p1'); if (f && !gate.enabled()) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+        }, 300);
+      };
+      tog.addEventListener('click', () => setOpen(tog.getAttribute('aria-expanded') !== 'true'));
+      panel.setAttribute('aria-hidden', 'true');
+    }
     const msg = (t, ok) => { const m = host.querySelector('#lg-msg'); if (m) { m.textContent = t; m.className = 'lg-msg' + (ok ? ' ok' : ' bad'); } };
     const onBtn = host.querySelector('#lg-on');
     if (onBtn) onBtn.addEventListener('click', async () => {

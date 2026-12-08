@@ -8,7 +8,9 @@
   /* ---- colour (existing values, named) ---- */
   --c-bg:#0e1015; --c-card:#171a21; --c-card2:#1e222b; --c-line:#2b303b;
   --c-text:#eef0f4; --c-muted:#9aa3b2;
-  --c-gold:#e3bf45; --c-gold-soft:#f7dc92;
+  --c-gold-mark:#f2c93f;   /* icons and strokes: brighter, the dark theme can carry it */
+  --c-gold-text:#f7dc92;   /* gold text on cards and on the page */
+  --c-gold:var(--c-gold-mark); --c-gold-soft:var(--c-gold-text);
   --c-surface-raised:#1d2330;   /* the first four home tiles sit one step above the page */
   --c-bad:#ef5350; --c-good:#66bb6a; --c-warn:#ffb74d; --c-info:#4fc3f7;
   --c-ink:#0e1015;                 /* the icon background, same as --c-bg */
@@ -98,8 +100,10 @@
 html[data-theme="light"]{
   --c-bg:#f5f2ea; --c-card:#fffdf9; --c-card2:#efeade; --c-line:#dcd4c2;
   --c-text:#171a20; --c-muted:#59606c;
-  --c-gold:#b98c16; --c-gold-soft:#996308;
-  --c-surface-raised:#ffffff;
+  --c-gold-mark:#c08a00;   /* full saturation: the olive came from 88% sat at 1.8px */
+  --c-gold-text:#996308;
+  --c-gold:var(--c-gold-mark); --c-gold-soft:var(--c-gold-text);
+  --c-surface-raised:#fdf6e6;
   --c-bad:#b3261e; --c-good:#1e7a3c; --c-warn:#8a5300; --c-info:#0b6ea8;
   --c-ink:#f5f2ea; --c-paper:#ffffff;
 

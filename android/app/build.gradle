@@ -18,6 +18,11 @@ android {
                 keyAlias System.getenv("KEY_ALIAS") ?: "smart-auto-doctor"
                 keyPassword System.getenv("KEY_PASSWORD") ?: System.getenv("KEYSTORE_PASSWORD")
             } else {
+                /* A store build must never fall back to the public CI key: set REQUIRE_UPLOAD_KEY=1
+                   for any bundle that is meant for Google Play and the build stops here instead. */
+                if (System.getenv("REQUIRE_UPLOAD_KEY") == "1") {
+                    throw new GradleException("REQUIRE_UPLOAD_KEY=1 but KEYSTORE_FILE is missing or does not exist. Refusing to sign a store build with the public CI key.")
+                }
                 storeFile file("ci-signing.jks")
                 storePassword "smart-auto-doctor-ci"
                 keyAlias "smart-auto-doctor-ci"

@@ -893,3 +893,12 @@ html[data-theme="light"] .alertbar.bad{animation-name:sadflashLight}
   .g2.tiles-uni{gap:8px}
   .g2.tiles-uni>.tc{flex-basis:calc((100% - 8px) / 2);width:calc((100% - 8px) / 2)}
 }
+/* the wrapping row above is the base (two across); these keep the same three and four columns
+   the grid had, and must come after it so they win */
+@media (min-width:600px){
+  .g2.tiles-uni{gap:12px}
+  .g2.tiles-uni>.tc{flex-basis:calc((100% - 24px) / 3);width:calc((100% - 24px) / 3);min-height:126px}
+}
+@media (min-width:1200px){
+  .g2.tiles-uni>.tc{flex-basis:calc((100% - 36px) / 4);width:calc((100% - 36px) / 4);min-height:134px}
+}

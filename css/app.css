@@ -523,6 +523,8 @@ html[lang="ar"] ol{list-style-type:arabic-indic}html[lang="ar"] ol.plain{list-st
 .am-hd small{display:block;font-size:10.5px;color:var(--ink2);line-height:1.35}
 .am-x{margin-inline-start:auto;width:30px;height:30px;border-radius:9px;background:var(--c-bubble);border:1px solid var(--line);color:var(--ink2);font-size:13px;cursor:pointer}
 .am-vox{margin-inline-start:auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;border-radius:9px;background:rgba(216,180,90,.12);border:1px solid rgba(216,180,90,.45);color:var(--gold2);cursor:pointer;padding:0}
+.am-ws{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 11px;border-radius:9px;background:rgba(216,180,90,.10);border:1px solid rgba(216,180,90,.45);color:var(--gold2);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.am-ws.on{background:linear-gradient(135deg,#f0d68d,#d3ab4e);border-color:#f0d27a;color:#14100a;box-shadow:0 0 0 2px rgba(240,210,122,.35)}
 .am-vox .avx{width:17px;height:17px}
 .am-vox[aria-pressed="false"]{background:var(--c-bubble);border-color:var(--line);color:var(--ink2)}
 .am-body{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}

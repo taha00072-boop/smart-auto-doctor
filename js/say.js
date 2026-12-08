@@ -72,6 +72,11 @@
         if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = opts.lang || 'ar-EG'; }
         u.rate = opts.rate || 1;
         u.pitch = opts.pitch || 1;
+        /* the caller may want to know when the voice finished, so a hands-free loop can listen next */
+        let ended = false;
+        const done = () => { if (ended) return; ended = true; try { if (opts.onend) opts.onend(); } catch (e) {} };
+        u.onend = done;
+        u.onerror = done;
         sp.speak(u);
         return 'spoken';
       } catch (e) { return 'failed'; }

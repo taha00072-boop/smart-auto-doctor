@@ -72,6 +72,58 @@
     const old = $('#am-typing'); if (old) old.remove();
     if (on) { b.appendChild(el(`<div class="am-m bot am-typing" id="am-typing"><i></i><i></i><i></i></div>`)); scrollDown(); }
   }
+  /* ---- وضع الورشة: no tapping at all. He speaks, the app speaks back, reads the options with
+     their numbers, and listens again. Everything here is the same offline path the mic and the
+     voice already use: no server, no model, nothing to pay for. ---- */
+  const WS = { last: [], said: '', nums: 0 };
+  const wsOn = () => !!(ASK() && ASK().workshop);
+  const WS_NUM = [
+    ['واحد', '١', '1', 'اول', 'أول'],
+    ['اتنين', 'اثنين', 'تنين', '٢', '2'],
+    ['تلاته', 'تلاتة', 'ثلاثه', '٣', '3'],
+    ['اربعه', 'أربعة', '٤', '4'],
+    ['خمسه', 'خمسة', '٥', '5']
+  ];
+  const WS_STOP = ['قف', 'خلاص', 'بس', 'اقفل', 'اطفي', 'انهي', 'كفايه', 'كفاية'];
+  const WS_AGAIN = ['تاني', 'اعيد', 'أعيد', 'كرر', 'قول تاني', 'مسمعتش'];
+  const wsHas = (nq, list) => list.some((w) => (' ' + nq + ' ').indexOf(' ' + SAD.askMech.normalize(w) + ' ') >= 0);
+  function wsNumber(nq) {
+    for (let i = 0; i < WS_NUM.length; i++) if (wsHas(nq, WS_NUM[i])) return i;
+    return -1;
+  }
+  function wsSay(text, then) {
+    if (!SAD.say || !voiceOn()) { if (then) setTimeout(then, 300); return; }
+    const r = SAD.say.speak(text, { onend: () => { if (then) setTimeout(then, 260); } });
+    if (r === 'no-arabic') noArabic();
+    else if (r === 'sound-off') soundOffNote(false);
+    else if (r === 'quiet') soundOffNote(true);
+    if (r !== 'spoken' && then) setTimeout(then, 400);
+  }
+  const wsOrd = (i) => T(['one', 'two', 'three', 'four', 'five'][i], ['واحد', 'اتنين', 'تلاتة', 'أربعة', 'خمسة'][i]);
+  function wsSpeakOptions(labels, then) {
+    if (!labels.length) { if (then) then(); return; }
+    const line = T('Say the number: ', 'قول رقم: ') + labels.map((l, i) => wsOrd(i) + '، ' + l).join('. ') + '.';
+    wsSay(line, then);
+  }
+  function wsListen() {
+    if (!open || !wsOn()) return;
+    note(T('Workshop mode: say the symptom, or say a number.', 'وضع الورشة: قول العرض، أو قول رقم.'));
+    startVoice();
+  }
+  function wsSet(on) {
+    ASK().workshop = !!on; SAD.save();
+    const b = $('#am-ws'); if (b) { b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', String(!!on)); }
+    if (!on) { try { SAD.voice.stop(); } catch (e) {} if (SAD.say) SAD.say.stop(); note(''); return; }
+    if (!SAD.voice || !SAD.voice.available) {
+      ASK().workshop = false; SAD.save();
+      if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }
+      note(T('This browser cannot listen, so hands-free mode is not available here. The typed question works the same way.', 'المتصفح ده مش بيعرف يسمع، فوضع الورشة مش متاح هنا. السؤال المكتوب بيشتغل بنفس الطريقة.'));
+      return;
+    }
+    if (SAD.say) SAD.say.prime();
+    wsSay(T('Workshop mode. Say what the car is doing, and say "stop" when you are done.', 'وضع الورشة. قول العربية فيها إيه، وقول «قف» لما تخلص.'), wsListen);
+  }
+
   function chips(list, kind) {
     const c = $('#am-chips'); if (!c) return;
     c.innerHTML = '';
@@ -104,9 +156,13 @@
       catch (e) { r = { text: T('Something went wrong in my head. Try the question again.', 'حصلت مشكلة عندي. جرّب السؤال تاني.'), chips: [] }; }
       typing(false);
       bubble(r.text, 'bot');
-      speakAnswer(r.text);
+      const labels = (r.chips || []).map((c) => (SAD.askMech.chipLabel ? SAD.askMech.chipLabel(c) : c));
+      WS.last = labels;
+      WS.said = r.text;
+      if (wsOn() && voiceOn()) wsSay(r.text, () => wsSpeakOptions(labels, wsListen));
+      else speakAnswer(r.text);
       setState(r.state || 'talk');
-      chips((r.chips || []).map((c) => (SAD.askMech.chipLabel ? SAD.askMech.chipLabel(c) : c)), r.follow ? 'opt' : '');
+      chips(labels, r.follow ? 'opt' : '');
       busy = false;
       setTimeout(() => setState('idle'), 1400);
     }, wait);
@@ -144,6 +200,16 @@
       try { f.focus(); f.setSelectionRange(txt.length, txt.length); } catch (e) {}
     }
     setState('listen');
+    if (wsOn()) {
+      const nq = SAD.askMech.normalize(txt);
+      if (wsHas(nq, WS_STOP)) { note(T('Workshop mode off.', 'وضع الورشة اتقفل.')); wsSet(false); return; }
+      if (wsHas(nq, WS_AGAIN)) { wsSay(WS.said || '', () => wsSpeakOptions(WS.last, wsListen)); return; }
+      const k = wsNumber(nq);
+      if (k >= 0 && WS.last[k]) { submit(WS.last[k], 'voice'); return; }
+      if (k >= 0 && !WS.last[k]) { wsSay(T('There is no option with that number. Say the symptom again.', 'مفيش اختيار بالرقم ده. قول العرض تاني.'), wsListen); return; }
+      submit(txt, 'voice');
+      return;
+    }
     const p = SAD.asr && SAD.asr.pick ? SAD.asr.pick(txt) : null;
     note(T('That is what I heard. Fix a word if you need to, then tap Send.', 'ده اللي سمعته. عدّل كلمة لو محتاج، وبعدين دوس ابعت.'));
     heardNote = true;
@@ -298,6 +364,7 @@
         <div class="am-hd">
           <span id="am-face">${SAD.mascot(56, { state: 'idle', force: true })}</span>
           <span><b>${SAD.esc(title)}</b><small>${SAD.esc(sub)}</small></span>
+          <button type="button" class="am-ws" id="am-ws" aria-pressed="false" aria-label="${SAD.esc(T('Workshop mode', 'وضع الورشة'))}" title="${SAD.esc(T('Workshop mode', 'وضع الورشة'))}">${SAD.esc(T('Hands-free', 'ورشة'))}</button>
           <button type="button" class="am-vox" id="am-vox" aria-pressed="true" aria-label="${SAD.esc(VOICE_LABEL(true))}" title="${SAD.esc(VOICE_LABEL(true))}"></button>
           <button type="button" class="am-x" id="am-x" aria-label="${SAD.esc(T('Close', 'إغلاق'))}">✕</button>
         </div>
@@ -316,6 +383,7 @@
     $('#am-x').addEventListener('click', closePanel);
     syncVox();
     $('#am-vox').addEventListener('click', toggleVoice);
+    const wsb = $('#am-ws'); if (wsb) { wsb.classList.toggle('on', wsOn()); wsb.setAttribute('aria-pressed', String(wsOn())); wsb.addEventListener('click', () => wsSet(!wsOn())); }
     $('#am-send').addEventListener('click', () => submit($('#am-field').value, 'text'));
     $('#am-field').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(e.target.value, 'text'); } });
     $('#am-field').addEventListener('input', () => {
@@ -358,6 +426,7 @@
     open: openPanel,
     close: closePanel,
     submit: submit,
+    workshop: { on: wsOn, set: wsSet, number: (t) => wsNumber(SAD.askMech.normalize(String(t || ''))), last: () => WS.last.slice() },
     /* a microphone later: setVoice((done) => startRecording().then(done)) */
     setVoice(fn) { voice = fn || null; const b = $('#am-mic'); if (b) b.hidden = !voice; }
   };

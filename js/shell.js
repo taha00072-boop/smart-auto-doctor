@@ -62,16 +62,18 @@
             <button type="button" class="am-entry" data-ask>${SAD.mascot ? SAD.mascot(44, { state: 'talk' }) : ''}<span class="am-et"><b>${T('Ask the mechanic', 'اسأل الميكانيكي')}</b><small>${T('Answers about the codes and the readings, offline', 'ردود عن الأكواد والقراءات، أوفلاين')}</small></span><span class="chev" aria-hidden="true">›</span></button>
       ${SAD.install ? SAD.install.bar('home') : ''}
       <div class="sh"><span class="lab">${T('Your tools', 'أدواتك')}</span><i class="rule"></i><a class="all" href="#/more">${T('View all', 'عرض الكل')}</a></div>
-      <div class="g2">
-        <a class="tc" href="#/live">${SAD.icon('wave', 'ti')}<b>${T('Live data', 'البيانات الحية')}</b><small>${T('Gauges and recording', 'عدادات وتسجيل')}</small>${simBadge}</a>
+      <div class="g2 tiles-uni">
+        <a class="tc" href="#/live">${SAD.icon('wave', 'ti')}<b>${T('Live data', 'البيانات الحية')}</b><small>${T('Gauges and recording', 'عدادات وتسجيلات')}</small>${simBadge}</a>
         <a class="tc" href="#/records">${SAD.icon('folder', 'ti')}<b>${T('Vehicle records', 'سجلات السيارات')}</b><small>${T('Every scan kept for each car', 'كل فحص محفوظ لكل عربية')}</small>${codeBadge}</a>
-        <a class="tc" href="#/car">${SAD.icon('car', 'ti')}<b>${T('Car parts map', 'خريطة أجزاء السيارة')}</b><small>${T('Where faults sit', 'مكان كل عطل في العربية')}</small></a>
+        <a class="tc" href="#/discover">${SAD.icon('search', 'ti')}<b>${T('Fault codes', 'أكواد الأعطال')}</b><small>${T('Every code, its meaning and the first test', 'كل كود ومعناه وأول اختبار تعمله')}</small></a>
         <a class="tc" href="#/analysis">${SAD.icon('list', 'ti')}<b>${T('Analysis', 'التحليل')}</b><small>${T('Ranked causes', 'الأسباب المحتملة مرتبة')}</small></a>
-        <button type="button" class="tc tc-full" data-lamps>${SAD.icon('gauge', 'ti')}<span class="wt"><b>${T('All twelve lamps', 'كل اللمبات')}</b><small>${T('What each dashboard lamp means', 'معنى كل لمبة في الطابلوة')}</small></span></button>
+        <a class="tc" href="#/car">${SAD.icon('car', 'ti')}<b>${T('Car parts map', 'خريطة أجزاء السيارة')}</b><small>${T('Where faults sit', 'مكان كل عطل في العربية')}</small></a>
+        <button type="button" class="tc" data-lamps>${SAD.icon('gauge', 'ti')}<b>${T('All twelve lamps', 'كل اللمبات')}</b><small>${T('What each dashboard lamp means', 'معنى كل لمبة في الطابلوة')}</small></button>
+        <a class="tc" href="#/quick">${SAD.icon('clock', 'ti')}<b>${T('60-second quick check', 'الفحص السريع')}</b><small>${T('One pass, one answer: does it need attention?', 'فحصة واحدة وإجابة واحدة: محتاجة وقفة؟')}</small></a>
+        <a class="tc" href="#/compat">${SAD.icon('check', 'ti')}<b>${T('Supported cars', 'السيارات المدعومة')}</b><small>${T('Pick your car and connect it', 'اختار عربيتك ووصلها')}</small></a>
+        <a class="tc" href="#/prebuy">${SAD.icon('shield', 'ti')}<b>${T('Pre-purchase inspection', 'فحص السيارة قبل الشراء')}</b><small>${T('A report for a car you are about to buy', 'تقرير لعربية هتشتريها')}</small></a>
+        <a class="tc" href="#/ev">${SAD.icon('battery', 'ti')}<b>${T('Electric cars', 'قسم الكهربا')}</b><small>${T('EV models, EV faults and the 12 V battery', 'موديلات الكهربا وأعطالها وبطارية ١٢ فولت')}</small></a>
       </div>
-      <div class="r2">${statCard('compat', 'check', 'Supported cars', 'السيارات المدعومة', 'Pick your car and connect it', 'اختار عربيتك ووصلها')}${statCard('discover', 'search', 'Fault codes', 'أكواد الأعطال', 'Every code, its meaning and the first test', 'كل كود ومعناه وأول اختبار تعمله')}</div>
-      <a class="wide" href="#/ev">${SAD.icon('battery', 'wi')}<span class="wt"><b>${T('Electric cars', 'قسم الكهربا')}</b><small>${T('EV models, EV faults and the 12 V battery', 'موديلات الكهربا وأعطالها وبطارية ١٢ فولت')}</small></span><span class="chev" aria-hidden="true"><svg class="arw fwd" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-      <a class="wide" href="#/prebuy">${SAD.icon('check', 'wi')}<span class="wt"><b>${T('Pre-purchase inspection', 'فحص السيارة قبل الشراء')}</b><small>${T('A report for a car you are about to buy', 'تقرير لعربية هتشتريها')}</small></span><span class="chev" aria-hidden="true"><svg class="arw fwd" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       <div class="floor" aria-hidden="true"></div>
     </div>`;
   };

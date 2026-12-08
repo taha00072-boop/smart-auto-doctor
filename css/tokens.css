@@ -131,5 +131,5 @@ html[data-theme="light"]{
 
   /* the identity names app.css declares (ink on the photo, gold wash, hairlines) */
   --ink:#1a1d24; --ink2:#5b6270;
-  --line2:rgba(185,140,22,.30); --glass:rgba(255,253,249,.86);
+  --line2:rgba(185,140,22,.30); --glass:#ffffff;
 }

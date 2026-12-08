@@ -94,7 +94,11 @@
   /* old links that still mean a screen */
   const aliases = { dtc: 'discover', codes: 'discover', faults: 'discover', symptoms: 'symptom', dashboard: 'dash' };
 
-  SAD.routes = {
+  // Two screens shipped without a route before the registry existed: V.report and
+// V.workshoprep rendered only when some other view linked to them by hand. check-routes.mjs
+// found both on its first real run; they now have routes (#/report and #/workshoprep), so
+// nobody should remove them as "unused" on a grep for the view name alone.
+SAD.routes = {
     def, groups: GROUPS, GROUP,
     get: (k) => byKey[k] || null,
     all: () => order.slice(),

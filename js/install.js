@@ -24,11 +24,16 @@
   };
   const browserName = () => ios() ? T('Safari', 'سفاري') : T('Chrome', 'كروم');
 
+  /* Inside the installed app there is nothing to install, and the open-in-Chrome advice is wrong
+     there: the WebView user agent carries wv, so the in-app-browser test below would fire and tell
+     a person who already installed the app to go and install it. */
+  const nativeApp = () => { try { const c = window.Capacitor; return !!(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } };
+
   SAD.install = {
-    get available() { return !standalone(); },
+    get available() { return !nativeApp() && !standalone(); },
     /* the home button and the row on the More page share this one piece of markup */
     bar(kind) {
-      if (standalone()) return '';
+      if (nativeApp() || standalone()) return '';
       if (inApp()) {
         const lb = ios() ? T('Open in Safari', 'افتح الرابط في سفاري') : T('Open in Chrome', 'افتح في كروم');
         const sb = T('Install and the microphone only work there', 'التثبيت والمايك بيشتغلوا هناك بس');

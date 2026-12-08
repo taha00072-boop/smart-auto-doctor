@@ -173,11 +173,10 @@
   }
   function hintText() {
     const a = state && state.armed ? byId(state.armed) : null;
-    if (a) return T('Tap ' + name(a) + ' on the photo.', 'دوس على ' + name(a) + ' في الصورة.');
+    if (a) return T('Tap ' + name(a) + ' on the photo. Tap it again in the grid to unarm.', 'دوس على ' + name(a) + ' في الصورة. دوس عليها تاني في المربعات عشان تلغيها.');
     const n = sel().length;
     if (n) return T(n + ' marked. Tap a mark to remove it.', 'علّمت ' + ar(n, 'لمبة واحدة', 'لمبتين', 'N لمبات', 'N لمبة') + '. دوس على أي علامة عشان تشيلها.');
-    return T('Pick the lamp from the grid under the photo, then tap it on your photo. Tap a mark to remove it, pinch to zoom and drag to move.',
-      'اختار اللمبة من المربعات اللي تحت الصورة، وبعدها دوس عليها في الصورة. دوس على أي علامة عشان تشيلها، وبإصبعين تكبّر وتتنقّل.');
+    return T('Pick the lamp, then tap it on the photo.', 'اختار اللمبة من تحت، وبعدها دوس عليها في الصورة.');
   }
 
   /* the lamps as a grid of big tiles: every lamp on one screen he can read at arm's length,
@@ -217,21 +216,21 @@
     }
     if (state.step === 'pick') {
       b.innerHTML = `
-        <div class="dc-stage dc-stage-sm" id="dc-stage">
+        <div class="dc-stagewrap"><div class="dc-stage dc-stage-sm" id="dc-stage">
           <div class="dc-frame" id="dc-frame"><img alt="" id="dc-img" src="${url}"><div class="dc-mks" id="dc-mks">${sel().map((m, i) => markHtml(m, i)).join('')}</div></div>
-        </div>
+        </div></div>
         <div class="dc-zrow">
           <button type="button" class="dc-zb" id="dc-zout" aria-label="${esc(T('Smaller', 'صغّر'))}">−</button>
           <span class="dc-zlbl" id="dc-zlbl">×1</span>
           <button type="button" class="dc-zb" id="dc-zin" aria-label="${esc(T('Bigger', 'كبّر'))}">+</button>
           <span class="dc-zsp"></span>
-          <button type="button" class="dc-zb dc-zfull" id="dc-zfit">${T('Whole photo', 'الصورة كلها')}</button>
+          <button type="button" class="dc-zb dc-zfull" id="dc-zfit">${T('Whole photo', 'كل الصورة')}</button>
+          <button type="button" class="dc-zb dc-zfull dc-zre" id="dc-retake">${T('Another photo', 'صوّر تاني')}</button>
         </div>
         <p class="dc-hint" id="dc-hint">${esc(hintText())}</p>
         <div class="dc-gridwrap"><div class="dc-grid" id="dc-grid">${trayHtml()}</div></div>
         <div class="dc-acts">
           <button type="button" class="dc-go" id="dc-go" ${sel().length ? '' : 'disabled'}>${T('Show me what they mean', 'ورّيني معناها')}</button>
-          <button type="button" class="dc-alt" id="dc-retake">${T('Another photo', 'صوّر تاني')}</button>
         </div>
         <p class="dc-honest">${esc(HONEST())}</p>
         <p class="dc-priv">${esc(PRIV())}</p>

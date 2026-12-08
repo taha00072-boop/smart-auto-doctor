@@ -206,6 +206,9 @@
 
   function render() {
     const b = document.getElementById('dc-body'); if (!b) return;
+    /* the sheet says what it is showing: the lamp list is not a photo screen */
+    const hd = host && host.querySelector('.dc-hd b');
+    if (hd) hd.textContent = (state && state.step === 'all') ? T('All twelve lamps', 'كل اللمبات') : T('Your problem in a photo', 'صور مشكلتك');
     /* a new step starts at the top: he scrolled down to reach the button, so the screen he
        opens must not land him in the middle of it */
     const stepKey = (state ? state.step : 'none') + ':' + (state && state.other ? '1' : '0');
@@ -265,15 +268,15 @@
     }
     /* كل اللمبات: the twelve lamps with a short meaning each, readable any time without a photo */
     if (state.step === 'all') {
-      b.innerHTML = `<button type="button" class="dc-alt" id="dc-allback">${T('Back', 'رجوع')}</button>
-        <h2 class="dc-allh">${esc(T('The twelve lamps', 'اللمبات الاثنا عشر'))}</h2>
+      b.innerHTML = `${state.prev ? `<button type="button" class="dc-alt" id="dc-allback">${T('Back', 'رجوع')}</button>` : ''}
         ${LAMPS.map((l) => `<section class="dc-li ${SEV[l.sev].c}">
           <div class="dc-lit"><span class="dc-lig">${GLYPH[l.g]}</span><div><b>${esc(name(l))}</b><i class="dc-sev">${esc(T(SEV[l.sev].en, SEV[l.sev].ar))}</i></div></div>
           <p class="dc-m">${esc(shortOf(l))}</p>
         </section>`).join('')}
         <p class="dc-honest">${esc(HONEST())}</p>
         <p class="dc-priv">${esc(PRIV())}</p>`;
-      document.getElementById('dc-allback').addEventListener('click', () => {
+      const allBack = document.getElementById('dc-allback');
+      if (allBack) allBack.addEventListener('click', () => {
         if (state.prev) { state.step = state.prev; state.prev = null; render(); return; }
         state = null; render();
       });

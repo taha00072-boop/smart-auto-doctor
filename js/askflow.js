@@ -176,6 +176,129 @@
       ] }
   ];
 
+  /* ---- the social layer: a greeting is not a question about the car, and it never gets
+     "I do not know". Short Egyptian lines, three phrasings each, and every one of them ends
+     with a way back into the car. Nothing here claims to feel anything or to know anything
+     the app does not hold. ---- */
+  const CAR_WORDS = ['عربيه', 'عربية', 'مكنه', 'مكنة', 'موتور', 'محرك', 'كود', 'اكواد', 'فتيس', 'فرامل', 'سخونه', 'سخونة', 'رجه', 'رجة', 'بنزين', 'زيت', 'بطاريه', 'بطارية', 'تشخيص', 'فحص', 'حساس', 'دخان', 'عفشه', 'عفشة', 'تكييف', 'دركسيون', 'كاوتش', 'شحن', 'بيسخن', 'بتاكل', 'بتقطع', 'بتنقل', 'عداد', 'شاسيه', 'صيانه', 'صيانة', 'عطل', 'اعطال', 'car', 'engine', 'code', 'abs', 'maf', 'o2'];
+  const hasCar = (nq) => CAR_WORDS.some((w) => nq.indexOf(norm(w)) >= 0);
+
+  const SOC = [
+    { id: 'morning', keys: ['صباح', 'صباحو'],
+      ack: { ar: 'صباح الخير.', en: 'Morning.' },
+      lines: [
+        { ar: 'صباح الخير. أنا هنا. العربية فيها حاجة مضايقاك النهاردة؟', en: 'Morning. I am here. Is something in the car bothering you today?' },
+        { ar: 'صباح النور. قولي إيه اللي في العربية وأنا أبدأ معاك.', en: 'Morning. Tell me what the car is doing and I will start with you.' },
+        { ar: 'صباح الفل. تحب نبدأ من الكود اللي على الشاشة ولا من العرض اللي حاسس بيه؟', en: 'Morning. Shall we start from the code on the screen, or from the symptom you feel?' }
+      ] },
+    { id: 'evening', keys: ['مساء', 'مسا الخير', 'مساءو'],
+      ack: { ar: 'مساء الخير.', en: 'Good evening.' },
+      lines: [
+        { ar: 'مساء الورد. أنا جاهز. العربية بتعمل إيه معاك؟', en: 'Good evening. I am ready. What is the car doing?' },
+        { ar: 'مساء الخير. قولي إيه اللي واقف في دماغك من العربية.', en: 'Good evening. Tell me what is on your mind about the car.' },
+        { ar: 'مساء النور. فيه حاجة في العربية محتاجة نتشوفها؟', en: 'Good evening. Is there something in the car we should look at?' }
+      ] },
+    { id: 'salam', keys: ['سلام عليكم', 'السلام عليكم'],
+      ack: { ar: 'وعليكم السلام.', en: 'Peace be with you too.' },
+      lines: [
+        { ar: 'وعليكم السلام ورحمة الله. أهلاً بيك. العربية فيها إيه؟', en: 'Peace be with you. Welcome. What is the car doing?' },
+        { ar: 'وعليكم السلام. أنا هنا. قولي إيه اللي في العربية.', en: 'Peace be with you. I am here. Tell me what the car is doing.' },
+        { ar: 'وعليكم السلام. تمام إنك جيت. نبدأ منين في العربية؟', en: 'Peace be with you. Glad you came. Where do we start with the car?' }
+      ] },
+    { id: 'hi', keys: ['اهلا', 'هاي', 'hi', 'hello', 'ازيك', 'ازايك', 'عامل ايه', 'عامل إيه', 'اخبارك', 'أخبارك', 'ايه الاخبار', 'إيه الأخبار', 'ايه الجديد'],
+      ack: { ar: 'أهلاً.', en: 'Hello.' },
+      lines: [
+        { ar: 'أهلاً بيك. أنا هنا. العربية فيها إيه؟', en: 'Hello. I am here. What is the car doing?' },
+        { ar: 'أهلاً. تمام إنك جيت. إيه اللي مضايقك في العربية؟', en: 'Hello. Good that you came. What is bothering you in the car?' },
+        { ar: 'أنا شغال. قولي إنت: العربية بتعمل إيه معاك؟', en: 'I am running. You tell me: what is the car doing?' }
+      ] },
+    { id: 'thanks', keys: ['شكرا', 'شكرًا', 'متشكر', 'تسلم', 'ربنا يكرمك', 'ميرسي', 'thanks', 'thx'],
+      lines: [
+        { ar: 'العفو. أنا تحت أمرك. فيه حاجة تانية في العربية؟', en: 'You are welcome. Anything else with the car?' },
+        { ar: 'ولا يهمك. المهم العربية تبقى تمام. تحب نكمّل في حاجة؟', en: 'No trouble. What matters is the car. Shall we carry on with something?' },
+        { ar: 'ربنا يكرمك. أنا هنا لو احتجت حاجة تانية في العربية.', en: 'Thank you. I am here if you need anything else on the car.' }
+      ] },
+    { id: 'bye', keys: ['سلام', 'باي', 'تصبح على خير', 'اشوفك', 'يلا باي', 'bye', 'good night', 'goodnight'],
+      lines: [
+        { ar: 'سلام. خلي بالك من نفسك، ولو العربية عملت حاجة أنا موجود.', en: 'Bye. Take care, and if the car acts up I am here.' },
+        { ar: 'تصبح على خير. تحت أمرك في أي وقت.', en: 'Good night. Here whenever you need.' },
+        { ar: 'باي. العربية معاك، وأنا معاك في التطبيق.', en: 'Bye. The car is with you, and I am in the app.' }
+      ] },
+    { id: 'praise', keys: ['جامد', 'حلو', 'تحفه', 'عاش', 'برافو', 'شاطر', 'بتفهم', 'فاهم حاجه', 'عظيم', 'ممتاز', 'بجد', 'هاتسيب الشغل', 'تشتغل عندي', 'بتشتغل عندي'],
+      lines: [
+        { ar: 'تسلم. أنا مش بعرف أكتر من اللي في التطبيق، بس بحاول أوصله بسرعة.', en: 'Thanks. I do not know more than what is in the app; I just try to get to it fast.' },
+        { ar: 'حبيبي. أنا مكتبة شغالة أوفلاين، مش عبقري. بس جرّبني في العربية.', en: 'Thank you. I am an offline library, not a genius. Try me on the car.' },
+        { ar: 'لو جيت أشتغل عندك هجيب معايا المكتبة كلها. بس برّه المكتبة دي مش بعرف حاجة.', en: 'If I came to work for you I would bring the whole library. Outside it I know nothing.' }
+      ] },
+    { id: 'joke', keys: ['نكته', 'نكتة', 'بتضحك', 'ضحكني', 'قولي نكته', 'tell me a joke'],
+      lines: [
+        { ar: 'النكت مش شغلتي بصراحة، ومش هخترع واحدة. أنا في العربية: كود، سبب، اختبار. نبدأ؟', en: 'Jokes are not my job honestly, and I will not invent one. On the car I have: code, cause, test. Shall we start?' },
+        { ar: 'ضحكتني. طيب نرجع للعربية: فيها إيه دلوقتي؟', en: 'That made me laugh. Now back to the car: what is it doing right now?' },
+        { ar: 'لو النكتة هتصلّح العربية، قولها وأنا معاك. غير كده: العربية بتعمل إيه؟', en: 'If the joke fixes the car, tell it and I am with you. Otherwise: what is the car doing?' }
+      ] }
+  ];
+
+  /* a car question the library does not hold: honest, and softer than a wall */
+  const OUT_CAR = [
+    { ar: 'الحتة دي مش عندي بصراحة، ومش هخمّن. اللي أعرفه كويس: الأكواد وأسبابها وأول اختبار لكل واحدة.', en: 'I honestly do not have that one, and I will not guess. What I do know well: the codes, their causes and the first test for each.' },
+    { ar: 'مش لاقي إجابة عندي للسؤال ده. بس مش هسيبك: اوصفلي العرض اللي في العربية وأنا أدور عليه في اللي عندي.', en: 'I cannot find an answer for that. But I will not leave you there: describe the symptom and I will look for it in what I have.' },
+    { ar: 'ده برّه اللي عندي. جرّب تقولي الكود اللي على الشاشة أو تحكي العرض بكلامك.', en: 'That is outside what I hold. Try giving me the code on the screen, or describe the symptom in your own words.' }
+  ];
+  /* not about the car at all: light, then straight back to it */
+  const OUT_OTHER = [
+    { ar: 'دي خارج شغلي، وأنا مش هخمّن. بس لو العربية فيها حاجة، أنا هنا.', en: 'That is outside my work and I will not guess. But if the car has something, I am here.' },
+    { ar: 'مش هفتي في دي. اللي أنا فيه: أكواد، أسباب، واختبارات. العربية فيها إيه؟', en: 'I will not hold forth on that. What I have is codes, causes and tests. What is the car doing?' },
+    { ar: 'مش عارف أرد على دي بجد. خلّينا في اللي ينفع: العربية بتعمل إيه؟', en: 'I cannot really answer that one. Let us do what helps: what is the car doing?' }
+  ];
+
+  /* ---- the variation layer: a vetted opener and, sometimes, one short aside. Never the
+     substance: the cause, the test and the fix stay exactly as the library says them, and a
+     safety answer gets the same words every single time. ---- */
+  const OPENERS = [
+    { ar: 'تمام.', en: 'Right.' },
+    { ar: 'ماشي.', en: 'OK.' },
+    { ar: 'بص.', en: 'Look.' },
+    { ar: 'طيب.', en: 'Alright.' },
+    { ar: 'حاضر.', en: 'Sure.' },
+    { ar: 'خلّينا نمشي بالترتيب.', en: 'Let us take it in order.' }
+  ];
+  const ASIDES = [
+    { ar: 'الاختبار هو اللي بيحسم، مش التخمين.', en: 'The test is what settles it, not a guess.' },
+    { ar: 'متغيّرش قطعة قبل ما الاختبار يقول إنها هي.', en: 'Do not change a part before the test says it is the one.' },
+    { ar: 'لو الفحص طلع سليم، سيبها زي ما هي واتابع.', en: 'If the check comes back clean, leave it and keep watching.' },
+    { ar: 'سجّل اللي عملته في التطبيق، عشان لو رجعت تبقى عارف إنت وقفت فين.', en: 'Record what you did in the app, so you know where you stopped.' },
+    { ar: 'أي قياس تعمله، اكتب الرقم اللي طلع عشان تقارن بعدين.', en: 'Whatever you measure, write the number down so you can compare later.' }
+  ];
+  /* an answer that tells someone to stop driving, or not to do something, is never reworded */
+  const SAFETY_RE = /متسوقش|متكملش|اقف فورا|اقف في امان|اقف في مكان|عربية انقاذ|متعملش|متشغّلش|متشغلش|متزودش|متفتحش|متحاولش|خطر/;
+
+  const lastPick = {};
+  function pick(key, arr) {
+    if (!arr || !arr.length) return null;
+    if (arr.length === 1) return arr[0];
+    let i = Math.floor(Math.random() * arr.length);
+    if (lastPick[key] === i) i = (i + 1) % arr.length;
+    lastPick[key] = i;
+    return arr[i];
+  }
+  function decorate(text) {
+    if (!text || SAFETY_RE.test(text)) return text;
+    let out = text;
+    if (Math.random() < 0.7) { const o = pick('opener', OPENERS); out = T(o.en, o.ar) + ' ' + out; }
+    if (Math.random() < 0.34) { const a = pick('aside', ASIDES); out = out + ' ' + T(a.en, a.ar); }
+    return out;
+  }
+  const hit = (nq, k) => (k.length <= 3 ? (' ' + nq + ' ').indexOf(' ' + k + ' ') >= 0 : nq.indexOf(k) >= 0);
+  function socialMatch(nq) {
+    if (hasCode(nq) || nq.split(' ').length > 9) return null;
+    return SOC.find((c) => c.keys.some((k) => hit(nq, norm(k)))) || null;
+  }
+  function greetAck(nq) {
+    if (nq.split(' ').length > 9) return null;
+    const c = SOC.find((x) => x.ack && x.keys.some((k) => hit(nq, norm(k))));
+    return c || null;
+  }
+
   const byId = (id) => BR.find((b) => b.id === id) || null;
   const hasCode = (nq) => /(^|\s)[pbcu]\d{4}(\s|$)/.test(nq);
 
@@ -255,6 +378,15 @@
     const nq = norm(q);
     if (!nq) return SAD.askMech.ask(q, opts);
 
+    /* 0. a greeting, thanks, a goodbye, praise or a joke is not a car question: answer it, and
+       leave a way back into the car. Never "I do not know" for one of these. */
+    const soc = socialMatch(nq);
+    if (soc && !hasCar(nq)) {
+      pending = null;
+      const line = pick('soc:' + soc.id, soc.lines);
+      return { id: 'social:' + soc.id, state: 'talk', text: T(line.en, line.ar), chips: ['start', 'sev'] };
+    }
+
     /* 1. is this the answer to the narrowing question I just asked? */
     if (pending) {
       const b = byId(pending);
@@ -263,7 +395,11 @@
         pending = null;
         const r = answerFor(b, o);
         remember(nq, r.id);
-        return r;
+        if (r.id === 'unknown') {
+          const line = pick('out:car', OUT_CAR);
+          return { id: r.id, state: 'talk', text: T(line.en, line.ar), chips: (r.chips && r.chips.length) ? r.chips : ['start', 'sev'] };
+        }
+        return Object.assign({}, r, { text: decorate(r.text) });
       }
       if (b && branchScore(b, nq) >= 2) return followOf(b, true);
       pending = null;
@@ -275,25 +411,37 @@
       if (b && !used[b.id]) {
         used[b.id] = true;
         pending = b.id;
-        return followOf(b, false);
+        const f = followOf(b, false);
+        const ack0 = greetAck(nq);
+        if (ack0) f.text = T(ack0.ack.en, ack0.ack.ar) + ' ' + f.text;
+        return f;
       }
     }
 
-    /* 3. the library's own answer, with an honest note when it is the same question again */
-    const r = SAD.askMech.ask(q, opts);
+    let r = SAD.askMech.ask(q, opts);
+
+    /* 3. nothing in the library: say it softly and keep the way in, instead of a wall */
+    if (r && r.id === 'unknown') {
+      const car = hasCar(nq);
+      const line = pick('out:' + (car ? 'car' : 'other'), car ? OUT_CAR : OUT_OTHER);
+      return { id: r.id, state: 'talk', text: T(line.en, line.ar), chips: (r.chips && r.chips.length) ? r.chips : ['start', 'sev'] };
+    }
+
+    /* 4. a real answer: the opener and the occasional aside vary, the substance does not */
+    r = Object.assign({}, r, { text: decorate(r.text) });
+    const ack = greetAck(nq);
+    if (ack) r.text = T(ack.ack.en, ack.ack.ar) + ' ' + r.text;
     const seen = remember(nq, r.id);
     if (seen) {
-      return Object.assign({}, r, {
-        text: r.text + ' ' + T('(You asked this before in this conversation, so it is the same answer: I have nothing new to add to it.)',
-          '(سألتني السؤال ده قبل كده في المحادثة دي، فالإجابة هي هي: مفيش عندي حاجة جديدة أضيفها.)')
-      });
+      r.text = r.text + ' ' + T('(You asked this before in this conversation, so it is the same answer: I have nothing new to add to it.)',
+        '(سألتني السؤال ده قبل كده في المحادثة دي، فالإجابة هي هي: مفيش عندي حاجة جديدة أضيفها.)');
     }
     return r;
   }
 
   SAD.askFlow = {
     ask: ask,
-    reset() { pending = null; turns = []; used = {}; },
+    reset() { pending = null; turns = []; used = {}; for (const k in lastPick) delete lastPick[k]; },
     pending: () => pending,
     branches: () => BR.map((b) => b.id),
     chipLabel: (k) => (SAD.askMech && SAD.askMech.chipLabel ? SAD.askMech.chipLabel(k) : k)

@@ -283,7 +283,7 @@ body.route-home{position:relative;background-color:#08090b;display:flex;flex-dir
    instead of a share of the screen width. The box begins where the header ends. */
 /* the hero is a card of its own at the top of the column: it ends where it ends, and the
    tools below it sit on one flat page colour instead of on the picture */
-body.route-home .hphoto{position:relative;top:auto;left:auto;width:auto;height:212px;z-index:1;pointer-events:none;background:#08090b;border-radius:20px;overflow:hidden;border:1px solid rgba(216,180,90,.20)}
+body.route-home .hphoto{position:relative;top:auto;left:auto;width:auto;height:265px;z-index:1;pointer-events:none;background:#08090b;border-radius:20px;overflow:hidden;border:1px solid rgba(216,180,90,.20)}
 /* everything in the column sits above the picture, so the gold card and the section heading
    are never painted behind it */
 body.route-home .hx>*{position:relative;z-index:1}

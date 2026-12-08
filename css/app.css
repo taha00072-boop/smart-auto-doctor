@@ -935,8 +935,10 @@ header.top>i.tg{position:absolute;left:0;right:0;bottom:2px;margin:0;order:0;fle
   padding-inline-start:44px;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 header.top .brand{flex:0 0 auto}
 header.top #status-pill,header.top #lic-chip,header.top #veh-chip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-header.top #lang-btn,header.top #theme-btn,header.top #act-btn{flex:0 0 auto}
+header.top #lang-btn,header.top #theme-btn{flex:0 0 auto}
+/* the activation prompt is a status too: it ellipses before anything else gives way */
+header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:340px){
-  header.top #status-pill{display:none}
+  header.top #status-pill,header.top #act-btn,header.top #veh-chip{display:none}
   header.top>i.tg{padding-inline-start:38px;font-size:10px}
 }

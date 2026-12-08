@@ -323,7 +323,8 @@
     SAD.renderNav(route);
     $('#lang-btn').textContent = SAD.lang === 'ar' ? 'EN' : 'AR';
     const lic = SAD.license.current();
-    $('#lic-chip').textContent = lic.active ? SAD.license.tier().toUpperCase() : T('Not activated', 'مش مفعّل');
+    const licChip = $('#lic-chip');
+    if (licChip) licChip.textContent = lic.active ? SAD.license.tier().toUpperCase() : T('Not activated', 'مش مفعّل');
     SAD.setStatus(SAD.status || 'off'); SAD.renderAlerts(); SAD.updateNavBadges(); SAD.reserveAlertBar();
     const root = $('#view'); SAD.views._live = null; SAD.views._tick = null;
     if (document.body) document.body.classList.toggle('route-start', route === 'start');

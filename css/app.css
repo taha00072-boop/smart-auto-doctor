@@ -1032,3 +1032,5 @@ header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:elli
 .lg-pinbox .lg-in{flex:1;min-width:0}
 .lg-opt{font-size:.72rem;font-weight:600;opacity:.75;margin-inline-start:.35rem}
 .lg-hint{display:block;font-size:.75rem;line-height:1.5;opacity:.75;margin-top:.2rem}
+.lg-why2{margin:.1rem 0 .6rem;font-size:.86rem;line-height:1.6;font-weight:600}
+.lg-warn{display:block;font-size:.75rem;line-height:1.55;margin-top:.35rem;color:#e0a33a}

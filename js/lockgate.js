@@ -245,12 +245,14 @@
         ? `<div class="row wrap"><button type="button" class="btn" id="lg-now">${T('Lock now', 'اقفل دلوقتي')}</button><button type="button" class="btn" id="lg-off">${T('Turn the lock off', 'اقفل القفل')}</button>${bio ? '' : `<button type="button" class="btn" id="lg-addbio">${T('Add fingerprint', 'ضيف البصمة')}</button>`}</div>`
         : `<div class="lg-setup" id="lg-setup">
              <p class="lg-why">${T('What are the four digits? They are the backup, used only when the fingerprint or face does not work, so the app never locks you out. You set them once here; with the fingerprint working you will not type them again.', 'الأربع أرقام دول مش البصمة: هما البديل بتاعها. بتستخدمهم لو البصمة أو الوش ماشتغلوش، عشان التطبيق ما يقفلش عليك أبداً. بتكتبهم مرة واحدة هنا، وطول ما البصمة شغالة مش هتحتاجهم تاني.')}</p>
+             <p class="lg-why2">${T('You choose the four digits yourself: there are none from us, we never send you one, and you type them into the two boxes below.', 'الأربع أرقام انت اللي بتختارهم بنفسك: مفيش أرقام جاهزة مننا ولا بنبعتلك واحدة، وبتكتبهم في الخانتين اللي تحت.')}</p>
              <button type="button" class="btn primary" id="lg-on">${T('Turn on the app lock', 'فعّل قفل التطبيق')}</button>
              <div class="lg-pinbox">
                <label class="lg-lbl" for="lg-p1">${T('The four backup digits', 'الأربع أرقام البديلة')} <span class="lg-opt">${T('needed once', 'مطلوبة مرة واحدة')}</span></label>
                <div class="row"><input class="lg-in" id="lg-p1" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">
                <input class="lg-in" id="lg-p2" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="${T('again', 'تاني')}"></div>
                <small class="lg-hint">${T('Write them twice to be sure. They open the app if the fingerprint fails.', 'اكتبهم مرتين للتأكيد. بيفتحوا التطبيق لو البصمة ماشتغلتش.')}</small>
+               <small class="lg-warn">${T('Forgot them? There is no way to read them back. The lock screen has “I forgot the PIN”, which removes the lock and opens the app, so you are never shut out - and that also means anyone holding the phone can do the same.', 'نسيتهم؟ مفيش طريقة تقراها تاني. في شاشة القفل فيه زرار «نسيت الـPIN» بيشيل القفل ويدخّلك، يعني مش هتقفل عليك أبداً — ومعناها كمان إن أي حد ماسك الموبايل يقدر يعمل نفس الحاجة.')}</small>
              </div>
              <p class="lg-msg" id="lg-msg"></p>
            </div>`}

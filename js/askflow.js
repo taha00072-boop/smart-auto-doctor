@@ -428,7 +428,7 @@
      typos, score every topic over the whole of it, and answer only when one topic clearly leads.
      When two lead, it asks which one instead of guessing. ---- */
   const ENGINE = (function () {
-    const normE = (s) => SAD.askMech.normalize(String(s || '')).replace(/(.)\1{2,}/g, '$1$1');
+    const normE = (s) => SAD.askMech.normalize(String(s || '')).replace(/(.)\1+/g, '$1');
     const ws = (s) => normE(s).split(' ').filter((w) => w.length > 1);
     const tri = (s) => { const o = []; const t = ' ' + s + ' '; for (let i = 0; i + 3 <= t.length; i++) o.push(t.slice(i, i + 3)); return o; };
     const sim = (a, b) => { if (a === b) return 1; const A = tri(a), B = tri(b); let n = 0; A.forEach((x) => { if (B.indexOf(x) >= 0) n++; }); return (2 * n) / (A.length + B.length); };
@@ -459,7 +459,7 @@
     }
     const TOPICS = {}; const ORDER = [];
     BR.forEach((b) => { TOPICS[b.id] = { id: b.id, b, kw: [] }; ORDER.push(b.id); });
-    const addKw = (id, list, w) => { const t = TOPICS[id]; if (!t || !list) return; list.forEach((k) => { const n = normE(k); if (n) t.kw.push([n, w]); }); };
+    const addKw = (id, list, w) => { const t = TOPICS[id]; if (!t || !list) return; list.forEach((k) => { const n = normE(k); if (!n) return; const bonus = n.indexOf(' ') >= 0 ? 2 : 0; t.kw.push([n, w + bonus]); }); };
     BR.forEach((b) => { addKw(b.id, b.keys, 3); b.opts.forEach((o) => addKw(b.id, o.keys || [], 1.4)); });
     /* the words people really type, and the spellings and typos that go with them */
     const MORE = {
@@ -476,10 +476,31 @@
       smoke: ['دخان', 'الدخان', 'عادم', 'شكمان', 'بيطلع دخان', 'دخنه', 'بيطلع عادم'],
       noise: ['صوت', 'الصوت', 'صوت غريب', 'بيصفر', 'صفير', 'طرقعه', 'طقطقه', 'كركعه', 'بيزعق', 'حسه'],
       oil: ['زيت', 'الزيت', 'بينقص زيت', 'تغيير الزيت', 'لمبة الزيت', 'زيت المكنه'],
-      water: ['مياه', 'الميه', 'المياه', 'ردياتير', 'الردياتير', 'تنقص ميه', 'بتغلي الميه', 'الترموستات'],
+      water: ['مياه', 'الميه', 'المياه', 'ردياتير', 'الردياتير', 'تنقص ميه', 'بيسرب', 'بيسرب ميه', 'الترموستات'],
       elec: ['كهربا', 'الكهربا', 'كهرباء', 'فيوز', 'الفيوز', 'ضفيره', 'الضفيره', 'قصر', 'بطاريه بتنزل']
     };
     Object.keys(MORE).forEach((id) => addKw(id, MORE[id], 2.6));
+    /* phrases that settle a conflict two lone words would tie on */
+    const PHRASES = {
+      brakes: ['الفرامل ضعيفه', 'فرامل ضعيفه', 'الفرامل مش بتمسك', 'الفرامل بقت وحشه', 'الفرامل بترعش', 'بترعش في الفرامل',
+        'صوت صفير مع الفرملة', 'صوت مع الفرملة', 'صوت معدني في الفرامل', 'بتزيق مع الفرملة', 'الفرامل طريه', 'الدواسه واطيه'],
+      ac: ['الهوا من الفتحات ضعيف', 'ضعف الهوا', 'الفتحات ضعيفه', 'التكييف بيسخن', 'التكييف مش بيسقع', 'التكييف مش بيسقيع',
+        'التكييف بيدفع هوا سخن', 'هوا التكييف', 'التكييف بيفصل'],
+      overheat: ['الميه بتغلي بسرعه', 'الميه بتغلي', 'المياه بتغلي', 'بتغلي الميه', 'حرارة المكنه', 'مؤشر الحراره', 'بتسخن جامد'],
+      oil: ['تسريب زيت', 'تسريب من تحت', 'تسريب تحت المكنه', 'بينقص زيت', 'لمبة الزيت', 'زيت المكنه', 'زيت بينقص'],
+      start: ['بتدور متاخر', 'الدواره تعبانه', 'بتدور بصعوبه', 'بتاخد وقت عشان تدور', 'بتاخد وقت في الدواره', 'مش بتدور', 'المارش', 'مبتدورش', 'بتلف كتير'],
+      charging: ['الشحن ضعيف', 'الشحن مش مظبوط', 'لمبة الشحن', 'الدينامو مش بيشحن', 'مش بيشحن', 'لمبة البطاريه', 'البطاريه بتنزل', 'البطارية بتفضى', 'البطاريه بتنام'],
+      gearbox: ['الفتيس بيعمل صوت', 'صوت من الفتيس', 'بينقل متاخر', 'النقله بتنتش', 'بتنتش', 'الفتيس بياخد وقت'],
+      weak: ['بحس انها تقيله', 'العربيه تقيله', 'العربية تقيله', 'مش عارف اسحب', 'ضعف السحب', 'مفيش سحب', 'السحب ضعيف', 'سحبها وحش', 'سحبها ضعيف', 'سحبها بقى وحش'],
+      water: ['الردياتير بيسرب', 'تسريب ميه', 'تنقيط ميه', 'الميه بتنقص', 'المياه بتنقص', 'الميه فيها زيت'],
+      elec: ['الكهربا مش مظبوطه', 'فيوز بيضرب', 'الفيوز بيضرب', 'حاجات بتطفي وتنور', 'ريحة شياط', 'قصر في الكهربا'],
+      tyres: ['ضغط الكاوتش', 'لمبة الكاوتش', 'الكاوتش بيعمل صوت', 'العجل بترعش', 'الكاوتش بينقص'],
+      noise: ['صوت غريب', 'في صوت', 'بسمع صوت', 'صوت طقطقه'],
+      smoke: ['بيطلع دخان', 'دخان ابيض', 'دخان اسود', 'دخان ازرق', 'ريحة عادم', 'بيطلع عادم', 'ريحة بنزين في العادم', 'ريحة العادم', 'العادم لونه غريب', 'لون العادم'],
+      misfire: ['في رشه', 'في رجه', 'بترعش', 'بتترعش', 'رجفه', 'اهتزاز', 'بتلعب المكنه'],
+      fueluse: ['بتاكل بنزين', 'بتشرب بنزين', 'معدل الاستهلاك', 'صرفية البنزين', 'الاستهلاك زاد', 'الاستهلاك عالي']
+    };
+    Object.keys(PHRASES).forEach((id) => addKw(id, PHRASES[id], 5));
     /* every car word the engine knows, so a sentence with any of them never reads as "not about the car" */
     const CARWORD = new Set();
     Object.keys(TOPICS).forEach((id) => TOPICS[id].kw.forEach(([k]) => k.split(' ').forEach((w) => CARWORD.add(w))));

@@ -9,4 +9,4 @@ window.SAD.config = { supabase: { url: 'https://jvthqihadfvjsovtqffv.supabase.co
 /* The build number this copy is. It is shown in Settings so the owner can always say which build
    he is on. Keep it equal to VERSION in sw.js and versionName in android/app/build.gradle.
    1.6.90 is web only on purpose: no new APK was built for the notice levels. */
-window.SAD.build = '1.6.124';
+window.SAD.build = '1.6.125';

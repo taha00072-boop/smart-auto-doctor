@@ -940,5 +940,10 @@ header.top #lang-btn,header.top #theme-btn{flex:0 0 auto}
 header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:340px){
   header.top #act-btn,header.top #veh-chip{display:none}
+  /* the pill cannot hold «غير متصل» at 320 without cutting the word in half, so it becomes
+     the same pill as a dot: the state keeps its colour, the header keeps one row. */
+  header.top #status-pill{width:9px;height:9px;min-width:9px;padding:0;border-radius:50%;
+    font-size:0;line-height:0;text-indent:-9999px;overflow:hidden;background:var(--ink2);opacity:.55;border-color:transparent}
+  header.top #status-pill.ok,header.top #status-pill.demo{background:var(--c-gold-mark);opacity:1}
   header.top>i.tg{padding-inline-start:38px;font-size:10px}
 }

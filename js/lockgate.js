@@ -260,7 +260,7 @@
                  <input class="lg-in lg-in-full" id="lg-p2" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">
                  <small class="lg-hint">${T('Forgot them later? The lock screen has “I forgot the PIN”.', 'نسيتهم بعدين؟ في شاشة القفل زرار «نسيت الـPIN».')}</small>
                </div>
-               <button type="button" class="btn primary lg-full" id="lg-on">${T('Turn on the app lock', 'فعّل قفل التطبيق')}</button>
+               <button type="button" class="btn primary lg-full" id="lg-on">${T('Confirm and turn it on', 'تأكيد التفعيل')}</button>
                <p class="lg-msg" id="lg-msg"></p>
              </div>`}
         <p class="lg-note">${T('This is a usage lock on this device, not encryption.', 'ده قفل استخدام على الجهاز ده، مش تشفير.')}</p>

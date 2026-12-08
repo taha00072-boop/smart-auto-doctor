@@ -181,7 +181,7 @@
      with a way back into the car. Nothing here claims to feel anything or to know anything
      the app does not hold. ---- */
   const CAR_WORDS = ['عربيه', 'عربية', 'مكنه', 'مكنة', 'موتور', 'محرك', 'كود', 'اكواد', 'فتيس', 'فرامل', 'سخونه', 'سخونة', 'رجه', 'رجة', 'بنزين', 'زيت', 'بطاريه', 'بطارية', 'تشخيص', 'فحص', 'حساس', 'دخان', 'عفشه', 'عفشة', 'تكييف', 'دركسيون', 'كاوتش', 'شحن', 'بيسخن', 'بتاكل', 'بتقطع', 'بتنقل', 'عداد', 'شاسيه', 'صيانه', 'صيانة', 'عطل', 'اعطال', 'car', 'engine', 'code', 'abs', 'maf', 'o2'];
-  const hasCar = (nq) => CAR_WORDS.some((w) => nq.indexOf(norm(w)) >= 0);
+  const hasCar = (nq) => CAR_WORDS.some((w) => nq.indexOf(norm(w)) >= 0) || ENGINE.hasCarWord(nq);
 
   const SOC = [
     { id: 'morning', keys: ['صباح', 'صباحو'],
@@ -299,6 +299,217 @@
     return c || null;
   }
 
+  /* ---- seven more topics, same shape as the first eight: one narrowing question, options that
+     land on causes the library already holds, and a plain note where it holds none. ---- */
+  const EXTRA_BR = [
+    { id: 'ac',
+      keys: ['تكييف', 'التكييف', 'مكيف', 'مبرده', 'الكولد', 'ac', 'aircon'],
+      q: { ar: 'التكييف فيه إيه بالظبط؟', en: 'What is the air conditioning doing?' },
+      opts: [
+        { ar: 'شغال بس مش بيسقّع', en: 'It runs but does not cool', keys: ['مش بيسقع', 'مش بيسقيع', 'مش مبرد', 'هوا سخن'],
+          lead: { ar: 'التكييف بيشتغل ومش بيسقّع: الهوا بيمر على المبخّر، فالخلل الأغلب في موتور التحكم أو كهرباه.', en: 'It runs without cooling: air passes the evaporator, so the actuator or its wiring is the usual suspect.' },
+          causes: ['hvac_act', 'wiring'] },
+        { ar: 'الهوا ضعيف من الفتحات', en: 'The airflow from the vents is weak', keys: ['هوا ضعيف', 'الفتحات', 'مش بيدفع'],
+          lead: { ar: 'ضعف الهوا من الفتحات بيحط موتور توزيع الهوا والفيشة قبل الكمبروسر.', en: 'Weak airflow puts the blend/mode actuator and its connector ahead of the compressor.' },
+          causes: ['hvac_act', 'wiring'] },
+        { ar: 'بيفصل ويشتغل لوحده', en: 'It cuts in and out on its own', keys: ['بيفصل', 'بيقطع', 'لوحده'],
+          lead: { ar: 'الفصل والوصل لوحده بيحط الكهربا والحساسات قبل الكمبروسر.', en: 'Cutting in and out puts the wiring and the sensors ahead of the compressor.' },
+          causes: ['hvac_act', 'wiring', 'ect'] },
+        { ar: 'ريحة وحشة من الفتحات', en: 'A bad smell from the vents', keys: ['ريحه', 'ريحة', 'وحشه'],
+          lead: { ar: 'الريحة مالهاش كود في المكتبة: دي بكتيريا أو تراب في مجرى الهوا.', en: 'A smell has no code in the library: it is growth or dust in the air path.' },
+          note: { ar: 'المكتبة ماعندهاش سبب مسجّل للريحة: دي حاجة تتنضّف، مش عطل بيتقرا من الكمبيوتر. الفلتر ومجرى الهوا هما اللي يتشوفوا.', en: 'The library holds no stored cause for a smell: it is a cleaning job, not a fault read from the computer. The filter and the air path are what get looked at.' } }
+      ] },
+    { id: 'tyres',
+      keys: ['كاوتش', 'الكاوتش', 'اطار', 'إطار', 'اطارات', 'عجل', 'العجل', 'tyre', 'tire'],
+      q: { ar: 'الكاوتش فيه إيه؟', en: 'What is the tyre doing?' },
+      opts: [
+        { ar: 'ضغط واطي أو بينقص', en: 'Low pressure, or it keeps dropping', keys: ['ضغط', 'بينقص', 'واطي'],
+          lead: { ar: 'الضغط الناقص أو اللي بينقص بيربط بالحساس والتسريب قبل أي حاجة تانية.', en: 'Low or falling pressure links to the sensor and a leak before anything else.' },
+          causes: ['tyre_low', 'tpms_batt'] },
+        { ar: 'لمبة الكاوتش منورة', en: 'The tyre lamp is on', keys: ['لمبه', 'منوره', 'منورة'],
+          lead: { ar: 'لمبة الكاوتش بتنوّر من حساس قرا غلط أو بطاريته خلصت، مش من العجلة نفسها بالضرورة.', en: 'The tyre lamp comes on from a sensor reading wrong or a flat sensor battery, not necessarily from the wheel itself.' },
+          causes: ['tpms_batt', 'tyre_low'] },
+        { ar: 'بترعش على سرعة', en: 'It shakes at speed', keys: ['بترعش', 'رجه', 'اهتزاز'],
+          lead: { ar: 'الرجة على سرعة بتربط بالكاوتش وحساسات العجل قبل أي حاجة في المكنة.', en: 'A shake at speed ties to the tyre and the wheel sensors before anything in the engine.' },
+          causes: ['tyre_low', 'wheel_sens', 'tone_ring'] },
+        { ar: 'الأكل غير منتظم', en: 'The wear is uneven', keys: ['اكل', 'أكل', 'متاكل', 'غير منتظم'],
+          lead: { ar: 'الأكل غير المنتظم بيربط بالضغط وحساس العجلة، ومش بيتقرا من الكمبيوتر.', en: 'Uneven wear ties to pressure and the wheel sensor, and it is not read from the computer.' },
+          causes: ['tyre_low', 'wheel_sens'] }
+      ] },
+    { id: 'smoke',
+      keys: ['دخان', 'الدخان', 'عادم', 'شكمان', 'smoke', 'exhaust'],
+      q: { ar: 'الدخان ده لونه إيه؟', en: 'What colour is the smoke?' },
+      opts: [
+        { ar: 'دخان أبيض', en: 'White smoke', keys: ['ابيض', 'أبيض'],
+          lead: { ar: 'الدخان الأبيض المستمر بيحط دورة التبريد والضغط قبل الزيت.', en: 'Steady white smoke puts the cooling circuit and compression ahead of the oil.' },
+          causes: ['coolant', 'compression'] },
+        { ar: 'دخان أزرق', en: 'Blue smoke', keys: ['ازرق', 'أزرق'],
+          lead: { ar: 'الدخان الأزرق معناه زيت بيتحرق، والضغط والإشعال هما اللي يبانوا فيه.', en: 'Blue smoke means oil is burning, and compression and ignition are where it shows.' },
+          causes: ['compression', 'plug'] },
+        { ar: 'دخان أسود', en: 'Black smoke', keys: ['اسود', 'أسود'],
+          lead: { ar: 'الدخان الأسود خلطة غنية: هوا أقل من البنزين.', en: 'Black smoke is a rich mixture: less air than fuel.' },
+          causes: ['maf_dirty', 'inj_dirty', 'o2_up'] },
+        { ar: 'ريحة عادم قوية', en: 'A strong exhaust smell', keys: ['ريحه', 'ريحة', 'قويه'],
+          lead: { ar: 'الريحة القوية بتحط الكاتالست والحساسات والتسريب قبل أي حاجة تانية.', en: 'A strong smell puts the catalyst, the sensors and a leak ahead of anything else.' },
+          causes: ['cat', 'o2_down', 'exh_leak'] }
+      ] },
+    { id: 'noise',
+      keys: ['صوت', 'الصوت', 'صوت غريب', 'بيصفر', 'بيكركع', 'طرقعه', 'noise', 'rattle'],
+      q: { ar: 'الصوت جاي من فين؟', en: 'Where is the noise coming from?' },
+      opts: [
+        { ar: 'من ناحية المكنة', en: 'From the engine side', keys: ['المكنه', 'المكنة', 'الموتور', 'من قدام'],
+          lead: { ar: 'صوت من ناحية المكنة بيربط بتسريب الهوا والإشعال قبل أي حاجة ميكانيكية.', en: 'A noise from the engine side ties to an air leak and ignition before anything mechanical.' },
+          causes: ['vacuum', 'plug', 'coil'] },
+        { ar: 'من العجل أو الفرامل', en: 'From the wheels or brakes', keys: ['العجل', 'الفرامل', 'العجله'],
+          lead: { ar: 'صوت من العجل أو الفرامل بيربط بحساس العجل والترس أكتر من دورة الزيت.', en: 'A noise from the wheel or brake ties to the wheel sensor and ring more than the fluid circuit.' },
+          causes: ['wheel_sens', 'tone_ring'] },
+        { ar: 'من الفتيس', en: 'From the gearbox', keys: ['الفتيس', 'الغيار'],
+          lead: { ar: 'صوت من الفتيس بيربط بالزيت والغيار والسولينويد.', en: 'A gearbox noise ties to the fluid, the shifting and the solenoid.' },
+          causes: ['atf', 'shift_sol'] },
+        { ar: 'صوت وانا ماشي على نقر', en: 'A noise over bumps', keys: ['نقر', 'مطبات', 'مطب'],
+          lead: { ar: 'صوت المطبات مش كود في المكتبة: دي حاجة ميكانيكية بتتشاف بالعين والإيد.', en: 'A bump noise has no code in the library: it is a mechanical thing seen and felt.' },
+          note: { ar: 'المكتبة ماعندهاش سبب مسجّل لصوت المطبات. ده بيتشاف بالعين والحركة، مش بالقراية. لو الصوت بقى معاه حدفان، شوف موضوع الفرامل.', en: 'The library holds no stored cause for a bump noise. It is found by eye and by hand, not by a read. If it comes with a pull, look at the brake topic.' } }
+      ] },
+    { id: 'oil',
+      keys: ['زيت', 'الزيت', 'بينقص زيت', 'oil'],
+      q: { ar: 'الزيت فيه إيه بالظبط؟', en: 'What exactly is the oil doing?' },
+      opts: [
+        { ar: 'لمبة الزيت الحمرا منورة', en: 'The red oil lamp is on', keys: ['لمبه حمرا', 'لمبة حمرا', 'منوره', 'منورة'],
+          lead: { ar: 'لمبة الزيت الحمرا مش كود: دي ضغط زيت واطي، وأخطر لمبة على الطابلوة.', en: 'The red oil lamp is not a code: it is low oil pressure, the most serious lamp on the cluster.' },
+          note: { ar: 'اقف في مكان آمن وطفّي المكنة، وبص على الزيت لما تبرد. متكملش مشوار واللمبة منورة.', en: 'Stop somewhere safe and switch the engine off, then check the oil when it is cool. Do not carry on with the lamp lit.' } },
+        { ar: 'بينقص ومحتاج تزويد', en: 'It drops and needs topping up', keys: ['بينقص', 'تزويد', 'بزوده'],
+          lead: { ar: 'الزيت اللي بينقص بيربط بالضغط والاحتراق، والقراية بتقولك فيه تسريب ولا حرق.', en: 'Oil that drops ties to compression and combustion, and a read tells you whether it leaks or burns.' },
+          causes: ['compression', 'plug'] },
+        { ar: 'أسود أو ريحته بنزين', en: 'Black, or it smells of fuel', keys: ['اسود', 'أسود', 'بنزين', 'ريحته'],
+          lead: { ar: 'زيت أسود بريحة بنزين بيحط الخلطة والحقن قبل أي حاجة تانية.', en: 'Black oil that smells of fuel puts the mixture and the injectors ahead of anything else.' },
+          causes: ['inj_dirty', 'maf_dirty', 'o2_up'] },
+        { ar: 'تسريب تحت العربية', en: 'A leak under the car', keys: ['تسريب', 'بينقط', 'نقط'],
+          lead: { ar: 'التسريب بيتأكد بالعين الأول، والضغط هو اللي يقولك لو المشكلة جوّه.', en: 'A leak is confirmed by eye first, and compression is what tells you if the problem is inside.' },
+          causes: ['compression'] }
+      ] },
+    { id: 'water',
+      keys: ['مياه', 'ميه', 'الميه', 'المياه', 'ردياتير', 'coolant'],
+      q: { ar: 'المياه فيها إيه؟', en: 'What is the coolant doing?' },
+      opts: [
+        { ar: 'بتنقص من غير تسريب ظاهر', en: 'It drops with no visible leak', keys: ['بتنقص', 'نقص', 'مش ظاهر'],
+          lead: { ar: 'نقص من غير تسريب ظاهر بيربط بدورة التبريد والترموستات قبل المروحة.', en: 'A drop with no visible leak ties to the cooling circuit and the thermostat before the fan.' },
+          causes: ['coolant', 'thermo'] },
+        { ar: 'تسريب تحت العربية', en: 'A leak under the car', keys: ['تسريب', 'بينقط'],
+          lead: { ar: 'التسريب الظاهر بيربط بالدورة والمروحة وكهرباها.', en: 'A visible leak ties to the circuit, the fan and its wiring.' },
+          causes: ['coolant', 'fan'] },
+        { ar: 'لونها متغير أو فيها زيت', en: 'The colour changed, or there is oil in it', keys: ['لونها', 'زيت', 'عكرة'],
+          lead: { ar: 'زيت أو لون غريب في المياه بيربط بالدورة والضغط مع بعض.', en: 'Oil or a strange colour in the coolant ties the circuit and compression together.' },
+          causes: ['coolant', 'compression'] },
+        { ar: 'بتغلي بسرعة', en: 'It boils quickly', keys: ['بتغلي', 'بغلي', 'غليان'],
+          lead: { ar: 'الغليان السريع بيحط الترموستات والمروحة والمياه الناقصة قبل أي حاجة.', en: 'Fast boiling puts the thermostat, the fan and a low level ahead of anything else.' },
+          causes: ['thermo', 'fan', 'coolant'] }
+      ] },
+    { id: 'elec',
+      keys: ['كهربا', 'كهرباء', 'فيوز', 'الفيوز', 'ضفيره', 'fuse', 'electrical'],
+      q: { ar: 'الكهربا فيها إيه بالظبط؟', en: 'What is the electrical side doing?' },
+      opts: [
+        { ar: 'فيوز بيضرب على طول', en: 'A fuse keeps blowing', keys: ['بيضرب', 'بيقطع', 'على طول'],
+          lead: { ar: 'الفيوز اللي بيضرب على طول معناه قصر في الدايرة، مش فيوز ضعيف.', en: 'A fuse that keeps blowing means a short in the circuit, not a weak fuse.' },
+          causes: ['wiring', 'cap'] },
+        { ar: 'حاجات بتطفي وتنور لوحدها', en: 'Things cut out and come back on their own', keys: ['بتطفي', 'بتنور', 'لوحدها'],
+          lead: { ar: 'اللي بيطفي وينور لوحده بيربط بالضفيرة والأرضي وأطراف البطارية.', en: 'Cutting in and out ties to the wiring, the earth and the battery terminals.' },
+          causes: ['wiring', 'terminal'] },
+        { ar: 'ريحة شياط أو دخان من الكهربا', en: 'A burning smell or smoke from the wiring', keys: ['شياط', 'دخان', 'ريحه'],
+          lead: { ar: 'ريحة الشياط مش كود: دي خطر حريق في الضفيرة.', en: 'A burning smell is not a code: it is a fire risk in the wiring.' },
+          note: { ar: 'اقف في مكان آمن وطفّي المكنة وافصل طرف البطارية السالب، ومتشغّلش العربية تاني قبل ما الضفيرة تتشاف.', en: 'Stop somewhere safe, switch the engine off and disconnect the battery negative, and do not start the car again before the wiring is looked at.' } },
+        { ar: 'لمبة البطارية منورة', en: 'The battery lamp is on', keys: ['لمبه', 'لمبة', 'منوره', 'منورة'],
+          lead: { ar: 'لمبة البطارية وانتَ ماشي بتحط الدينامو وسيره وتنظيم الجهد.', en: 'The battery lamp while driving puts the alternator, its belt and the voltage regulation.' },
+          causes: ['alt', 'batt', 'terminal'] }
+      ] }
+  ];
+  EXTRA_BR.forEach((b) => BR.push(b));
+
+  /* ---- the matcher: one small engine, no model, no network. Normalise the sentence, tolerate
+     typos, score every topic over the whole of it, and answer only when one topic clearly leads.
+     When two lead, it asks which one instead of guessing. ---- */
+  const ENGINE = (function () {
+    const normE = (s) => SAD.askMech.normalize(String(s || '')).replace(/(.)\1{2,}/g, '$1$1');
+    const ws = (s) => normE(s).split(' ').filter((w) => w.length > 1);
+    const tri = (s) => { const o = []; const t = ' ' + s + ' '; for (let i = 0; i + 3 <= t.length; i++) o.push(t.slice(i, i + 3)); return o; };
+    const sim = (a, b) => { if (a === b) return 1; const A = tri(a), B = tri(b); let n = 0; A.forEach((x) => { if (B.indexOf(x) >= 0) n++; }); return (2 * n) / (A.length + B.length); };
+    function ed1(a, b) {
+      if (Math.abs(a.length - b.length) > 1) return false;
+      let i = 0, j = 0, d = 0;
+      while (i < a.length && j < b.length) {
+        if (a[i] === b[j]) { i++; j++; continue; }
+        if (++d > 1) return false;
+        if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; }
+      }
+      return d + (a.length - i) + (b.length - j) <= 1;
+    }
+    const qual = (w, k) => {
+      if (w === k) return 1;
+      if (k.length >= 4 && w.length >= 4 && ed1(w, k)) return 0.9;
+      if (k.length >= 5 && w.length >= 5 && sim(w, k) >= 0.75) return 0.85;
+      return 0;
+    };
+    function phrase(wsArr, ph) {
+      const pw = ph.split(' '); let best = 0;
+      for (let i = 0; i + pw.length <= wsArr.length; i++) {
+        let s = 0, ok = true;
+        for (let j = 0; j < pw.length; j++) { const v = qual(wsArr[i + j], pw[j]); if (!v) { ok = false; break; } s += v; }
+        if (ok) best = Math.max(best, s / pw.length);
+      }
+      return best;
+    }
+    const TOPICS = {}; const ORDER = [];
+    BR.forEach((b) => { TOPICS[b.id] = { id: b.id, b, kw: [] }; ORDER.push(b.id); });
+    const addKw = (id, list, w) => { const t = TOPICS[id]; if (!t || !list) return; list.forEach((k) => { const n = normE(k); if (n) t.kw.push([n, w]); }); };
+    BR.forEach((b) => { addKw(b.id, b.keys, 3); b.opts.forEach((o) => addKw(b.id, o.keys || [], 1.4)); });
+    /* the words people really type, and the spellings and typos that go with them */
+    const MORE = {
+      overheat: ['بتسخن', 'بيسخن', 'سخنت', 'سخونه', 'سخونة', 'بتغلي', 'الحراره', 'الحرارة', 'حراره', 'الميه بتنقص', 'بتولع حراره', 'مؤشر الحراره', 'over heat'],
+      misfire: ['رشه', 'رشة', 'الرشه', 'الرشة', 'رجه', 'رجة', 'رجفه', 'رجفة', 'اهتزاز', 'بتترعش', 'بترتعش', 'بترج', 'بترجرج', 'بتلعب', 'تنتيش', 'تقطيع', 'بتقطع', 'مش مظبوطه', 'خشن', 'بترجف'],
+      weak: ['سحب', 'السحب', 'مش بتسحب', 'ضعيف', 'ضعيفه', 'بطحه', 'بطة', 'مخنوقه', 'مخنوقة', 'مش بتجري', 'تعبانه في الطلعه', 'مش بتطلع', 'بحس انها تقيله'],
+      fueluse: ['بنزين', 'البنزين', 'استهلاك', 'بتشرب', 'بتاكل بنزين', 'معدل الاستهلاك', 'صرفيه', 'بصرف'],
+      start: ['مش بتدور', 'بتدور متاخر', 'بتاخد وقت', 'المارش', 'بطه في الدواره', 'بتلف ومش بتدور', 'مبتدورش', 'مش عايزه تدور'],
+      brakes: ['فرامل', 'الفرامل', 'فرملة', 'بريك', 'الدواسه', 'دواسة الفرامل', 'بتزيق', 'بتصفق', 'بتحدف مع الفرامل'],
+      charging: ['بطاريه', 'بطارية', 'البطاريه', 'دينامو', 'الدينامو', 'شحن', 'الشحن', 'بتنام', 'مش بتشحن'],
+      gearbox: ['فتيس', 'الفتيس', 'غيار', 'الغيار', 'اتوماتيك', 'بيزن', 'بتزحلق', 'بتنقل متاخر', 'نقله'],
+      ac: ['تكييف', 'التكييف', 'مكيف', 'بيسقع', 'مش بيسقع', 'الفتحات', 'كمبروسر', 'الكولد'],
+      tyres: ['كاوتش', 'الكاوتش', 'اطار', 'الاطار', 'عجل', 'العجل', 'الضغط', 'ضغط الكاوتش', 'بنشر'],
+      smoke: ['دخان', 'الدخان', 'عادم', 'شكمان', 'بيطلع دخان', 'دخنه', 'بيطلع عادم'],
+      noise: ['صوت', 'الصوت', 'صوت غريب', 'بيصفر', 'صفير', 'طرقعه', 'طقطقه', 'كركعه', 'بيزعق', 'حسه'],
+      oil: ['زيت', 'الزيت', 'بينقص زيت', 'تغيير الزيت', 'لمبة الزيت', 'زيت المكنه'],
+      water: ['مياه', 'الميه', 'المياه', 'ردياتير', 'الردياتير', 'تنقص ميه', 'بتغلي الميه', 'الترموستات'],
+      elec: ['كهربا', 'الكهربا', 'كهرباء', 'فيوز', 'الفيوز', 'ضفيره', 'الضفيره', 'قصر', 'بطاريه بتنزل']
+    };
+    Object.keys(MORE).forEach((id) => addKw(id, MORE[id], 2.6));
+    /* every car word the engine knows, so a sentence with any of them never reads as "not about the car" */
+    const CARWORD = new Set();
+    Object.keys(TOPICS).forEach((id) => TOPICS[id].kw.forEach(([k]) => k.split(' ').forEach((w) => CARWORD.add(w))));
+    const PICK = {
+      overheat: 'العربية بتسخن', misfire: 'في رجة أو رشة', weak: 'السحب ضعيف', fueluse: 'بتاكل بنزين',
+      start: 'مش بتدور', brakes: 'الفرامل فيها حاجة', charging: 'البطارية أو الشحن', gearbox: 'الفتيس بيعمل حاجة',
+      ac: 'التكييف', tyres: 'الكاوتش', smoke: 'بيطلع دخان', noise: 'في صوت غريب', oil: 'الزيت',
+      water: 'المياه والردياتير', elec: 'الكهربا والفيوزات'
+    };
+    function scores(text) {
+      const wsArr = ws(text);
+      const out = ORDER.map((id) => {
+        let s = 0;
+        TOPICS[id].kw.forEach(([k, w]) => { const v = phrase(wsArr, k); if (v) s += w * v; });
+        return { id, s: Math.round(s * 100) / 100 };
+      }).sort((a, b) => b.s - a.s);
+      return { wsArr, out };
+    }
+    function classify(text) {
+      const { wsArr, out } = scores(text);
+      const top = out[0] || { id: null, s: 0 }, second = out[1] || { id: null, s: 0 };
+      let mode = 'none';
+      if (top.s >= 2.5 && second.s >= 2.5 && top.s < second.s * 1.35) mode = 'two';
+      else if (top.s >= 2.5) mode = 'topic';
+      return { mode, top, second, out, wsArr };
+    }
+    const hasCarWord = (text) => ws(text).some((w) => CARWORD.has(w));
+    return { normE, ws, classify, scores, hasCarWord, PICK };
+  })();
+
   const byId = (id) => BR.find((b) => b.id === id) || null;
   const hasCode = (nq) => /(^|\s)[pbcu]\d{4}(\s|$)/.test(nq);
 
@@ -359,6 +570,7 @@
 
   /* ---- the session: the last few turns, and which branches have already been narrowed ---- */
   let pending = null, turns = [], used = {};
+  let lastTopic = null, lastCtx = null;
 
   function followOf(b, again) {
     const head = again
@@ -371,6 +583,20 @@
     turns.push({ nq: nq, id: id });
     if (turns.length > 6) turns.shift();
     return seen;
+  }
+
+  /* a short answer about the last thing we were on, instead of starting the conversation over */
+  const SHORT_WORDS = {
+    yes: ['ايوه', 'ايوا', 'اه', 'تمام', 'مظبوط', 'صح', 'بالظبط', 'ايوه كده'],
+    no: ['لا', 'لاء', 'غلط', 'مش كده', 'مش صح'],
+    next: ['طب اعمل ايه', 'اعمل ايه', 'وبعدين', 'بعدين', 'ايه تاني', 'ايه الحل', 'اعمل ايه دلوقتي', 'وبعد كده'],
+    danger: ['ده خطر', 'خطر', 'خطير', 'ده خطير', 'ينفع امشي']
+  };
+  function shortKind(nq) {
+    const w = nq.split(' ').filter(Boolean);
+    if (!w.length || w.length > 4) return null;
+    for (const k in SHORT_WORDS) if (SHORT_WORDS[k].some((x) => (' ' + nq + ' ').indexOf(' ' + norm(x) + ' ') >= 0)) return k;
+    return null;
   }
 
   function ask(text, opts) {
@@ -394,6 +620,7 @@
       if (o) {
         pending = null;
         const r = answerFor(b, o);
+        lastCtx = { topic: b.id, causes: (o.causes || []).slice(), note: o.note || null };
         remember(nq, r.id);
         if (r.id === 'unknown') {
           const line = pick('out:car', OUT_CAR);
@@ -405,16 +632,70 @@
       pending = null;
     }
 
-    /* 2. a broad question with a branch that has not been used yet: ask the one narrowing question */
-    if (!hasCode(nq)) {
-      const b = matchBranch(nq);
-      if (b && !used[b.id]) {
-        used[b.id] = true;
-        pending = b.id;
-        const f = followOf(b, false);
-        const ack0 = greetAck(nq);
-        if (ack0) f.text = T(ack0.ack.en, ack0.ack.ar) + ' ' + f.text;
+    /* 1.5 «أيوه» / «لأ» / «وبعدين» / «ده خطر؟» about the last thing we said, not a new question */
+    const sr = shortKind(nq);
+    if (sr && lastCtx) {
+      if (sr === 'next') {
+        const c = lastCtx.causes && lastCtx.causes.length ? cause(lastCtx.causes[0]) : null;
+        if (c) return { id: 'next', state: 'talk', chips: ['start', 'sev'],
+          text: T('First check: ' + c.test.en + ' Then: ' + c.fix.en,
+            'أول حاجة تتأكد منها: ' + c.test.ar + ' وبعد كده: ' + c.fix.ar) };
+        return { id: 'next', state: 'talk', chips: ['start', 'sev'],
+          text: T('I have no further step in the library for this one. What I gave you is what I have.',
+            'مفيش عندي خطوة تانية في المكتبة للحالة دي. اللي قلته هو اللي عندي.') };
+      }
+      if (sr === 'danger') {
+        if (lastCtx.note) return { id: 'danger', state: 'talk', chips: ['sev', 'start'], text: T(lastCtx.note.en, lastCtx.note.ar) };
+        const c = lastCtx.causes && lastCtx.causes.length ? cause(lastCtx.causes[0]) : null;
+        return { id: 'danger', state: 'talk', chips: ['sev', 'start'],
+          text: c ? T('I do not rate this case on its own: my rating is per code, and no code is known yet. The safe next step: ' + c.test.en,
+            'الحالة دي مش متصنفة عندي لوحدها: التصنيف عندي لكل كود، والكود لسه مش معروف. الخطوة الآمنة اللي بعدها: ' + c.test.ar)
+            : T('I do not rate this case on its own, and no code is known yet.', 'الحالة دي مش متصنفة عندي لوحدها، والكود لسه مش معروف.') };
+      }
+      const lt = byId(lastTopic);
+      if (lt) {
+        used[lt.id] = true;
+        pending = lt.id;
+        const f = followOf(lt, false);
+        f.text = T((sr === 'yes' ? 'Right. ' : 'OK, not that. ') + f.text, (sr === 'yes' ? 'تمام. ' : 'طيب مش كده. ') + f.text);
         return f;
+      }
+    }
+
+    /* 2. which topic is he on about? scored over the whole sentence, never first match only */
+    if (!hasCode(nq)) {
+      const m = ENGINE.classify(q);
+      if (m.mode === 'topic') {
+        const b = byId(m.top.id);
+        if (b) {
+          lastTopic = b.id;
+          if (!used[b.id]) {
+            used[b.id] = true;
+            pending = b.id;
+            const f = followOf(b, false);
+            const ack0 = greetAck(nq);
+            if (ack0) f.text = T(ack0.ack.en, ack0.ack.ar) + ' ' + f.text;
+            return f;
+          }
+        }
+      } else if (m.mode === 'two') {
+        const A = byId(m.top.id), B2 = byId(m.second.id);
+        if (A && B2) {
+          lastTopic = A.id;
+          return { id: 'which', state: 'talk', chips: [ENGINE.PICK[A.id], ENGINE.PICK[B2.id]],
+            text: T('Do you mean: ' + A.q.en + ' Or: ' + B2.q.en + ' Tap one and I take it from there.',
+              'تقصد أنهي: ' + ENGINE.PICK[A.id] + ' ولا ' + ENGINE.PICK[B2.id] + '؟ دوس على واحدة وأنا أكمّل.') };
+        }
+      }
+      const b2 = matchBranch(nq);
+      if (b2 && !used[b2.id]) {
+        lastTopic = b2.id;
+        used[b2.id] = true;
+        pending = b2.id;
+        const f2 = followOf(b2, false);
+        const ack1 = greetAck(nq);
+        if (ack1) f2.text = T(ack1.ack.en, ack1.ack.ar) + ' ' + f2.text;
+        return f2;
       }
     }
 
@@ -429,6 +710,7 @@
 
     /* 4. a real answer: the opener and the occasional aside vary, the substance does not */
     r = Object.assign({}, r, { text: decorate(r.text) });
+    lastCtx = lastCtx || { topic: lastTopic, causes: [], note: null };
     const ack = greetAck(nq);
     if (ack) r.text = T(ack.ack.en, ack.ack.ar) + ' ' + r.text;
     const seen = remember(nq, r.id);
@@ -441,7 +723,8 @@
 
   SAD.askFlow = {
     ask: ask,
-    reset() { pending = null; turns = []; used = {}; for (const k in lastPick) delete lastPick[k]; },
+    reset() { pending = null; turns = []; used = {}; lastTopic = null; lastCtx = null; for (const k in lastPick) delete lastPick[k]; },
+    classify: (t) => ENGINE.classify(t),
     pending: () => pending,
     branches: () => BR.map((b) => b.id),
     chipLabel: (k) => (SAD.askMech && SAD.askMech.chipLabel ? SAD.askMech.chipLabel(k) : k)

@@ -269,7 +269,7 @@ select:focus,input:focus,textarea:focus{outline:2px solid var(--gold2);outline-o
 color-scheme:dark}
 
 /* header: identity lockup, keeps every chip it had */
-.brand{display:flex;align-items:center;gap:9px;text-decoration:none;min-width:0;white-space:normal}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0;white-space:normal}
 .brand svg.mk{width:64px;height:auto;flex:0 0 auto;display:block}
 .brand .bt{display:flex;flex-direction:column;min-width:0}
 .brand .bt b{font-size:15px;font-weight:800;color:var(--ink);line-height:1.15;white-space:nowrap}
@@ -285,7 +285,7 @@ body.route-home{position:relative;background-color:#08090b;display:flex;flex-dir
    instead of a share of the screen width. The box begins where the header ends. */
 /* the hero is a card of its own at the top of the column: it ends where it ends, and the
    tools below it sit on one flat page colour instead of on the picture */
-body.route-home .hphoto{position:relative;top:auto;left:auto;width:auto;height:var(--hero-h);z-index:1;pointer-events:none;background:#08090b;border-radius:20px;overflow:hidden;border:1px solid rgba(216,180,90,.20)}
+body.route-home .hphoto{position:relative;top:auto;left:auto;width:auto;height:var(--hero-h);z-index:1;pointer-events:none;background:#08090b;border-radius:20px;overflow:hidden;border:1px solid var(--c-hairline-gold)}
 /* everything in the column sits above the picture, so the gold card and the section heading
    are never painted behind it */
 body.route-home .hx>*{position:relative;z-index:1}
@@ -405,12 +405,12 @@ box-shadow:0 16px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45)}
 
 /* header fit + quiet status pill */
 .brand svg.mk{width:48px}
-.brand .bt b{font-size:13.5px}
+.brand .bt b{font-size:15px;font-weight:800}
 .brand .tg{font-size:9px}
 body.route-home .pill,body.route-home .chip{background:rgba(216,180,90,.08);border:1px solid rgba(216,180,90,.22);color:var(--ink2);font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:8px}
 body.route-home .pill.ok{color:var(--g1);border-color:rgba(216,180,90,.45)}
 body.route-home .pill.demo{color:var(--g1);border-color:rgba(216,180,90,.45)}
-@media (max-width:374px){.brand svg.mk{width:42px}.brand .bt b{font-size:12.5px}}
+@media (max-width:374px){.brand{gap:9px}.brand svg.mk{width:42px}.brand .bt b{font-size:13.5px}}
 
 /* header text must hold over the brighter hero */
 .brand .bt b{text-shadow:0 1px 8px rgba(0,0,0,.72),0 0 2px rgba(0,0,0,.5)}
@@ -905,9 +905,8 @@ html[data-theme="light"] .alertbar.bad{animation-name:sadflashLight}
 
 /* the first four tools are the daily loop. Same surface as every other tile in both themes;
    they are told apart by order, a gold hairline and a title one step brighter. */
-.g2.tiles-uni>.tc:nth-child(-n+4){border-color:rgba(227,191,69,.30)}
+.g2.tiles-uni>.tc:nth-child(-n+4){border-color:var(--c-hairline-gold)}
 .g2.tiles-uni>.tc:nth-child(-n+4) b{color:var(--c-tile-title-lead)}
-html[data-theme="light"] .g2.tiles-uni>.tc:nth-child(-n+4){border-color:rgba(185,133,0,.34)}
 
 /* gold marks: a 1.8px hairline of a mid gold reads olive on a cream page, so the
    icons take a heavier stroke (the text keeps its own weight). */

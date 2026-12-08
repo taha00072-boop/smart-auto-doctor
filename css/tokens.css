@@ -8,6 +8,7 @@
   /* ---- colour (existing values, named) ---- */
   --c-bg:#0e1015; --c-card:#171a21; --c-card2:#1e222b; --c-line:#2b303b;
   --c-text:#eef0f4; --c-muted:#9aa3b2;
+  --c-hairline-gold:rgba(227,191,69,.30);  /* one gold edge for the hero card and the first four tiles */
   --c-gold-mark:#f2c93f;   /* icons and strokes: brighter, the dark theme can carry it */
   --c-gold-text:#f7dc92;   /* gold text on cards and on the page */
   --c-gold:var(--c-gold-mark); --c-gold-soft:var(--c-gold-text);
@@ -103,6 +104,7 @@
 html[data-theme="light"]{
   --c-bg:#f5f2ea; --c-card:#fffdf9; --c-card2:#efeade; --c-line:#dcd4c2;
   --c-text:#171a20; --c-muted:#59606c;
+  --c-hairline-gold:rgba(185,133,0,.34);
   --c-gold-mark:#b98500;   /* full saturation, same lightness: the olive was 88% sat at 1.8px */
   --c-gold-text:#996308;
   --c-gold:var(--c-gold-mark); --c-gold-soft:var(--c-gold-text);

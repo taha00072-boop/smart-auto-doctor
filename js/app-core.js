@@ -354,9 +354,16 @@
        30 minutes while it stays open: a stop from the panel lands while the owner is watching */
     if (SAD.license && SAD.license.watch) SAD.license.watch();
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      /* an update is ready: one tap reloads into it, so nobody keeps testing an old build
-         thinking it is the new one */
-      navigator.serviceWorker.register('sw.js').then((reg) => { try { reg.update(); } catch (e) {} }).catch((e) => console.warn('SW', e));
+      /* A deploy must reach this phone on the next open, so the worker script itself is never taken
+         from the HTTP cache, and the app asks for a new worker when it comes back to the front and
+         every 30 minutes while it stays open. An update that is ready reloads the page by itself
+         (see controllerchange below); if the user is typing, it leaves one reload button instead. */
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+        const ask = () => { try { reg.update(); } catch (e) {} };
+        ask();
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ask(); });
+        setInterval(ask, 30 * 60 * 1000);
+      }).catch((e) => console.warn('SW', e));
     }
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); SAD.installEvt = e; if (SAD.currentRoute() === 'about') SAD.render(); });
     window.addEventListener('online', () => SAD.updateNet()); window.addEventListener('offline', () => SAD.updateNet()); SAD.updateNet();

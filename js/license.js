@@ -24,10 +24,11 @@
     },
     /* ---- when a stop from the panel lands on a phone that is already open ----
        A check runs at start, every time the app comes back to the front, when the phone comes back
-       online, and every 30 minutes while the app stays open. One check in flight at a time. A
+       online, and every 5 minutes while the app stays open. One check in flight at a time. A
        network failure never locks anybody out: only a real answer from the server (revoked,
-       expired, unknown, not activated) removes the key. After a failure the next check waits
-       1, 2, 4 ... up to 60 minutes, so a phone with no signal is not retried in a loop. */
+       expired, unknown, not activated) removes the key. After a failure the wait only ever grows
+       (5, 5, 5, 8, 16, 32, 60, 60 minutes), so a phone with no signal is never retried faster than
+       the normal interval and never in a loop. */
     _w: { busy: false, fails: 0, timer: null, last: 0, started: false },
     async checkNow() {
       const st = L._w;
@@ -61,12 +62,13 @@
       const st = L._w;
       if (st.started) return;
       st.started = true;
-      const BASE = 30 * 60 * 1000;      /* while the app stays open */
+      const BASE = 5 * 60 * 1000;       /* while the app stays open */
       const MIN_GAP = 30 * 1000;        /* two foregrounds inside half a minute are one check */
       const MAX_BACKOFF = 60 * 60 * 1000;
       const plan = () => {
         clearTimeout(st.timer);
-        const wait = st.fails ? Math.min(MAX_BACKOFF, 60000 * Math.pow(2, Math.min(st.fails - 1, 6))) : BASE;
+        /* a failure can only stretch the wait, never shorten it below the normal interval */
+        const wait = st.fails ? Math.max(BASE, Math.min(MAX_BACKOFF, 60000 * Math.pow(2, Math.min(st.fails - 1, 6)))) : BASE;
         st.timer = setTimeout(() => tick('timer'), wait);
       };
       const tick = async (why) => {

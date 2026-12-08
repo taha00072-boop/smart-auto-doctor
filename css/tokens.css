@@ -100,7 +100,7 @@
 html[data-theme="light"]{
   --c-bg:#f5f2ea; --c-card:#fffdf9; --c-card2:#efeade; --c-line:#dcd4c2;
   --c-text:#171a20; --c-muted:#59606c;
-  --c-gold-mark:#c08a00;   /* full saturation: the olive came from 88% sat at 1.8px */
+  --c-gold-mark:#b98500;   /* full saturation, same lightness: the olive was 88% sat at 1.8px */
   --c-gold-text:#996308;
   --c-gold:var(--c-gold-mark); --c-gold-soft:var(--c-gold-text);
   --c-surface-raised:#fdf6e6;

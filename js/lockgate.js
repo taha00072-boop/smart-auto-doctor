@@ -132,6 +132,7 @@
       </div>
       <p class="lg-err" id="lg-err" hidden></p>
       <button type="button" class="lg-forgot" id="lg-forgot">${T('I forgot the PIN', 'نسيت الـPIN')}</button>
+      <p class="lg-forgot-note">${T('The digits cannot be read back. This button removes the lock and opens the app, so you are never shut out - and anyone holding the phone can do the same.', 'الأرقام مفيش طريقة ترجعها. الزرار ده بيشيل القفل ويدخّلك، يعني مش هتقفل عليك أبداً — وأي حد ماسك الموبايل يقدر يعمل نفس الحاجة.')}</p>
       <p class="lg-note">${T('This is a usage lock on this device, not encryption: it does not encrypt the data inside the app.', 'ده قفل استخدام على الجهاز ده، مش تشفير: بيانات التطبيق نفسها مش مشفّرة بيه.')}</p>
     </div>`;
     document.body.appendChild(el);
@@ -238,22 +239,21 @@
       <div class="lg-row">
         <div><small class="lg-eyebrow">${T('App lock fingerprint', 'بصمة قفل التطبيق')}</small>
         <b>${T('App lock', 'قفل التطبيق')}</b>
-        <small>${T('The fingerprint or face is the lock. It asks for it when the app opens after five minutes away.', 'البصمة أو الوش هو القفل نفسه. بيطلبه لما التطبيق يتفتح بعد ٥ دقايق بره.')}</small></div>
+        <small>${T('Fingerprint or face, asked for when the app opens after five minutes away.', 'البصمة أو الوش، بيطلبه بعد ٥ دقايق بره التطبيق.')}</small></div>
         <span class="lg-state ${on ? 'on' : ''}">${on ? (bio ? T('On - fingerprint + PIN', 'مفعّل — بصمة + PIN') : T('On - PIN only', 'مفعّل — PIN بس')) : T('Off', 'مقفول')}</span>
       </div>
       ${on
         ? `<div class="row wrap"><button type="button" class="btn" id="lg-now">${T('Lock now', 'اقفل دلوقتي')}</button><button type="button" class="btn" id="lg-off">${T('Turn the lock off', 'اقفل القفل')}</button>${bio ? '' : `<button type="button" class="btn" id="lg-addbio">${T('Add fingerprint', 'ضيف البصمة')}</button>`}</div>`
         : `<div class="lg-setup" id="lg-setup">
-             <p class="lg-why">${T('What are the four digits? They are the backup, used only when the fingerprint or face does not work, so the app never locks you out. You set them once here; with the fingerprint working you will not type them again.', 'الأربع أرقام دول مش البصمة: هما البديل بتاعها. بتستخدمهم لو البصمة أو الوش ماشتغلوش، عشان التطبيق ما يقفلش عليك أبداً. بتكتبهم مرة واحدة هنا، وطول ما البصمة شغالة مش هتحتاجهم تاني.')}</p>
-             <p class="lg-why2">${T('You choose the four digits yourself: there are none from us, we never send you one, and you type them into the two boxes below.', 'الأربع أرقام انت اللي بتختارهم بنفسك: مفيش أرقام جاهزة مننا ولا بنبعتلك واحدة، وبتكتبهم في الخانتين اللي تحت.')}</p>
-             <button type="button" class="btn primary" id="lg-on">${T('Turn on the app lock', 'فعّل قفل التطبيق')}</button>
+             <p class="lg-why">${T('The four digits are the backup for the fingerprint: you choose them, and none come from us.', 'الأربع أرقام بديل للبصمة: انت اللي بتختارهم، ومفيش أرقام جاهزة مننا.')}</p>
              <div class="lg-pinbox">
-               <label class="lg-lbl" for="lg-p1">${T('The four backup digits', 'الأربع أرقام البديلة')} <span class="lg-opt">${T('needed once', 'مطلوبة مرة واحدة')}</span></label>
-               <div class="row"><input class="lg-in" id="lg-p1" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">
-               <input class="lg-in" id="lg-p2" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="${T('again', 'تاني')}"></div>
-               <small class="lg-hint">${T('Write them twice to be sure. They open the app if the fingerprint fails.', 'اكتبهم مرتين للتأكيد. بيفتحوا التطبيق لو البصمة ماشتغلتش.')}</small>
-               <small class="lg-warn">${T('Forgot them? There is no way to read them back. The lock screen has “I forgot the PIN”, which removes the lock and opens the app, so you are never shut out - and that also means anyone holding the phone can do the same.', 'نسيتهم؟ مفيش طريقة تقراها تاني. في شاشة القفل فيه زرار «نسيت الـPIN» بيشيل القفل ويدخّلك، يعني مش هتقفل عليك أبداً — ومعناها كمان إن أي حد ماسك الموبايل يقدر يعمل نفس الحاجة.')}</small>
+               <label class="lg-lbl" for="lg-p1">${T('The four digits', 'الأربع أرقام')}</label>
+               <input class="lg-in lg-in-full" id="lg-p1" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">
+               <label class="lg-lbl" for="lg-p2">${T('Type them again', 'اكتبهم تاني')}</label>
+               <input class="lg-in lg-in-full" id="lg-p2" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">
+               <small class="lg-hint">${T('Forgot them later? The lock screen has “I forgot the PIN”.', 'نسيتهم بعدين؟ في شاشة القفل زرار «نسيت الـPIN».')}</small>
              </div>
+             <button type="button" class="btn primary lg-full" id="lg-on">${T('Turn on the app lock', 'فعّل قفل التطبيق')}</button>
              <p class="lg-msg" id="lg-msg"></p>
            </div>`}
       <p class="lg-note">${T('This is a usage lock on this device, not encryption.', 'ده قفل استخدام على الجهاز ده، مش تشفير.')}</p>

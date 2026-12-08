@@ -1034,3 +1034,7 @@ header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:elli
 .lg-hint{display:block;font-size:.75rem;line-height:1.5;opacity:.75;margin-top:.2rem}
 .lg-why2{margin:.1rem 0 .6rem;font-size:.86rem;line-height:1.6;font-weight:600}
 .lg-warn{display:block;font-size:.75rem;line-height:1.55;margin-top:.35rem;color:#e0a33a}
+.lg-in-full{width:100%;display:block;margin:.25rem 0 .55rem}
+.lg-pinbox .lg-lbl{display:block;margin-top:.15rem}
+.lg-full{display:block;width:100%;margin-top:.7rem}
+.lg-forgot-note{font-size:.74rem;line-height:1.5;opacity:.8;margin:.35rem auto 0;max-width:19rem}

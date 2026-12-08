@@ -25,7 +25,7 @@
        panel can put it back with nobody typing the code again. After a failure the wait only ever grows
        (5, 5, 5, 8, 16, 32, 60, 60 minutes), so a phone with no signal is never retried faster than
        the normal interval and never in a loop. */
-    _w: { busy: false, fails: 0, timer: null, last: 0, started: false },
+    _w: { busy: false, fails: 0, timer: null, last: 0, started: false, srv: null },
     async checkNow() {
       const st = L._w;
       if (st.busy) return { busy: true };
@@ -38,6 +38,7 @@
         st.last = Date.now();
         if (r.ok) {
           st.fails = 0;
+          if (st.srv) { st.srv = null; SAD.audit({ action: 'License check working again', module: 'app', newValue: '-', vehicle: null }); }
           const cur = SAD.db.license;
           let restored = false;
           if (cur && cur.key === lic.key) {
@@ -52,6 +53,13 @@
           return { ok: true, tier: r.tier, expires: r.expires, restored: restored };
         }
         if (r.offline) { st.fails += 1; return { offline: true }; }
+        /* the server answered, and answered wrong: keep everything, back off, and put the status in the
+           app's own log once per status so a broken function shows up instead of hiding as "no internet" */
+        if (r.serverError) {
+          st.fails += 1;
+          if (st.srv !== r.status) { st.srv = r.status; SAD.audit({ action: 'License check failed', module: 'app', newValue: 'HTTP ' + r.status, vehicle: null }); }
+          return { serverError: true, status: r.status };
+        }
         st.fails = 0;
         if (r.notice && SAD.showNotice) SAD.showNotice(r.notice, lic.key);
         /* gone: that key can never work on this phone again, so it leaves */

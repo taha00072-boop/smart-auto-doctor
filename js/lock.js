@@ -106,7 +106,12 @@
         return;
       }
       b.disabled = false; b.textContent = old;
-      if (SAD.toast) SAD.toast(r && r.offline ? T('No internet right now.', 'مفيش نت دلوقتي.') : T('Still stopped.', 'لسه متوقف.'), 'warn');
+      /* three different things, three different sentences: never tell a customer with four bars that
+         he has no internet because the workshop's server answered with an error */
+      const why = r && r.offline ? T('No internet right now.', 'مفيش نت دلوقتي.')
+        : r && r.serverError ? T('The workshop is not answering right now.', 'الورشة مش بترد صح دلوقتي.')
+        : T('Still stopped.', 'لسه متوقف.');
+      if (SAD.toast) SAD.toast(why, 'warn');
     }).catch(function () { b.disabled = false; b.textContent = old; });
   });
 

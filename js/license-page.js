@@ -29,6 +29,7 @@
     const ev = CL().evaluate(lic); if (!ev.needsRecheck) return;
     const r = await CL().refresh(lic);
     if (r.offline) return;
+    if (r.serverError) { message = { ok: false, text: T('The workshop is not answering right now. Try again in a while.', 'الورشة مش بترد صح دلوقتي. جرّب تاني بعد شوية.') }; render(); return; }
     const db2 = readDb();
     if (r.ok) {
       const back = !!(db2.license && db2.license.stopped);
@@ -101,7 +102,7 @@
           const db = readDb(); db.license = res.record; audit(db, 'License activated', res.record.tier); writeDb(db);
           if (res.record && res.record.notice && SAD.showNotice) SAD.showNotice(res.record.notice);
           message = { ok: true, text: T('Activated. Tier: ', 'تم التفعيل. المستوى: ') + res.record.tier.toUpperCase() };
-        } else message = { ok: false, text: T('Invalid key: ', 'كود غير صالح: ') + reasonText(res.reason) };
+        } else message = { ok: false, text: (res.reason === 'server' || res.reason === 'server_error' ? '' : T('Invalid key: ', 'كود غير صالح: ')) + reasonText(res.reason) };
         render();
       });
       card.appendChild(form);

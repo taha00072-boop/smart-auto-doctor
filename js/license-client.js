@@ -73,10 +73,12 @@
     try {
       let res = await send(seen ? Object.assign({ p_seen_notice: 1 }, base) : base);
       if (!res.ok && seen) res = await send(base); // the server does not take the field: same call, exactly as before
-      if (!res.ok) return { net: true, status: res.status };
+      /* The status is kept, not thrown away: a function that crashed and a phone with no signal are
+         different things, and treating them the same hid a broken server behind "no internet". */
+      if (!res.ok) return { http: true, status: res.status };
       if (seen) clearSeen();
-      const j = await res.json();
-      return j && typeof j === 'object' && 'ok' in j ? j : { net: true };
+      const j = await res.json().catch(() => null);
+      return j && typeof j === 'object' && 'ok' in j ? j : { http: true, status: res.status };
     } catch (e) { return { net: true }; } finally { if (timer) clearTimeout(timer); }
   };
 
@@ -86,6 +88,7 @@
     if (C.serverConfigured()) {
       const r = await C.rpc('activate_license', key);
       if (r.net) return { ok: false, reason: 'server' };
+      if (r.http) return { ok: false, reason: 'server_error', status: r.status };
       if (r.ok) return { ok: true, record: { key: r.key, tier: r.tier, expires: r.expires ? Date.parse(r.expires) : null, activatedAt: now, checkedAt: now, device: C.deviceId(), provider: 'supabase', notice: r.notice || null } };
       if (r.reason === 'unknown' && C.localAllowed()) { // dev only: the local test keys
         const v = SAD.licenseCore.validate(key);
@@ -122,11 +125,14 @@
     return v.ok ? { active: true, tier: v.tier, expires: v.expires, key: v.key, provider: 'local' } : { active: false, tier: 'demo', reason: v.reason };
   };
 
-  /* Re-check a stored server record. { ok:true, tier, expires, checkedAt } | { ok:false, reason } (definitive) | { offline:true }. */
+  /* Re-check a stored server record. { ok:true, tier, expires, checkedAt } | { ok:false, reason } (definitive)
+     | { offline:true } (no signal, fetch never landed) | { serverError:true, status } (the server answered with an error).
+     The last two both keep the key and the licence; they differ only in what the customer is told and in the log. */
   C.refresh = async function (lic) {
     if (!lic || lic.provider !== 'supabase' || !C.serverConfigured()) return { offline: true };
     const r = await C.rpc('check_license', lic.key);
     if (r.net) return { offline: true };
+    if (r.http) return { serverError: true, status: r.status };
     if (r.ok) return { ok: true, tier: r.tier, expires: r.expires ? Date.parse(r.expires) : null, checkedAt: Date.now(), notice: r.notice || null };
     /* a notice still reaches a stopped phone: it rides on the answer, not on the ok */
     const notice = r.notice || null;
@@ -146,6 +152,7 @@
       not_activated: T('this key is not activated on this device', 'الكود غير مفعّل على هذا الجهاز'),
       rate_limited: T('too many wrong attempts. Try again in a few minutes.', 'محاولات خاطئة كثيرة. جرّب بعد دقائق.'),
       server: T('I could not confirm the key. Check the internet and try again.', 'مش قادر أتأكد من الكود. اتأكد من النت وجرّب تاني.'),
+      server_error: T('the workshop is not answering right now. Try again in a while.', 'الورشة مش بترد صح دلوقتي. جرّب تاني بعد شوية.'),
       bad_request: T('something went wrong with the key. Try again or contact the seller.', 'حصلت مشكلة في الكود. جرّب تاني أو كلّم البائع.'),
       tier: T('something went wrong with the key. Try again or contact the seller.', 'حصلت مشكلة في الكود. جرّب تاني أو كلّم البائع.'),
       grace: T('open the internet once so we can confirm the key', 'افتح النت مرة واحدة عشان نتأكد من الكود'),

@@ -47,6 +47,8 @@
     const ports = SAD.ports ? SAD.ports.list() : [];
     const portOk = (id, fallback) => { const p = ports.find((x) => x.id === id); return p ? p.ok : fallback; };
     const capBle = portOk('ble', cap.ble), capSer = portOk('serial', cap.serial);
+    /* Bluetooth Classic only exists inside the installed app: a browser has no SPP at all */
+    const capSpp = portOk('spp', false);
     const why = (k) => ({ ios: T('iPhone and iPad do not support connecting to the adapter. Try demo mode, or open the app in Bluefy.', 'الإيفون والآيباد مش بتدعم الاتصال بالوصلة. جرّب وضع التجربة، أو افتح التطبيق من <bdi dir="ltr">Bluefy.</bdi>'), firefox: T('Firefox does not support it. Use Chrome or Edge.', 'فايرفوكس لا يدعمه. استخدم كروم أو إيدج.'), safari: T('Safari does not support it. Use Chrome or Edge.', 'سفاري لا يدعمه. استخدم كروم أو إيدج.'), insecure: T('Open the app from its own link.', 'افتح التطبيق من اللينك بتاعه.'), phone: T('On a computer only, with Chrome or Edge.', 'على الكمبيوتر بس، بكروم أو إيدج.'), unsupported: T('Not supported by this browser.', 'المتصفح ده مش بيدعمه.') }[k] || '');
     /* a tick must mean "works on the device in front of him", so a phone never ticks the cable:
        Web Serial is desktop only, whatever the browser reports. */
@@ -73,7 +75,7 @@
       <p class="note">${T('Classic Bluetooth 2.0/3.0 adapters and Wi-Fi adapters do not connect through a web browser at all.', 'وصلات البلوتوث الكلاسيك 2.0/3.0 ووصلات الواي فاي مش بتتصل من المتصفح خالص.')}</p></section>
     <section class="card" id="cguide"><h3>${T('Connection guide', 'دليل التوصيل')}</h3>
       <p class="muted small">${T('The adapter that works with this app from a browser: OBD-II Bluetooth BLE 4.0 or newer, with a genuine chip.', 'الوصلة اللي بتشتغل مع التطبيق من المتصفح: <bdi dir="ltr">OBD-II</bdi> بلوتوث <bdi dir="ltr">BLE 4.0</bdi> أو أحدث، بشريحة أصلية.')}</p>
-      <p class="small ${cap.ble ? 'good' : 'warn'}"><b>${cap.ble ? '✔' : '✖'}</b> ${statusLine(cap)}</p>
+      <p class="small ${capBle ? 'good' : 'warn'}"><b>${capBle ? '✔' : '✖'}</b> ${capBle && !cap.ble ? T('The installed app talks to a Bluetooth LE adapter directly.', 'التطبيق المثبت بيتكلم مع وصلة البلوتوث <bdi dir="ltr">LE</bdi> مباشرة.') : statusLine(cap)}</p>
       <p class="small"><b>${T('Adapters that work', 'وصلات بتشتغل')}</b></p>
       <div class="bguide">
         <div class="bg-t">${T('OBD-II BLE buyer guide', 'دليل شراء وصلة <bdi dir="ltr">OBD-II BLE</bdi>')}</div>
@@ -96,7 +98,9 @@
       </ol></section>
     <section class="card"><h3>${T('Real adapter', 'وصلة حقيقية')}</h3>
       <div class="row wrap"><button class="btn primary" id="c-ble" ${capBle ? '' : 'disabled'}>${T('Connect a Bluetooth adapter', 'اتصال بوصلة بلوتوث')}</button>
-      <button class="btn" id="c-ser" ${capSer ? '' : 'disabled'}>${T('Connect over a USB cable', 'اتصال بكابل <bdi dir="ltr">USB</bdi>')}</button></div>
+      <button class="btn" id="c-ser" ${capSer ? '' : 'disabled'}>${T('Connect over a USB cable', 'اتصال بكابل <bdi dir="ltr">USB</bdi>')}</button>
+      ${capSpp ? `<button class="btn" id="c-spp">${T('Connect a classic Bluetooth adapter', 'اتصال بوصلة بلوتوث كلاسيك')}</button>` : ''}</div>
+      ${capSpp ? `<p class="muted small">${T('Classic Bluetooth works in the installed app only. Pair the adapter in the phone\'s Bluetooth settings first, then press the button.', 'البلوتوث الكلاسيك بيشتغل في التطبيق المثبت بس. اقترن الوصلة من إعدادات البلوتوث في الموبايل الأول، وبعدين دوس الزرار.')}</p>` : ''}
       <details><summary>${T('Advanced: adapter speed', 'متقدم: سرعة الوصلة')}</summary><p class="muted small">${T('Leave it on the default unless the adapter does not answer.', 'سيبها زي ما هي إلا لو الوصلة مش بترد.')}</p><select id="baud" aria-label="${T('Adapter speed', 'سرعة الوصلة')}">${[38400, 115200, 9600, 57600].map((b) => `<option>${b}</option>`).join('')}</select></details>
       ${SAD.license.can('realTransport') ? '' : `<p class="note warn">${T('Real adapters need an activated license.', 'الوصلات الحقيقية محتاجة ترخيص مفعّل.')} <a href="#/license">${T('License', 'الترخيص')}</a></p>`}
       <p class="note">${T('Reading from a real car follows the standards, but has not been tried on real adapters or cars yet. Start with the ignition on and the engine off. The app only reads; clearing needs confirmation.', 'القراءة من سيارة حقيقية اتعملت حسب المعايير، بس لسه ما اتجربتش على وصلات وسيارات فعلية. جرّب الأول والمفتاح على وضع التشغيل والمحرك مطفأ. التطبيق بيقرأ بس، والمسح محتاج تأكيد.')}</p>
@@ -104,6 +108,7 @@
 `;
     const bl = $('#c-ble', root); if (bl) bl.addEventListener('click', async () => { if (await SAD.connect('ble')) SAD.go('diagnose'); else SAD.render(); });
     const se = $('#c-ser', root); if (se) se.addEventListener('click', async () => { if (await SAD.connect('serial', { baud: +$('#baud', root).value })) SAD.go('diagnose'); else SAD.render(); });
+    const sp = $('#c-spp', root); if (sp) sp.addEventListener('click', async () => { if (await SAD.connect('spp')) SAD.go('diagnose'); else SAD.render(); });
     bindDemoPanel(root);
   };
   function connectedCard(s) {

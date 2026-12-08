@@ -153,6 +153,8 @@
       const known = !!(SAD.DTC && SAD.DTC[d.code]);
       const i = SAD.dtcInfo(d.code) || { sev: 1, en: d.code, ar: d.code, desc: {}, causes: [] };
       const cs = causesOf(i);
+      /* a code the mechanic added himself answers here, before the library is asked */
+      if (!known && SAD.myCodes && SAD.myCodes.find(d.code)) return SAD.myCodes.card(d);
       const vm = (!known && SAD.mfrMeaning) ? SAD.mfrMeaning(d.code, v && v.make) : null;
       if (vm) return verifiedCard(d.code, v, d.module, vm);
       if (!known) return unknownCard(d.code, v, d.module);

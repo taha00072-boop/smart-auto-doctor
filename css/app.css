@@ -989,3 +989,9 @@ header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:elli
 .lg-msg.bad{color:var(--bad,#ff8b88)}
 .lg-msg.ok{color:var(--good,#8fd394)}
 .lg-set .row{margin-top:10px;gap:8px}
+
+/* codes the mechanic adds himself: the form on the fault-codes screen and the list in settings */
+.myc-f .myc-r{gap:8px;margin:.4rem 0}
+.myc-f .myc-l{display:block;margin:.35rem 0;flex:1 1 140px}
+.myc-f .myc-l input{width:100%}
+.myc-f #myc-logbox .acard,.myc-f .myc-mine .acard{margin-top:6px}

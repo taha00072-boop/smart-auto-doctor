@@ -63,5 +63,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/download",
+      "destination": "/download.html"
+    }
   ]
 }

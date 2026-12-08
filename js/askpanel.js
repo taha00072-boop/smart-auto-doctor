@@ -235,10 +235,13 @@
       const k = wsNumber(nq);
       if (k >= 0 && WS.last[k]) { submit(WS.last[k], 'voice'); return; }
       if (k >= 0 && !WS.last[k]) { wsSay(T('There is no option with that number. Say the symptom again.', 'مفيش اختيار بالرقم ده. قول العرض تاني.'), wsListen); return; }
+      /* a phrase workshop mode could not match is the one worth keeping */
+      if (SAD.unheard && !(SAD.asr && SAD.asr.pick && SAD.asr.pick(txt).id)) SAD.unheard.log(txt, 'workshop');
       submit(txt, 'voice');
       return;
     }
     const p = SAD.asr && SAD.asr.pick ? SAD.asr.pick(txt) : null;
+    if (SAD.unheard && (!p || !p.id)) SAD.unheard.log(txt, 'panel');
     note(T('That is what I heard. Fix a word if you need to, then tap Send.', 'ده اللي سمعته. عدّل كلمة لو محتاج، وبعدين دوس ابعت.'));
     heardNote = true;
     chips(p && !p.id && p.alts && p.alts.length ? p.alts.map((a) => a.label) : []);

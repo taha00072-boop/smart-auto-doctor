@@ -995,3 +995,10 @@ header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:elli
 .myc-f .myc-l{display:block;margin:.35rem 0;flex:1 1 140px}
 .myc-f .myc-l input{width:100%}
 .myc-f #myc-logbox .acard,.myc-f .myc-mine .acard{margin-top:6px}
+
+/* words the app did not understand: the list in the settings screen */
+.uh-list{margin-top:8px;max-height:300px;overflow:auto;border-top:1px solid var(--hairline,#2a2f3a);padding-top:6px}
+.uh-row{padding:6px 0;border-bottom:1px solid var(--hairline,#2a2f3a)}
+.uh-row:last-child{border-bottom:0}
+.uh-t{font-size:11px;opacity:.6;font-variant-numeric:tabular-nums}
+.uh-x{margin:2px 0 0;font-size:14px}

@@ -305,7 +305,12 @@
     if (!v || v.__lgHooked) return;
     const wrapped = function (root) {
       v.call(this, root);
-      try { root.insertAdjacentHTML('beforeend', card()); bind(root); } catch (e) {}
+      try {
+        /* first card on the screen: this is the one he has to find once and set up once */
+        const grid = root.querySelector('.grid3.tiles');
+        if (grid) grid.insertAdjacentHTML('beforebegin', card()); else root.insertAdjacentHTML('beforeend', card());
+        bind(root);
+      } catch (e) {}
     };
     wrapped.__lgHooked = true;
     SAD.views.more = wrapped;

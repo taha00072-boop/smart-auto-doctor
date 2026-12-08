@@ -1006,15 +1006,15 @@ header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:elli
 /* the rev on the home hero: a needle on the golden badge and a glow that follows it.
    Both sit on the badge by two numbers measured on the live photo, recomputed on resize. */
 .rev-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
-.rev-glow{position:absolute;left:var(--rev-x,50%);top:var(--rev-y,50%);width:calc(var(--rev-r,10px)*7.6);height:calc(var(--rev-r,10px)*7.6);border-radius:50%;
-  background:radial-gradient(circle,rgba(255,246,214,.92) 0%,rgba(255,226,150,.62) 22%,rgba(224,178,64,.34) 46%,rgba(200,150,40,0) 74%);
+.rev-glow{position:absolute;left:var(--rev-x,50%);top:var(--rev-y,50%);width:calc(var(--rev-r,10px)*7.0);height:calc(var(--rev-r,10px)*7.0);border-radius:50%;
+  background:radial-gradient(circle,rgba(248,251,255,.92) 0%,rgba(222,236,255,.62) 22%,rgba(168,200,255,.34) 46%,rgba(120,160,235,0) 74%);
   mix-blend-mode:screen;filter:blur(calc(var(--rev-r,10px)*.10));
   transform:translate(-50%,-50%);opacity:.26;will-change:transform,opacity;pointer-events:none}
 /* the light that lands on the bonnet in front of the badge: wider, warmer, softer, and shaped
    along the hood instead of a ring around the badge */
 .rev-spill{position:absolute;left:calc(var(--rev-x,50%) - var(--rev-r,10px)*1.35);top:calc(var(--rev-y,50%) - var(--rev-r,10px)*.55);
   width:calc(var(--rev-r,10px)*24);height:calc(var(--rev-r,10px)*10);border-radius:50%;
-  background:radial-gradient(ellipse at 50% 50%,rgba(255,242,196,.80) 0%,rgba(255,220,132,.52) 24%,rgba(240,190,72,.28) 48%,rgba(206,152,42,0) 76%);
+  background:radial-gradient(ellipse at 50% 50%,rgba(252,254,255,.80) 0%,rgba(216,234,255,.52) 24%,rgba(158,196,252,.28) 48%,rgba(112,152,230,0) 76%);
   mix-blend-mode:screen;filter:blur(calc(var(--rev-r,10px)*.9));
   transform:translate(-50%,-50%);opacity:.15;will-change:transform,opacity;pointer-events:none}
 .rev-needle{position:absolute;left:var(--rev-x,50%);top:var(--rev-y,50%);width:calc(var(--rev-r,10px)*2);height:calc(var(--rev-r,10px)*2);

@@ -20,10 +20,12 @@
     if (!box) return null;
     const img = box.querySelector('img');
     if (!img || !img.naturalWidth || !img.complete) return null;
-    const r = box.getBoundingClientRect();
-    if (!r.width || !r.height) return null;
+    const rb = box.getBoundingClientRect(), ri = img.getBoundingClientRect();
+    if (!rb.width || !rb.height || !ri.width || !ri.height) return null;
     const nw = img.naturalWidth, nh = img.naturalHeight;
-    const s = Math.max(r.width / nw, r.height / nh), dw = nw * s, dh = nh * s;
+    /* cover, computed inside the IMG's own box: here the element is not height-constrained, so the
+       photo overflows the card and the card clips it. Using the element rect covers both cases. */
+    const s = Math.max(ri.width / nw, ri.height / nh), dw = nw * s, dh = nh * s;
     const cs = getComputedStyle(img), parts = String(cs.objectPosition || '50% 50%').trim().split(/\s+/);
     const fr = (t, len) => {
       if (!t || t === 'center') return 0.5;
@@ -33,9 +35,13 @@
       if (t.indexOf('px') > 0) return parseFloat(t) / (len || 1);
       return 0.5;
     };
-    const ox = (dw - r.width) * fr(parts[0], dw - r.width);
-    const oy = (dh - r.height) * fr(parts[1], dh - r.height);
-    return { x: PX * dw - ox, y: PY * dh - oy, r: PR * dw, w: r.width, h: r.height };
+    const ox = (dw - ri.width) * fr(parts[0], dw - ri.width);
+    const oy = (dh - ri.height) * fr(parts[1], dh - ri.height);
+    return {
+      x: (ri.left - rb.left) + PX * dw - ox,
+      y: (ri.top - rb.top) + PY * dh - oy,
+      r: PR * dw, w: rb.width, h: rb.height
+    };
   }
 
   function place() {
@@ -99,6 +105,16 @@
     needle = box.querySelector('.rev-needle');
     grp = box.querySelector('.rev-g');
     ang = REST; paint(); place();
+    /* one live tick hook: a fresh RPM reading moves the needle, nothing else changes */
+    const prevTick = SAD.views._tick;
+    SAD.views._tick = function () {
+      if (typeof prevTick === 'function') { try { prevTick.apply(this, arguments); } catch (e) {} }
+      if (!layer || reduce()) return;
+      const rpm = SAD.live && SAD.live.last ? SAD.live.last['0C'] : null;
+      if (rpm == null || !SAD.liveIsLive || !SAD.liveIsLive()) return;
+      ang = REST + (PEAK - REST) * Math.max(0, Math.min(1, rpm / 7000));
+      paint();
+    };
     const tap = box.querySelector('.rev-tap');
     if (tap) tap.addEventListener('click', (e) => { e.preventDefault(); rev(); });
     if (window.ResizeObserver) { try { new ResizeObserver(place).observe(box); } catch (e) {} }

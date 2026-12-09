@@ -124,7 +124,7 @@
       return `${warn}<h3 class="log-h">${T('Car log', 'سجل العربية')} (${SAD.lang === 'ar' ? SAD.arNum(logs.length) : logs.length})</h3>${flash}
         <p class="muted small">${T('Plate, the codes that were read, what the owner reported and what was done. This log stays on this phone: it is never uploaded and never sent anywhere.', 'اللوحة، والأكواد اللي اتقرت، والأعراض اللي صاحب العربية بيقولها، واللي اتعمل. السجل ده على الموبايل بس: مش بيطلع لأي سيرفر ولا بيتبعت لأي حد.')}</p>
         ${logs.length ? `<div class="loglist">${logs.map((l) => `<div class="mini logitem"><div class="loghead"><span class="log-when"><b>${esc(dayOnly(l.ts))}</b>${l.plate ? ` · <bdi>${esc(l.plate)}</bdi>` : ''}</span><button class="btn sm" data-ldel="${l.id}" aria-label="${T('Delete this entry', 'احذف الزيارة دي')}">×</button></div>${(l.codes || []).length ? `<div class="chips">${l.codes.map((c) => `<span class="chip code">${esc(c)}</span>`).join('')}</div>` : ''}${l.symptoms ? `<p>${esc(l.symptoms)}</p>` : ''}${l.work ? `<p class="muted small">${T('Done', 'اتعمل')}: ${esc(l.work)}</p>` : ''}</div>`).join('')}</div>` : `<p class="muted">${T('No visits logged yet.', 'مفيش زيارات متسجلة لسه.')}</p>`}
-        <details><summary>${T('Log a visit', 'سجّل زيارة')}</summary><form id="logf" class="row wrap">
+        <div class="row wrap" style="margin:.5rem 0 .2rem"><button class="btn primary sm" id="ccbtn">${T('Customer card', 'كارت العميل')}</button><span class="muted small">${T('A short card you can send the owner on WhatsApp. It is built here from this file only.', 'كارت قصير تبعته لصاحب العربية على واتساب. بيتكتب هنا من الملف ده بس.')}</span></div><details><summary>${T('Log a visit', 'سجّل زيارة')}</summary><form id="logf" class="row wrap">
           <label>${T('Plate', 'اللوحة')}<input name="plate" value="${esc(v.plate || '')}"></label>
           <label>${T('Codes read', 'الأكواد اللي اتقرت')}<input name="codes" dir="ltr" value="${esc(codes0)}" placeholder="P0300 P0171"></label>
           <label style="flex:1 1 100%">${T('What the owner reported', 'الأعراض اللي صاحب العربية بيقولها')}<textarea name="symptoms" rows="2"></textarea></label>
@@ -144,6 +144,7 @@
   }
   function bindFile(root) {
     const id = SAD.recordsOpen; if (!id) return;
+    const cc = $('#ccbtn', root); if (cc) cc.addEventListener('click', () => SAD.custcard && SAD.custcard.open(id));
     SAD.$$('[data-sdel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.scans = SAD.db.scans.filter((s) => s.id !== b.dataset.sdel); SAD.save(); SAD.render(); }));
     SAD.$$('[data-rdel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.repairs = SAD.db.repairs.filter((s) => s.id !== b.dataset.rdel); SAD.save(); SAD.render(); }));
     SAD.$$('[data-cdel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.clears = (SAD.db.clears || []).filter((s) => s.id !== b.dataset.cdel); SAD.save(); SAD.render(); }));

@@ -57,7 +57,7 @@
     if (extra && extra.mins) rec.mins = extra.mins;
     S.deductions().push(rec);
     SAD.save();
-    SAD.audit({ module: 'staff', action: 'خصم', oldValue: '-', newValue: S.empName(staffId) + ' / ' + dtypeName(type) + ' ' + S.num(rec.amount) });
+    SAD.audit({ module: 'staff', action: 'خصم', oldValue: '-', newValue: S.empName(staffId) + ' / ' + dtypeName(type) + ' ' + S.money(rec.amount) });
     SAD.toast(T('Deduction added', 'الخصم اتضاف'));
     SAD.render();
   }
@@ -334,11 +334,11 @@
       if (t === 'absence') {
         valLbl.childNodes[0].nodeValue = T('Days', 'عدد الأيام');
         valIn.step = '1'; valIn.min = '0';
-        hint.textContent = e ? T('One day = ' + S.num(S.dayRate(e)) + ' EGP', 'اليوم = ' + S.num(S.dayRate(e)) + ' ج.م') : '';
+        hint.textContent = e ? T('One day = ' + S.num(S.dayRate(e)) + ' EGP', 'اليوم = ' + S.money(S.dayRate(e))) : '';
       } else if (t === 'late') {
         valLbl.childNodes[0].nodeValue = T('Minutes', 'عدد الدقايق');
         valIn.step = '5'; valIn.min = '0';
-        hint.textContent = e ? T('One hour = ' + S.num(S.hourRate(e)) + ' EGP', 'الساعة = ' + S.num(S.hourRate(e)) + ' ج.م') : '';
+        hint.textContent = e ? T('One hour = ' + S.num(S.hourRate(e)) + ' EGP', 'الساعة = ' + S.money(S.hourRate(e))) : '';
       } else {
         valLbl.childNodes[0].nodeValue = t === 'advance' ? T('Amount', 'المبلغ') : T('Amount', 'المبلغ');
         valIn.step = '1'; valIn.min = '0';

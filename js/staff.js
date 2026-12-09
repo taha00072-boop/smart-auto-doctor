@@ -32,7 +32,7 @@
   /* money: two decimals only when there are piastres, thousands separated the Arabic way */
   const num = (v) => { const n = Math.round((Number(v) || 0) * 100) / 100; return Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(2); };
   const grp = (s) => s.replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
-  const money = (v) => ar(grp(num(v))) + ' ' + T('EGP', 'ج.م');
+  const money = (v) => { const s = ar(grp(num(v))); return (SAD.lang === 'ar' ? s.replace(/\./g, '٫') : s) + ' ' + T('EGP', 'ج.م'); };
 
   /* the two numbers every pay line is built on. A month is counted as 26 working days and a
      day as 8 hours; both are written on the screen so nobody has to guess them. */

@@ -1352,3 +1352,16 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
   header.top #status-pill{font-size:10px;padding:1px 5px}
   header.top #lang-btn,header.top #theme-btn{padding:.35rem .4rem}
 }
+
+/* AT 320 THE NAME OUTRANKS THE SLOGAN (Taha, 9 Dec 7:20pm). An older rule hid the wordmark at
+   340 and below and left the tagline standing, so the header read as a title that failed to
+   load: a gold mark, a dot, and a slogan with no name above it. The name now stays at every
+   width, one size smaller, and the slogan is what gives way. The 16px strip that held the
+   slogan is reclaimed so no empty band is left behind. */
+@media (max-width:340px){
+  header.top{height:52px;padding-bottom:0}
+  header.top .brand{gap:4px}
+  header.top .brand svg.mk{width:26px}
+  header.top .brand .bt b{display:block;font-size:11px}
+  header.top>i.tg{display:none}
+}

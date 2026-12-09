@@ -1126,6 +1126,10 @@ h1 .h1mk .ico{width:1.5rem;height:1.5rem}
 .jb:first-of-type{border-top:0}
 .jb-f{margin:.3rem 0 .5rem;line-height:1.6;white-space:pre-wrap}
 label.full{display:block;margin:.4rem 0}
+/* a field that owns its line: the label above, the control full width below it */
+.ws-field{display:flex;flex-direction:column;gap:4px;margin:.45rem 0}
+.ws-field>label{font-size:.82rem;color:var(--muted)}
+.ws-field>select,.ws-field>input{width:100%;box-sizing:border-box}
 label.full textarea{width:100%}
 
 /* ---------- the staff section: team, attendance, pay, deductions ---------- */

@@ -60,7 +60,7 @@
             <label>${T('Next visit in (km)', 'الزيارة الجاية بعد (كم)')}<input id="ws-nextkm" inputmode="numeric" placeholder="10000"></label>
             <label>${T('Or in (days)', 'أو بعد (يوم)')}<input id="ws-nextdays" inputmode="numeric" placeholder="90"></label></div>
           <div class="row wrap"><label>${T('Labour', 'المصنعية')}<input id="ws-lab" inputmode="decimal" placeholder="0"></label></div>
-          ${book().length ? `<div class="row wrap"><label class="full">${T('Part from the book', 'قطعة من دفتر الورشة')}<select id="ws-ppick"><option value="">${T('Not in the book', 'مش في الدفتر')}</option>${book().slice().sort((x, y) => x.name.localeCompare(y.name)).map((x) => `<option value="${esc(x.id)}">${esc(x.name)} — ${cash(x.price)}</option>`).join('')}</select></label></div>` : ''}
+          ${book().length ? `<div class="ws-field"><label for="ws-ppick">${T('Part from the parts book', 'قطعة من دفتر القطع')}</label><select id="ws-ppick"><option value="">${T('Not in the book', 'مش في الدفتر')}</option>${book().slice().sort((x, y) => x.name.localeCompare(y.name)).map((x) => `<option value="${esc(x.id)}">${esc(x.name)} — ${cash(x.price)}</option>`).join('')}</select></div>` : ''}
           <div class="row wrap"><label>${T('Part', 'قطعة')}<input id="ws-pname" placeholder="${T('Name', 'الاسم')}"></label>
             <label>${T('Qty', 'عدد')}<input id="ws-pqty" inputmode="numeric" placeholder="1"></label>
             <label>${T('Price', 'السعر')}<input id="ws-pcost" inputmode="decimal" placeholder="0"></label></div>

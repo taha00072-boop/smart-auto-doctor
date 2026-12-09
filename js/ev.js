@@ -67,7 +67,7 @@
         <dt>${T('Protocol', 'البروتوكول')}</dt><dd>${esc(c.protocol)}</dd></dl>
         <div class="chips">${SAD.COMPAT.FUNCS.filter((k) => k !== 'oemModules').map((k) => (f[k] === 'n/a' ? '' : `<span class="chip">${FN[k]}: ${st(f[k])}</span>`)).join('')}</div>
       <p class="muted small">${T('ABS / airbag / body computer: needs the maker\'s protocol and a workshop tool. A standard adapter, and this app, cannot reach them on this car or any car.', 'الفرامل / الوسادة الهوائية / كمبيوتر الجسم: محتاجين بروتوكول الشركة وأداة ورشة. الوصلة العادية، والتطبيق ده، مش بيوصلوهم على العربية دي ولا على أي عربية.')}</p>
-        ${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</details>`;
+        ${c.note ? `<p class="note">${esc(SAD.carsNote ? SAD.carsNote(c) : c.note)}</p>` : ''}</details>`;
     };
 
     const codeCard = (d) => {

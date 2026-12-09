@@ -64,7 +64,7 @@
     ['car', 'car', 'Car parts map', 'خريطة أجزاء السيارة', 'Where faults sit', 'مكان كل عطل في العربية'],
     ['fuel', 'fuel', 'Fuel', 'استهلاك الوقود', 'Litres and trips', 'اللترات والرحلات'],
     ['records', 'folder', 'Records', 'السجلات', 'Scans, repairs, reports', 'الفحوصات والإصلاحات والتقارير'],
-    ['compat', 'check', 'Compatibility', 'التوافق', 'Supported cars', 'السيارات المدعومة'],
+    ['compat', 'check', 'Cars', 'العربيات', 'Car list', 'قائمة العربيات'],
     ['audit', 'clock', 'Audit log', 'سجل العمليات', 'What the app did', 'اللي التطبيق عمله'],
     ['about', 'gear', 'Settings & help', 'الإعدادات والمساعدة', 'Language, sound, privacy', 'اللغة والصوت والخصوصية']
   ];

@@ -1265,3 +1265,60 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 .uh-mrow .uh-x{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
 .mact{display:flex;gap:.4rem;flex-wrap:wrap;margin:.55rem 0 0}
 .mall{margin:.45rem 0 0}
+
+/* ===== car list (js/carsdb.js) =====
+   One list, one card per car. The status chips are the point of the screen, so they sit in the
+   summary row where they are visible without opening anything. */
+.cdb-lead{color:var(--muted);font-size:.86rem;line-height:1.55;margin:0 0 .8rem}
+.cdb-search{position:relative;display:flex;align-items:center;margin:0 0 .55rem}
+.cdb-si{position:absolute;inset-inline-start:.7rem;width:18px;height:18px;color:var(--muted);pointer-events:none;display:flex}
+.cdb-si svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.cdb-search input{width:100%;min-height:46px;padding:.55rem 2.6rem;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:1rem}
+.cdb-search input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px var(--c-gold-tint)}
+.cdb-search input::-webkit-search-cancel-button{display:none}
+.cdb-x{position:absolute;inset-inline-end:.4rem;width:32px;height:32px;border:0;border-radius:50%;background:var(--card2);color:var(--muted);font-size:1.15rem;line-height:1;cursor:pointer}
+.cdb-filters{display:flex;gap:.45rem;margin:0 0 .5rem}
+.cdb-filters select{flex:1 1 0;min-width:0;min-height:42px;padding:.35rem .5rem;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:.88rem}
+.cdb-chips{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 0 .2rem;margin:0 0 .3rem}
+.cdb-chips::-webkit-scrollbar{display:none}
+.fchip{flex:0 0 auto;min-height:34px;padding:.2rem .75rem;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.fchip.on{background:var(--c-gold-tint);border-color:var(--gold);color:var(--gold2);font-weight:700}
+.fchip.sep{margin-inline-start:.25rem}
+.cdb-count{display:block;color:var(--muted);font-size:.8rem;margin:.1rem 0 .5rem;line-height:1.7}
+.cdb-count .cdb-n{color:var(--text);font-weight:700;font-size:.9rem;white-space:nowrap}
+.cdb-count .linkbtn{color:var(--gold2);font-size:.8rem;margin-inline-start:.55rem}
+.carcard{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 .4rem;overflow:hidden}
+.carcard>summary{display:flex;align-items:center;gap:.5rem;min-height:48px;padding:.5rem .75rem;cursor:pointer;list-style:none;flex-wrap:wrap}
+.carcard>summary::-webkit-details-marker{display:none}
+.carcard[open]{border-color:var(--gold)}
+.carcard[open]>summary{border-bottom:1px solid var(--line);background:var(--card2)}
+.cc-h{display:flex;flex-direction:column;gap:.1rem;flex:1 1 auto;min-width:0}
+.cc-h b{font-size:.95rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-y{color:var(--muted);font-size:.76rem}
+.cc-t{display:flex;align-items:center;gap:.25rem;flex:0 0 auto}
+.cc-t .chip{margin:0;font-size:.68rem;padding:.1rem .5rem}
+.cc-t .st{margin:0;font-size:.68rem}
+.cc-body{padding:.6rem .75rem .75rem}
+.cc-kv{display:flex;gap:.5rem;font-size:.8rem;padding:.18rem 0;align-items:baseline}
+.cc-kv>span{color:var(--muted);flex:0 0 auto}
+.cc-kv>b{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.cc-kv>b.ltr{direction:ltr;unicode-bidi:isolate;text-align:start}
+.cc-fns{display:flex;flex-wrap:wrap;gap:.3rem;margin:.45rem 0}
+.fnchip{display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--line);border-radius:8px;padding:.15rem .45rem;font-size:.72rem;background:var(--card2)}
+.fnchip i{font-style:normal;color:var(--muted)}
+.fnchip b{font-weight:700}
+.fnchip.ok{border-color:var(--good)}.fnchip.ok b{color:var(--good)}
+.fnchip.doc{border-color:var(--info)}.fnchip.doc b{color:var(--info)}
+.fnchip.unk{border-color:var(--warn)}.fnchip.unk b{color:var(--warn)}
+.cc-note{margin:.5rem 0 0;padding:.45rem .6rem;border-inline-start:3px solid var(--gold);background:var(--c-gold-tint);border-radius:8px;font-size:.78rem;line-height:1.5}
+.cc-warn{margin:.4rem 0 0;color:var(--muted);font-size:.74rem;line-height:1.5}
+.cc-test{display:flex;gap:.35rem;flex-wrap:wrap;margin:.55rem 0 0;align-items:center}
+.cc-test select{flex:1 1 100%;min-width:0;min-height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-size:.82rem}
+.cc-test .btn{flex:1 1 0;min-width:0}
+.cc-fine{margin:.35rem 0 0;color:var(--muted);font-size:.7rem;line-height:1.45}
+.cc-own{display:block;margin:.5rem 0 0;font-size:.8rem;color:var(--gold2);text-decoration:none;font-weight:700}
+.cdb-empty{text-align:center;padding:1.6rem .8rem;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:.85rem;display:flex;flex-direction:column;gap:.3rem}
+.cdb-empty b{color:var(--text)}
+#cdb-more{width:100%;margin:.4rem 0 .2rem}
+.cdb-add{margin-top:1rem}
+@media(max-width:340px){.cc-h b{font-size:.9rem}.carcard>summary{padding:.45rem .6rem;gap:.35rem}.cc-t .chip,.cc-t .st{font-size:.64rem;padding:.08rem .42rem}}

@@ -97,8 +97,8 @@
 
     h3: ['Where it is stored', 'فين بتتخزن'],
     where: [
-      'On your phone, inside the app itself (the browser storage of the app). There is no copy of your data on any server. If you choose to save a backup to your own Google Drive, the file goes into your account with the drive.file permission, which lets the app see only the files it created, and nobody else sees it.',
-      'على الموبايل، جوه التطبيق نفسه (مساحة التخزين الخاصة بالمتصفح اللي التطبيق شغال فيه). مفيش نسخة من بياناتك على أي سيرفر. لو إنت اخترت تحفظ نسخة احتياطية على Google Drive بتاعك، الملف بيتحفظ في حسابك إنت، بإذن drive.file اللي بيخلي التطبيق يشوف الملفات اللي عملها هو بس، ومحدش تاني بيشوفه.'
+      'On your phone, inside the app itself (the browser storage of the app). We keep no copy of your data on any server of ours. If you choose to save a backup to your own Google Drive, the file goes into your account with the drive.file permission, which lets the app see only the files it created, and nobody else sees it.',
+      'على الموبايل، جوه التطبيق نفسه (مساحة التخزين الخاصة بالمتصفح اللي التطبيق شغال فيه). إحنا مش بنحتفظ بأي نسخة من بياناتك على أي سيرفر بتاعنا. لو إنت اخترت تحفظ نسخة احتياطية على Google Drive بتاعك، الملف بيتحفظ في حسابك إنت، بإذن drive.file اللي بيخلي التطبيق يشوف الملفات اللي عملها هو بس، ومحدش تاني بيشوفه.'
     ],
     where2: [
       'The data is not encrypted inside the phone. Anyone who can open the app on your phone can read it, so keep a screen lock on the device.',
@@ -123,8 +123,8 @@
       'الاستثناء الوحيد هو زرار البحث: بيبعت نص كود العطل اللي ضغطت عليه لمحرك البحث اللي بتستخدمه، لأن ده كل فكرة البحث، ومفيش أي حاجة تانية بتروح معاه'
     ],
     leaves2: [
-      'What is never sent: car data, fault codes, scans, repairs, recordings, trips, your workshop name, the technician name, your location. Your name and phone number are never sent by this app.',
-      'اللي عمره ما بيتبعت: بيانات السيارات، أكواد الأعطال، الفحوصات، الإصلاحات، التسجيلات، الرحلات، اسم الورشة، اسم الفني، موقعك. اسمك ورقم تليفونك عمرهم ما بيتبعتوا من التطبيق ده.'
+      'What is never sent: car data, scans, repairs, recordings, trips, your workshop name, the technician name, your location. Fault codes never leave on their own; the only one that leaves is the one you tap search on, because you asked for it. Your name and phone number are never sent by this app.',
+      'اللي عمره ما بيتبعت: بيانات السيارات، الفحوصات، الإصلاحات، التسجيلات، الرحلات، اسم الورشة، اسم الفني، موقعك. أكواد الأعطال عمرها ما بتطلع لوحدها؛ الكود الوحيد اللي بيطلع هو اللي إنت بتدوس عليه بحث، لأنك إنت طلبته. اسمك ورقم تليفونك عمرهم ما بيتبعتوا من التطبيق ده.'
     ],
     leaves3: [
       'As with any request on the internet, the server that answers the license check sees the time of the request and the IP address it came from.',
@@ -260,7 +260,7 @@
     h += '<div class="card">' + p(S.intro[i]) + '</div>';
     var n = 0;
     h += card(++n, S.h1[i], p(S.short[i]));
-    h += card(++n, S.h4[i], p(S.leaves[i]) + p(S.leavesUsage[i]) + p(S.leavesSearch[i]) + p(S.leavesSearch2[i]) + p(S.leaves2[i]) + '<p class="muted">' + keep(S.leaves3[i]) + '</p>');
+    h += card(++n, S.h4[i], p(S.leaves[i]) + p(S.leavesUsage[i]) + p(S.leavesSearch[i]) + p(S.leaves2[i]) + '<p class="muted">' + keep(S.leaves3[i]) + '</p>');
     h += card(++n, S.h2[i], p(S.data[i]) + p(S.data2[i]) + p(S.data3[i]));
     h += card(++n, S.h3[i], p(S.where[i]) + '<div class="note">' + keep(S.where2[i]) + '</div>');
     h += card(++n, S.h5[i], '<ul><li>' + keep(S.perm[i]) + '</li><li>' + keep(S.perm2[i]) + '</li><li>' + keep(S.perm3[i]) + '</li><li>' + keep(S.perm4[i]) + '</li></ul>');

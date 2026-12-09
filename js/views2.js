@@ -117,9 +117,13 @@
       const thrice = Object.keys(seen).filter((c) => seen[c].n >= 3).sort((a, b) => seen[b].n - seen[a].n);
       const warn = thrice.length ? `<div class="card bad"><h3>${T('Codes that came back three times', 'أكواد رجعت ٣ مرات أو أكتر')}</h3><ul class="plain">${thrice.map((c) => `<li><b class="code">${esc(c)}</b> · ${T('came back', 'رجع')} ${esc(SAD.lang === 'ar' ? SAD.arNum(seen[c].n) : seen[c].n)} ${T('times', 'مرات')} · ${T('last seen', 'آخر ظهور')} ${esc(SAD.fmtDate(seen[c].last))}</li>`).join('')}</ul><p class="muted small">${T('A code that comes back after a repair usually means the repair did not reach the cause. Read the freeze frame and test the cause before replacing the same part again.', 'الكود اللي بيرجع بعد الإصلاح معناه عادةً إن الإصلاح ما وصلش للسبب. اقرا إطار التجميد واختبر السبب قبل ما تبدّل نفس القطعة تاني.')}</p></div>` : '';
       const codes0 = ((scans[0] && scans[0].dtcs) || []).map((d) => d.code).join(' ');
-      return `${warn}<h3>${T('Car log', 'سجل العربية')} (${SAD.lang === 'ar' ? SAD.arNum(logs.length) : logs.length})</h3>
+      const dayOnly = (ts) => { const r = SAD.fmtReportDate ? SAD.fmtReportDate(ts) : null; return r && r.day ? r.day : SAD.fmtDate(ts); };
+      /* the confirmation lives in the flow, under the heading: nothing floats over the page */
+      const flash = SAD.logFlash ? `<p class="lg-msg ok">${T('Added to the log.', 'اتضاف للسجل.')}</p>` : '';
+      SAD.logFlash = null;
+      return `${warn}<h3 class="log-h">${T('Car log', 'سجل العربية')} (${SAD.lang === 'ar' ? SAD.arNum(logs.length) : logs.length})</h3>${flash}
         <p class="muted small">${T('Plate, the codes that were read, what the owner reported and what was done. This log stays on this phone: it is never uploaded and never sent anywhere.', 'اللوحة، والأكواد اللي اتقرت، والأعراض اللي صاحب العربية بيقولها، واللي اتعمل. السجل ده على الموبايل بس: مش بيطلع لأي سيرفر ولا بيتبعت لأي حد.')}</p>
-        ${logs.length ? `<div class="loglist">${logs.map((l) => `<div class="mini logitem"><div class="row between wrap"><span><b>${esc(SAD.fmtDate(l.ts))}</b>${l.plate ? ` · <bdi>${esc(l.plate)}</bdi>` : ''}</span><button class="btn sm" data-ldel="${l.id}" aria-label="${T('Delete this entry', 'احذف الزيارة دي')}">×</button></div>${(l.codes || []).length ? `<div class="chips">${l.codes.map((c) => `<span class="chip code">${esc(c)}</span>`).join('')}</div>` : ''}${l.symptoms ? `<p>${esc(l.symptoms)}</p>` : ''}${l.work ? `<p class="muted small">${T('Done', 'اتعمل')}: ${esc(l.work)}</p>` : ''}</div>`).join('')}</div>` : `<p class="muted">${T('No visits logged yet.', 'مفيش زيارات متسجلة لسه.')}</p>`}
+        ${logs.length ? `<div class="loglist">${logs.map((l) => `<div class="mini logitem"><div class="row between wrap"><span class="log-when"><b>${esc(dayOnly(l.ts))}</b>${l.plate ? ` · <bdi>${esc(l.plate)}</bdi>` : ''}</span><button class="btn sm" data-ldel="${l.id}" aria-label="${T('Delete this entry', 'احذف الزيارة دي')}">×</button></div>${(l.codes || []).length ? `<div class="chips">${l.codes.map((c) => `<span class="chip code">${esc(c)}</span>`).join('')}</div>` : ''}${l.symptoms ? `<p>${esc(l.symptoms)}</p>` : ''}${l.work ? `<p class="muted small">${T('Done', 'اتعمل')}: ${esc(l.work)}</p>` : ''}</div>`).join('')}</div>` : `<p class="muted">${T('No visits logged yet.', 'مفيش زيارات متسجلة لسه.')}</p>`}
         <details><summary>${T('Log a visit', 'سجّل زيارة')}</summary><form id="logf" class="row wrap">
           <label>${T('Plate', 'اللوحة')}<input name="plate" value="${esc(v.plate || '')}"></label>
           <label>${T('Codes read', 'الأكواد اللي اتقرت')}<input name="codes" dir="ltr" value="${esc(codes0)}" placeholder="P0300 P0171"></label>
@@ -153,7 +157,7 @@
       if (!codes.length && !symptoms && !work) { SAD.toast(T('Write a code, a symptom, or what was done.', 'اكتب كود أو عرض أو اللي اتعمل.'), 'bad'); return; }
       SAD.db.logs = SAD.db.logs || [];
       SAD.db.logs.push({ id: SAD.uid(), vehicleId: id, plate: String(f.get('plate') || '').trim(), ts: Date.now(), codes, symptoms, work });
-      SAD.save(); SAD.render(); SAD.toast(T('Added to the log', 'اتضاف للسجل'), 'good');
+      SAD.logFlash = true; SAD.save(); SAD.render();
     });
     SAD.$$('[data-ldel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.logs = (SAD.db.logs || []).filter((l) => l.id !== b.dataset.ldel); SAD.save(); SAD.render(); }));
     const rf = $('#repf', root); if (rf) rf.addEventListener('submit', (e) => { e.preventDefault(); const f = new FormData(rf); SAD.db.repairs.push({ id: SAD.uid(), vehicleId: id, ts: Date.now(), desc: f.get('desc'), part: f.get('part'), cost: +f.get('cost') || 0, odo: f.get('odo'), code: '' }); SAD.save(); SAD.render(); });

@@ -10,6 +10,8 @@
   const GIS_SRC = 'https://accounts.google.com/gsi/client';
   const SCOPE = 'https://www.googleapis.com/auth/drive.file';
   const FOLDER = 'Smart Auto Doctor Backups';
+  const KEEP = 5;                            /* how many of its own copies the folder keeps */
+  const NAME = 'smart-auto-doctor-backup-';  /* the app's own file names, and nothing else */
   let gis = null, token = null, tokenClient = null;
 
   const clientId = () => (SAD.config && SAD.config.googleClientId) || '';
@@ -73,6 +75,32 @@
     return f.id;
   }
 
+  /* The decision on its own, so it can be checked without Google: which of the files the app can
+     see are its own copies, and which of those are past the newest KEEP. Anything whose name does
+     not start with the app's own pattern is never a candidate, whatever else it is. */
+  function pickOld(files, keep) {
+    const k = typeof keep === 'number' ? keep : KEEP;
+    const mine = (files || []).filter((f) => String((f && f.name) || '').indexOf(NAME) === 0);
+    return { mine: mine, old: mine.slice(k) };
+  }
+
+  /* Keep the newest KEEP copies and delete the older ones this app made itself. Three limits hold
+     it in place: the folder is the app's own, the name must start with the app's own pattern, and
+     the drive.file scope already hides every other file in the account. It never throws: the
+     caller treats a failed cleanup as nothing at all. */
+  async function prune() {
+    const fid = await folderId();
+    const q = encodeURIComponent("'" + fid + "' in parents and trashed=false and name contains '" + NAME + "'");
+    const r = await api('/drive/v3/files?q=' + q + '&orderBy=createdTime desc&pageSize=100&fields=files(id,name,createdTime)');
+    const j = await r.json();
+    const picked = pickOld(j.files, KEEP);
+    let removed = 0;
+    for (const f of picked.old) {
+      try { await api('/drive/v3/files/' + encodeURIComponent(f.id), { method: 'DELETE' }); removed++; } catch (e) {}
+    }
+    return { found: picked.mine.length, kept: Math.min(picked.mine.length, KEEP), removed: removed };
+  }
+
   async function upload(payload, name) {
     const fid = await folderId();
     const boundary = 'sadbackup' + Date.now();
@@ -85,7 +113,11 @@
       headers: { 'Content-Type': 'multipart/related; boundary=' + boundary },
       body: body
     });
-    return r.json();
+    const out = await r.json();
+    /* Housekeeping after a good upload only. A failed cleanup must never cost the owner the copy
+       that just landed, so it is swallowed here and the upload still reports success. */
+    try { out.pruned = await prune(); } catch (e) { out.pruned = null; }
+    return out;
   }
 
   async function list() {
@@ -109,6 +141,7 @@
   SAD.driveBackup = {
     clientId: clientId, connected: connected, connect: connect, upload: upload, list: list,
     download: download, disconnect: disconnect, scope: SCOPE, folder: FOLDER,
+    prune: prune, pickOld: pickOld, keep: KEEP, namePattern: NAME,
     hasClient: () => !!clientId()
   };
 
@@ -207,7 +240,7 @@
     const has = D.hasClient();
     const on = D.connected();
     root.innerHTML = `
-    <div class="row between wrap"><h1>${T('Google Drive backup - a cloud copy in your account', 'نسخ Google Drive — نسخة سحابية في حسابك')}</h1><a class="btn" href="#/backup">${T('Back', 'رجوع')}</a></div>
+    <div class="row between wrap"><h1><span class="h1mk">${SAD.icon('backup')}</span>${T('Google Drive backup - a cloud copy in your account', 'نسخ Google Drive — نسخة سحابية في حسابك')}</h1><a class="btn" href="#/backup">${T('Back', 'رجوع')}</a></div>
     <section class="card">
       <p>${T('The backup is made in a separate format and saved inside a private folder (Smart Auto Doctor Backups) in your own Google Drive. It does not pass through any server of ours.',
         'النسخة بتتعمل بصيغة منفصلة وبتتحفظ جوه مجلد خاص (Smart Auto Doctor Backups) في حساب Google Drive الشخصي بتاعك، ومش بتمر عبر أي سيرفر وسيط للتطبيق.')}</p>
@@ -215,6 +248,8 @@
         'حماية النسخة دي بتعتمد على أمان حساب Google بتاعك: فعّل التحقق بخطوتين، ومتشاركش ملف النسخة مع أي حد.')}</p>
       <p class="muted small">${T('The app asks for one permission only: drive.file, which lets it create and read the files it made itself. It cannot see the rest of your Drive.',
         'التطبيق بيطلب صلاحية واحدة بس: drive.file، اللي بتخليه ينشئ ويقرا الملفات اللي عملها هو بنفسه. مش بيشوف باقي الدرايف بتاعك.')}</p>
+      <p class="muted small">${T('It keeps the newest ' + KEEP + ' copies in that folder and deletes the older copies it made itself, so the folder never fills your Drive.',
+        'بيحتفظ بأحدث ' + ar(KEEP) + ' نسخ في المجلد ده وبيمسح الأقدم من النسخ اللي عملها هو، عشان المجلد ميملاش الدرايف.')}</p>
     </section>
     <section class="card" id="dv-card">
       ${!has ? `<p class="note warn">${T('The Google Client ID is not set in this build yet. The local export and import work normally; the cloud path turns on as soon as the ID is added.',
@@ -251,7 +286,9 @@
       try {
         const f = await D.upload(b.collect());
         b.markExport('drive');
-        msg(T('Uploaded: ', 'اترفع: ') + (f && f.name ? f.name : ''), true);
+        const pr = f && f.pruned;
+        msg(T('Uploaded: ', 'اترفع: ') + (f && f.name ? f.name : '') +
+          (pr && pr.removed ? T(' Older copies deleted: ' + pr.removed + '.', ' واتمسحت ' + ar(pr.removed) + ' نسخة قديمة.') : ''), true);
         SAD.toast(T('The copy is in your Drive', 'النسخة بقت في الدرايف بتاعك'));
       } catch (e) { fail(e); }
       up.disabled = false;
@@ -283,6 +320,6 @@
   };
 
   /* a tile in «كل الأدوات» and a path for the sub-screen */
-  if (SAD.addTile) SAD.addTile('backup', 'save', 'Backup and transfer', 'النسخ الاحتياطي ونقل البيانات', 'Files and Google Drive', 'ملفات و Google Drive');
+  if (SAD.addTile) SAD.addTile('backup', 'backup', 'Backup and transfer', 'النسخ الاحتياطي ونقل البيانات', 'Files and Google Drive', 'ملفات و Google Drive');
   if (SAD.routes && SAD.routes.def) SAD.routes.def('backupdrive', { icon: 'save', en: 'Google Drive backup', ar: 'نسخ Google Drive', group: 'setup' });
 })();

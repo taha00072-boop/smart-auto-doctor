@@ -296,8 +296,26 @@
     SAD.status = st; const el = $('#status-pill'); if (!el) return;
     const s = SAD.session; const lab = st === 'connecting' ? T('Connecting...', 'جاري الاتصال...') : st === 'on' && s ? (s.simulated ? T('Demo: connected', 'تجربة: متصل') : T('Connected', 'متصل')) : T('Not connected', 'غير متصل');
     el.className = 'pill ' + (st === 'on' ? (s && s.simulated ? 'demo' : 'ok') : st === 'connecting' ? 'warn' : 'off'); el.textContent = lab;
+    /* the words are hidden at the narrowest widths, so they also ride along as the accessible name */
+    el.setAttribute('aria-label', lab);
     const vc = $('#veh-chip'); if (vc) vc.textContent = SAD.vehicle() ? SAD.vehicleLabel(SAD.vehicle()) : T('No vehicle', 'لا توجد سيارة');
   };
+
+  /* At the narrowest widths the status pill is a coloured dot with no words on it, so a tap (or
+     Enter) says the words it carries. It costs no width: the dot stays 12px and only its hit area
+     is grown. At wider widths the pill already shows its text, and a tap just repeats it. */
+  (function () {
+    const el = $('#status-pill'); if (!el) return;
+    const say = (e) => {
+      if (e && e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      if (e && e.type === 'click') e.preventDefault();
+      const t = (el.textContent || '').trim();
+      if (t && SAD.toast) SAD.toast(t);
+    };
+    el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0');
+    el.addEventListener('click', say);
+    el.addEventListener('keydown', say);
+  })();
 
   /* ----- shell + router ----- */
   const NAV = [['home', '⌂', 'Home', 'الرئيسية'], ['connect', '⚡', 'Connect', 'الاتصال'], ['diagnose', '✚', 'Diagnose', 'التشخيص'], ['live', '∿', 'Live data', 'البيانات الحية'], ['analysis', '☰', 'Analysis', 'التحليل'], ['car', '◎', 'Car parts map', 'خريطة أجزاء السيارة'], ['fuel', '⛽', 'Fuel', 'الوقود'], ['records', '▤', 'Records', 'السجلات'], ['compat', '✓', 'Compatibility', 'التوافق'], ['license', '🔑', 'License', 'الترخيص'], ['audit', '⌛', 'Audit log', 'سجل العمليات'], ['about', 'ⓘ', 'Settings & help', 'الإعدادات والمساعدة']];

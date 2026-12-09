@@ -1074,24 +1074,26 @@ html[data-theme="light"] .lg-toggle.is-on{color:#5d4708;border-color:#a8871f}
   nav#nav a .lb{font-size:.62rem;letter-spacing:-.01em}
 }
 
-/* ---- the cloud beside the app name ------------------------------------------------------------
-   The owner asked for it on 2026-12-09: «ابقى حط رسمت سحابة جمب الاسم شكلها شيك».
-   It is a line drawing from the app's own icon family (24 box, round caps, no fill, one stroke),
-   in the brand gold, so it reads as part of the lockup and not as a sticker. */
-.brand .bt .nm{display:inline-flex;align-items:center;gap:.2rem;min-width:0}
-.brand .bt .nm .cl{width:.9em;height:.9em;flex:0 0 auto;color:var(--gold);opacity:.92}
-/* It must not cost the status chip its words: the header pays for the cloud out of its own
-   spacing (the gaps and the two small buttons), never out of the name, the mark or the chip. */
-header.top{gap:.4rem;padding-inline:.8rem}
-@media(max-width:430px){
-  header.top{gap:4px}
-  header.top .btn.sm{padding-inline:.45rem}
-  header.top .brand .bt .nm .cl{width:.85em;height:.85em}
-  header.top .brand .bt b{font-size:14px}
-  header.top #status-pill{font-size:9.5px}
-}
-@media(min-width:381px) and (max-width:430px){header.top #status-pill{flex:0 0 auto}}
+/* ---- the backup mark: a cloud with an up arrow, the app's own line weight ----------------------
+   The owner's correction on 2026-12-09: «بس انا قصدى ايقونة النسخ نفسها يبقى على نسخ جوجل ورسمت سحابة
+   عليها» — so the cloud lives on the backup icon itself, not in the header. Same 24 box, round
+   caps, one stroke, brand gold, as every other icon in the family. */
+h1 .h1mk{display:inline-flex;align-items:center;vertical-align:-.16em;margin-inline-end:.45rem;color:var(--gold)}
+h1 .h1mk .ico{width:1.5rem;height:1.5rem}
+
+/* ---- the status pill at the narrowest widths: a coloured dot that says its words on a tap ------
+   A bare grey dot with no label told the owner nothing. At 380 and below the pill becomes a round
+   dot whose colour carries the state (green connected, gold demo, amber connecting, grey off), the
+   words stay in the DOM for a screen reader, and a tap or Enter shows the same sentence as a toast.
+   The hit area grows through a pseudo-element, so the thumb gets 40px without the header paying a
+   single pixel of width for it. */
 @media(max-width:380px){
-  header.top .brand .bt b{font-size:12.5px}
-  header.top .brand .bt .nm .cl{width:.82em;height:.82em}
+  header.top #status-pill{width:12px;height:12px;min-width:12px;min-height:12px;padding:0;border:0;
+    border-radius:50%;color:transparent;font-size:0;line-height:0;background:var(--muted);position:relative;
+    flex:0 0 auto;cursor:pointer;margin:0}
+  header.top #status-pill.ok{background:var(--good)}
+  header.top #status-pill.demo{background:var(--gold)}
+  header.top #status-pill.warn{background:var(--warn)}
+  header.top #status-pill::after{content:'';position:absolute;inset:-14px}
+  header.top #status-pill:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 }

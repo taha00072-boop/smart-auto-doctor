@@ -30,6 +30,7 @@
     speaker: 'M4 9.5h3L11 6v12l-4-3.5H4zM15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a8 8 0 0 1 0 10.8',
     speakerOff: 'M4 9.5h3L11 6v12l-4-3.5H4zM15.5 9.5l5 5M20.5 9.5l-5 5',
     cloud: 'M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z',
+    backup: 'M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3 M16 16l-4-4-4 4 M12 12v9',
     more: 'M5 12h.01M12 12h.01M19 12h.01'
   };
   SAD.icon = (n, cls) => `<svg class="ico ${cls || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n] || P.more}"/></svg>`;

@@ -95,17 +95,70 @@
 
   /* the owner's hand-over: a plain copy of what this phone recorded, with who wrote each line.
      It says what it is and nothing more: no stamp, no guarantee. */
-  function docHtml(c) {
+  function docBody(c) {
     const ar = SAD.lang === 'ar'; const es = c.entries.filter((e) => !e.simulated); const g = gaps(es); const gm = new Map(g.map((x) => [x.at, x]));
-    const css = 'body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#14161a;margin:0;padding:16px;line-height:1.7;max-width:760px}h1{font-size:20px;margin:0 0 6px}' +
-      '.cf-row{border:1px solid #d8dbe0;border-radius:10px;padding:8px 10px;margin:8px 0}.cf-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.cf-line{margin:3px 0;font-size:14px}.muted{color:#5a6068}.small{font-size:12px}' +
-      '.cf-src{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor}.cf-scan{color:#1b7a43}.cf-shop{color:#8a5a00}.cf-own{color:#555}' +
-      '.cf-gap{border:1px solid #8a5a00;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px}.chip{border:1px solid #d8dbe0;border-radius:6px;padding:0 6px;margin:0 2px;font-family:monospace}.cf-sum{font-size:15px;font-weight:600}footer{margin-top:18px;border-top:1px solid #d8dbe0;padding-top:8px;font-size:12px;color:#5a6068}';
+    const css = '.cf-doc{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#14161a;background:#fff;padding:16px;line-height:1.7;box-sizing:border-box}.cf-doc h1{font-size:20px;margin:0 0 6px}' +
+      '.cf-doc .cf-row{border:1px solid #d8dbe0;border-radius:10px;padding:8px 10px;margin:8px 0}.cf-doc .cf-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.cf-doc .cf-line{margin:3px 0;font-size:15px}.cf-doc .muted{color:#5a6068}.cf-doc .small{font-size:12px}' +
+      '.cf-doc .cf-src{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor}.cf-doc .cf-scan{color:#1b7a43}.cf-doc .cf-shop{color:#8a5a00}.cf-doc .cf-own{color:#555}' +
+      '.cf-doc .cf-gap{border:1px solid #8a5a00;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px}.cf-doc .chip{border:1px solid #d8dbe0;border-radius:6px;padding:0 6px;margin:0 2px;font-family:monospace}.cf-doc .cf-sum{font-size:15px;font-weight:600}.cf-doc footer{margin-top:18px;border-top:1px solid #d8dbe0;padding-top:8px;font-size:12px;color:#5a6068}';
     const note = T('This is a copy of what this phone recorded about this car, with who wrote each line: the car’s computer, a workshop, or the owner. It is not a certificate and nobody has checked it. A buyer can read each line and its source and judge for himself.', 'ده نسخة من اللي التليفون ده سجّله عن العربية دي، ومعاه مين كتب كل سطر: كمبيوتر العربية، أو ورشة، أو صاحب العربية. مش شهادة ومحدش راجعه. المشتري يقرا كل سطر ومصدره ويحكم بنفسه.');
-    return `<!doctype html><html lang="${ar ? 'ar' : 'en'}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(T('Car file', 'ملف العربية'))}</title><style>${css}</style></head><body>
+    return `<style>${css}</style><div class="cf-doc" xmlns="http://www.w3.org/1999/xhtml" dir="${ar ? 'rtl' : 'ltr'}" lang="${ar ? 'ar' : 'en'}">
       <h1>${T('Car file', 'ملف العربية')}</h1><p>${esc(carName(c))} · ${idLabel(c)}</p><p class="cf-sum">${esc(summary(es))}</p>
       ${es.map((e) => entryHtml(e) + (gm.get(e.id) ? gapHtml(gm.get(e.id)) : '')).join('')}
-      <footer>${note}<br>${T('Copied on ', 'اتنسخ يوم ')}${esc(day(Date.now()))}. ${T('Made by Smart Auto Doctor, kept on the phone it was recorded on.', 'من Smart Auto Doctor، ومحفوظ على التليفون اللي اتسجل عليه.')}</footer></body></html>`;
+      <footer>${note}<br/>${T('Copied on ', 'اتنسخ يوم ')}${esc(day(Date.now()))}. ${T('Made by Smart Auto Doctor, kept on the phone it was recorded on.', 'من Smart Auto Doctor، ومحفوظ على التليفون اللي اتسجل عليه.')}</footer></div>`;
+  }
+  function docHtml(c) {
+    const ar = SAD.lang === 'ar';
+    return `<!doctype html><html lang="${ar ? 'ar' : 'en'}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(T('Car file', 'ملف العربية'))}</title><style>body{margin:0;max-width:760px}</style></head><body>${docBody(c)}</body></html>`;
+  }
+
+  /* One tall picture of the copy, drawn by the browser itself so the Arabic is shaped and joined
+     correctly. No library and no network: the page is laid out in the browser, turned into an SVG
+     picture and painted onto a canvas. It opens inline in WhatsApp with nothing to install. */
+  function docImage(c) {
+    return new Promise((resolve) => {
+      let host = null;
+      const done = (b) => { if (host) host.remove(); resolve(b); };
+      try {
+        const W = 420; /* about a phone's width, so the text is phone-sized when the picture fills the screen */
+        host = document.createElement('div');
+        host.style.cssText = 'position:fixed;left:-9999px;top:0;width:' + W + 'px;visibility:hidden';
+        host.innerHTML = docBody(c); document.body.appendChild(host);
+        const node = host.querySelector('.cf-doc'); node.style.width = W + 'px';
+        const H = Math.ceil(node.getBoundingClientRect().height);
+        host.style.cssText = 'width:' + W + 'px;background:#fff'; /* the off-screen placement must not travel into the picture */
+        const xml = new XMLSerializer().serializeToString(host);
+        const scale = H * 3 <= 14000 ? 3 : H * 2 <= 14000 ? 2 : 1;
+        if (H * scale > 16000) return done(null);
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + xml + '</foreignObject></svg>';
+        const img = new Image();
+        img.onerror = () => done(null);
+        img.onload = () => {
+          try {
+            const cv = document.createElement('canvas'); cv.width = W * scale; cv.height = H * scale;
+            const g = cv.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, cv.width, cv.height); g.scale(scale, scale); g.drawImage(img, 0, 0);
+            cv.toBlob((b) => done(b || null), 'image/png');
+          } catch (e) { done(null); }
+        };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      } catch (e) { done(null); }
+    });
+  }
+  async function handOver(c) {
+    const name = 'car-file-' + new Date().toISOString().slice(0, 10);
+    const blob = await docImage(c);
+    if (blob) {
+      let file = null; try { file = new File([blob], name + '.png', { type: 'image/png' }); } catch (e) {}
+      if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: T('Car file', 'ملف العربية') }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      try {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '.png'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000); return;
+      } catch (e) {}
+    }
+    /* the picture could not be made on this phone: fall back to the file */
+    await SAD.reportid.deliver(docHtml(c), name + '.html', T('Car file', 'ملف العربية'));
   }
 
   function entryHtml(e) {
@@ -144,11 +197,12 @@
     if (sh) {
       const c = cs.find((x) => x.key === sel);
       const ask = () => SAD.modal({ title: T('Hand over a copy?', 'تسلّم نسخة؟'), html: `<p>${T('You are about to give someone a copy of this car’s file: dates, odometer readings, fault codes, repairs and parts names, each with who wrote it. No prices, no customer names, no phone numbers. Only you decide who gets it.', 'انت هتدّي حد نسخة من ملف العربية: تواريخ وقراءات عداد وأكواد أعطال وإصلاحات وأسماء قطع، وكل سطر معاه مين كتبه. من غير أسعار ولا أسماء عملاء ولا أرقام تليفونات. انت بس اللي تقرر مين ياخدها.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Hand over', 'سلّم'), value: true }] });
-      sh.addEventListener('click', async () => { if (!(await ask())) return; await SAD.reportid.deliver(docHtml(c), 'car-file-' + new Date().toISOString().slice(0, 10) + '.html', T('Car file', 'ملف العربية')); });
+      sh.addEventListener('click', async () => { if (!(await ask())) return; await handOver(c); });
       root.querySelector('#cf-print').addEventListener('click', () => window.print());
     }
     SAD.$$('[data-cf]', root).forEach((b) => b.addEventListener('click', () => { sel = b.dataset.cf || null; SAD.render(); }));
   };
   V.carfile._doc = () => docHtml(cars()[0]);
+  V.carfile._img = () => docImage(cars()[0]);
   SAD.addTile('carfile', 'folder', 'Car file', 'ملف العربية', 'The car’s own history', 'تاريخ العربية من نفسها', 6);
 })();

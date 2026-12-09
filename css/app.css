@@ -1365,3 +1365,12 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
   header.top .brand .bt b{display:block;font-size:11px}
   header.top>i.tg{display:none}
 }
+
+/* THE CUSTOMER DIALOG USED HALF ITS WIDTH IN ARABIC (Taha, 9 Dec 6:58pm: the dead band). Its five
+   fields are a .row.wrap, and the labels kept their intrinsic width, so in RTL every field sat in
+   the right half of the card with an empty strip the width of a phone on the left. At phone
+   widths each field now takes the full row, which is also easier to tap. */
+@media (max-width:520px){
+  .modal .modal-body .row.wrap>label{flex:1 1 100%;min-width:0}
+  .modal .modal-body .row.wrap>label input,.modal .modal-body .row.wrap>label select{width:100%}
+}

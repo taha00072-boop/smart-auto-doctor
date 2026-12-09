@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1020">
+<title>لوحة التراخيص - Smart Auto Doctor</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+
+<!-- ---------- login ---------- -->
+<div id="login" class="wrap loginwrap">
+  <section class="card logincard">
+    <svg class="mark" viewBox="0 0 32 32" width="54" height="54" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#f5d24a" stroke-width="1.8"/><path d="M7 19 Q8 13 12 12 H20 Q24 13 25 19 Z" fill="none" stroke="#f5d24a" stroke-width="1.6"/><circle cx="11.5" cy="20" r="2" fill="#f5d24a"/><circle cx="20.5" cy="20" r="2" fill="#f5d24a"/></svg>
+    <h1 class="brandtitle">Smart Auto Doctor</h1>
+    <p class="brandsub">لوحة إدارة التراخيص</p>
+    <form id="loginf" autocomplete="on">
+      <label for="email" class="sr">الإيميل</label>
+      <input id="email" type="email" dir="ltr" placeholder="البريد الإلكتروني" autocomplete="username" required>
+      <label for="pass" class="sr">كلمة المرور</label>
+      <input id="pass" type="password" dir="ltr" placeholder="كلمة المرور" autocomplete="current-password" required>
+      <button class="btn primary wide" id="loginbtn" type="submit">دخول</button>
+    </form>
+    <p id="loginmsg" class="note bad" hidden></p>
+    <p class="muted small">
+      <button class="btn sm ghost" id="forgot" type="button">نسيت كلمة السر؟</button>
+    </p>
+    <p class="muted small">الدخول بإيميل الأدمن وكلمة المرور اللي عملتهم في Supabase.</p>
+  </section>
+</div>
+
+<!-- ---------- panel ---------- -->
+<main id="app" class="wrap" hidden>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#f5d24a" stroke-width="1.8"/><path d="M7 19 Q8 13 12 12 H20 Q24 13 25 19 Z" fill="none" stroke="#f5d24a" stroke-width="1.6"/><circle cx="11.5" cy="20" r="2" fill="#f5d24a"/><circle cx="20.5" cy="20" r="2" fill="#f5d24a"/></svg>
+      <div class="brandtext">
+        <strong>Smart Auto Doctor</strong>
+        <span>لوحة إدارة التراخيص</span>
+      </div>
+    </div>
+    <div class="topacts">
+      <span class="dot" id="live" title="متصل"></span>
+      <button class="iconbtn" id="refresh" type="button" title="تحديث" aria-label="تحديث">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="btn sm ghost" id="out" type="button">خروج</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="أقسام اللوحة">
+    <button class="tab on" type="button" data-view="overview">الرئيسية</button>
+    <button class="tab" type="button" data-view="trials">التجارب</button>
+    <button class="tab" type="button" data-view="customers">التراخيص</button>
+    <button class="tab" type="button" data-view="money">المدفوعات</button>
+    <button class="tab" type="button" data-view="pricing">الأسعار والعروض</button>
+    <button class="tab" type="button" data-view="notices">الإشعارات</button>
+    <button class="tab" type="button" data-view="staff">الموظفون</button>
+    <button class="tab" type="button" data-view="blocked">الحجب</button>
+    <button class="tab" type="button" data-view="activity">النشاط</button>
+  </nav>
+
+  <p id="capmsg" class="note warn" hidden></p>
+
+  <!-- ---------- overview ---------- -->
+  <section class="view" id="v-overview">
+    <!-- the home page: issue a paid license, issue a trial, then the balance -->
+  <section class="card">
+      <h2>إصدار باقة</h2>
+      <form id="issuef" novalidate>
+        <div class="grid2">
+          <div>
+            <label for="customer">اسم العميل</label>
+            <input id="customer" type="text" maxlength="80" placeholder="مثال: ورشة النور">
+          </div>
+          <div>
+            <label for="tier">نوع الباقة</label>
+            <select id="tier">
+              <option value="basic">Basic — أساسية</option>
+              <option value="pro" selected>Pro — احترافية</option>
+              <option value="advanced">Advanced — متقدمة</option>
+            </select>
+          </div>
+          <div>
+            <label for="plan">الباقة الزمنية</label>
+            <select id="plan">
+              <option value="monthly">شهري</option>
+              <option value="yearly" selected>سنوي</option>
+              <option value="lifetime">مدى الحياة</option>
+            </select>
+          </div>
+          <div>
+            <label for="devices">عدد الأجهزة</label>
+            <input id="devices" type="number" min="1" max="100" value="1" inputmode="numeric">
+          </div>
+          <div>
+            <label for="amount">المبلغ المدفوع (جنيه)</label>
+            <input id="amount" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+          </div>
+          <div>
+            <label for="tz">المنطقة الزمنية</label>
+            <select id="tz">
+              <option value="Africa/Cairo" selected>Africa/Cairo</option>
+              <option value="Asia/Riyadh">Asia/Riyadh</option>
+              <option value="Asia/Dubai">Asia/Dubai</option>
+              <option value="Africa/Tripoli">Africa/Tripoli</option>
+              <option value="Asia/Amman">Asia/Amman</option>
+            </select>
+          </div>
+        </div>
+
+        <label>طريقة الدفع</label>
+        <div class="chips" id="paychips">
+          <button class="chip" type="button" data-pay="cash">كاش</button>
+          <button class="chip" type="button" data-pay="vodafone">فودافون كاش</button>
+          <button class="chip" type="button" data-pay="instapay">انستاباي</button>
+        </div>
+
+        <label for="note">ملاحظات (اختياري)</label>
+        <input id="note" type="text" maxlength="300" placeholder="اتفاق خاص، رقم تليفون، أي حاجة">
+
+        <label for="fingerprint">معرّف الجهاز (اختياري — فاضي يعني أول جهاز يفعّله)</label>
+        <div class="withbtn">
+          <input id="fingerprint" type="text" dir="ltr" maxlength="100" placeholder="سيبه فاضي">
+          <button class="btn gold sm" id="pastefp" type="button">لصق</button>
+        </div>
+
+        <button class="btn primary wide" id="genbtn" type="submit">إصدار الكود</button>
+      </form>
+      <div id="genout" class="newkey" hidden>
+        <p class="muted small" id="genwhat">الكود الجديد:</p>
+        <p id="newkey" class="key"></p>
+        <div class="row wrap">
+          <button class="btn" id="copykey" type="button">انسخ</button>
+          <a class="btn" id="wakey" target="_blank" rel="noopener">ابعته على واتساب</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>كود تجريبي</h2>
+      <form id="trialf" novalidate>
+        <div class="grid2">
+          <div>
+            <label for="tcustomer">اسم العميل</label>
+            <input id="tcustomer" type="text" maxlength="80" placeholder="مثال: ورشة النور">
+          </div>
+          <div>
+            <label for="tdevices">عدد الأجهزة</label>
+            <input id="tdevices" type="number" min="1" max="10" value="1" inputmode="numeric">
+          </div>
+          <div>
+            <label for="tdays">المدة (أيام)</label>
+            <input id="tdays" type="number" min="1" max="90" value="7" inputmode="numeric">
+          </div>
+        </div>
+        <button class="btn primary wide" id="trialbtn" type="submit">إصدار كود تجربة</button>
+      </form>
+    </section>
+    <div class="stats" id="ovstats"></div>
+    <section class="card">
+      <div class="row between wrap cardhead" role="button" tabindex="0" aria-expanded="false" data-fold="ovneed">
+        <h2>محتاج تصرف نظرك</h2>
+        <span class="foldside"><span class="muted small" id="ovneedcount"></span><span class="caret" aria-hidden="true">▾</span></span>
+      </div>
+      <div id="ovneed" class="list" hidden></div>
+    </section>
+    <section class="card">
+      <div class="row between wrap cardhead" role="button" tabindex="0" aria-expanded="false" data-fold="ovfeed">
+        <h2>آخر اللي حصل</h2>
+        <span class="foldside"><button class="btn sm ghost" type="button" data-goto="activity">الكل</button><span class="caret" aria-hidden="true">▾</span></span>
+      </div>
+      <div id="ovfeed" class="feed" hidden></div>
+    </section>
+  </section>
+
+  <!-- ---------- customers ---------- -->
+  <section class="view" id="v-customers" hidden>
+    <div class="card">
+      <div class="row between wrap">
+        <h2>العملاء</h2>
+        <input id="q" type="search" placeholder="ابحث بالكود أو الاسم أو الملاحظة">
+      </div>
+      <div class="chips" id="filters">
+        <button class="chip" type="button" data-f="all">الكل</button>
+        <button class="chip on" type="button" data-f="paid">مدفوع</button>
+        <button class="chip" type="button" data-f="active">نشط</button>
+        <button class="chip" type="button" data-f="expiring">قرب ينتهي</button>
+        <button class="chip" type="button" data-f="expired">منتهي</button>
+        <button class="chip" type="button" data-f="revoked">موقوف</button>
+        <button class="chip" type="button" data-f="trial">تجارب</button>
+      </div>
+      <p id="listmsg" class="muted small"></p>
+      <div id="cust" class="list"></div>
+    </div>
+  </section>
+
+  <!-- ---------- money ---------- -->
+  <section class="view" id="v-money" hidden>
+    <div id="moneystats"></div>
+    <section class="card">
+      <h2>آخر ٦ شهور</h2>
+      <div id="monthbars" class="bars"></div>
+    </section>
+    <section class="card">
+      <h2>حسب الباقة</h2>
+      <div id="byplan" class="list"></div>
+    </section>
+    <section class="card">
+      <h2>طريقة الدفع</h2>
+      <div id="bypay" class="list"></div>
+    </section>
+    <section class="card">
+      <h2>آخر المدفوعات</h2>
+      <div id="recentpay" class="list"></div>
+    </section>
+  </section>
+
+  <!-- ---------- notices ---------- -->
+  <section class="view" id="v-notices" hidden>
+    <section class="card">
+      <h2>إشعار عام لكل المستخدمين</h2>
+      <form id="noticef" novalidate>
+        <label for="ntitle">العنوان</label>
+        <input id="ntitle" type="text" maxlength="80" placeholder="مثال: تحديث جديد في التطبيق">
+        <label for="nbody">نص الإشعار</label>
+        <textarea id="nbody" rows="3" maxlength="400" placeholder="اكتب اللي عايز يوصله للعميل، بالعامية وبسيط"></textarea>
+        <label>الإشعار لمين</label>
+        <div class="chips" id="ntarget">
+          <button class="chip on" type="button" data-t="all">الكل</button>
+          <button class="chip" type="button" data-t="paid">المدفوعين بس</button>
+          <button class="chip" type="button" data-t="trial">التجارب بس</button>
+        </div>
+        <label>نوع الإشعار</label>
+        <div class="chips" id="lvlchips">
+          <button class="chip on" type="button" data-lvl="info">عادي</button>
+          <button class="chip" type="button" data-lvl="warn">تنبيه</button>
+          <button class="chip" type="button" data-lvl="critical">مهم</button>
+        </div>
+        <button class="btn primary wide" id="noticebtn" type="submit">إرسال لكل المستخدمين</button>
+      </form>
+      <p class="note info" id="noticelimits"></p>
+    </section>
+    <section class="card">
+      <div class="row between wrap">
+        <h2>الإشعارات</h2>
+        <span class="muted small" id="noticestats"></span>
+      </div>
+      <div id="noticelist" class="list"></div>
+    </section>
+  </section>
+
+  <!-- ---------- trials ---------- -->
+  <section class="view" id="v-trials" hidden>
+    <section class="card">
+      <div class="row between wrap">
+        <h2>التجارب</h2>
+        <span class="muted small" id="trialstats"></span>
+      </div>
+      <p class="muted small">كل واحد بيدخل اسمه ورقمه في خانة التجربة من شاشة البداية في التطبيق بيظهر هنا لوحده.</p>
+      <input id="trialq" type="search" placeholder="ابحث بالاسم أو رقم الموبايل" inputmode="search">
+      <div class="chips" id="trialbar">
+        <button class="chip" type="button" id="trialall">تحديد الكل</button>
+        <button class="chip" type="button" id="trialnone">إلغاء التحديد</button>
+      </div>
+      <div class="chips" id="trialacts">
+        <button class="btn sm" type="button" id="trialstop">إيقاف المحدد</button>
+        <button class="btn sm" type="button" id="trialstart">تشغيل المحدد</button>
+        <button class="btn sm" type="button" id="trialextend">تمديد ٧ أيام</button>
+        <button class="btn sm danger" type="button" id="trialdel">حذف المحدد</button>
+      </div>
+      <p class="muted small" id="trialsel">مفيش تحديد</p>
+      <div id="triallist" class="list"></div>
+    </section>
+  </section>
+
+  <!-- ---------- pricing ---------- -->
+  <section class="view" id="v-pricing" hidden>
+    <section class="card">
+      <p class="note warn" id="pricewarn" hidden>فيه تعديل مش محفوظ — احفظه أو اضغط «تراجع».</p>
+      <h2>شاشة البداية في التطبيق</h2>
+      <p class="muted small">اللي بتعدله هنا بيظهر في التطبيق على طول بعد الحفظ، من غير ما تعمل نسخة جديدة.</p>
+      <form id="pricingf" novalidate>
+        <div class="grid2">
+          <div>
+            <label for="wtitle">عنوان الشاشة</label>
+            <input id="wtitle" type="text" maxlength="60">
+          </div>
+          <div>
+            <label for="wsub">السطر اللي تحته</label>
+            <input id="wsub" type="text" maxlength="90">
+          </div>
+        </div>
+        <label for="wnote">جملة تحت الأزرار</label>
+        <input id="wnote" type="text" maxlength="140">
+        <div class="grid2">
+          <div>
+            <label for="ptdays">مدة التجربة (أيام)</label>
+            <input id="ptdays" type="number" min="1" max="90" inputmode="numeric">
+          </div>
+          <div>
+            <label for="wa">رقم واتساب للتواصل</label>
+            <input id="wa" type="text" dir="ltr" maxlength="20" placeholder="2010...">
+          </div>
+        </div>
+        <label class="check"><input id="tronly" type="checkbox"> التجربة للاطلاع فقط — ماتتحكمش في التطبيق</label>
+        <label for="wsup">نص الدعم الفني</label>
+        <input id="wsup" type="text" maxlength="140">
+
+        <h3>الباقات والأسعار</h3>
+        <div id="planrows" class="list"></div>
+
+        <h3>العروض</h3>
+        <div id="offerrows" class="list"></div>
+        <button class="btn sm ghost" type="button" id="addoffer">+ عرض جديد</button>
+
+        <button class="btn primary wide" id="pricingbtn" type="submit">حفظ وتطبيق فوراً</button>
+      </form>
+      <p class="note info" id="pricingwhen"></p>
+    </section>
+    <section class="card">
+      <h2>معاينة زي ما هتظهر في التطبيق</h2>
+      <div id="preview" class="appprev"></div>
+    </section>
+    <div id="pricebar" hidden>
+      <span class="pbtext">فيه تعديل مش محفوظ</span>
+      <button class="btn sm ghost" type="button" id="priceundo">تراجع</button>
+      <button class="btn sm primary" type="button" id="priceapply">حفظ</button>
+    </div>
+  </section>
+
+  <!-- ---------- staff ---------- -->
+  <section class="view" id="v-staff" hidden>
+    <section class="card">
+      <h2>إضافة موظف</h2>
+      <form id="stafff" novalidate>
+        <div class="grid2">
+          <div>
+            <label for="sname">الاسم</label>
+            <input id="sname" type="text" maxlength="60" placeholder="مثال: محمود">
+          </div>
+          <div>
+            <label for="semail">الإيميل</label>
+            <input id="semail" type="email" dir="ltr" maxlength="120" placeholder="name@example.com">
+          </div>
+        </div>
+        <label>الصلاحيات</label>
+        <div class="chips" id="sperms">
+          <button class="chip" type="button" data-perm="issue_paid">إصدار مدفوع</button>
+          <button class="chip" type="button" data-perm="issue_trial">أكواد تجربة</button>
+          <button class="chip" type="button" data-perm="manage">إيقاف وتغيير باقة وتمديد</button>
+          <button class="chip" type="button" data-perm="block">إيقاف نسخة</button>
+          <button class="chip" type="button" data-perm="announce">إشعارات</button>
+          <button class="chip" type="button" data-perm="prices">الأسعار والنصوص</button>
+          <button class="chip" type="button" data-perm="delete">حذف</button>
+        </div>
+        <button class="btn primary wide" id="staffbtn" type="submit">إضافة الموظف</button>
+      </form>
+      <p class="note info">كلمة السر مش بتتخزن هنا خالص. كل موظف بيدخل بحساب Supabase بتاعه وسوبابيس هي اللي بتشفّر كلمة السر. اعمل له الحساب من Authentication ← Users بنفس الإيميل، وبعدها يدخل من شاشة الدخول ويغيّر كلمة السر بنفسه.</p>
+    </section>
+    <section class="card">
+      <div class="row between wrap">
+        <h2>الموظفون</h2>
+        <span class="muted small" id="staffmsg"></span>
+      </div>
+      <div id="stafflist" class="list"></div>
+    </section>
+    <section class="card">
+      <div class="row between wrap">
+        <h2>سجل إجراءات الموظفين</h2>
+        <input id="staffq" type="search" placeholder="فلتر بالإيميل">
+      </div>
+      <div id="stafflog" class="feed"></div>
+    </section>
+  </section>
+
+  <!-- ---------- blocked ---------- -->
+  <section class="view" id="v-blocked" hidden>
+    <section class="card">
+      <div class="row between wrap">
+        <h2>الحجب</h2>
+        <span class="muted small" id="blockedmsg"></span>
+      </div>
+      <p class="muted small">مين اتوقف، ومين اتوقف نسخة واحدة عنده، ومين اتحذف — بالسبب والتاريخ.</p>
+      <p class="note info tiny">«امسح» بيشيل الصف من الشاشة دي بس. الترخيص بيفضل زي ما هو، والأجهزة والسجل ماتلمسوش. اللي شلته تلاقيه في «اللي شيلته» وترجّعه من هناك.</p>
+      <div class="chips" id="blockedf">
+        <button class="chip on" type="button" data-bf="">الكل</button>
+        <button class="chip" type="button" data-bf="license">تراخيص موقوفة</button>
+        <button class="chip" type="button" data-bf="device">نسخ موقوفة</button>
+        <button class="chip" type="button" data-bf="deleted">محذوفة</button>
+        <button class="chip" type="button" data-bf="cleared">اللي شيلته</button>
+      </div>
+      <div id="blockedlist" class="list"></div>
+    </section>
+  </section>
+
+  <!-- ---------- activity ---------- -->
+  <section class="view" id="v-activity" hidden>
+    <div id="actroot"></div>
+  </section>
+</main>
+
+<!-- ---------- customer sheet ---------- -->
+<div id="sheet" class="sheet" hidden>
+  <div class="sheetbg" id="sheetbg" onclick="var s=document.getElementById('sheet');if(s)s.hidden=true;if(window.P&&P.closeSheet)P.closeSheet();"></div>
+  <div class="sheetpanel" role="dialog" aria-modal="true" aria-labelledby="shtitle">
+    <div class="sheethead">
+      <div>
+        <strong id="shtitle">—</strong>
+        <p class="mono" id="shkey">—</p>
+      </div>
+      <button class="iconbtn" id="shclose" type="button" aria-label="إغلاق" onclick="var s=document.getElementById('sheet');if(s)s.hidden=true;if(window.P&&P.closeSheet)P.closeSheet();">✕</button>
+    </div>
+    <div class="sheetbody" id="shbody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="panel.js"></script>
+<script src="panel-views.js"></script>
+</body>
+</html>

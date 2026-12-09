@@ -14,6 +14,23 @@
   const DTYPES = [['absence', 'Absence', 'غياب'], ['late', 'Lateness', 'تأخير'], ['advance', 'Advance', 'سلفة'], ['manual', 'Manual', 'خصم يدوي']];
   const dtypeName = (k) => { const d = DTYPES.find((x) => x[0] === k); return d ? T(d[1], d[2]) : T('Manual', 'خصم يدوي'); };
 
+  /* the three numbers the owner controls: the rest day, the hours in a day, and the working
+     days a monthly wage is divided by. They live on the phone with the rest of the data. */
+  const DAYS = {
+    ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+    en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+  };
+  const dayName = (i) => (SAD.lang === 'ar' ? DAYS.ar[i] : DAYS.en[i]);
+  /* a typed number: Arabic-Indic digits, a Latin keyboard, or a decimal comma all end up the same */
+  const toNum = (v) => {
+    const s = String(v == null ? '' : v).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,٬]/g, '.').replace(/[^0-9.]/g, '');
+    const n = parseFloat(s); return isNaN(n) ? 0 : n;
+  };
+  const cfgLine = () => { const c = S.paySet(); return SAD.lang === 'ar'
+    ? S.ar(c.monthDays) + ' يوم شغل في الشهر · ' + S.ar(c.hours) + ' ساعات في اليوم · الراحة يوم ' + dayName(c.restDay)
+    : c.monthDays + ' working days a month · ' + c.hours + ' hours a day · ' + dayName(c.restDay) + ' off'; };
+  const cfgRow = () => `<div class="pcfg"><span class="pcfg-t">${esc(cfgLine())}</span><button type="button" class="btn sm" id="pcfg-edit">${T('Change', 'تعديل')}</button></div>`;
+
   let PMONTH = null;
   const curMonth = () => PMONTH || S.monthKey(Date.now());
   const monthLabel = (mk) => { const p = mk.split('-'), m = +p[1]; return (SAD.lang === 'ar' ? MONTHS.ar[m - 1] : MONTHS.en[m - 1]) + ' ' + S.ar(p[0]); };
@@ -80,6 +97,41 @@
     }));
   }
 
+  /* the three numbers behind every figure, set by the owner, used everywhere at once */
+  function wireCfg(root) {
+    SAD.$$('#pcfg-edit', root).forEach((b) => b.addEventListener('click', editSettings));
+  }
+  async function editSettings() {
+    const c = S.paySet();
+    const opts = DAYS.ar.map((n, i) => `<option value="${i}"${i === c.restDay ? ' selected' : ''}>${esc(SAD.lang === 'ar' ? n : DAYS.en[i])}</option>`).join('');
+    const ok = await SAD.modal({
+      title: T('How the pay is counted', 'الحساب بيتعمل إزاي'),
+      wide: true,
+      html: `<p class="muted small">${T('These three numbers are used in every live figure and in the absence and lateness suggestions. A month you already closed keeps its own numbers.', 'التلات أرقام دول بيستخدموا في كل رقم حي وفي اقتراحات الغياب والتأخير. الشهر اللي قفلته بيفضل بأرقامه زي ما هي.')}</p>
+        <div class="row wrap">
+          <label class="cfgf">${T('Rest day', 'يوم الراحة')}<select id="cfg-rest">${opts}</select></label>
+          <label class="cfgf">${T('Hours a day', 'ساعات اليوم')}<input id="cfg-hours" type="text" inputmode="decimal" value="${esc(S.ar(c.hours))}"></label>
+          <label class="cfgf">${T('Working days a month', 'أيام الشهر')}<input id="cfg-days" type="text" inputmode="numeric" value="${esc(S.ar(c.monthDays))}"></label>
+        </div>
+        <p class="muted small">${T('The monthly wage is divided by the working days to get one day, and one day is divided by the hours to get one hour.', 'الأجر الشهري بيتقسم على أيام الشهر عشان يطلع قيمة اليوم، واليوم بيتقسم على الساعات عشان تطلع قيمة الساعة.')}</p>`,
+      buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Save', 'احفظ'), value: true, primary: true }]
+    });
+    if (!ok) return;
+    const f = SAD.modalFields || {};
+    const hours = toNum(f['cfg-hours']), days = toNum(f['cfg-days']), rest = Number(f['cfg-rest']);
+    if (!(hours > 0 && hours <= 24)) { SAD.toast(T('The hours in a day must be between 1 and 24.', 'ساعات اليوم لازم تكون بين ١ و ٢٤.'), 'bad'); return; }
+    if (!(days >= 1 && days <= 31)) { SAD.toast(T('The working days must be between 1 and 31.', 'أيام الشهر لازم تكون بين ١ و ٣١.'), 'bad'); return; }
+    const before = cfgLine();
+    const s = S.paySet();
+    s.restDay = (rest >= 0 && rest <= 6) ? rest : 0;
+    s.hours = hours;
+    s.monthDays = days;
+    SAD.save();
+    SAD.audit({ module: 'staff', action: 'إعدادات الحساب', oldValue: before, newValue: cfgLine() });
+    SAD.toast(T('Saved', 'اتحفظ'));
+    SAD.render();
+  }
+
   /* ---------- tab 3: the pay ---------- */
   function salaries(body) {
     const mk = curMonth();
@@ -106,7 +158,8 @@
     const totalGross = list.reduce((s, e) => s + compute(e, mk).gross, 0);
 
     body.innerHTML = `<section class="card">
-      ${monthBar(mk, T('26 working days a month · 8 hours a day · Friday off', '٢٦ يوم شغل في الشهر · ٨ ساعات في اليوم · الراحة يوم الجمعة'))}
+      ${monthBar(mk, T('the pay of this month', 'رواتب الشهر ده'))}
+      ${cfgRow()}
       <div class="pm-sum">
         <div><small>${T('total net', 'إجمالي الصافي')}</small><b>${esc(S.money(totalNet))}</b></div>
         <div><small>${T('total deductions', 'إجمالي الخصومات')}</small><b class="ded">${esc(S.money(totalDed))}</b></div>
@@ -121,15 +174,16 @@
     <section class="card">
       <h3>${T('How the money is worked out', 'الحساب بيتعمل إزاي')}</h3>
       <ul class="rules">
-        <li>${T('A month counts as 26 working days, a day as 8 hours, and Friday is the day off.', 'الشهر ٢٦ يوم شغل، واليوم ٨ ساعات، والراحة يوم الجمعة.')}</li>
+        <li>${T('A month counts as ' + S.paySet().monthDays + ' working days, a day as ' + S.paySet().hours + ' hours, and ' + dayName(S.paySet().restDay) + ' is the day off.', 'الشهر ' + S.ar(S.paySet().monthDays) + ' يوم شغل، واليوم ' + S.ar(S.paySet().hours) + ' ساعات، والراحة يوم ' + dayName(S.paySet().restDay) + '.')}</li>
         <li>${T('A monthly wage is the month as it is; the worked days are shown next to it, not multiplied by it.', 'الأجر الشهري هو الشهر زي ما هو، وأيام الحضور بتتعرض جنبه مش بتتضرب فيه.')}</li>
         <li>${T('A daily wage is the days that were actually recorded in the attendance.', 'الأجر اليومي هو الأيام اللي اتسجلت فعلاً في الحضور.')}</li>
-        <li>${T('An absence costs one day of the wage; lateness costs the hour pro rata (the day divided by 8).', 'الغياب بيتخصم بيوم من الأجر، والتأخير بالساعة (اليوم على ٨).')}</li>
+        <li>${T('An absence costs one day of the wage; lateness costs the hour pro rata (the day divided by the hours).', 'الغياب بيتخصم بيوم من الأجر، والتأخير بالساعة (اليوم على عدد الساعات).')}</li>
         <li>${T('Nothing is deducted by itself: the app suggests, and you add it from the deductions tab.', 'مفيش خصم بيتحسب لوحده: التطبيق بيقترح، وانت بتضيفه من تاب الخصومات.')}</li>
       </ul>
     </section>`;
 
     wireMonth(body);
+    wireCfg(body);
     SAD.$$('[data-slip]', body).forEach((b) => b.addEventListener('click', () => payslip(b.dataset.slip)));
     const share = $('#pay-share', body);
     if (share) share.addEventListener('click', () => shareMonth(mk));
@@ -277,6 +331,7 @@
 
     body.innerHTML = `<section class="card">
       ${monthBar(mk, T('deductions of this month', 'خصومات الشهر ده'))}
+      ${cfgRow()}
       <h3>${T('What the app suggests', 'اللي التطبيق بيقترحه')}</h3>
       <p class="muted small">${T('Counted from the attendance: days with no check-in at all, and the minutes after the shift start. Nothing is taken off the pay until you press Add.', 'محسوب من الحضور: الأيام اللي مفيش فيها حضور خالص، والدقايق اللي بعد بداية الشغل. مفيش حاجة بتتخصم من الراتب غير لما تدوس ضيف.')}</p>
       ${sugRows || `<p class="muted">${T('Nothing to suggest this month.', 'مفيش حاجة تتقترح الشهر ده.')}</p>`}
@@ -304,6 +359,7 @@
     </section>` : ''}`;
 
     wireMonth(body);
+    wireCfg(body);
 
     SAD.$$('[data-add]', body).forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.add, type = b.dataset.type;

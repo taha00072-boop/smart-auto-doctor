@@ -34,12 +34,19 @@
   const grp = (s) => s.replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
   const money = (v) => { const s = ar(grp(num(v))); return (SAD.lang === 'ar' ? s.replace(/\./g, '٫') : s) + ' ' + T('EGP', 'ج.م'); };
 
-  /* the two numbers every pay line is built on. A month is counted as 26 working days and a
-     day as 8 hours; both are written on the screen so nobody has to guess them. */
-  const MONTH_DAYS = 26, HOURS_DAY = 8, REST_DAY = 5; /* Friday */
+  /* the three numbers every pay line is built on: the rest day, the hours in a day, and the
+     working days a monthly wage is divided by. The owner sets them in the pay tab; nothing
+     here is fixed, and the screen writes the current values down so nobody has to guess them. */
+  const paySet = () => {
+    const d = (SAD.db.paySettings = SAD.db.paySettings || {});
+    if (typeof d.restDay !== 'number' || d.restDay < 0 || d.restDay > 6) d.restDay = 0; /* Sunday */
+    if (typeof d.hours !== 'number' || !(d.hours > 0)) d.hours = 8;
+    if (typeof d.monthDays !== 'number' || !(d.monthDays > 0)) d.monthDays = 26;
+    return d;
+  };
   const wageType = (e) => (e.wageType === 'day' ? 'day' : 'month');
-  const dayRate = (e) => { const w = Number(e.wage) || 0; return wageType(e) === 'day' ? w : w / MONTH_DAYS; };
-  const hourRate = (e) => dayRate(e) / HOURS_DAY;
+  const dayRate = (e) => { const w = Number(e.wage) || 0; return wageType(e) === 'day' ? w : w / paySet().monthDays; };
+  const hourRate = (e) => dayRate(e) / paySet().hours;
   const shiftStart = (e) => (typeof e.shiftStart === 'number' ? e.shiftStart : 9 * 60);
   const hhmm = (mins) => { const h = Math.floor(mins / 60), m = mins % 60; return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
 
@@ -75,7 +82,7 @@
     let n = 0;
     for (let d = 1; d <= end.getDate(); d++) {
       const dt = new Date(y, m - 1, d);
-      if (dt.getDay() === REST_DAY) continue;
+      if (dt.getDay() === paySet().restDay) continue;
       if (joinDay && dt < joinDay) continue;
       if (worked.has(dayKey(dt.getTime()))) continue;
       n++;
@@ -420,7 +427,7 @@
     dayRate: dayRate, hourRate: hourRate, shiftStart: shiftStart, hhmm: hhmm,
     wageType: wageType, monthRecs: monthRecs, workedDays: workedDays, workedMs: workedMs,
     lateMin: lateMin, absenceDays: absenceDays, ratingOf: ratingOf, starsTxt: starsTxt, rateLine: rateLine,
-    openPerson: openPerson, MONTH_DAYS: MONTH_DAYS, HOURS_DAY: HOURS_DAY, REST_DAY: REST_DAY
+    openPerson: openPerson, paySet: paySet
   };
   if (SAD.addTile) {
     SAD.addTile('staff', 'staff', 'Staff', 'الموظفين', 'Attendance, pay, deductions', 'حضور ورواتب وخصومات');

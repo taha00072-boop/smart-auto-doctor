@@ -148,3 +148,25 @@ Bilingual toggle with RTL and saved choice. Connect module (Demo, Web Bluetooth,
 ## 11. Uploading from a phone (flat build)
 
 GitHub's phone uploader cannot upload folders. `smart-auto-doctor-flat/` has the same app with every file at one level (names like `data-dtc.js`, `transport-ble.js`, `icon-192.png`). Upload all its files in one go (Add file > Upload files > select all > Commit). Files with the same name are replaced. Do not mix flat and nested files in one repo. The flat build is generated from the nested source with `python3 tools/build-flat.py`.
+
+## Google Drive backup (optional)
+
+The app never uses a server of ours for backups. The local export/import works with no internet
+and needs no setup. The Google Drive path is optional and stays off until a client ID is set.
+
+1. Open console.cloud.google.com and create a project named `Smart Auto Doctor`.
+2. APIs & Services > Library: search for **Google Drive API** and press **Enable**.
+3. OAuth consent screen: choose **External**, fill the app name and support email, add the scope
+   `https://www.googleapis.com/auth/drive.file`, and add your own email under **Test users**
+   (while the app stays in Testing, only those emails can connect).
+4. Credentials > Create credentials > **OAuth client ID** > type **Web application**.
+   Under **Authorized JavaScript origins** add `https://smart-auto-doctor.vercel.app`
+   (and `http://localhost:8099` for local testing). No redirect URI is needed for this flow.
+5. Copy the client ID (it ends with `.apps.googleusercontent.com`) into `js/config.js`:
+   `window.SAD.config.googleClientId = '....apps.googleusercontent.com';`
+6. Commit and push. Open «النسخ الاحتياطي ونقل البيانات» > «نسخ احتياطي إلى Google Drive» >
+   «ربط حساب Google», then «رفع نسخة الآن إلى Google Drive».
+
+Scope: `drive.file` only. The app can create files and read the files it created itself; it cannot
+see the rest of the user's Drive. The access token is kept in memory for the session and is never
+written to the phone. The backup folder is named `Smart Auto Doctor Backups`.

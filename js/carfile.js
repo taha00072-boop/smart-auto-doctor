@@ -74,9 +74,12 @@
     const v = (db().vehicles || []).find((x) => x.id === s.vehicleId) || {};
     const idn = identity({ vin: s.vin || v.vin, plate: v.plate, vehicleId: s.vehicleId });
     const codes = Array.from(new Set((s.dtcs || []).map((d) => d.code).filter(Boolean)));
-    /* the scanner does not expose the odometer on most cars; a value is stored only if the scan carries one */
-    const odo = num(s.odo) ? { km: num(s.odo), src: 'scanner' } : null;
-    return push(Object.assign({ id, ts: s.ts || Date.now(), vehicleId: s.vehicleId || null, kind: 'scan', src: 'scanner', odo, codes, ready: s.readiness ? readyOf(s) : (s.ts && Date.now() - s.ts < 60000 ? readyOf(s) : null), scanId: s.id, simulated: !!s.simulated, repair: null }, idn));
+    /* the odometer is stored only when the car itself answered with a usable value (mode 01 PID A6).
+       The raw reply goes with it. A car that was asked and did not answer keeps that fact in odoRead. */
+    const r = s.odoRead || null;
+    const odo = r && r.usable && num(r.km) ? { km: num(r.km), src: 'scanner', raw: r.raw || [] } : null;
+    const odoRead = r ? { asked: !!r.asked, answered: !!r.answered, why: r.why || '', raw: (r.raw || []).slice(0, 8) } : null;
+    return push(Object.assign({ id, ts: s.ts || Date.now(), vehicleId: s.vehicleId || null, kind: 'scan', src: 'scanner', odo, codes, ready: s.readiness ? readyOf(s) : (s.ts && Date.now() - s.ts < 60000 ? readyOf(s) : null), scanId: s.id, simulated: !!s.simulated, odoRead, repair: null }, idn));
   }
   function recordJob(j) {
     const id = 'cf-j-' + j.id; if (have(id)) return false;

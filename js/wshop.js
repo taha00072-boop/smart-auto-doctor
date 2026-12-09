@@ -10,7 +10,8 @@
   const jobsOf = (id) => jobs().filter((j) => j.custId === id).sort((a, b) => b.ts - a.ts);
   const day = (ts) => (SAD.fmtDate ? SAD.fmtDate(ts) : new Date(ts).toLocaleDateString());
   const num = (n) => (SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(n) : n);
-  const money = (n) => `<bdi>${num(Math.round(n))} ${esc((SAD.db.settings && SAD.db.settings.currency) || 'EGP')}</bdi>`;
+  /* the printed sheet speaks the workshop's language: ج.م in Arabic, the currency code in English */
+  const money = (n) => `<bdi>${num(Math.round(n))} ${esc(T('EGP', 'ج.م'))}</bdi>`;
   const waOf = (phone) => { const d = String(phone || '').replace(/\D/g, ''); if (d.length < 8) return ''; return /^0/.test(d) ? '20' + d.slice(1) : d; };
   let sel = null;
 
@@ -161,9 +162,14 @@
       <p>${esc(day(j.ts))}</p>
       <p class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<span><b>${T('Workshop', 'الورشة')}:</b> ${esc(set.workshop || '-')}${set.phone ? ' · <bdi>' + esc(set.phone) + '</bdi>' : ''}${set.address ? '<br>' + esc(set.address) : ''}</span></p>
       <p><b>${T('Customer', 'العميل')}:</b> ${esc(c.name)}${c.phone ? ' · <bdi>' + esc(c.phone) + '</bdi>' : ''}</p>
-      <p><b>${T('Car', 'العربية')}:</b> ${esc(c.car || '-')}${c.plate ? ' · <bdi>' + esc(c.plate) + '</bdi>' : ''}${j.km ? ' · <bdi>' + esc(j.km) + '</bdi> km' : ''}</p>
+      <p><b>${T('Car', 'العربية')}:</b> ${esc(c.car || '-')}${c.plate ? ' · <bdi>' + esc(c.plate) + '</bdi>' : ''}${j.km ? ' · <bdi>' + esc(num(j.km)) + '</bdi> ' + T('km', 'كم') : ''}</p>
       <p><b>${T('Work', 'الشغل')}:</b> ${esc(j.work || '-')}</p>
-      ${parts.length ? `<table class="rtab"><thead><tr><th>${T('Part', 'القطعة')}</th><th>${T('Qty', 'العدد')}</th><th>${T('Total', 'الإجمالي')}</th></tr></thead><tbody>${parts.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.qty)}</td><td>${money((+p.cost || 0) * (+p.qty || 1))}</td></tr>`).join('')}</tbody></table>` : ''}
+      ${parts.length ? `<table class="rtab"><thead><tr><th>${T('Part', 'القطعة')}</th><th>${T('Qty and price', 'العدد والسعر')}</th></tr></thead><tbody>${parts.map((p) => {
+        const q = +p.qty || 1, cost = +p.cost || 0, line = q * cost;
+        /* quantity then price in one phrase, so a single part never reads as a stray «1» */
+        const phrase = q > 1 ? `${num(q)} × ${money(cost)} = ${money(line)}` : `${num(q)} × ${money(line)}`;
+        return `<tr><td>${esc(p.name)}</td><td>${phrase}</td></tr>`;
+      }).join('')}</tbody></table>` : ''}
       <p>${T('Labour', 'مصنعية')}: ${money(+j.labour || 0)}</p>
       <p><b>${T('Total', 'الإجمالي')}: ${money(total)}</b></p>
       <p class="muted small">${T('The numbers on this sheet are the workshop\'s own: the app adds them up and keeps no price of its own.', 'الأرقام اللي في الورقة دي بتاعة الورشة: التطبيق بيجمعها ومالوش سعر من عنده.')}</p>`;

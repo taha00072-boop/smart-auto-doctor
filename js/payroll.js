@@ -84,9 +84,8 @@
     const closed = isClosed(mk);
     return `<div class="pm-bar">
       <button type="button" class="pm-nav" data-pm="-1" aria-label="${T('Previous month', 'الشهر اللي فات')}">‹</button>
-      <div class="pm-t"><b>${esc(monthLabel(mk))}</b><small class="muted">${esc(note || '')}</small></div>
+      <div class="pm-t"><b>${esc(monthLabel(mk))}</b><small class="muted">${esc(note || '')}</small><span class="chip${closed ? ' good' : ''}">${closed ? T('closed', 'مقفول') : T('open', 'مفتوح')}</span></div>
       <button type="button" class="pm-nav" data-pm="1" aria-label="${T('Next month', 'الشهر الجاي')}"${mk >= thisMonth() ? ' disabled' : ''}>›</button>
-      <span class="chip${closed ? ' good' : ''}">${closed ? T('closed', 'مقفول') : T('open', 'مفتوح')}</span>
     </div>`;
   }
   function wireMonth(root) {
@@ -212,9 +211,9 @@
     c.list.forEach((d) => {
       const extra = d.days ? ' (' + S.daysTxt(d.days) + ')' : d.mins ? ' (' + S.dur(d.mins * 60000) + ')' : '';
       const nm = d.note && d.note !== dtypeName(d.type) ? ' — ' + d.note : '';
-      out.push({ k: dtypeName(d.type) + extra + nm, v: '- ' + S.money(d.amount), ded: true });
+      out.push({ k: dtypeName(d.type) + extra + nm, v: '-\u00A0' + S.money(d.amount), ded: true });
     });
-    out.push({ k: T('Total deductions', 'إجمالي الخصم'), v: '- ' + S.money(c.dedTotal), ded: true, strong: true });
+    out.push({ k: T('Total deductions', 'إجمالي الخصم'), v: '-\u00A0' + S.money(c.dedTotal), ded: true, strong: true });
     out.push({ k: T('Net', 'الصافي'), v: S.money(c.net), net: true });
     return { c: c, lines: out };
   }
@@ -332,7 +331,7 @@
       const extra = d.days ? ' · ' + S.daysTxt(d.days) : d.mins ? ' · ' + S.dur(d.mins * 60000) : '';
       return `<div class="dg">
         <div class="dg-t"><b>${esc(S.empName(d.staffId))}</b><small>${esc(dtypeName(d.type))}${esc(extra)}${d.note ? ' · ' + esc(d.note) : ''}</small></div>
-        <b class="dg-a ded">- ${esc(S.money(d.amount))}</b>
+        <b class="dg-a ded">-&#160;${esc(S.money(d.amount))}</b>
         ${closed ? '' : `<button class="btn sm" data-un="${esc(d.id)}">${T('Remove', 'شيل')}</button>`}
       </div>`;
     }).join('');

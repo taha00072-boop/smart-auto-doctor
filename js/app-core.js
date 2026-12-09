@@ -260,8 +260,12 @@
   SAD.scansOf = (vid) => SAD.db.scans.filter((x) => x.vehicleId === vid).sort((a, b) => a.ts - b.ts);
 
   /* ----- alerts / badges ----- */
+  /* the strip speaks about the car, so the admin screens (staff, workshop, settings, log)
+     never show it: money and customers are not the scan */
+  const NO_ALERTBAR = ['staff', 'more', 'about', 'audit', 'license', 'start', 'wshop', 'workshop', 'workshoprep', 'jobs', 'report', 'carreport'];
   SAD.renderAlerts = function () {
     const host = $('#alertbar'); if (!host) return;
+    if (NO_ALERTBAR.indexOf(SAD.currentRoute()) >= 0) { host.className = 'alertbar hidden'; host.innerHTML = ''; SAD.reserveAlertBar(); return; }
     const all = SAD.allDtcs(); const crit = all.filter((d) => SAD.dtcInfo(d.code).sev >= 3);
     /* a live out-of-range reading is a moment, not a state: it shows on the live screen and clears itself */
     const fresh = SAD.live.alertsAt && Date.now() - SAD.live.alertsAt < 8000;

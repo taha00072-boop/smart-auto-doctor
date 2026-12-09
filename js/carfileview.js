@@ -16,6 +16,8 @@
   const srcOf = (k) => SRC[k] || SRC.entered; /* unknown source reads as the owner's line: under-claim, never over-claim */
   const km = (n) => '<bdi dir="ltr">' + Number(n).toLocaleString('en-US') + '</bdi> ' + T('km', 'كم');
   const day = (ts) => SAD.fmtReportDate(ts).day;
+  /* the short date used on the card head, so the date and the badge fit on one line in both languages */
+  const sday = (ts) => { try { return new Date(ts).toLocaleDateString(SAD.lang === 'ar' ? 'ar-EG-u-nu-arab' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return day(ts); } };
 
   function style() {
     if (document.getElementById('cf-style')) return;
@@ -23,7 +25,7 @@
     s.textContent = '.cf-src{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid currentColor;line-height:1.5}' +
       '.cf-scan{color:#6fcf97}.cf-shop{color:#e0b84a}.cf-own{color:#9aa4b2}' +
       '.cf-row{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;margin:8px 0}' +
-      '.cf-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}' +
+      '.cf-head{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.cf-head b{flex:none;font-size:15px}.cf-head .cf-src{font-size:11px;padding:2px 7px;white-space:nowrap;min-width:0}.cf-sum{font-size:15px;line-height:1.7;margin:6px 0 2px}.cf-share{margin-top:8px}' +
       '.cf-line{margin:3px 0;font-size:14px;overflow-wrap:anywhere}.cf-line b{font-weight:700}' +
       '.cf-gap{border:1px solid #e0b84a;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.7;overflow-wrap:anywhere}' +
       '.cf-off{border:1px solid #e5484d;color:#e5484d;border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:700}';
@@ -71,6 +73,41 @@
     return `<p class="muted small cf-line">${seen} ${T('Up by ', 'زادت ')}${km(g.d)}.</p>`;
   }
 
+  /* the one sentence a buyer reads first: how many separate times, over how long, and by whom */
+  function summary(es) {
+    es = es.filter((e) => !e.simulated); const n = es.length; if (!n) return '';
+    const ar = SAD.lang === 'ar';
+    const by = { workshop: 0, scanner: 0, entered: 0 }; es.forEach((e) => { by[SRC[e.src] ? e.src : 'entered']++; });
+    const days = (es[es.length - 1].ts - es[0].ts) / 864e5;
+    const en1 = (c) => (c === 1 ? 'once' : c === 2 ? 'twice' : c + ' times');
+    const arT = (c) => SAD.arCount(c, { one: 'مرة واحدة', two: 'مرتين', few: 'مرات', many: 'مرة' });
+    const label = { workshop: ['by a workshop', 'من ورشة'], scanner: ['read from the car’s computer', 'قراية من كمبيوتر العربية'], entered: ['by the owner', 'من صاحب العربية'] };
+    const parts = ['workshop', 'scanner', 'entered'].filter((k) => by[k]).map((k) => (ar ? (by[k] === 1 ? 'مرة' : arT(by[k])) + ' ' + label[k][1] : en1(by[k]) + ' ' + label[k][0]));
+    const joinEn = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
+    const joinAr = parts.length > 1 ? parts.slice(0, -1).join('، ') + '، و' + parts[parts.length - 1] : parts[0];
+    let spanEn, spanAr;
+    if (days < 2) { spanEn = 'on one day'; spanAr = 'في يوم واحد'; }
+    else if (days < 45) { const d = Math.round(days); spanEn = 'over ' + d + ' days'; spanAr = 'على مدى ' + SAD.arCount(d, { one: 'يوم واحد', two: 'يومين', few: 'أيام', many: 'يوم' }); }
+    else { const m = Math.round(days / 30.44); spanEn = 'over ' + m + ' months'; spanAr = 'على مدى ' + SAD.arCount(m, { one: 'شهر واحد', two: 'شهرين', few: 'شهور', many: 'شهر' }); }
+    if (n === 1) return T('This car was recorded once, ' + joinEn + '.', 'العربية دي اتسجلت مرة واحدة، ' + joinAr + '.');
+    return T('This car was recorded ' + en1(n) + ' ' + spanEn + ': ' + joinEn + '.', 'العربية دي اتسجلت ' + arT(n) + ' ' + spanAr + ': ' + joinAr + '.');
+  }
+
+  /* the owner's hand-over: a plain copy of what this phone recorded, with who wrote each line.
+     It says what it is and nothing more: no stamp, no guarantee. */
+  function docHtml(c) {
+    const ar = SAD.lang === 'ar'; const es = c.entries.filter((e) => !e.simulated); const g = gaps(es); const gm = new Map(g.map((x) => [x.at, x]));
+    const css = 'body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#14161a;margin:0;padding:16px;line-height:1.7;max-width:760px}h1{font-size:20px;margin:0 0 6px}' +
+      '.cf-row{border:1px solid #d8dbe0;border-radius:10px;padding:8px 10px;margin:8px 0}.cf-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.cf-line{margin:3px 0;font-size:14px}.muted{color:#5a6068}.small{font-size:12px}' +
+      '.cf-src{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor}.cf-scan{color:#1b7a43}.cf-shop{color:#8a5a00}.cf-own{color:#555}' +
+      '.cf-gap{border:1px solid #8a5a00;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px}.chip{border:1px solid #d8dbe0;border-radius:6px;padding:0 6px;margin:0 2px;font-family:monospace}.cf-sum{font-size:15px;font-weight:600}footer{margin-top:18px;border-top:1px solid #d8dbe0;padding-top:8px;font-size:12px;color:#5a6068}';
+    const note = T('This is a copy of what this phone recorded about this car, with who wrote each line: the car’s computer, a workshop, or the owner. It is not a certificate and nobody has checked it. A buyer can read each line and its source and judge for himself.', 'ده نسخة من اللي التليفون ده سجّله عن العربية دي، ومعاه مين كتب كل سطر: كمبيوتر العربية، أو ورشة، أو صاحب العربية. مش شهادة ومحدش راجعه. المشتري يقرا كل سطر ومصدره ويحكم بنفسه.');
+    return `<!doctype html><html lang="${ar ? 'ar' : 'en'}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(T('Car file', 'ملف العربية'))}</title><style>${css}</style></head><body>
+      <h1>${T('Car file', 'ملف العربية')}</h1><p>${esc(carName(c))} · ${idLabel(c)}</p><p class="cf-sum">${esc(summary(es))}</p>
+      ${es.map((e) => entryHtml(e) + (gm.get(e.id) ? gapHtml(gm.get(e.id)) : '')).join('')}
+      <footer>${note}<br>${T('Copied on ', 'اتنسخ يوم ')}${esc(day(Date.now()))}. ${T('Made by Smart Auto Doctor, kept on the phone it was recorded on.', 'من Smart Auto Doctor، ومحفوظ على التليفون اللي اتسجل عليه.')}</footer></body></html>`;
+  }
+
   function entryHtml(e) {
     const s = srcOf(e.src);
     const odo = e.odo ? `<div class="cf-line"><b>${T('Odometer', 'العداد')}:</b> ${km(e.odo.km)} <span class="muted small">(${T(srcOf(e.odo.src).en, srcOf(e.odo.src).ar)})</span></div>`
@@ -79,7 +116,7 @@
       : (e.kind === 'scan' ? `<div class="cf-line"><b>${T('Fault codes', 'أكواد الأعطال')}:</b> ${T('none found', 'مفيش أكواد')}</div>` : '');
     const ready = e.kind === 'scan' ? (e.ready ? `<div class="cf-line"><b>${T('Readiness', 'الجاهزية')}:</b> ${T(e.ready.ready + ' of ' + e.ready.total + ' checks finished', e.ready.ready + ' من ' + e.ready.total + ' فحوصات خلصت')}</div>` : `<div class="cf-line muted"><b>${T('Readiness', 'الجاهزية')}:</b> ${T('not recorded this time', 'مش متسجلة المرة دي')}</div>`) : '';
     const rp = e.repair ? `<div class="cf-line"><b>${T('Done', 'اتعمل')}:</b> ${esc(e.repair.work || '')}${(e.repair.parts || []).length ? ' · ' + T('Parts', 'القطع') + ': ' + e.repair.parts.map((p) => esc(p.name) + (p.qty > 1 ? ' ×' + p.qty : '')).join('، ') : ''}</div>` : '';
-    return `<div class="cf-row"><div class="cf-head"><b>${esc(day(e.ts))}</b><span class="cf-src ${s.cls}">${T(s.en, s.ar)}</span></div>${odo}${codes}${ready}${rp}</div>`;
+    return `<div class="cf-row"><div class="cf-head"><b>${esc(sday(e.ts))}</b><span class="cf-src ${s.cls}">${T(s.en, s.ar)}</span></div>${odo}${codes}${ready}${rp}</div>`;
   }
 
   V.carfile = function (root) {
@@ -90,6 +127,7 @@
     const lateNote = live && late ? `<div class="cf-off">${T(late + ' item(s) were not recorded when they happened and were added now.', late + ' حاجة ماتسجلتش وقت ما حصلت واتضافت دلوقتي.')}</div>` : '';
     const healed = cf.status && cf.status.healed ? `<div class="cf-off">${T('Some saved lines were changed by something else and were put back.', 'في سطور متسجلة اتغيرت من حاجة تانية واتردّت زي ما كانت.')}</div>` : '';
     const cs = cars();
+    cs.forEach((c) => { c.entries = c.entries.filter((e) => !e.simulated); });
     if (sel && !cs.some((c) => c.key === sel)) sel = null;
     if (!sel && cs.length === 1) sel = cs[0].key;
     const intro = `<p class="muted small">${T('The car’s own record, kept on this phone only. It shows what was seen, when, and who wrote it down. It is not a rating and it gives no price. The owner decides who sees it.', 'سجل العربية نفسها، محفوظ على التليفون ده بس. بيعرض اللي اتشاف، إمتى، ومين كتبه. مش تقييم ومش بيقول سعر. صاحب العربية هو اللي يقرر مين يشوفه.')}</p>`;
@@ -98,11 +136,19 @@
     else if (!sel) body = `<section class="card">${cs.map((c) => `<div class="acard"><div class="ac-head"><b>${esc(carName(c))}</b><span class="chip">${c.entries.length}</span></div><small class="muted">${idLabel(c)}</small><div class="row"><button class="btn sm primary" data-cf="${esc(c.key)}">${T('Open the file', 'افتح الملف')}</button></div></div>`).join('')}</section>`;
     else {
       const c = cs.find((x) => x.key === sel); const g = gaps(c.entries); const gm = new Map(g.map((x) => [x.at, x]));
-      body = `<section class="card"><h2>${esc(carName(c))}</h2><p class="small">${idLabel(c)}</p>${cs.length > 1 ? `<button class="btn sm" data-cf="">${T('All cars', 'كل العربيات')}</button>` : ''}</section>
+      body = `<section class="card"><h2>${esc(carName(c))}</h2><p class="small">${idLabel(c)}</p><p class="cf-sum">${esc(summary(c.entries))}</p><div class="cf-share noprint"><button class="btn primary" id="cf-share">${T('Hand over a copy', 'سلّم نسخة')}</button> <button class="btn" id="cf-print">${T('Print or save as PDF', 'اطبع أو احفظ PDF')}</button></div>${cs.length > 1 ? `<button class="btn sm" data-cf="">${T('All cars', 'كل العربيات')}</button>` : ''}</section>
         <section class="card">${c.entries.map((e) => entryHtml(e) + (gm.get(e.id) ? gapHtml(gm.get(e.id)) : '')).join('')}</section>`;
     }
     root.innerHTML = `<h1>${T('Car file', 'ملف العربية')}</h1>${off}${lateNote}${healed}${intro}${body}`;
+    const sh = root.querySelector('#cf-share');
+    if (sh) {
+      const c = cs.find((x) => x.key === sel);
+      const ask = () => SAD.modal({ title: T('Hand over a copy?', 'تسلّم نسخة؟'), html: `<p>${T('You are about to give someone a copy of this car’s file: dates, odometer readings, fault codes, repairs and parts names, each with who wrote it. No prices, no customer names, no phone numbers. Only you decide who gets it.', 'انت هتدّي حد نسخة من ملف العربية: تواريخ وقراءات عداد وأكواد أعطال وإصلاحات وأسماء قطع، وكل سطر معاه مين كتبه. من غير أسعار ولا أسماء عملاء ولا أرقام تليفونات. انت بس اللي تقرر مين ياخدها.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Hand over', 'سلّم'), value: true }] });
+      sh.addEventListener('click', async () => { if (!(await ask())) return; await SAD.reportid.deliver(docHtml(c), 'car-file-' + new Date().toISOString().slice(0, 10) + '.html', T('Car file', 'ملف العربية')); });
+      root.querySelector('#cf-print').addEventListener('click', () => window.print());
+    }
     SAD.$$('[data-cf]', root).forEach((b) => b.addEventListener('click', () => { sel = b.dataset.cf || null; SAD.render(); }));
   };
+  V.carfile._doc = () => docHtml(cars()[0]);
   SAD.addTile('carfile', 'folder', 'Car file', 'ملف العربية', 'The car’s own history', 'تاريخ العربية من نفسها', 6);
 })();

@@ -70,6 +70,7 @@
 
   function recordScan(s) {
     const id = 'cf-s-' + s.id; if (have(id)) return false;
+    if (s.simulated) return false; /* demo mode is not a car: it never enters a car's record */
     const v = (db().vehicles || []).find((x) => x.id === s.vehicleId) || {};
     const idn = identity({ vin: s.vin || v.vin, plate: v.plate, vehicleId: s.vehicleId });
     const codes = Array.from(new Set((s.dtcs || []).map((d) => d.code).filter(Boolean)));

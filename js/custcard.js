@@ -69,7 +69,7 @@
     const txt = C.text(id);
     if (!txt) return;
     const html = `<p class="muted small">${T('This is exactly what will be sent. Nothing leaves this phone until you press copy or share.', 'ده بالظبط اللي هيتبعت. مفيش حاجة بتخرج من الموبايل غير لما تدوس انسخ أو شارك.')}</p>
-      <label>${T('The card', 'الكارت')}<textarea id="cc-t" rows="${Math.min(26, Math.max(10, txt.split('\n').length + 1))}" readonly dir="auto">${esc(txt)}</textarea></label>`;
+      <p class="muted small">${T('The card', 'الكارت')}</p><pre class="cc-card" dir="auto">${esc(txt)}</pre>`;
     const act = await SAD.modal({
       title: T('Customer card', 'كارت العميل'),
       html,

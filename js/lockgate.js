@@ -249,6 +249,7 @@
         <small class="lg-eyebrow">${T('App lock fingerprint', 'بصمة قفل التطبيق')}</small>
         <b class="lg-title">${T('App lock', 'قفل التطبيق')}</b>
         <small class="lg-sub">${T('Fingerprint or face, asked for when the app opens after five minutes away.', 'البصمة أو الوش، بيطلبه بعد خمس دقايق بره التطبيق.')}</small>
+        <p class="lg-truth">${T('Protection from a curious bystander - not from whoever is holding the unlocked phone.', 'حماية من الفضولي — مش من اللي ماسك الموبايل مفتوح.')}</p>
         ${on
           ? `<div class="row wrap"><button type="button" class="btn" id="lg-now">${T('Lock now', 'اقفل دلوقتي')}</button><button type="button" class="btn" id="lg-off">${T('Turn the lock off', 'اقفل القفل')}</button>${bio ? '' : `<button type="button" class="btn" id="lg-addbio">${T('Add fingerprint', 'ضيف البصمة')}</button>`}</div>`
           : `<div class="lg-setup" id="lg-setup">

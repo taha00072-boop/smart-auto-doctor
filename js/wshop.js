@@ -139,7 +139,10 @@
     const v = (k) => (c ? c[k] || '' : '');
     const ok = await SAD.modal({ title: c ? T('Edit the customer', 'تعديل العميل') : T('New customer', 'عميل جديد'), html: `<div class="row wrap"><label>${T('Name', 'الاسم')}<input id="c-name" value="${esc(v('name'))}"></label><label>${T('Phone', 'التليفون')}<input id="c-phone" inputmode="tel" dir="ltr" value="${esc(v('phone'))}" placeholder="01xxxxxxxxx"></label><label>${T('Car', 'العربية')}<input id="c-car" value="${esc(v('car'))}" placeholder="${T('Toyota Corolla 2019', 'تويوتا كورولا ٢٠١٩')}"></label><label>${T('Plate', 'النمرة')}<input id="c-plate" value="${esc(v('plate'))}"></label><label>${T('Note', 'ملاحظة')}<input id="c-note" value="${esc(v('note'))}"></label></div>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Save', 'احفظ'), value: true }] });
     if (!ok) return;
-    const g = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    /* the dialog is removed before this line runs, so the fields are read from the snapshot
+       SAD.modal takes on the button press; the live element is only a fallback */
+    const g = (id) => { const el = document.getElementById(id); if (el) return el.value.trim();
+      const f = SAD.modalFields || {}; return String(f[id] == null ? '' : f[id]).trim(); };
     if (!g('c-name')) { SAD.toast(T('Write the name first.', 'اكتب الاسم الأول.'), 'warn'); return; }
     if (c) { Object.assign(c, { name: g('c-name'), phone: g('c-phone'), car: g('c-car'), plate: g('c-plate'), note: g('c-note') }); }
     else { const n = { id: SAD.uid(), name: g('c-name'), phone: g('c-phone'), car: g('c-car'), plate: g('c-plate'), note: g('c-note'), createdAt: Date.now() }; custs().push(n); sel = n.id; }

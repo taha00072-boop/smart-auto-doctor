@@ -65,9 +65,9 @@
 
     h1: ['In short', 'الخلاصة في سطرين'],
     short: [
-      'Two things use the internet, and nothing else: the license check (the key and a device number, so the app can confirm the key is valid), and the search button, which only works when you press it yourself. There is no trial, no shop and no account.',
-      'حاجتين بس بتستخدم الإنترنت، ومفيش غيرهم: التأكد من الترخيص (الكود مع رقم جهاز عشان التطبيق يتأكد إن الكود سليم)، وزرار البحث اللي بيشتغل بس لما إنت تضغطه. مفيش تجربة مجانية، ومفيش متجر، ومفيش حساب.',
-      'There is no account and no sign-up. Everything you enter (cars, scans, repairs, recordings, settings) stays on your phone. One thing goes to the internet by itself: the license key with a device number, so the app can confirm the key is valid. No car data, no location, no fault codes, no scans and no repairs are sent anywhere, and the search button only sends what you tap it for (see below).',
+      'Three things use the internet, and nothing else: the license check (the key and a device number, so the app can confirm the key is valid), a short usage summary (which screen was opened, which button was pressed, and how many times each feature was used), and the search button, which only works when you press it yourself. There is no trial, no shop and no account.',
+      'تلات حاجات بس بتستخدم الإنترنت، ومفيش غيرهم: التأكد من الترخيص (الكود مع رقم جهاز عشان التطبيق يتأكد إن الكود سليم)، وملخص استخدام مختصر (أنهي شاشة اتفتحت، وأنهي زرار اتضغط، وعدّاد استخدام الميزات)، وزرار البحث اللي بيشتغل بس لما إنت تضغطه. مفيش تجربة مجانية، ومفيش متجر، ومفيش حساب.',
+      'There is no account and no sign-up. Everything you enter (cars, scans, repairs, recordings, settings) stays on your phone. Two things go to the internet by themselves: the license key with a device number, so the app can confirm the key is valid, and a short usage summary, which is screen names, button names and numbers only. Neither of them carries a car, a location, a fault code, a scan, a repair or anything you type. The search button only sends what you tap it for.',
       'مفيش حساب ومفيش تسجيل. كل حاجة بتكتبها (السيارات، الفحوصات، الإصلاحات، التسجيلات، الإعدادات) بتفضل على الموبايل بتاعك. حاجتين بس بيطلعوا على الإنترنت: كود الترخيص مع رقم جهاز عشان التطبيق يتأكد إن الكود سليم، وملخص استخدام مختصر (أنهي شاشة اتفتحت، وأنهي زرار اتضغط، وعدّاد استخدام الميزات) عشان صاحب الترخيص يعرف إيه اللي بيتستخدم ويتحسّن. الملخص ده أسماء شاشات وأزرار وأرقام بس — مفيش أي بيانات عربية ولا أكواد أعطال ولا أي كلام بتكتبه. مفيش بيانات سيارات ولا موقع ولا أكواد أعطال ولا فحوصات ولا إصلاحات بتتبعت لأي مكان، وزرار البحث بيبعت بس اللي إنت بتدوس عليه (تحت).'
     ],
 
@@ -157,8 +157,8 @@
       'على موبايلك: لحد ما تمسحها. سجل العمليات بيحتفظ بآخر 2000 عملية وبيمسح الأقدم. التسجيلات بتفضل لحد ما تمسحها أو المساحة تمتلي.'
     ],
     keep2: [
-      'On the license service: the key record stays as long as the key exists (or until it is deleted by the seller). Failed activation attempts are cleared automatically after about two days.',
-      'على خدمة التراخيص: سجل الكود بيفضل طول ما الكود موجود (أو لحد ما البائع يمسحه). محاولات التفعيل الفاشلة بتتمسح أوتوماتيك بعد حوالي يومين.'
+      'On the license service: the key record stays as long as the key exists (or until it is deleted by the seller). Failed activation attempts are cleared automatically after about two days. The activity log is deleted after about 120 days, the session summary after 180 days, and the daily usage counters after 400 days.',
+      'على خدمة التراخيص: سجل الكود بيفضل طول ما الكود موجود (أو لحد ما البائع يمسحه). محاولات التفعيل الفاشلة بتتمسح أوتوماتيك بعد حوالي يومين. وسجل النشاط بيتشال بعد حوالي 120 يوم، وملخص الجلسات بعد 180 يوم، وعدّاد الاستخدام اليومي بعد 400 يوم.'
     ],
 
     h9: ['What you can do', 'اللي تقدر تعمله'],
@@ -179,8 +179,8 @@
 
     h10: ['Third parties', 'أطراف تانية'],
     third: [
-      'One service is used: the license database (hosted on Supabase), and only for the key check described above. The search engine you choose receives only the text of the fault code you tapped. There is no analytics, no crash reporting and no tracking, and nothing is sold or shared with anyone else.',
-      'فيه خدمة واحدة مستخدمة: قاعدة بيانات التراخيص (مستضافة على Supabase)، وبس عشان التأكد من الكود اللي شرحناه فوق. محرك البحث اللي تختاره بيستقبل بس نص كود العطل اللي ضغطت عليه. مفيش تحليلات ولا تقارير أعطال ولا تتبع، ومفيش حاجة بتتباع أو بتتشارك مع حد.'
+      'One service is used: the license database (hosted on Supabase), and only for the key check and the usage summary described above. The search engine you choose receives only the text of the fault code you tapped. There is no advertising, no profile built about you, no crash reporting, and nothing is sold or shared with anyone else.',
+      'خدمة واحدة بس بتستخدم: قاعدة بيانات التراخيص (مستضافة على Supabase)، وبس للتأكد من الكود وملخص الاستخدام اللي فوق. ومحرك البحث اللي إنت تختاره بيوصله بس نص كود العطل اللي ضغطت عليه. مفيش إعلانات، ومفيش بروفايل بيتعمل عنك، ومفيش تتبع للأعطال ولا تقارير كراش، ومفيش حاجة بتتباع ولا بتتشارك مع حد.'
     ],
 
     h11: ['Children', 'الأطفال'],

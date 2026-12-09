@@ -58,6 +58,7 @@
       try { return await SAD.connectOnce(kind, opts); } catch (e) { err = e; if (attempt === 0) { await SAD.sleep(900); } }
     }
     const w = SAD.connectWhy(err); SAD.lastConnect = { ar: w.ar, en: w.en, kind: kind, at: Date.now() };
+    if (SAD.track) SAD.track.error('connect_fail', { kind: kind });
     return false;
   };
   SAD.connectOnce = async function (kind, opts) {
@@ -74,9 +75,11 @@
         const d = opts && opts.def;
         v = { id: SAD.uid(), simId: d ? d.simId : null, make: d ? d.make : '', model: d ? d.model : '', year: d ? d.year : '', engine: d ? d.engine : '', trans: d ? d.trans : '', fuel: d ? d.fuel : 'petrol', vin: info.vin || '', plate: '', owner: '', odo: d ? d.odo : '', notes: d ? 'Demo vehicle (simulated)' : '', createdAt: Date.now(), simulated: !!(d && s.simulated) };
         SAD.db.vehicles.push(v);
+        if (SAD.track) SAD.track.action('car_added');
       }
       SAD.db.activeVehicleId = v.id; SAD.save();
       SAD.audit({ action: 'Connect (' + s.label + ')', module: 'adapter', newValue: info.protocol, transport: s.label });
+      if (SAD.track) SAD.track.action('connect_ok', { kind: kind });
       /* the planner asks the car what it supports and keeps only what the app can decode */
       SAD.live.pids = SAD.readplan.core(s, v.fuel);
       if (!s.simulated || s.kind === 'emu') SAD.live.pids = SAD.live.pids.filter((p) => !p.startsWith('X'));
@@ -122,6 +125,7 @@
     const prev = new Set(SAD.allDtcs().map((d) => d.code));
     const r = await SAD.session.readDTCs();
     SAD.dtcs = { stored: r.stored || [], pending: r.pending || [], permanent: r.permanent || [], at: Date.now(), errors: r.errors };
+    if (!quiet && SAD.track) { SAD.track.action('scan_done', { n: SAD.allDtcs().length }); SAD.track.use('scan'); }
     if (!SAD.live.timer) SAD.keepAwake(false);
     const fresh = SAD.allDtcs().filter((d) => !prev.has(d.code));
     if (!quiet && fresh.length) {
@@ -337,6 +341,8 @@
       }
     }
     const unknown = !Object.prototype.hasOwnProperty.call(SAD.views, route);
+    /* which screen was opened, for the owner's panel. The call never blocks the screen. */
+    if (SAD.track) SAD.track.screen(route);
     const nav = $('#nav');
     SAD.renderNav(route);
     $('#lang-btn').textContent = SAD.lang === 'ar' ? 'EN' : 'AR';
@@ -382,6 +388,7 @@
     window.addEventListener('hashchange', SAD.render);
     $('#alertbar').addEventListener('click', () => {});
     SAD.render();
+    if (SAD.track) SAD.track.init();
     /* the license is checked at start, on every return to the app, on coming back online and every
        30 minutes while it stays open: a stop from the panel lands while the owner is watching */
     if (SAD.license && SAD.license.watch) SAD.license.watch();

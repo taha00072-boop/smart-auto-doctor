@@ -198,6 +198,7 @@
       const payload = b.collect();
       SAD.download(b.filename(), JSON.stringify(payload, null, 1), 'application/json');
       b.markExport('file');
+      if (SAD.track) { SAD.track.action('backup_done', { where: 'file' }); SAD.track.use('backup'); }
       SAD.toast(T('The backup is in your downloads', 'النسخة الاحتياطية اتحفظت في التنزيلات'));
       SAD.render();
     };
@@ -286,6 +287,7 @@
       try {
         const f = await D.upload(b.collect());
         b.markExport('drive');
+        if (SAD.track) { SAD.track.action('backup_done', { where: 'drive' }); SAD.track.use('backup'); }
         const pr = f && f.pruned;
         msg(T('Uploaded: ', 'اترفع: ') + (f && f.name ? f.name : '') +
           (pr && pr.removed ? T(' Older copies deleted: ' + pr.removed + '.', ' واتمسحت ' + ar(pr.removed) + ' نسخة قديمة.') : ''), true);

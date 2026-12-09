@@ -25,6 +25,7 @@
     document.title = SAD.t('app.name') + ' - ' + SAD.t('app.tagline');
   };
   SAD.setLang = function (l) {
+    if (SAD.track && SAD.lang !== l) SAD.track.action('lang', { to: l });
     SAD.lang = l;
     try { localStorage.setItem('sad.lang', l); } catch (e) {}
     SAD.applyLang();

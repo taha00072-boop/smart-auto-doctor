@@ -377,6 +377,7 @@
     chipLabel: (k) => chip(k),
     ask(text, opts) {
       opts = opts || {};
+      if (SAD.track) { SAD.track.action('ask_mech'); SAD.track.use('ai'); }
       const q = String(text || '').trim();
       if (!q) return { text: T('Ask me anything about the codes, the causes or the readings on screen.', 'اسألني أي حاجة عن الأكواد أو الأسباب أو القراءات اللي على الشاشة.'), chips: TOPICS.slice(0, 3).map(chip), state: 'listen', id: 'empty' };
       const ranked = score(q);

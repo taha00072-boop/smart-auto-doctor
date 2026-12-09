@@ -32,17 +32,18 @@
 
   function card() {
     const arr = list().slice().reverse();
-    return `<section class="card" id="uh-set">
-      <div class="lg-row">
-        <div><b>${T('Words I did not understand', 'كلمات مش مفهومة')}</b>
-        <small>${T('Every phrase the app heard and could not match, saved here so the words can be fixed. On this phone only: no audio, nothing uploaded.', 'كل جملة سمعها التطبيق وما عرفهاش، محفوظة هنا عشان الكلمات تتصلّح. على الموبايل ده بس: مفيش صوت ومفيش رفع.')}</small></div>
-        <span class="lg-state">${esc(String(arr.length))}</span>
-      </div>
-      ${arr.length
-        ? `<div class="row wrap" style="margin-top:8px"><button type="button" class="btn sm" id="uh-copy">${T('Copy them all', 'انسخ الكل')}</button><button type="button" class="btn sm" id="uh-show">${T('Show them', 'اعرضهم')}</button><button type="button" class="btn sm danger" id="uh-clear">${T('Clear the list', 'امسح القائمة')}</button></div>
-           <div class="uh-list" id="uh-list" hidden>${arr.map((r) => `<div class="uh-row"><span class="uh-t" dir="ltr">${esc(stamp(r.ts))}</span> <span class="chip">${esc(whereLabel(r.w))}</span><p class="uh-x">${esc(r.x)}</p></div>`).join('')}</div>`
-        : `<p class="muted small" style="margin:.5rem 0 0">${T('Nothing yet. When a phrase is not understood it lands here by itself.', 'لسه مفيش. أول ما جملة تتفهمش بتوصل هنا لوحدها.')}</p>`}
-      <p class="lg-note">${T('The last two hundred phrases. Text only, no recording.', 'آخر ٢٠٠ جملة. نص بس، مفيش تسجيل صوتي.')}</p>
+    const n = arr.length;
+    const num = (x) => (SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(x) : String(x));
+    const chev = '<svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const row = (r) => `<div class="mrow uh-mrow"><div class="uh-meta"><span class="uh-t" dir="ltr">${esc(stamp(r.ts))}</span><span class="chip">${esc(whereLabel(r.w))}</span></div><p class="uh-x">${esc(r.x)}</p></div>`;
+    return `<section class="mcard mtail" id="uh-set">
+      <div class="mhead2"><span class="mti">${SAD.icon ? SAD.icon('mic') : ''}</span><h2>${T('Words I did not understand', 'كلمات مش مفهومة')}${n ? `<span class="mcnt">${esc(num(n))}</span>` : ''}</h2></div>
+      <p class="msub2">${T('Every phrase the app heard and could not match, kept so the words can be fixed. Text only, on this phone.', 'كل جملة سمعها التطبيق وما عرفهاش، محفوظة عشان الكلمات تتصلّح. نص بس، وعلى الموبايل ده.')}</p>
+      ${n ? `<div class="mrows">${arr.slice(0, 3).map(row).join('')}</div>
+      ${n > 3 ? `<button type="button" class="mact-row" id="uh-show"><span>${T('See all', 'شوف الكل')}</span>${chev}</button>
+      <div class="uh-list mall" id="uh-list" hidden>${arr.map((r) => `<div class="uh-row"><span class="uh-t" dir="ltr">${esc(stamp(r.ts))}</span> <span class="chip">${esc(whereLabel(r.w))}</span><p class="uh-x">${esc(r.x)}</p></div>`).join('')}</div>` : ''}
+      <div class="mact"><button type="button" class="btn sm" id="uh-copy">${T('Copy them all', 'انسخ الكل')}</button><button type="button" class="btn sm danger" id="uh-clear">${T('Clear the list', 'امسح القائمة')}</button></div>`
+      : ''}
     </section>`;
   }
 
@@ -65,7 +66,8 @@
     const ls = box.querySelector('#uh-list');
     if (sh && ls) sh.addEventListener('click', () => {
       ls.hidden = !ls.hidden;
-      sh.textContent = ls.hidden ? T('Show them', 'اعرضهم') : T('Hide them', 'اخفيهم');
+      const lab = sh.querySelector('span');
+      if (lab) lab.textContent = ls.hidden ? T('See all', 'شوف الكل') : T('Hide', 'اخفيهم');
     });
     const cl = box.querySelector('#uh-clear');
     if (cl) cl.addEventListener('click', () => {

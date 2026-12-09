@@ -150,25 +150,37 @@
     }));
   }
 
-  /* ---------- the list in the settings screen ---------- */
+  /* ---------- the card at the bottom of «المزيد» ---------- */
   function listCard() {
     const mine = list().slice().reverse();
-    return `<section class="card" id="myc-set">
-      <div class="lg-row">
-        <div><b>${T('Your own codes', 'أكوادك المضافة')}</b>
-        <small>${T('Codes you wrote yourself. They show in the code cards as your note, never as library knowledge.', 'أكواد كتبتها بنفسك. بتظهر في كروت الأكواد كملاحظتك، مش كمعلومة من المكتبة.')}</small></div>
-        <span class="lg-state">${esc(String(mine.length))}</span>
-      </div>
-      ${mine.length ? mine.map((m) => `<div class="acard"><div class="ac-head"><b class="code" dir="ltr">${esc(m.code)}</b><span class="muted small">${esc(m.desc)}</span></div>
-        <div class="row wrap noprint" style="margin-top:.3rem"><button type="button" class="btn sm" data-myc-edit="${esc(m.code)}">${T('Edit', 'عدّل')}</button><button type="button" class="btn sm" data-myc-del="${esc(m.code)}">${T('Delete', 'امسح')}</button></div></div>`).join('')
-        : `<p class="muted small">${T('Nothing yet. Add one from the fault-codes screen.', 'لسه مفيش. ضيف كود من شاشة أكواد الأعطال.')}</p>`}
-      <p class="lg-note">${T('Kept on this phone only. Nothing is uploaded.', 'محفوظ على الموبايل ده بس. مفيش حاجة بتترفع.')}</p>
+    const n = mine.length;
+    const num = (x) => (SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(x) : String(x));
+    const href = SAD.routes ? SAD.routes.href('discover') : '#/discover';
+    const add = `<a class="btn sm" href="${href}">${T('Add a code from the fault codes screen', 'ضيف كود من شاشة الأعطال')}</a>`;
+    const rows = mine.slice(0, 3).map((m) => `<div class="mrow"><b class="code" dir="ltr">${esc(m.code)}</b><span>${esc(m.desc || '-')}</span></div>`).join('');
+    const all = mine.map((m) => `<div class="acard"><div class="ac-head"><b class="code" dir="ltr">${esc(m.code)}</b><span class="muted small">${esc(m.desc)}</span></div>
+        <div class="row wrap noprint" style="margin-top:.3rem"><button type="button" class="btn sm" data-myc-edit="${esc(m.code)}">${T('Edit', 'عدّل')}</button><button type="button" class="btn sm" data-myc-del="${esc(m.code)}">${T('Delete', 'امسح')}</button></div></div>`).join('');
+    return `<section class="mcard mtail" id="myc-set">
+      <div class="mhead2"><span class="mti">${SAD.icon('cpu')}</span><h2>${T('Your own codes', 'أكوادك المضافة')}${n ? `<span class="mcnt">${esc(num(n))}</span>` : ''}</h2></div>
+      <p class="msub2">${T('Codes you wrote yourself. They show as your note, never as library knowledge.', 'أكواد كتبتها بنفسك. بتظهر كملاحظتك، مش كمعلومة من المكتبة.')}</p>
+      ${n ? `<div class="mrows">${rows}</div>
+      ${n > 3 ? `<button type="button" class="mact-row" id="myc-all"><span>${T('See all', 'شوف الكل')}</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="mall" id="myc-allbox" hidden>${all}</div>` : ''}
+      <div class="mact">${add}</div>`
+      : `<div class="mact">${add}</div>`}
     </section>`;
   }
 
   function bindList(root) {
     const box = root.querySelector('#myc-set');
     if (!box) return;
+    const allBtn = box.querySelector('#myc-all');
+    const allBox = box.querySelector('#myc-allbox');
+    if (allBtn && allBox) allBtn.addEventListener('click', () => {
+      allBox.hidden = !allBox.hidden;
+      const lab = allBtn.querySelector('span');
+      if (lab) lab.textContent = allBox.hidden ? T('See all', 'شوف الكل') : T('Hide', 'اخفيهم');
+    });
     box.querySelectorAll('[data-myc-edit]').forEach((b) => b.addEventListener('click', () => {
       SAD.myCodes._edit = b.getAttribute('data-myc-edit');
       location.hash = '#/discover';

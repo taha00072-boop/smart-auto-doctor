@@ -1240,3 +1240,28 @@ nav#nav a .lb2{display:none;white-space:nowrap;overflow:hidden;text-overflow:ell
 .rep-av{flex:0 0 40px;width:40px;height:40px}
 .rep-addr{margin:0;font-size:.86em;opacity:.85}
 @media (max-width:359px){.report .rep-sep{display:none}.report .rep-meta{display:block}}
+
+/* --- the two tail cards on «المزيد»: own codes and unheard words (1.6.169) --- */
+.mtail{margin-top:.9rem}
+.mhead2{display:flex;align-items:flex-start;gap:.5rem;margin:0 0 .35rem}
+.mhead2 h2{flex:1 1 auto;min-width:0;margin:0;font-size:.95rem;font-weight:700;line-height:1.3;color:var(--text)}
+.mti{flex:0 0 auto;width:22px;height:22px;color:var(--gold2);display:flex}
+.mti svg{width:22px;height:22px}
+.mcnt{display:inline-flex;vertical-align:middle;margin-inline-start:.45rem;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--c-gold-tint);border:1px solid var(--gold);color:var(--gold2);font-size:.72rem;font-weight:700;align-items:center;justify-content:center;line-height:1}
+.msub2{margin:0 0 .5rem;color:var(--muted);font-size:.78rem;line-height:1.45}
+.mrows{display:flex;flex-direction:column;gap:.3rem;margin:0 0 .45rem}
+.mrow{display:flex;align-items:center;gap:.45rem;min-width:0;padding:.4rem .5rem;border:1px solid var(--line);border-radius:9px;background:var(--card2);font-size:.8rem;line-height:1.3}
+.mrow b{flex:0 0 auto}
+.mrow>span{flex:0 0 auto}
+.mrow .uh-x{flex:1 1 auto;min-width:0;margin:0;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow>span:last-child{flex:1 1 auto;min-width:0;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mact-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:.4rem;padding:.45rem .55rem;border:1px solid var(--line);border-radius:9px;background:var(--card2);color:var(--text);font-size:.82rem;font-family:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:40px}
+.mact-row:active{background:var(--c-gold-tint)}
+.mchev{width:15px;height:15px;flex:0 0 auto;color:var(--gold2);display:block}
+html[lang="ar"] .mchev{transform:scaleX(-1)}
+.mact .btn{flex:1 1 auto;min-width:0;justify-content:center;text-align:center}
+.uh-mrow{display:block}
+.uh-meta{display:flex;align-items:center;gap:.4rem;margin:0 0 .15rem}
+.uh-mrow .uh-x{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.mact{display:flex;gap:.4rem;flex-wrap:wrap;margin:.55rem 0 0}
+.mall{margin:.45rem 0 0}

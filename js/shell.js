@@ -9,9 +9,9 @@
   SAD.renderNav = function (route) {
     const nav = $('#nav'); const cur = route;
     /* one navigation on every screen size: the same five tabs, read from the registry */
-    const items = TABS.map((k) => { const e = SAD.routes.get(k) || {}; return [k, e.icon || 'grid', e.en || k, e.ar || k]; });
+    const items = TABS.map((k) => { const e = SAD.routes.get(k) || {}; return [k, e.icon || 'grid', e.en || k, e.ar || k, e.barEn || '', e.barAr || '']; });
     const onTab = (k) => cur === k || (k === 'more' && !SAD.TABS.includes(cur));
-    nav.innerHTML = items.map(([k, ic, en, ar]) => `<a href="${SAD.routes.href(k)}" data-tab="${k}" class="${onTab(k) ? 'on' : ''}" ${cur === k ? 'aria-current="page"' : ''}>${SAD.icon(ic)}<span class="lb">${T(en, ar)}</span>${k === 'diagnose' ? '<i class="badge" data-badge hidden></i>' : ''}</a>`).join('');
+    nav.innerHTML = items.map(([k, ic, en, ar, ben, bar]) => `<a href="${SAD.routes.href(k)}" data-tab="${k}" class="${onTab(k) ? 'on' : ''}${bar ? ' shrt' : ''}" ${cur === k ? 'aria-current="page"' : ''}>${SAD.icon(ic)}<span class="lb">${T(en, ar)}</span>${bar ? `<span class="lb2">${T(ben || en, bar)}</span>` : ''}${k === 'diagnose' ? '<i class="badge" data-badge hidden></i>' : ''}</a>`).join('');
     SAD.$$('a[data-tab]', nav).forEach((a) => a.addEventListener('click', (e) => {
       e.preventDefault(); const k = a.dataset.tab; SAD.beep('tap');
       if (k === SAD.currentRoute()) return;

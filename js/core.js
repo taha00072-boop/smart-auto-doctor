@@ -72,7 +72,7 @@
   const KEY = 'sad.db.v1';
   const fresh = () => ({
     v: 1, vehicles: [], activeVehicleId: null, scans: [], repairs: [], recordings: [], trips: [], fills: [], vibrations: [], clears: [], prebuy: {},
-    audit: [], compatTests: {}, license: null, staff: [], att: [], jobs: [],
+    audit: [], compatTests: {}, license: null, staff: [], att: [], jobs: [], ded: [], payroll: {},
     settings: { workshop: '', technician: '', phone: '', address: '', logo: '', unitsDist: 'km', writeEnabled: false, fuelPrice: 0, currency: 'EGP' }
   });
   function load() {
@@ -91,6 +91,8 @@
   if (!SAD.db.staff) SAD.db.staff = [];
   if (!SAD.db.att) SAD.db.att = [];
   if (!SAD.db.jobs) SAD.db.jobs = [];
+  if (!SAD.db.ded) SAD.db.ded = [];
+  if (!SAD.db.payroll) SAD.db.payroll = {};
   SAD.save = function () {
     try { localStorage.setItem(KEY, JSON.stringify(SAD.db)); return true; }
     catch (e) {

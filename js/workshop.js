@@ -18,8 +18,8 @@
       <p class="muted small">${T('The image is shrunk and kept inside the app on this phone. It is never uploaded anywhere.', 'الصورة بتتصغر وبتتخزن جوه التطبيق على الموبايل ده. عمرها ما بتترفع لأي مكان.')}</p>
       <div class="row wrap"><button class="btn primary" id="wsave">${T('Save', 'احفظ')}</button><a class="btn" href="#/workshoprep">${T('Open the workshop report', 'افتح تقرير الورشة')}</a></div>
       <h4>${T('The team', 'الفريق')}</h4>
-      <div class="row wrap"><a class="btn" href="#/staff">${T('Staff and attendance', 'الموظفين والحضور')}</a><a class="btn" href="#/jobs">${T('Faults on jobs', 'أعطال الشغل')}</a></div>
-      <p class="muted small">${T('Who is in today, the hours that came out of it, and a fault report written on every job.', 'مين حاضر النهاردة، والساعات اللي طلعت من كده، وتقرير عطل بيتكتب على كل شغلانة.')}</p></section>`;
+      <div class="row wrap"><a class="btn" href="#/staff">${T('Staff', 'الموظفين')}</a><a class="btn" href="#/staff/pay">${T('Pay and deductions', 'الرواتب والخصومات')}</a><a class="btn" href="#/jobs">${T('Faults on jobs', 'أعطال الشغل')}</a></div>
+      <p class="muted small">${T('Who is in today, the hours that came out of it, the pay of the month, and a fault report written on every job.', 'مين حاضر النهاردة، والساعات اللي طلعت من كده، وراتب الشهر، وتقرير عطل بيتكتب على كل شغلانة.')}</p></section>`;
     $('#wsave', root).addEventListener('click', () => { const s2 = set(); s2.workshop = $('#wname', root).value; s2.technician = $('#wtech', root).value; s2.phone = $('#wphone', root).value; s2.address = $('#waddr', root).value; SAD.save(); SAD.toast(T('Saved', 'اتحفظ')); });
     $('#wfile', root).addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0]; if (!f) return;

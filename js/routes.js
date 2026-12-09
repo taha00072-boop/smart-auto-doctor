@@ -38,7 +38,7 @@
   def('home', { icon: 'home', en: 'Home', ar: 'الرئيسية', group: 'core' });
   def('more', { icon: 'grid', en: 'More', ar: 'المزيد', group: 'core' });
   def('connect', { icon: 'plug', en: 'Connect', ar: 'الاتصال', group: 'core' });
-  def('diagnose', { icon: 'pulse', en: 'Fault scanner', ar: 'ماسح الأعطال', subEn: 'Codes and causes', subAr: 'الأكواد والأسباب والاختبارات', group: 'core' });
+  def('diagnose', { icon: 'pulse', en: 'Fault scanner', ar: 'ماسح الأعطال', barEn: 'Faults', barAr: 'الأعطال', subEn: 'Codes and causes', subAr: 'الأكواد والأسباب والاختبارات', group: 'core' });
   def('start', { icon: 'key', en: 'Activation', ar: 'التفعيل', group: 'core' });
   def('license', { icon: 'key', en: 'License', ar: 'الترخيص', group: 'core' });
 
@@ -52,9 +52,9 @@
   /* a tile that opens a panel instead of a screen */
   def('lamps', { icon: 'gauge', en: 'All twelve lamps', ar: 'كل اللمبات', subEn: 'What each dashboard lamp means', subAr: 'معنى كل لمبة في الطابلوة', group: 'know', action: true });
 
-  /* the five tabs of the bar, in the order they sit in it */
-  const tabs = ['home', 'connect', 'diagnose', 'live', 'more'];
-  def('live', { icon: 'wave', en: 'Live data', ar: 'البيانات الحية', subEn: 'Gauges and recording', subAr: 'عدادات وتسجيلات', group: 'read', tool: true });
+  /* the six tabs of the bar, in the order they sit in it */
+  const tabs = ['home', 'connect', 'diagnose', 'live', 'staff', 'more'];
+  def('live', { icon: 'wave', en: 'Live data', ar: 'البيانات الحية', barEn: 'Live', barAr: 'البيانات', subEn: 'Gauges and recording', subAr: 'عدادات وتسجيلات', group: 'read', tool: true });
 
   /* the nine tools that have always been in the list; modules add the rest through addTile */
   const SEED = [

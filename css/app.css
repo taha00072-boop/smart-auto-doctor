@@ -1205,3 +1205,24 @@ nav#nav a .lb2{display:none;white-space:nowrap;overflow:hidden;text-overflow:ell
 .pcfg-t{flex:1 1 55%;min-width:0;font-size:.75rem;line-height:1.4;color:var(--gold2)}
 .modal .cfgf{flex:0 0 auto;width:104px}
 .modal .cfgf input,.modal .cfgf select{width:100%}
+
+/* «المزيد»: his workshop card, then one numbered card per group, two screens a line */
+.msub{margin:-.15rem 0 .8rem}
+.wscard{display:flex;align-items:center;gap:.7rem;background:var(--c-gold-tint);border:1px solid var(--gold);border-radius:14px;padding:.7rem .8rem;margin:0 0 .9rem}
+.wscard .wsi{flex:0 0 34px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--gold);border-radius:50%;color:var(--gold2)}
+.wscard .wsi svg{width:18px;height:18px}
+.wscard .wst{flex:1;min-width:0;display:flex;flex-direction:column}
+.wscard .wst b{font-size:.98rem;line-height:1.3}
+.wscard .wst small{color:var(--muted);font-size:.76rem;line-height:1.35;margin-top:.1rem}
+.wscard .btn{flex:0 0 auto}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.7rem .75rem .75rem;margin:.7rem 0}
+.mhead{display:flex;align-items:center;gap:.55rem;margin:0 0 .55rem}
+.mhead h2{margin:0;font-size:.98rem;color:var(--gold2);font-weight:700;line-height:1.3}
+.mnum{flex:0 0 auto;width:25px;height:25px;border-radius:50%;border:1px solid var(--gold);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.mcell{display:flex;align-items:center;gap:.45rem;min-height:44px;padding:.4rem .55rem;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--text);text-decoration:none;font-size:.85rem;line-height:1.25;-webkit-tap-highlight-color:transparent}
+.mcell .mi{flex:0 0 18px;width:18px;height:18px;color:var(--gold2)}
+.mcell .mi svg{width:18px;height:18px}
+.mcell .mt{flex:1;min-width:0}
+.mcell:active{background:var(--c-gold-tint)}
+@media(max-width:340px){.mcell{font-size:.8rem;padding:.35rem .45rem;gap:.35rem}.mcard{padding:.6rem .6rem .65rem}}

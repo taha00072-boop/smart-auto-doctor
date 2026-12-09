@@ -28,9 +28,76 @@
 
   /* no library sizes anywhere a customer can see: the tile says what the screen is for, not how big it is */
   const tileHTML = (t) => `<a class="card tile" href="${SAD.routes.href(t[0])}">${SAD.icon(t[1], 'ti')}<b>${T(t[2], t[3])}</b><small>${T(t[4], t[5])}</small></a>`;
+  /* «المزيد»: his workshop first, then every screen in the app inside named groups.
+     One row per screen, two to a line so the page stays short, and a tile no group names falls
+     into «اعرف» so a new tool can never disappear from here. */
+  const MORE_SECTIONS = [
+    { h: ['Read your car', 'اقرأ عربيتك'], k: ['diagnose', 'live', 'discover', 'analysis', 'ecu', 'car', 'freeze'] },
+    { h: ['Test and confirm', 'اختبر وأتأكد'], k: ['quick', 'vib', 'ready', 'guide', 'battery', 'drive', 'o2', 'symptom'] },
+    { h: ['My car', 'عربيتي'], k: ['records', 'carnet', 'maint', 'trips', 'odo', 'fuel', 'prebuy', 'compat'] },
+    { h: ['Workshop and reports', 'الورشة والتقارير'], k: ['wshop', 'staff', 'jobs', 'workshop', 'carreport', 'repair', 'handover', 'emit', 'dash', 'reset', 'emergency'] },
+    { h: ['Learn', 'اعرف'], k: ['ev', 'backup'] },
+    { h: ['Settings and help', 'الإعدادات والمساعدة'], k: ['about', 'audit', 'license'] }
+  ];
+  const moreCell = (k) => {
+    const e = SAD.routes.get(k); if (!e) return '';
+    return `<a class="mcell" href="${SAD.routes.href(k)}"><span class="mi">${SAD.icon(e.icon)}</span><span class="mt">${T(e.en, e.ar)}</span></a>`;
+  };
+  /* his workshop, where he can see it and fill it in: the same three fields the reports print */
+  function wsEdit() {
+    if (SAD.requireActive && !SAD.requireActive()) return;
+    const s = SAD.db.settings || {};
+    SAD.modal({
+      title: T('Your workshop details', 'بيانات ورشتك'),
+      html: `<p class="muted small">${T('These print on your reports and appear in the audit log.', 'دي بتتطبع في تقاريرك وبتظهر في سجل العمليات.')}</p>
+        <label>${T('Workshop', 'الورشة')}<input id="wsw-name" value="${esc(s.workshop || '')}"></label>
+        <label>${T('Technician', 'الفني')}<input id="wsw-tech" value="${esc(s.technician || '')}"></label>
+        <label>${T('Phone', 'الهاتف')}<input id="wsw-phone" type="tel" inputmode="tel" value="${esc(s.phone || '')}"></label>`,
+      buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Save', 'احفظ'), value: true, primary: true }]
+    }).then((ok) => {
+      if (!ok) return;
+      const f = SAD.modalFields || {};
+      SAD.db.settings.workshop = String(f['wsw-name'] || '').trim();
+      SAD.db.settings.technician = String(f['wsw-tech'] || '').trim();
+      SAD.db.settings.phone = String(f['wsw-phone'] || '').trim();
+      SAD.save();
+      SAD.audit({ module: 'settings', action: 'بيانات الورشة', oldValue: '-', newValue: SAD.db.settings.workshop || '-' });
+      SAD.toast(T('Saved', 'اتحفظ'));
+      SAD.render();
+    });
+  }
+  const wsCard = () => {
+    const s = SAD.db.settings || {};
+    const name = String(s.workshop || '').trim(), tech = String(s.technician || '').trim(), ph = String(s.phone || '').trim();
+    const empty = !name && !tech && !ph;
+    const line = [tech, ph].filter(Boolean).map((x) => esc(x)).join(' · ');
+    return `<section class="wscard"><span class="wsi">${SAD.icon('wshop')}</span>
+      <span class="wst"><b>${esc(name || T('Your workshop', 'ورشتك'))}</b><small>${empty ? T('Add the name and phone that print on your reports', 'ضيف الاسم والتليفون اللي بيتطبعوا في تقاريرك') : line}</small></span>
+      <button type="button" class="btn sm" id="ws-edit">${empty ? T('Add', 'ضيف') : T('Change', 'تعديل')}</button></section>`;
+  };
   V.more = function (root) {
-    root.innerHTML = `<h1>${T('All tools', 'كل الأدوات')}</h1>${SAD.install ? SAD.install.bar('row') : ''}<section class="grid3 tiles">${SAD.TILES.map(tileHTML).join('')}</section>
-      <section class="principle-q"><h3>${T('Our rule', 'مبدأنا')}</h3><p>${T('The app says what it reads, what it only guesses, and what needs real testing. A code read from the car is a fact. A cause is a probable diagnosis until a test confirms it.', 'التطبيق بيقول إيه اللي بيقراه، وإيه اللي بيخمنه بس، وإيه اللي محتاج اختبار حقيقي. الكود اللي بيتقرا من العربية حقيقة. السبب احتمال لحد ما اختبار يأكده.')}</p></section>`;
+    const active = SAD.isActive ? SAD.isActive() : false;
+    const hide = active ? ['start'] : [];
+    const used = Object.create(null);
+    MORE_SECTIONS.forEach((s) => s.k.forEach((k) => { used[k] = 1; }));
+    const extra = SAD.TILES.map((t) => t[0]).filter((k) => !used[k] && hide.indexOf(k) < 0);
+    const secs = MORE_SECTIONS.map((s) => ({ h: s.h, k: s.k.slice() }));
+    if (extra.length) secs[secs.length - 2].k = secs[secs.length - 2].k.concat(extra);
+    const num = (n) => (SAD.lang === 'ar' ? SAD.arNum(n) : String(n));
+    let seq = 0;
+    const body = secs.map((s) => {
+      const cells = s.k.filter((k) => hide.indexOf(k) < 0).map(moreCell).join('');
+      if (!cells) return '';
+      seq += 1;
+      return `<section class="mcard"><div class="mhead"><span class="mnum">${num(seq)}</span><h2>${T(s.h[0], s.h[1])}</h2></div><div class="mgrid">${cells}</div></section>`;
+    }).join('');
+    root.innerHTML = `<h1>${T('More', 'المزيد')}</h1>
+      <p class="muted small msub">${T('Your workshop, then every screen in the app, grouped the way the work goes.', 'ورشتك، وبعدها كل شاشات التطبيق مقسّمة زي ما الشغل بيمشي.')}</p>
+      ${wsCard()}
+      ${SAD.install ? SAD.install.bar('row') : ''}
+      ${body}`;
+    const b = SAD.$('#ws-edit', root);
+    if (b) b.addEventListener('click', wsEdit);
   };
   /* a hash the app does not know: one short page in the app's own styling, one way back */
   V.notfound = function (root) {

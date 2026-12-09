@@ -28,6 +28,16 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.85rem 1rem;margin:.8rem 0}
   .ph{background:rgba(212,175,55,.14);border:1px dashed var(--gold);border-radius:6px;padding:0 .35rem;color:#f2e3ae;white-space:nowrap}
   .note{border-inline-start:3px solid var(--gold);padding:.4rem .7rem;background:rgba(212,175,55,.06);border-radius:0 8px 8px 0;font-size:.9rem}
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.05rem 1rem .95rem;text-align:center;margin:.5rem 0 1rem}
+  .hero .lock{width:50px;height:50px;margin:0 auto .5rem;display:flex;align-items:center;justify-content:center;border:1px solid var(--gold);border-radius:50%;color:var(--gold)}
+  .hero h1{margin:.1rem 0 .45rem;font-size:1.12rem;color:var(--text)}
+  .hero .meta{margin:0;line-height:1.75;font-size:.82rem}
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .65rem;margin:.75rem 0}
+  .phead{display:flex;align-items:center;gap:.55rem;margin:0 0 .3rem}
+  .phead h2{margin:0;font-size:.98rem;color:var(--gold);font-weight:700;line-height:1.3}
+  .pnum{flex:0 0 auto;width:25px;height:25px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1}
+  .pcard p{max-width:62ch;margin:.32rem 0}
+  .pcard ul{max-width:62ch}
   .muted{color:var(--muted);font-size:.85rem}
   a{color:var(--gold)}
   @media print{body{background:#fff;color:#111}.top{display:none}.card{border-color:#ccc}h1,h2{color:#000}}
@@ -216,7 +226,23 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   /* values may contain the <span class="ph"> placeholder markup, which we wrote ourselves */
   function keep(s) { return String(s); }
-  function p(x) { return x ? '<p>' + keep(x) + '</p>' : ''; }
+  /* one sentence a paragraph, so nothing reads as a wall of text: the words are not touched,
+     only the places where a sentence ends */
+  function p(x) {
+    if (!x) return '';
+    var t = String(x);
+    if (t.indexOf('<') >= 0) return '<p>' + t + '</p>';
+    return '<p>' + t.replace(/([^0-9][.!؟])\s+/g, '$1</p><p>') + '</p>';
+  }
+
+  function num(n) {
+    return lang === 'ar' ? String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }) : String(n);
+  }
+  /* one topic per card: a gold number, a short bold heading, then the sentences that belong to it */
+  function card(n, title, inner) {
+    return '<section class="pcard"><div class="phead"><span class="pnum">' + num(n) + '</span><h2>' + esc(title) + '</h2></div>' + inner + '</section>';
+  }
+  var LOCK = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg>';
 
   function render() {
     var d = document.documentElement;
@@ -224,25 +250,27 @@
     document.title = T(S.title[0], S.title[1]) + ' - Smart Auto Doctor';
     document.getElementById('lang-btn').textContent = lang === 'ar' ? 'EN' : 'عربي';
     var ar = lang === 'ar', i = ar ? 1 : 0;
-    var h = '<h1>' + esc(S.title[i]) + '</h1>';
-    h += '<p class="meta">' + keep(S.updated[i]) + '<br>' + keep(S.owner[i]) + '<br>' + keep(S.contact[i]) + '</p>';
+    var h = '<section class="hero"><div class="lock">' + LOCK + '</div>'
+      + '<h1>' + esc(S.title[i]) + '</h1>'
+      + '<p class="meta">' + keep(S.updated[i]) + '<br>' + keep(S.owner[i]) + '<br>' + keep(S.contact[i]) + '</p></section>';
     h += '<div class="card">' + p(S.intro[i]) + '</div>';
-    h += '<h2>' + esc(S.h1[i]) + '</h2>' + p(S.short[i]);
-    h += '<h2>' + esc(S.hDisc[i]) + '</h2>' + p(S.disc[i]);
-    h += '<h2>' + esc(S.h2[i]) + '</h2>' + p(S.data[i]) + p(S.data2[i]) + p(S.data3[i]);
-    h += '<h2>' + esc(S.h3[i]) + '</h2>' + p(S.where[i]) + '<div class="note">' + keep(S.where2[i]) + '</div>';
-    h += '<h2>' + esc(S.h4[i]) + '</h2>' + p(S.leaves[i]) + p(S.leavesSearch[i]) + p(S.leavesSearch2[i]) + p(S.leaves2[i]) + '<p class="muted">' + keep(S.leaves3[i]) + '</p>';
-    h += '<h2>' + esc(S.h5[i]) + '</h2><ul><li>' + keep(S.perm[i]) + '</li><li>' + keep(S.perm2[i]) + '</li><li>' + keep(S.perm3[i]) + '</li><li>' + keep(S.perm4[i]) + '</li></ul>';
-    h += '<h2>' + esc(S.h6[i]) + '</h2>' + p(S.offline[i]);
-    h += '<h2>' + esc(S.h7[i]) + '</h2>' + p(S.who[i]) + p(S.who2[i]);
-    h += '<h2>' + esc(S.h8[i]) + '</h2>' + p(S.keep[i]) + p(S.keep2[i]);
-    h += '<h2>' + esc(S.h9[i]) + '</h2><ul>' + (ar
+    var n = 0;
+    h += card(++n, S.h1[i], p(S.short[i]));
+    h += card(++n, S.h4[i], p(S.leaves[i]) + p(S.leavesSearch[i]) + p(S.leavesSearch2[i]) + p(S.leaves2[i]) + '<p class="muted">' + keep(S.leaves3[i]) + '</p>');
+    h += card(++n, S.h2[i], p(S.data[i]) + p(S.data2[i]) + p(S.data3[i]));
+    h += card(++n, S.h3[i], p(S.where[i]) + '<div class="note">' + keep(S.where2[i]) + '</div>');
+    h += card(++n, S.h5[i], '<ul><li>' + keep(S.perm[i]) + '</li><li>' + keep(S.perm2[i]) + '</li><li>' + keep(S.perm3[i]) + '</li><li>' + keep(S.perm4[i]) + '</li></ul>');
+    h += card(++n, S.h6[i], p(S.offline[i]));
+    h += card(++n, S.hDisc[i], p(S.disc[i]));
+    h += card(++n, S.h8[i], p(S.keep[i]) + p(S.keep2[i]));
+    h += card(++n, S.h7[i], p(S.who[i]) + p(S.who2[i]));
+    h += card(++n, S.h10[i], p(S.third[i]));
+    h += card(++n, S.h9[i], '<ul>' + (ar
         ? S.choices.slice(6).map(function (x) { return '<li>' + keep(x) + '</li>'; }).join('')
-        : S.choices.slice(0, 6).map(function (x) { return '<li>' + keep(x) + '</li>'; }).join('')) + '</ul>';
-    h += '<h2>' + esc(S.h10[i]) + '</h2>' + p(S.third[i]);
-    h += '<h2>' + esc(S.h11[i]) + '</h2>' + p(S.kids[i]);
-    h += '<h2>' + esc(S.h12[i]) + '</h2>' + p(S.changes[i]);
-    h += '<h2>' + esc(S.h13[i]) + '</h2>' + p(S.contact2[i]);
+        : S.choices.slice(0, 6).map(function (x) { return '<li>' + keep(x) + '</li>'; }).join('')) + '</ul>');
+    h += card(++n, S.h11[i], p(S.kids[i]));
+    h += card(++n, S.h12[i], p(S.changes[i]));
+    h += card(++n, S.h13[i], p(S.contact2[i]));
     h += '<p class="muted">' + keep(S.foot[i]) + '</p>';
     document.getElementById('pp').innerHTML = h;
   }

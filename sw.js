@@ -67,6 +67,7 @@ const ASSETS = [
  "./js/o2wiz.js",
  "./js/symptoms.js",
  "./js/odo.js",
+ "./js/carfile.js",
  "./js/dash.js",
  "./js/drive.js",
  "./js/emit.js",

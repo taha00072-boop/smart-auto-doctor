@@ -10,7 +10,13 @@
    Parts: only the name and quantity are kept. No price and no cost ever enters the file. */
 (function () {
   'use strict';
-  const SAD = window.SAD; if (!SAD || !SAD.db) return;
+  const SAD = window.SAD; if (!SAD) return;
+  /* Recording state is never silent. SAD.carfile.recording is true only while the save hook is
+     really in place; the screen reads it and says so when it is off. */
+  const status = { recording: false, reason: '', lateItems: 0 };
+  SAD.carfile = Object.assign(SAD.carfile || {}, { status });
+  if (!SAD.db) { status.reason = 'no-db'; return; }
+  if (typeof SAD.save !== 'function') { status.reason = 'no-save'; return; }
   const db = () => SAD.db;
   const list = () => (db().carfile = db().carfile || []);
 
@@ -23,8 +29,9 @@
   /* VIN first (mode 09), else the plate, else the vehicle record itself so nothing is lost */
   function identity(o) {
     const vin = normVin(o.vin), plate = normPlate(o.plate);
-    if (vin) return { key: vin, keyKind: 'vin' };
-    if (plate) return { key: plate, keyKind: 'plate' };
+    const raw = String(o.plate || '').trim();
+    if (vin) return { key: vin, keyKind: 'vin', plateRaw: raw };
+    if (plate) return { key: plate, keyKind: 'plate', plateRaw: raw };
     if (o.vehicleId) return { key: 'v:' + o.vehicleId, keyKind: 'vehicle' };
     return { key: '', keyKind: 'vehicle' };
   }
@@ -38,7 +45,21 @@
 
   const num = (x) => { const n = Number(String(x == null ? '' : x).replace(/[^\d.]/g, '')); return x !== '' && x != null && n > 0 ? Math.round(n) : null; };
   const have = (id) => list().some((e) => e.id === id);
-  function push(e) { list().push(e); return true; }
+  /* sealed: what each entry looked like when it was written. A restore or any other code that
+     changes or drops an existing entry is undone on the next save, and the screen says it happened. */
+  const sealed = new Map();
+  function push(e) { list().push(e); sealed.set(e.id, JSON.stringify(e)); return true; }
+  function heal() {
+    const cur = list(); const byId = new Map(cur.map((e) => [e && e.id, e]));
+    let fixed = 0;
+    sealed.forEach((json, id) => {
+      const e = byId.get(id);
+      if (!e) { cur.push(JSON.parse(json)); fixed++; }
+      else if (JSON.stringify(e) !== json) { cur[cur.indexOf(e)] = JSON.parse(json); fixed++; }
+    });
+    if (fixed) status.healed = (status.healed || 0) + fixed;
+    return fixed;
+  }
 
   function readyOf(scan) {
     const r = (scan && scan.readiness) || (SAD.readyResult && SAD.readyResult.available ? SAD.readyResult : null);
@@ -77,6 +98,7 @@
   function sweep() {
     let n = 0;
     try {
+      n += heal();
       (db().scans || []).forEach((s) => { if (recordScan(s)) n++; });
       ((db().shop || {}).jobs || []).forEach((j) => { if (recordJob(j)) n++; });
       (db().logs || []).forEach((l) => { if (recordVisit(l)) n++; });
@@ -86,7 +108,7 @@
 
   /* hook: record right after every save, so a scan or a job is in the file the moment it exists */
   const baseSave = SAD.save; let busy = false;
-  SAD.save = function () {
+  SAD.save = function carfileSave() {
     const ok = baseSave.apply(this, arguments);
     if (!busy) { busy = true; try { if (sweep()) baseSave.call(this); } finally { busy = false; } }
     return ok;
@@ -100,7 +122,16 @@
     const vids = new Set(all.filter((e) => e.key === k && e.vehicleId).map((e) => e.vehicleId));
     return all.filter((e) => e.key === k || (e.vehicleId && vids.has(e.vehicleId))).sort((a, b) => a.ts - b.ts);
   }
-  SAD.carfile = { entriesFor, sweep, normPlate, normVin, identity, all: () => list().slice() };
-  sweep();
+  const hook = SAD.save;
+  /* is the hook still the one in place? another file may replace SAD.save later */
+  function check() {
+    const live = typeof SAD.save === 'function' && SAD.save === hook;
+    status.recording = live; status.reason = live ? '' : 'save-replaced';
+    return live;
+  }
+  Object.assign(SAD.carfile, { entriesFor, sweep, check, normPlate, normVin, identity, all: () => list().slice() });
+  /* seal what is already on the phone, then record what is missing */
+  list().forEach((e) => { if (e && e.id) sealed.set(e.id, JSON.stringify(e)); });
+  sweep(); check();
   if (list().length) baseSave.call(SAD);
 })();

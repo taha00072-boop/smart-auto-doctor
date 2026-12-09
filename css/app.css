@@ -84,7 +84,11 @@ canvas.chart{width:100%;height:170px;display:block}.lg{display:inline-flex;align
 /* the log is the second thing in the file: the red warning above it reads first */
 .log-h{color:var(--text);font-weight:700}
 .log-when{white-space:nowrap}
-.log-when bdi{unicode-bidi:isolate}.dotbad,.dotok{display:inline-block;width:10px;height:10px;border-radius:50%}.dotbad{background:var(--bad)}.dotok{background:#3a4150}
+.log-when bdi{unicode-bidi:isolate}
+/* the entry header is a fixed two-column grid: the date takes the line, the delete sits at the card edge,
+   the same at 320 as at 390 and it cannot drift when the date string or the phone font grows */
+.loghead{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:.5rem}
+.loghead .log-when{min-width:0;overflow:hidden;text-overflow:ellipsis}.dotbad,.dotok{display:inline-block;width:10px;height:10px;border-radius:50%}.dotbad{background:var(--bad)}.dotok{background:#3a4150}
 /* car schematic */
 .carwrap{display:grid;grid-template-columns:1fr;gap:.8rem}@media(min-width:800px){.carwrap{grid-template-columns:1.4fr 1fr}}
 .stage{perspective:900px;display:flex;justify-content:center;touch-action:pan-y;padding:.5rem 0;min-height:340px;cursor:grab}
@@ -469,7 +473,9 @@ header.top{flex-wrap:wrap;align-content:center;row-gap:0}
 @media (max-width:374px){header.top .brand .bt b{font-size:11px}header.top #status-pill{font-size:10px;padding:1px 5px}}
 /* at the narrowest phones the header was pushing the language button off the left edge: tighten the padding
    and the gaps there rather than hide a control */
-@media (max-width:340px){header.top{padding:.5rem .4rem;gap:3px}header.top .brand{gap:.3rem}header.top .btn.sm{padding:.3rem .35rem}header.top #net-chip{padding:.05rem .35rem}}
+/* 320px phones: the header used to push the language button off the left edge (349px of content in a 320px
+   viewport). The slogan goes first, then the wordmark, leaving the gold mark. No control is removed. */
+@media (max-width:340px){header.top{padding:.5rem .4rem;gap:3px}header.top .brand{gap:0;min-width:0}header.top .brand .bt small{display:none}header.top .brand .bt b{display:none}header.top .btn.sm{padding:.3rem .35rem}header.top #net-chip{padding:.05rem .35rem}}
 header.top>.tg{flex:0 0 100%;order:99;display:block;font-size:9.5px;font-weight:700;color:var(--g2c);margin-top:2px;padding-inline-start:57px;white-space:nowrap;font-style:normal;text-shadow:0 1px 6px rgba(0,0,0,.85);overflow:visible;max-width:none}
 /* the dark glow behind the gold tagline is for the dark theme; on the light one it reads as a grey double */
 html[data-theme="light"] header.top>.tg,html[data-theme="light"] .brand .tg{text-shadow:none}

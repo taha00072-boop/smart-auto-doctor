@@ -101,7 +101,7 @@
       '.cf-doc .cf-row{border:1px solid #d8dbe0;border-radius:10px;padding:8px 10px;margin:8px 0}.cf-doc .cf-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.cf-doc .cf-line{margin:3px 0;font-size:15px}.cf-doc .muted{color:#5a6068}.cf-doc .small{font-size:12px}' +
       '.cf-doc .cf-src{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor}.cf-doc .cf-scan{color:#1b7a43}.cf-doc .cf-shop{color:#8a5a00}.cf-doc .cf-own{color:#555}' +
       '.cf-doc .cf-gap{border:1px solid #8a5a00;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px}.cf-doc .chip{border:1px solid #d8dbe0;border-radius:6px;padding:0 6px;margin:0 2px;font-family:monospace}.cf-doc .cf-sum{font-size:15px;font-weight:600}.cf-doc footer{margin-top:18px;border-top:1px solid #d8dbe0;padding-top:8px;font-size:12px;color:#5a6068}';
-    const note = T('This is a copy of what this phone recorded about this car, with who wrote each line: the car’s computer, a workshop, or the owner. It is not a certificate and nobody has checked it. A buyer can read each line and its source and judge for himself.', 'ده نسخة من اللي التليفون ده سجّله عن العربية دي، ومعاه مين كتب كل سطر: كمبيوتر العربية، أو ورشة، أو صاحب العربية. مش شهادة ومحدش راجعه. المشتري يقرا كل سطر ومصدره ويحكم بنفسه.');
+    const note = T('This is a copy of what this phone recorded about this car, with who wrote each line: the car’s computer, a workshop, or the owner. It is not a certificate and nobody has checked it. A buyer can read each line and its source and judge for himself. The odometer is sent by the car itself when the car supports it. An empty line means it was not available, not that anyone hid it.', 'ده نسخة من اللي التليفون ده سجّله عن العربية دي، ومعاه مين كتب كل سطر: كمبيوتر العربية، أو ورشة، أو صاحب العربية. مش شهادة ومحدش راجعه. المشتري يقرا كل سطر ومصدره ويحكم بنفسه. العداد بيتبعت من العربية نفسها لما العربية تدعمه. السطر الفاضي معناه إنه مش متاح، مش إن حد خبّاه.');
     return `<style>${css}</style><div class="cf-doc" xmlns="http://www.w3.org/1999/xhtml" dir="${ar ? 'rtl' : 'ltr'}" lang="${ar ? 'ar' : 'en'}">
       <h1>${T('Car file', 'ملف العربية')}</h1><p>${esc(carName(c))} · ${idLabel(c)}</p><p class="cf-sum">${esc(summary(es))}</p>
       ${es.map((e) => entryHtml(e) + (gm.get(e.id) ? gapHtml(gm.get(e.id)) : '')).join('')}
@@ -183,7 +183,7 @@
     cs.forEach((c) => { c.entries = c.entries.filter((e) => !e.simulated); });
     if (sel && !cs.some((c) => c.key === sel)) sel = null;
     if (!sel && cs.length === 1) sel = cs[0].key;
-    const intro = `<p class="muted small">${T('The car’s own record, kept on this phone only. It shows what was seen, when, and who wrote it down. It is not a rating and it gives no price. The owner decides who sees it.', 'سجل العربية نفسها، محفوظ على التليفون ده بس. بيعرض اللي اتشاف، إمتى، ومين كتبه. مش تقييم ومش بيقول سعر. صاحب العربية هو اللي يقرر مين يشوفه.')}</p>`;
+    const intro = `<p class="muted small">${T('The car’s own record, kept on this phone only. It shows what was seen, when, and who wrote it down. It is not a rating and it gives no price. The owner decides who sees it.', 'سجل العربية نفسها، محفوظ على التليفون ده بس. بيعرض اللي اتشاف، إمتى، ومين كتبه. مش تقييم ومش بيقول سعر. صاحب العربية هو اللي يقرر مين يشوفه.')} ${T('The odometer is sent by the car itself when the car supports it. An empty line means it was not available, not that anyone hid it.', 'العداد بيتبعت من العربية نفسها لما العربية تدعمه. السطر الفاضي معناه إنه مش متاح، مش إن حد خبّاه.')}</p>`;
     let body;
     if (!cs.length) body = `<section class="card"><p>${T('Nothing recorded yet. Every scan, workshop job and visit from now on is added here by itself.', 'لسه مفيش حاجة متسجلة. كل فحص وشغل ورشة وزيارة من دلوقتي بتتضاف هنا لوحدها.')}</p></section>`;
     else if (!sel) body = `<section class="card">${cs.map((c) => `<div class="acard"><div class="ac-head"><b>${esc(carName(c))}</b><span class="chip">${c.entries.length}</span></div><small class="muted">${idLabel(c)}</small><div class="row"><button class="btn sm primary" data-cf="${esc(c.key)}">${T('Open the file', 'افتح الملف')}</button></div></div>`).join('')}</section>`;
@@ -202,6 +202,19 @@
     }
     SAD.$$('[data-cf]', root).forEach((b) => b.addEventListener('click', () => { sel = b.dataset.cf || null; SAD.render(); }));
   };
+  /* For us, not for a buyer: what the car actually answered to the odometer request, scan by scan,
+     silent ones included. Not linked from anywhere and never part of the copy that is handed over. */
+  V.carfileraw = function (root) {
+    style();
+    const rows = ((SAD.carfile && SAD.carfile.all()) || []).filter((e) => e.kind === 'scan' && !e.simulated).sort((a, b) => b.ts - a.ts);
+    const data = rows.map((e) => ({ when: (function (t) { const x = new Date(t), p = (n) => String(n).padStart(2, '0'); return x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate()) + ' ' + p(x.getHours()) + ':' + p(x.getMinutes()); })(e.ts), key: e.keyKind, asked: e.odoRead ? e.odoRead.asked : null, answered: e.odoRead ? e.odoRead.answered : null, why: e.odoRead ? e.odoRead.why : 'not-asked', usedKm: e.odo ? e.odo.km : null, raw: e.odoRead ? e.odoRead.raw : [] }));
+    root.innerHTML = `<h1>${T('Odometer replies', 'ردود العداد')}</h1><p class="muted small">${T('What each car answered when asked for its odometer. Silent replies are kept too.', 'اللي كل عربية ردّت بيه لما اتسألت عن العداد. الردود الفاضية محفوظة كمان.')}</p>
+      <div class="row noprint"><button class="btn primary" id="cfr-copy">${T('Copy all', 'انسخ الكل')}</button></div>
+      ${rows.length ? data.map((d) => `<div class="cf-row"><div class="cf-head"><b>${esc(d.when)}</b><span class="chip">${esc(d.why)}</span></div><div class="cf-line"><bdi dir="ltr">asked=${esc(d.asked)} answered=${esc(d.answered)} used=${esc(d.usedKm == null ? 'none' : d.usedKm + ' km')}</bdi></div><pre dir="ltr" style="white-space:pre-wrap;margin:4px 0;font-size:12px">${d.raw.length ? esc(d.raw.join('\n')) : '(no reply lines)'}</pre></div>`).join('') : `<div class="card"><p>${T('No real scan has been recorded yet.', 'لسه مفيش فحص حقيقي متسجل.')}</p></div>`}`;
+    const b = root.querySelector('#cfr-copy');
+    if (b) b.addEventListener('click', async () => { const txt = JSON.stringify(data, null, 1); try { await navigator.clipboard.writeText(txt); SAD.toast(T('Copied', 'اتنسخ')); } catch (e) { SAD.toast(T('Could not copy on this phone', 'مقدرتش أنسخ على التليفون ده'), 'bad'); } });
+  };
+  if (SAD.routes.def) SAD.routes.def('carfileraw', { icon: 'folder', en: 'Odometer replies', ar: 'ردود العداد', group: 'setup', tool: false });
   V.carfile._doc = () => docHtml(cars()[0]);
   V.carfile._img = () => docImage(cars()[0]);
   SAD.addTile('carfile', 'folder', 'Car file', 'ملف العربية', 'The car’s own history', 'تاريخ العربية من نفسها', 6);

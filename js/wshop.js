@@ -8,10 +8,15 @@
   const custs = () => shop().custs;
   const jobs = () => shop().jobs;
   const jobsOf = (id) => jobs().filter((j) => j.custId === id).sort((a, b) => b.ts - a.ts);
+  /* the workshop's own parts book: what he buys, from whom, at what cost, and what he sells it for.
+     The app keeps no price of its own and never fills one in. */
+  const book = () => (shop().parts = shop().parts || []);
+  let showBook = false;
   const day = (ts) => (SAD.fmtDate ? SAD.fmtDate(ts) : new Date(ts).toLocaleDateString());
   const num = (n) => (SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(n) : n);
   /* the printed sheet speaks the workshop's language: ج.م in Arabic, the currency code in English */
   const money = (n) => `<bdi>${num(Math.round(n))} ${esc(T('EGP', 'ج.م'))}</bdi>`;
+  const cash = (n) => num(Math.round(n)) + ' ' + T('EGP', 'ج.م');
   const waOf = (phone) => { const d = String(phone || '').replace(/\D/g, ''); if (d.length < 8) return ''; return /^0/.test(d) ? '20' + d.slice(1) : d; };
   let sel = null;
 
@@ -34,6 +39,7 @@
 
   V.wshop = function (root) {
     const s = shop();
+    if (showBook) return bookView(root);
     if (sel && !custs().some((c) => c.id === sel)) sel = null;
     const c = sel ? custs().find((x) => x.id === sel) : null;
     const due = dueList();
@@ -53,8 +59,9 @@
             <label>${T('Reading (km)', 'العداد (كم)')}<input id="ws-km" inputmode="numeric" placeholder="124000"></label>
             <label>${T('Next visit in (km)', 'الزيارة الجاية بعد (كم)')}<input id="ws-nextkm" inputmode="numeric" placeholder="10000"></label>
             <label>${T('Or in (days)', 'أو بعد (يوم)')}<input id="ws-nextdays" inputmode="numeric" placeholder="90"></label></div>
-          <div class="row wrap"><label>${T('Labour', 'المصنعية')}<input id="ws-lab" inputmode="decimal" placeholder="0"></label>
-            <label>${T('Part', 'قطعة')}<input id="ws-pname" placeholder="${T('Name', 'الاسم')}"></label>
+          <div class="row wrap"><label>${T('Labour', 'المصنعية')}<input id="ws-lab" inputmode="decimal" placeholder="0"></label></div>
+          ${book().length ? `<div class="row wrap"><label class="full">${T('Part from the book', 'قطعة من دفتر الورشة')}<select id="ws-ppick"><option value="">${T('Not in the book', 'مش في الدفتر')}</option>${book().slice().sort((x, y) => x.name.localeCompare(y.name)).map((x) => `<option value="${esc(x.id)}">${esc(x.name)} — ${cash(x.price)}</option>`).join('')}</select></label></div>` : ''}
+          <div class="row wrap"><label>${T('Part', 'قطعة')}<input id="ws-pname" placeholder="${T('Name', 'الاسم')}"></label>
             <label>${T('Qty', 'عدد')}<input id="ws-pqty" inputmode="numeric" placeholder="1"></label>
             <label>${T('Price', 'السعر')}<input id="ws-pcost" inputmode="decimal" placeholder="0"></label></div>
           <div class="row wrap"><label>${T('Status', 'الحالة')}<select id="ws-status"><option value="in">${T('Car received', 'العربية استلمت')}</option><option value="working">${T('In progress', 'شغال')}</option><option value="done">${T('Finished', 'خلصت')}</option><option value="delivered">${T('Delivered', 'اتسلمت')}</option></select></label></div>
@@ -68,9 +75,20 @@
           ${js.length ? `<p><b>${T('Total on this car', 'إجمالي العربية دي')}: ${money(total)}</b></p>` : ''}</section>`;
       $('#ws-back', root).addEventListener('click', () => { sel = null; SAD.render(); });
       $('#ws-edit', root).addEventListener('click', () => editCust(c));
+      const ppick = $('#ws-ppick', root);
+      if (ppick) ppick.addEventListener('change', () => {
+        const b = book().find((x) => x.id === ppick.value); if (!b) return;
+        $('#ws-pname', root).value = b.name;
+        $('#ws-pcost', root).value = String(b.price == null ? '' : b.price);
+      });
       $('#ws-addjob', root).addEventListener('click', () => {
         const km = $('#ws-km', root).value.trim(); const nx = $('#ws-nextkm', root).value.trim(); const nd = $('#ws-nextdays', root).value.trim();
-        const pname = $('#ws-pname', root).value.trim(); const parts = pname ? [{ name: pname, qty: +$('#ws-pqty', root).value || 1, cost: +$('#ws-pcost', root).value || 0 }] : [];
+        const pname = $('#ws-pname', root).value.trim();
+        const pb = ppick && ppick.value ? book().find((x) => x.id === ppick.value) : null;
+        /* the book entry and the numbers used that day are written onto the job, so changing a
+           price in the book later never rewrites an invoice that was already given out */
+        const parts = pname ? [{ name: pname, qty: +$('#ws-pqty', root).value || 1, cost: +$('#ws-pcost', root).value || 0,
+          bookId: pb ? pb.id : null, bookName: pb ? pb.name : '', bookCost: pb ? +pb.cost || 0 : null }] : [];
         const j = { id: SAD.uid(), custId: c.id, ts: Date.now(), work: $('#ws-work', root).value.trim(), km: km, labour: +$('#ws-lab', root).value || 0, parts: parts, status: $('#ws-status', root).value };
         if (nx) j.nextKm = Number(km || 0) + Number(nx);
         if (nd) j.nextAt = Date.now() + Number(nd) * 864e5;
@@ -99,6 +117,9 @@
           <div class="row wrap noprint"><button class="btn sm" data-open="${x.id}">${T('Open the file', 'افتح الملف')}</button>${x.phone ? `<a class="btn sm" href="tel:${esc(x.phone)}">${T('Call', 'اتصل')}</a>` : ''}</div></div>`; }).join('')
         : `<p class="muted">${T('No customers yet.', 'مفيش عملاء لسه.')}</p>`}
         <div class="row wrap noprint"><button class="btn primary" id="ws-new">${T('Add a customer', 'أضف عميل')}</button></div></section>
+      <section class="card"><h3>${T('Parts and prices', 'القطع والأسعار')} (${book().length})</h3>
+        <p class="muted small">${T('The parts you fit, who you buy them from, the cost price next to the customer price. The book is yours: the app has no price of its own.', 'القطع اللي بتركبها، وبتشتريها من مين، وسعر التكلفة جنب سعر البيع. الدفتر بتاعك: التطبيق مالوش سعر من عنده.')}</p>
+        <div class="row wrap noprint"><button class="btn" id="ws-book">${T('Open the parts book', 'افتح دفتر القطع')}</button></div></section>
       <section class="card"><h3>${T('Backup', 'نسخة احتياطية')}</h3>
         <p class="muted small">${T('The customers and the jobs live on this phone only. Save a copy somewhere else so nothing is lost if the phone goes.', 'العملاء والشغل على التليفون ده بس. احفظ نسخة في مكان تاني عشان مفيش حاجة تضيع لو التليفون راح.')}</p>
         <div class="row wrap noprint"><button class="btn" id="ws-exp">${T('Save a copy', 'احفظ نسخة')}</button><button class="btn" id="ws-imp">${T('Restore from a copy', 'رجّع من نسخة')}</button></div>
@@ -107,6 +128,7 @@
 
     SAD.$$('[data-open]', root).forEach((b) => b.addEventListener('click', () => { sel = b.dataset.open; SAD.render(); }));
     $('#ws-new', root).addEventListener('click', () => editCust(null));
+    $('#ws-book', root).addEventListener('click', () => { showBook = true; SAD.render(); });
     $('#ws-exp', root).addEventListener('click', () => {
       try {
         const data = JSON.stringify({ app: 'smart-auto-doctor', at: Date.now(), db: SAD.db }, null, 1);
@@ -131,6 +153,63 @@
       r.readAsText(f); e.target.value = '';
     });
   };
+
+  /* ---------- the parts book ---------- */
+  const movedTxt = (p) => {
+    const h = (p.hist || [])[(p.hist || []).length - 1];
+    if (!h || Number(h.cost) === Number(p.cost)) return '';
+    return T('cost moved from ' + cash(h.cost) + ' to ' + cash(p.cost), 'التكلفة اتحركت من ' + cash(h.cost) + ' لـ ' + cash(p.cost));
+  };
+
+  function bookView(root) {
+    const list = book().slice().sort((a, b) => a.name.localeCompare(b.name));
+    const rows = list.map((p) => {
+      const mv = movedTxt(p);
+      return `<div class="ws-cust"><div class="ws-h"><b>${esc(p.name)}</b>${p.supplier ? `<span class="chip">${esc(p.supplier)}</span>` : ''}${mv ? `<span class="chip warn">${esc(mv)}</span>` : ''}</div>
+        <p class="muted small">${T('buys at', 'بتشتريها بـ')} ${money(p.cost)} · ${T('sells at', 'بتبيعها بـ')} ${money(p.price)} · ${T('margin', 'الفرق')} ${money((+p.price || 0) - (+p.cost || 0))}${p.unit ? ' · ' + esc(p.unit) : ''}</p>
+        <div class="row wrap noprint"><button class="btn sm" data-pedit="${esc(p.id)}">${T('Edit', 'تعديل')}</button><button class="btn sm danger" data-pdel="${esc(p.id)}">${T('Delete', 'امسح')}</button></div></div>`;
+    }).join('');
+    root.innerHTML = `<div class="row between wrap"><h1>${T('Parts book', 'دفتر القطع')}</h1><button class="btn sm" id="pb-back">${T('Back', 'رجوع')}</button></div>
+      <section class="card"><p>${T('The prices here are the workshop\'s own. The app has no price of its own and never fills one in for you.', 'الأسعار اللي هنا بتاعة الورشة. التطبيق مالوش سعر من عنده ومش بيحط سعر بدالك.')}</p></section>
+      <section class="card"><h3>${T('Parts', 'القطع')} (${num(list.length)})</h3>
+        ${rows || `<p class="muted">${T('The book is empty. Add the first part you buy.', 'الدفتر فاضي. ضيف أول قطعة بتشتريها.')}</p>`}
+        <div class="row wrap noprint"><button class="btn primary" id="pb-new">${T('Add a part', 'ضيف قطعة')}</button></div></section>`;
+    $('#pb-back', root).addEventListener('click', () => { showBook = false; SAD.render(); });
+    $('#pb-new', root).addEventListener('click', () => editPart(null));
+    SAD.$$('[data-pedit]', root).forEach((b) => b.addEventListener('click', () => editPart(book().find((x) => x.id === b.dataset.pedit))));
+    SAD.$$('[data-pdel]', root).forEach((b) => b.addEventListener('click', async () => {
+      const p = book().find((x) => x.id === b.dataset.pdel); if (!p) return;
+      if (!(await SAD.modal({ title: T('Delete this part?', 'تمسح القطعة دي؟'), html: `<p>${esc(p.name)}</p><p class="muted small">${T('Jobs that already used it keep the price they were given.', 'الشغل اللي استخدمها بيحتفظ بالسعر اللي اتكتب فيه.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Delete', 'امسح'), value: true, danger: true }] }))) return;
+      SAD.db.shop.parts = book().filter((x) => x.id !== p.id); SAD.save(); SAD.render();
+    }));
+  }
+
+  async function editPart(p) {
+    const v = (k) => (p && p[k] != null ? String(p[k]) : '');
+    const ok = await SAD.modal({
+      title: p ? T('Edit the part', 'تعديل القطعة') : T('New part', 'قطعة جديدة'),
+      html: `<div class="row wrap"><label>${T('Part name', 'اسم القطعة')}<input id="p-name" value="${esc(v('name'))}"></label>
+        <label>${T('Supplier', 'المورد')}<input id="p-supp" value="${esc(v('supplier'))}"></label>
+        <label>${T('Unit', 'الوحدة')}<input id="p-unit" value="${esc(v('unit'))}" placeholder="${T('piece, litre, set', 'قطعة، لتر، طقم')}"></label>
+        <label>${T('You buy it at', 'بتشتريها بكام')}<input id="p-cost" inputmode="decimal" value="${esc(v('cost'))}"></label>
+        <label>${T('You sell it at', 'بتبيعها بكام')}<input id="p-price" inputmode="decimal" value="${esc(v('price'))}"></label></div>`,
+      buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Save', 'احفظ'), value: true }]
+    });
+    if (!ok) return;
+    const g = (id) => { const el = document.getElementById(id); if (el) return el.value.trim();
+      const f = SAD.modalFields || {}; return String(f[id] == null ? '' : f[id]).trim(); };
+    const toNum = (x) => { const n = parseFloat(String(x).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,٬]/g, '.').replace(/[^0-9.]/g, '')); return isNaN(n) ? 0 : n; };
+    const name = g('p-name');
+    if (!name) { SAD.toast(T('Write the part name first.', 'اكتب اسم القطعة الأول.'), 'warn'); return; }
+    const cost = toNum(g('p-cost')), price = toNum(g('p-price'));
+    if (p) {
+      if (Number(p.cost) !== cost) { p.hist = p.hist || []; p.hist.push({ ts: Date.now(), cost: Number(p.cost) || 0, price: Number(p.price) || 0 }); }
+      Object.assign(p, { name: name, supplier: g('p-supp'), unit: g('p-unit'), cost: cost, price: price, updatedAt: Date.now() });
+    } else {
+      book().push({ id: SAD.uid(), name: name, supplier: g('p-supp'), unit: g('p-unit'), cost: cost, price: price, ts: Date.now(), hist: [] });
+    }
+    SAD.save(); SAD.render();
+  }
 
   function statusText(s) {
     return ({ in: T('Car received', 'العربية استلمت'), working: T('In progress', 'شغال'), done: T('Finished', 'خلصت'), delivered: T('Delivered', 'اتسلمت') })[s] || '-';

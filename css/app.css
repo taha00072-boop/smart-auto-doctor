@@ -1132,6 +1132,8 @@ label.full textarea{width:100%}
 .stt{display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px;margin:.2rem 0 .8rem}
 .stt-b{flex:1 1 0;min-width:0;border:0;background:none;color:var(--muted);font:inherit;font-size:.8rem;font-weight:800;padding:.45rem .15rem;border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stt-b.on{background:linear-gradient(180deg,var(--c-btn1),var(--c-btn2));color:#1b1500;border:1px solid var(--gold)}
+@media (max-width:430px){.stt-b{font-size:.74rem;padding:.45rem .1rem}}
+@media (max-width:340px){html[lang="en"] .stt{flex-wrap:wrap}html[lang="en"] .stt-b{flex:1 1 44%;font-size:.74rem}}
 .st-sum{margin:.2rem 0 .4rem}
 .emp{border-top:1px solid var(--line);padding:.7rem 0}
 .emp:first-of-type{border-top:0}

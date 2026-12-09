@@ -60,7 +60,7 @@
       ${cons != null ? `<p><b>${T('Actual consumption', 'الاستهلاك الفعلي')}: ${n(cons, 1)} L/100 km</b></p>` : `<p class="muted small">${T('Add two full-tank fill-ups to compute the actual consumption.', 'أضف تعبئتين بخزان ممتلئ لحساب الاستهلاك الفعلي.')}</p>`}
       ${fuelRows ? `<div class="tablewrap"><table class="rtab"><thead><tr><th>${T('Date', 'التاريخ')}</th><th>${T('Odometer km', 'العداد كم')}</th><th>${T('Litres', 'لترات')}</th><th>${T('Tank', 'الخزان')}</th></tr></thead><tbody>${fuelRows}</tbody></table></div>` : `<p class="muted">${T('No fill-ups recorded.', 'مفيش تعبئات مسجلة.')}</p>`}
       <p class="muted small">${T('Everything here was written down by the owner of the car on this phone. This sheet is not an inspection and it is not a valuation, and it holds no prices.', 'كل اللي هنا كتبه صاحب العربية على التليفون ده. الورقة دي مش فحص ومش تقييم، ومفيها أي أسعار.')}</p>
-      <p class="muted small">${esc(set.workshop || '')}${set.phone ? ' · ' + esc(set.phone) : ''}</p>`;
+      <p class="muted small rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<span>${esc(set.workshop || '')}${set.phone ? ' · ' + esc(set.phone) : ''}${set.address ? '<br>' + esc(set.address) : ''}</span></p>`;
   }
 
   V.carreport = function (root) {

@@ -46,33 +46,58 @@
   /* his workshop, where he can see it and fill it in: the same three fields the reports print */
   function wsEdit() {
     if (SAD.requireActive && !SAD.requireActive()) return;
-    const s = SAD.db.settings || {};
-    SAD.modal({
+    const s = SAD.shop();
+    let draft;                       /* undefined = keep what is stored, '' = remove it */
+    const pr = SAD.modal({
       title: T('Your workshop details', 'بيانات ورشتك'),
       html: `<p class="muted small">${T('These print on your reports and appear in the audit log.', 'دي بتتطبع في تقاريرك وبتظهر في سجل العمليات.')}</p>
-        <label>${T('Workshop', 'الورشة')}<input id="wsw-name" value="${esc(s.workshop || '')}"></label>
-        <label>${T('Technician', 'الفني')}<input id="wsw-tech" value="${esc(s.technician || '')}"></label>
-        <label>${T('Phone', 'الهاتف')}<input id="wsw-phone" type="tel" inputmode="tel" value="${esc(s.phone || '')}"></label>`,
+        <div class="wsav"><span class="sav" id="wsw-av">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : `<i>${esc((s.name || 'S').charAt(0).toUpperCase())}</i>`}</span>
+          <label class="btn sm">${T('Pick a logo', 'اختار لوجو')}<input type="file" id="wsw-logo" accept="image/*" hidden></label>
+          <button type="button" class="btn sm danger" id="wsw-logo-clr">${T('Remove', 'امسح')}</button></div>
+        <label>${T('Workshop', 'الورشة')}<input id="wsw-name" value="${esc(s.name)}"></label>
+        <label>${T('Technician', 'الفني')}<input id="wsw-tech" value="${esc(s.tech)}"></label>
+        <label>${T('Phone', 'الهاتف')}<input id="wsw-phone" type="tel" inputmode="tel" value="${esc(s.phone)}"></label>
+        <label>${T('Address (printed on reports)', 'العنوان (يُطبع في التقارير)')}<input id="wsw-addr" value="${esc(s.address)}"></label>
+        <p class="muted small">${T('The logo is shrunk to a small avatar and kept on this phone only.', 'اللوجو بيتصغّر عشان يبقى صغير، وبيتحفظ على الموبايل ده بس.')}</p>`,
       buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Save', 'احفظ'), value: true, primary: true }]
-    }).then((ok) => {
+    });
+    const paint = (data) => {
+      const box = SAD.$('#wsw-av'); if (!box) return;
+      const nm = SAD.$('#wsw-name');
+      box.innerHTML = data ? `<img src="${esc(data)}" alt="">` : `<i>${esc(((nm && nm.value) || 'S').trim().charAt(0).toUpperCase())}</i>`;
+    };
+    const li = SAD.$('#wsw-logo');
+    if (li) li.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      SAD.readLogo(f, (data) => {
+        if (!data) { SAD.toast(T('That image could not be used.', 'الصورة دي مش عارف أستخدمها.'), 'bad'); return; }
+        draft = data; paint(data);
+      });
+    });
+    const clr = SAD.$('#wsw-logo-clr');
+    if (clr) clr.addEventListener('click', () => { draft = ''; paint(''); });
+    pr.then((ok) => {
       if (!ok) return;
       const f = SAD.modalFields || {};
-      SAD.db.settings.workshop = String(f['wsw-name'] || '').trim();
-      SAD.db.settings.technician = String(f['wsw-tech'] || '').trim();
-      SAD.db.settings.phone = String(f['wsw-phone'] || '').trim();
+      const st = SAD.db.settings;
+      st.workshop = String(f['wsw-name'] || '').trim();
+      st.technician = String(f['wsw-tech'] || '').trim();
+      st.phone = String(f['wsw-phone'] || '').trim();
+      st.address = String(f['wsw-addr'] || '').trim();
+      if (draft !== undefined) { if (draft) st.logo = draft; else delete st.logo; }
       SAD.save();
-      SAD.audit({ module: 'settings', action: 'بيانات الورشة', oldValue: '-', newValue: SAD.db.settings.workshop || '-' });
+      SAD.audit({ module: 'settings', action: 'بيانات الورشة', oldValue: '-', newValue: st.workshop || '-' });
       SAD.toast(T('Saved', 'اتحفظ'));
       SAD.render();
     });
   }
   const wsCard = () => {
-    const s = SAD.db.settings || {};
-    const name = String(s.workshop || '').trim(), tech = String(s.technician || '').trim(), ph = String(s.phone || '').trim();
-    const empty = !name && !tech && !ph;
-    const line = [tech, ph].filter(Boolean).map((x) => esc(x)).join(' · ');
-    return `<section class="wscard"><span class="wsi">${SAD.icon('wshop')}</span>
-      <span class="wst"><b>${esc(name || T('Your workshop', 'ورشتك'))}</b><small>${empty ? T('Add the name and phone that print on your reports', 'ضيف الاسم والتليفون اللي بيتطبعوا في تقاريرك') : line}</small></span>
+    const s = SAD.shop();
+    const empty = !s.name && !s.tech && !s.phone && !s.address && !s.logo;
+    const line = [s.tech, s.phone].filter(Boolean).map((x) => esc(x)).join(' · ');
+    return `<section class="wscard">${SAD.shopAvatar('wsi')}
+      <span class="wst"><b>${esc(s.name || T('Your workshop', 'ورشتك'))}</b>${empty ? `<small>${T('Add the name and phone that print on your reports', 'ضيف الاسم والتليفون اللي بيتطبعوا في تقاريرك')}</small>` : (line ? `<small>${line}</small>` : '')}${s.address ? `<small class="wsa">${esc(s.address)}</small>` : ''}</span>
       <button type="button" class="btn sm" id="ws-edit">${empty ? T('Add', 'ضيف') : T('Change', 'تعديل')}</button></section>`;
   };
   V.more = function (root) {

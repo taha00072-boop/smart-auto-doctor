@@ -23,18 +23,12 @@
     $('#wsave', root).addEventListener('click', () => { const s2 = set(); s2.workshop = $('#wname', root).value; s2.technician = $('#wtech', root).value; s2.phone = $('#wphone', root).value; s2.address = $('#waddr', root).value; SAD.save(); SAD.toast(T('Saved', 'اتحفظ')); });
     $('#wfile', root).addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
-      const img = new Image(); const url = URL.createObjectURL(f);
-      img.onload = () => {
-        const max = 320; const k = Math.min(1, max / Math.max(img.width, img.height));
-        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        try { set().logo = c.toDataURL('image/png'); SAD.save(); } catch (err) { SAD.toast(T('The image is too large for this phone.', 'الصورة كبيرة على الموبايل ده.'), 'bad'); }
-        URL.revokeObjectURL(url); SAD.render();
-      };
-      img.onerror = () => SAD.toast(T('That file is not an image.', 'الملف ده مش صورة.'), 'bad');
-      img.src = url;
+      SAD.readLogo(f, (data) => {
+        if (!data) { SAD.toast(T('That image could not be used.', 'الصورة دي مش عارف أستخدمها.'), 'bad'); return; }
+        set().logo = data; SAD.save(); SAD.render();
+      });
     });
-    const cl = $('#wclear', root); if (cl) cl.addEventListener('click', () => { set().logo = ''; SAD.save(); SAD.render(); });
+    const cl = $('#wclear', root); if (cl) cl.addEventListener('click', () => { delete set().logo; SAD.save(); SAD.render(); });
   };
 
   V.workshoprep = function (root) {

@@ -94,6 +94,47 @@
   if (!SAD.db.jobs) SAD.db.jobs = [];
   if (!SAD.db.ded) SAD.db.ded = [];
   if (!SAD.db.payroll) SAD.db.payroll = {};
+  /* ---- the workshop record: the five things his reports carry ---- */
+  SAD.shop = function () {
+    const s = (SAD.db && SAD.db.settings) || {};
+    const g = (k) => String(s[k] == null ? '' : s[k]).trim();
+    return { name: g('workshop'), tech: g('technician'), phone: g('phone'), address: g('address'), logo: g('logo') };
+  };
+  /* the logo as an avatar; the first letter of the workshop name shows through when there is no
+     logo, and stays there if the stored image fails to load */
+  SAD.shopAvatar = function (cls) {
+    const s = SAD.shop();
+    const letter = SAD.esc((s.name || 'S').trim().charAt(0).toUpperCase());
+    const img = s.logo ? `<img src="${SAD.esc(s.logo)}" alt="" onerror="this.remove()">` : '';
+    return `<span class="sav ${cls || ''}">${img}<i>${letter}</i></span>`;
+  };
+  /* a picked image is resized here, before it is stored: one small square-ish avatar, capped in bytes */
+  SAD.readLogo = function (file, done) {
+    if (!file || !/^image\//.test(file.type || '')) { done(null); return; }
+    const fr = new FileReader();
+    fr.onerror = () => done(null);
+    fr.onload = () => {
+      const im = new Image();
+      im.onerror = () => done(null);
+      im.onload = () => {
+        try {
+          const max = 192;
+          const r = Math.min(1, max / Math.max(im.width || 1, im.height || 1));
+          const w = Math.max(1, Math.round((im.width || 1) * r)), h = Math.max(1, Math.round((im.height || 1) * r));
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const g = c.getContext('2d');
+          g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+          g.drawImage(im, 0, 0, w, h);
+          let out = c.toDataURL('image/jpeg', 0.82);
+          if (out.length > 60000) out = c.toDataURL('image/jpeg', 0.55);
+          if (out.length > 90000) { done(null); return; }
+          done(out);
+        } catch (e) { done(null); }
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  };
   SAD.save = function () {
     try { localStorage.setItem(KEY, JSON.stringify(SAD.db)); return true; }
     catch (e) {

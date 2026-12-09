@@ -156,7 +156,7 @@
     box.className = 'card report'; box.id = 'ws-inv';
     box.innerHTML = `<h1>${T('Invoice', 'فاتورة')}</h1>
       <p>${esc(day(j.ts))}</p>
-      <p><b>${T('Workshop', 'الورشة')}:</b> ${esc(set.workshop || '-')}${set.phone ? ' · <bdi>' + esc(set.phone) + '</bdi>' : ''}</p>
+      <p class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<span><b>${T('Workshop', 'الورشة')}:</b> ${esc(set.workshop || '-')}${set.phone ? ' · <bdi>' + esc(set.phone) + '</bdi>' : ''}${set.address ? '<br>' + esc(set.address) : ''}</span></p>
       <p><b>${T('Customer', 'العميل')}:</b> ${esc(c.name)}${c.phone ? ' · <bdi>' + esc(c.phone) + '</bdi>' : ''}</p>
       <p><b>${T('Car', 'العربية')}:</b> ${esc(c.car || '-')}${c.plate ? ' · <bdi>' + esc(c.plate) + '</bdi>' : ''}${j.km ? ' · <bdi>' + esc(j.km) + '</bdi> km' : ''}</p>
       <p><b>${T('Work', 'الشغل')}:</b> ${esc(j.work || '-')}</p>

@@ -16,7 +16,9 @@
   const ROLES = [['tech', 'Technician', 'فني'], ['helper', 'Helper', 'مساعد'], ['front', 'Front desk', 'استقبال'], ['manager', 'Workshop manager', 'مدير ورشة']];
   const roleName = (k) => { const r = ROLES.find((x) => x[0] === k); return r ? T(r[1], r[2]) : T('Technician', 'فني'); };
 
-  const ar = (n) => (SAD.arNum ? SAD.arNum(String(n)) : String(n));
+  /* Arabic-Indic digits belong to the Arabic screen; the English one keeps Latin digits and
+     the Latin thousands mark, like the rest of the app. */
+  const ar = (n) => (SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(String(n)) : String(n));
   const dayKey = (ts) => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const monthKey = (ts) => dayKey(ts).slice(0, 7);
   const todayKey = () => dayKey(Date.now());
@@ -31,8 +33,19 @@
   };
   /* money: two decimals only when there are piastres, thousands separated the Arabic way */
   const num = (v) => { const n = Math.round((Number(v) || 0) * 100) / 100; return Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(2); };
-  const grp = (s) => s.replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
+  const grp = (s) => s.replace(/\B(?=(\d{3})+(?!\d))/g, SAD.lang === 'ar' ? '٬' : ',');
   const money = (v) => { const s = ar(grp(num(v))); return (SAD.lang === 'ar' ? s.replace(/\./g, '٫') : s) + ' ' + T('EGP', 'ج.م'); };
+  /* counted days the way each language says them: Arabic counted nouns, plain English */
+  const daysTxt = (n, att) => {
+    const v = Number(n) || 0;
+    if (SAD.lang !== 'ar') return (v === 1 ? '1 day' : v + ' days') + (att ? ' attended' : '');
+    return att
+      ? SAD.arCount(v, { one: 'يوم حضور واحد', two: 'يومين حضور', few: 'أيام حضور', many: 'يوم حضور' })
+      : SAD.arCount(v, { one: 'يوم واحد', two: 'يومين', few: 'أيام', many: 'يوم' });
+  };
+  const rateTxt = (r) => (SAD.lang !== 'ar'
+    ? r.avg.toFixed(1) + ' / 5 · ' + (r.n === 1 ? '1 rating' : r.n + ' ratings')
+    : ar(r.avg.toFixed(1)) + ' / ' + ar(5) + ' · ' + SAD.arCount(r.n, { one: 'تقييم واحد', two: 'تقييمين', few: 'تقييمات', many: 'تقييم' }));
 
   /* the three numbers every pay line is built on: the rest day, the hours in a day, and the
      working days a monthly wage is divided by. The owner sets them in the pay tab; nothing
@@ -101,7 +114,7 @@
   const rateLine = (id) => {
     const r = ratingOf(id);
     if (!r.n) return T('no customer rating yet', 'مفيش تقييم من العملاء لسه');
-    return ar(r.avg.toFixed(1)) + ' / ' + ar(5) + ' · ' + SAD.arCount(r.n, { one: 'تقييم واحد', two: 'تقييمين', few: 'تقييمات', many: 'تقييم' });
+    return rateTxt(r);
   };
 
   /* ---------- check in / check out ---------- */
@@ -310,7 +323,7 @@
       const recs = monthRecs(e.id, mk).sort((a, b) => b.in - a.in).slice(0, 7);
       const days = workedDays(e.id, mk).size;
       return `<div class="card inner st-mc">
-        <div class="row between wrap"><b>${esc(e.name)}</b><span class="muted small">${SAD.arCount(days, { one: 'يوم واحد', two: 'يومين', few: 'أيام', many: 'يوم' })} · ${esc(dur(workedMs(e.id, mk)))}</span></div>
+        <div class="row between wrap"><b>${esc(e.name)}</b><span class="muted small">${esc(daysTxt(days))} · ${esc(dur(workedMs(e.id, mk)))}</span></div>
         ${recs.length ? `<ul class="st-log">${recs.map((a) => `<li><span class="d"><span class="wd">${esc(wdOf(a.in))} </span>${esc(dmOf(a.in))}</span><span class="t">${a.out ? T('from ' + tOf(a.in) + ' to ' + tOf(a.out), 'من ' + tOf(a.in) + ' لـ ' + tOf(a.out)) : T('in ' + tOf(a.in) + ' - open', 'حضر ' + tOf(a.in) + ' — مفتوح')}</span><span class="h">${esc(dur((a.out || Date.now()) - a.in))}</span></li>`).join('')}</ul>` : `<p class="muted small">${T('Nothing recorded this month.', 'مفيش حاجة متسجلة الشهر ده.')}</p>`}
       </div>`;
     }).join('');
@@ -422,7 +435,7 @@
     list: staff, attendance: att, jobs: jobs, deductions: ded, payroll: payroll,
     checkIn: checkIn, checkOut: checkOut, openShift: openShift, todayShifts: todayShifts,
     emp: emp, empName: empName, roleName: roleName, roles: ROLES,
-    ar: ar, money: money, num: num, arCount: SAD.arCount, dayKey: dayKey, monthKey: monthKey, todayKey: todayKey,
+    ar: ar, money: money, num: num, arCount: SAD.arCount, daysTxt: daysTxt, rateTxt: rateTxt, dayKey: dayKey, monthKey: monthKey, todayKey: todayKey,
     tOf: tOf, dOf: dOf, dmOf: dmOf, wdOf: wdOf, dur: dur,
     dayRate: dayRate, hourRate: hourRate, shiftStart: shiftStart, hhmm: hhmm,
     wageType: wageType, monthRecs: monthRecs, workedDays: workedDays, workedMs: workedMs,

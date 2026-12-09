@@ -33,7 +33,7 @@
 
   let PMONTH = null;
   const curMonth = () => PMONTH || S.monthKey(Date.now());
-  const monthLabel = (mk) => { const p = mk.split('-'), m = +p[1]; return (SAD.lang === 'ar' ? MONTHS.ar[m - 1] : MONTHS.en[m - 1]) + ' ' + S.ar(p[0]); };
+  const monthLabel = (mk) => { const p = mk.split('-'), m = +p[1]; return (SAD.lang === 'ar' ? MONTHS.ar[m - 1] : MONTHS.en[m - 1]) + ' ' + (SAD.lang === 'ar' ? S.ar(p[0]) : p[0]); };
   const shiftMonth = (mk, d) => {
     const p = mk.split('-'), dt = new Date(+p[0], (+p[1] - 1) + d, 1);
     return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
@@ -117,8 +117,8 @@
       html: `<p class="muted small">${T('These three numbers are used in every live figure and in the absence and lateness suggestions. A month you already closed keeps its own numbers.', 'التلات أرقام دول بيستخدموا في كل رقم حي وفي اقتراحات الغياب والتأخير. الشهر اللي قفلته بيفضل بأرقامه زي ما هي.')}</p>
         <div class="row wrap">
           <label class="cfgf">${T('Rest day', 'يوم الراحة')}<select id="cfg-rest">${opts}</select></label>
-          <label class="cfgf">${T('Hours a day', 'ساعات اليوم')}<input id="cfg-hours" type="text" inputmode="decimal" value="${esc(S.ar(c.hours))}"></label>
-          <label class="cfgf">${T('Working days a month', 'أيام الشهر')}<input id="cfg-days" type="text" inputmode="numeric" value="${esc(S.ar(c.monthDays))}"></label>
+          <label class="cfgf">${T('Hours a day', 'ساعات اليوم')}<input id="cfg-hours" type="text" inputmode="decimal" value="${esc(SAD.lang === 'ar' ? S.ar(c.hours) : c.hours)}"></label>
+          <label class="cfgf">${T('Working days a month', 'أيام الشهر')}<input id="cfg-days" type="text" inputmode="numeric" value="${esc(SAD.lang === 'ar' ? S.ar(c.monthDays) : c.monthDays)}"></label>
         </div>
         <p class="muted small">${T('The monthly wage is divided by the working days to get one day, and one day is divided by the hours to get one hour.', 'الأجر الشهري بيتقسم على أيام الشهر عشان يطلع قيمة اليوم، واليوم بيتقسم على الساعات عشان تطلع قيمة الساعة.')}</p>`,
       buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Save', 'احفظ'), value: true, primary: true }]
@@ -148,8 +148,8 @@
       const c = compute(e, mk);
       const wageTxt = S.wageType(e) === 'day' ? T('daily', 'يومي') + ' ' + S.money(e.wage) : T('monthly', 'شهري') + ' ' + S.money(e.wage);
       const sub = S.wageType(e) === 'day'
-        ? S.arCount(c.days, { one: 'يوم واحد', two: 'يومين', few: 'أيام حضور', many: 'يوم حضور' }) + ' × ' + S.money(c.dr)
-        : S.arCount(c.days, { one: 'يوم حضور واحد', two: 'يومين حضور', few: 'أيام حضور', many: 'يوم حضور' });
+        ? S.daysTxt(c.days, true) + ' × ' + S.money(c.dr)
+        : S.daysTxt(c.days, true);
       return `<div class="pr">
         <div class="pr-h">
           <div class="pr-t"><b>${esc(e.name)}</b><small>${esc(sub)}</small><small class="muted">${esc(wageTxt)}</small></div>
@@ -206,11 +206,11 @@
     const c = compute(e, mk);
     const out = [];
     out.push({ k: T('Wage', 'الأجر'), v: (S.wageType(e) === 'day' ? T('daily', 'يومي') : T('monthly', 'شهري')) + ' ' + S.money(e.wage) });
-    out.push({ k: T('Days worked', 'أيام الحضور'), v: S.arCount(c.days, { one: 'يوم واحد', two: 'يومين', few: 'أيام', many: 'يوم' }) });
+    out.push({ k: T('Days worked', 'أيام الحضور'), v: S.daysTxt(c.days) });
     if (S.wageType(e) === 'day') out.push({ k: T('Day rate', 'قيمة اليوم'), v: S.money(c.dr) });
     out.push({ k: T('Total', 'الإجمالي'), v: S.money(c.gross), strong: true });
     c.list.forEach((d) => {
-      const extra = d.days ? ' (' + S.arCount(d.days, { one: 'يوم', two: 'يومين', few: 'أيام', many: 'يوم' }) + ')' : d.mins ? ' (' + S.dur(d.mins * 60000) + ')' : '';
+      const extra = d.days ? ' (' + S.daysTxt(d.days) + ')' : d.mins ? ' (' + S.dur(d.mins * 60000) + ')' : '';
       const nm = d.note && d.note !== dtypeName(d.type) ? ' — ' + d.note : '';
       out.push({ k: dtypeName(d.type) + extra + nm, v: '- ' + S.money(d.amount), ded: true });
     });
@@ -246,7 +246,7 @@
     L.push('');
     built.lines.forEach((l) => L.push(l.k + ': ' + l.v));
     const r = S.ratingOf(e.id);
-    if (r.n) L.push(T('Customer rating', 'تقييم العملاء') + ': ' + S.ar(r.avg.toFixed(1)) + '/' + S.ar(5) + ' (' + SAD.arCount(r.n, { one: 'تقييم واحد', two: 'تقييمين', few: 'تقييمات', many: 'تقييم' }) + ')');
+    if (r.n) L.push(T('Customer rating', 'تقييم العملاء') + ': ' + S.rateTxt(r));
     L.push('');
     L.push('Smart Auto Doctor');
     return L.join('\n');
@@ -270,7 +270,7 @@
     });
     L.push('');
     L.push(T('Total net', 'إجمالي الصافي') + ': ' + S.money(net));
-    L.push(T('Team', 'عدد الفريق') + ': ' + S.ar(list.length));
+    L.push(T('Team', 'عدد الفريق') + ': ' + (SAD.lang === 'ar' ? S.ar(list.length) : list.length));
     L.push('Smart Auto Doctor');
     shareText(L.join('\n'));
   }
@@ -329,7 +329,7 @@
     }).join('');
 
     const rows = S.deductions().filter((d) => d.month === mk).sort((a, b) => b.ts - a.ts).map((d) => {
-      const extra = d.days ? ' · ' + SAD.arCount(d.days, { one: 'يوم', two: 'يومين', few: 'أيام', many: 'يوم' }) : d.mins ? ' · ' + S.dur(d.mins * 60000) : '';
+      const extra = d.days ? ' · ' + S.daysTxt(d.days) : d.mins ? ' · ' + S.dur(d.mins * 60000) : '';
       return `<div class="dg">
         <div class="dg-t"><b>${esc(S.empName(d.staffId))}</b><small>${esc(dtypeName(d.type))}${esc(extra)}${d.note ? ' · ' + esc(d.note) : ''}</small></div>
         <b class="dg-a ded">- ${esc(S.money(d.amount))}</b>

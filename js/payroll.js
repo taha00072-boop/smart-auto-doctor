@@ -29,7 +29,7 @@
   const cfgLine = () => { const c = S.paySet(); return SAD.lang === 'ar'
     ? S.ar(c.monthDays) + ' يوم شغل في الشهر · ' + S.ar(c.hours) + ' ساعات في اليوم · الراحة يوم ' + dayName(c.restDay)
     : c.monthDays + ' working days a month · ' + c.hours + ' hours a day · ' + dayName(c.restDay) + ' off'; };
-  const cfgRow = () => `<div class="pcfg"><span class="pcfg-t">${esc(cfgLine())}</span><button type="button" class="btn sm" id="pcfg-edit">${T('Change', 'تعديل')}</button></div>`;
+  const cfgRow = () => `<div class="pcfg" id="pcfg" role="button" tabindex="0" aria-label="${T('Change the pay settings', 'عدّل إعدادات الحساب')}"><span class="pcfg-t">${esc(cfgLine())}</span><button type="button" class="btn sm" id="pcfg-edit" tabindex="-1">${T('Change', 'تعديل')}</button></div>`;
 
   let PMONTH = null;
   const curMonth = () => PMONTH || S.monthKey(Date.now());
@@ -99,7 +99,14 @@
 
   /* the three numbers behind every figure, set by the owner, used everywhere at once */
   function wireCfg(root) {
-    SAD.$$('#pcfg-edit', root).forEach((b) => b.addEventListener('click', editSettings));
+    SAD.$$('#pcfg', root).forEach((el) => {
+      el.addEventListener('click', editSettings);
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); editSettings(); } });
+    });
+    SAD.$$('#pcfg-rules', root).forEach((el) => {
+      el.addEventListener('click', editSettings);
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); editSettings(); } });
+    });
   }
   async function editSettings() {
     const c = S.paySet();
@@ -171,7 +178,7 @@
       </div>
       <p class="lg-msg" id="pay-msg"></p>
     </section>
-    <section class="card">
+    <section class="card tappable" id="pcfg-rules" role="button" tabindex="0">
       <h3>${T('How the money is worked out', 'الحساب بيتعمل إزاي')}</h3>
       <ul class="rules">
         <li>${T('A month counts as ' + S.paySet().monthDays + ' working days, a day as ' + S.paySet().hours + ' hours, and ' + dayName(S.paySet().restDay) + ' is the day off.', 'الشهر ' + S.ar(S.paySet().monthDays) + ' يوم شغل، واليوم ' + S.ar(S.paySet().hours) + ' ساعات، والراحة يوم ' + dayName(S.paySet().restDay) + '.')}</li>
@@ -180,6 +187,7 @@
         <li>${T('An absence costs one day of the wage; lateness costs the hour pro rata (the day divided by the hours).', 'الغياب بيتخصم بيوم من الأجر، والتأخير بالساعة (اليوم على عدد الساعات).')}</li>
         <li>${T('Nothing is deducted by itself: the app suggests, and you add it from the deductions tab.', 'مفيش خصم بيتحسب لوحده: التطبيق بيقترح، وانت بتضيفه من تاب الخصومات.')}</li>
       </ul>
+      <p class="muted small tap-hint">${T('Tap here to change these numbers', 'دوس هنا عشان تغيّر الأرقام دي')}</p>
     </section>`;
 
     wireMonth(body);

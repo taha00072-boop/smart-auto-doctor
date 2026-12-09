@@ -1198,7 +1198,10 @@ nav#nav a .lb2{display:none;white-space:nowrap;overflow:hidden;text-overflow:ell
 .emp-w{color:var(--gold2);font-weight:700;font-size:.78rem}
 .emp-w.warn{color:var(--warn)}
 /* the pay settings line: the three numbers the owner controls, with the way in */
-.pcfg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--c-gold-tint);border:1px solid var(--line);border-radius:10px;padding:.45rem .6rem;margin:0 0 .8rem}
+.pcfg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--c-gold-tint);border:1px solid var(--line);border-radius:10px;padding:.45rem .6rem;margin:0 0 .8rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pcfg:active{background:var(--c-gold-soft,rgba(212,175,55,.18))}
+.tappable{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tap-hint{margin:.55rem 0 0;color:var(--gold2)}
 .pcfg-t{flex:1 1 55%;min-width:0;font-size:.75rem;line-height:1.4;color:var(--gold2)}
 .modal .cfgf{flex:0 0 auto;width:104px}
 .modal .cfgf input,.modal .cfgf select{width:100%}

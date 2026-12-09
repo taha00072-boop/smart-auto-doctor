@@ -129,7 +129,7 @@
   const toastQ = []; let toastLive = 0;
   function toastPump() {
     const host = SAD.$('#toasts'); if (!host) return;
-    while (toastLive < 2 && toastQ.length) {
+    while (toastLive < 1 && toastQ.length) {
       const [msg, kind] = toastQ.shift();
       const el = document.createElement('div');
       el.className = 'toast ' + kind;

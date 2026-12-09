@@ -72,7 +72,7 @@
   /* which door each tool sits behind. A tool that is not listed falls to «اعرف» so nothing is lost. */
   const TOOL_GROUP = {
     diagnose: 'read', live: 'read', discover: 'read', analysis: 'read', car: 'read', ecu: 'read', freeze: 'read', mode06: 'read',
-    quick: 'test', battery: 'test', vib: 'test', o2: 'test', ready: 'test', guide: 'test', symptom: 'test', drive: 'test',
+    quick: 'test', pretrip: 'test', battery: 'test', vib: 'test', o2: 'test', ready: 'test', guide: 'test', symptom: 'test', drive: 'test',
     records: 'mine', carnet: 'mine', maint: 'mine', trips: 'mine', odo: 'mine', fuel: 'mine', prebuy: 'mine', compat: 'mine',
     wshop: 'shop', workshop: 'shop', workshoprep: 'shop', carreport: 'shop', report: 'shop', repair: 'shop', handover: 'shop',
     emergency: 'shop', emit: 'shop', reset: 'shop', dash: 'shop', staff: 'shop', jobs: 'shop',

@@ -475,7 +475,7 @@ header.top{flex-wrap:wrap;align-content:center;row-gap:0}
    and the gaps there rather than hide a control */
 /* 320px phones: the header used to push the language button off the left edge (349px of content in a 320px
    viewport). The slogan goes first, then the wordmark, leaving the gold mark. No control is removed. */
-@media (max-width:340px){header.top{padding:.5rem .4rem;gap:3px}header.top .brand{gap:0;min-width:0}header.top .brand .bt small{display:none}header.top .brand .bt b{display:none}header.top .btn.sm{padding:.3rem .35rem}header.top #net-chip{padding:.05rem .35rem}}
+@media (max-width:340px){header.top{padding:.5rem .4rem;gap:3px}header.top .brand{gap:0;min-width:0}header.top .brand .bt small{display:none}header.top .brand .tg{display:none}header.top .brand .bt b{display:none}header.top .btn.sm{padding:.3rem .35rem}header.top #net-chip{padding:.05rem .35rem}}
 header.top>.tg{flex:0 0 100%;order:99;display:block;font-size:9.5px;font-weight:700;color:var(--g2c);margin-top:2px;padding-inline-start:57px;white-space:nowrap;font-style:normal;text-shadow:0 1px 6px rgba(0,0,0,.85);overflow:visible;max-width:none}
 /* the dark glow behind the gold tagline is for the dark theme; on the light one it reads as a grey double */
 html[data-theme="light"] header.top>.tg,html[data-theme="light"] .brand .tg{text-shadow:none}

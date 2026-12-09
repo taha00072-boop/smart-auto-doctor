@@ -91,14 +91,14 @@
       'بيانات العربية بتتقرأ منها بس وإنت متوصل بوصلة، وبس لما تضغط قراءة. التطبيق مش بيكتب حاجة في العربية إلا لو فعّلت السماح في الإعدادات وأكدت كل عملية لوحدها.'
     ],
     data3: [
-      'The motion sensor is read only when you press start on the vibration screen, and only for those ten seconds. The microphone is used only when you press listen, and the speech model that listens runs on this phone. A photo is taken or chosen only when you press the photo button on a photo screen, and it stays on this phone. There is no location, no contacts, no tracking and no analytics.',
-      'حساس الحركة بيتقرأ بس لما تضغط ابدأ في شاشة الاهتزاز، ولسنين العشر ثواني دول بس. المايك بيشتغل بس لما تضغط «اسمع»، وموديل الصوت اللي بيسمع شغال على التليفون نفسه. الصورة بتتصور أو بتتختار بس لما تضغط زرار الصورة في شاشة صور، وبتفضل على التليفون. مفيش موقع ولا جهات اتصال ولا تتبع ولا تحليلات.'
+      'The motion sensor is read only when you press start on the vibration screen, and only for those ten seconds. The microphone is used only when you press listen, and the speech model that listens runs on this phone. A photo is taken or chosen only when you press the photo button on a photo screen, and it stays on this phone. There is no location and no contacts.',
+      'حساس الحركة بيتقرأ بس لما تضغط ابدأ في شاشة الاهتزاز، ولسنين العشر ثواني دول بس. المايك بيشتغل بس لما تضغط «اسمع»، وموديل الصوت اللي بيسمع شغال على التليفون نفسه. الصورة بتتصور أو بتتختار بس لما تضغط زرار الصورة في شاشة صور، وبتفضل على التليفون. مفيش موقع ولا جهات اتصال.'
     ],
 
     h3: ['Where it is stored', 'فين بتتخزن'],
     where: [
-      'On your phone, inside the app itself (the browser storage of the app). There is no copy of your data on a server, and there is no backup of it anywhere else.',
-      'على الموبايل، جوه التطبيق نفسه (مساحة التخزين الخاصة بالمتصفح اللي التطبيق شغال فيه). مفيش نسخة من بياناتك على أي سيرفر، ومفيش نسخة احتياطية منها في أي مكان تاني.'
+      'On your phone, inside the app itself (the browser storage of the app). There is no copy of your data on any server. If you choose to save a backup to your own Google Drive, the file goes into your account with the drive.file permission, which lets the app see only the files it created, and nobody else sees it.',
+      'على الموبايل، جوه التطبيق نفسه (مساحة التخزين الخاصة بالمتصفح اللي التطبيق شغال فيه). مفيش نسخة من بياناتك على أي سيرفر. لو إنت اخترت تحفظ نسخة احتياطية على Google Drive بتاعك، الملف بيتحفظ في حسابك إنت، بإذن drive.file اللي بيخلي التطبيق يشوف الملفات اللي عملها هو بس، ومحدش تاني بيشوفه.'
     ],
     where2: [
       'The data is not encrypted inside the phone. Anyone who can open the app on your phone can read it, so keep a screen lock on the device.',
@@ -106,6 +106,10 @@
     ],
 
     h4: ['What leaves your device', 'إيه اللي بيطلع من جهازك'],
+    leavesUsage: [
+      'A usage summary. The app records that it was opened, which screen was opened, which named action ran, which error happened, and how many times each feature was used. These are fixed names and counts only: no name, no plate, no VIN and no text anyone typed. It goes to the server that runs licensing, together with the licence key, and only while the key is active.',
+      'وملخص استخدام: التطبيق بيسجل إنه اتفتح، وأنهي شاشة اتفتحت، وأنهي زرار اشتغل، وأنهي خطأ حصل، وكل ميزة اتستخدمت كام مرة. دي أسماء ثابتة وأرقام بس: مفيش اسم، مفيش نمرة، مفيش رقم شاسيه، ومفيش أي كلام حد كتبه. بيتبعت للسيرفر اللي بيشغّل الترخيص، ومعاه كود الترخيص، وطول ما الكود شغال بس.'
+    ],
     leaves: [
       'The license check. When you activate a key, and about once a day while the app is open and online, the app sends the license key and a device number (a code like dev-xxxxxxxx that is created on your phone, not your phone model or its serial) to the license service. The answer is one of: valid, cancelled, expired, or too many devices.',
       'التأكد من الترخيص. لما تفعّل كود، وتقريباً مرة كل يوم والتطبيق مفتوح والنت شغال، التطبيق بيبعت كود الترخيص ورقم جهاز (كود زي dev-xxxxxxxx بيتولد على موبايلك، مش نوع الموبايل ولا رقمه) لخدمة التراخيص. الرد بيكون واحد من: سليم، ملغي، منتهي، أو الأجهزة زادت عن الحد.'
@@ -256,7 +260,7 @@
     h += '<div class="card">' + p(S.intro[i]) + '</div>';
     var n = 0;
     h += card(++n, S.h1[i], p(S.short[i]));
-    h += card(++n, S.h4[i], p(S.leaves[i]) + p(S.leavesSearch[i]) + p(S.leavesSearch2[i]) + p(S.leaves2[i]) + '<p class="muted">' + keep(S.leaves3[i]) + '</p>');
+    h += card(++n, S.h4[i], p(S.leaves[i]) + p(S.leavesUsage[i]) + p(S.leavesSearch[i]) + p(S.leavesSearch2[i]) + p(S.leaves2[i]) + '<p class="muted">' + keep(S.leaves3[i]) + '</p>');
     h += card(++n, S.h2[i], p(S.data[i]) + p(S.data2[i]) + p(S.data3[i]));
     h += card(++n, S.h3[i], p(S.where[i]) + '<div class="note">' + keep(S.where2[i]) + '</div>');
     h += card(++n, S.h5[i], '<ul><li>' + keep(S.perm[i]) + '</li><li>' + keep(S.perm2[i]) + '</li><li>' + keep(S.perm3[i]) + '</li><li>' + keep(S.perm4[i]) + '</li></ul>');

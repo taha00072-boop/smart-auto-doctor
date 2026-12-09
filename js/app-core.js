@@ -342,7 +342,7 @@
     }
     const unknown = !Object.prototype.hasOwnProperty.call(SAD.views, route);
     /* which screen was opened, for the owner's panel. The call never blocks the screen. */
-    if (SAD.track) SAD.track.screen(route);
+    if (SAD.track) { SAD.track.screen(route); if (!SAD.track._on) SAD.track.init(); }
     const nav = $('#nav');
     SAD.renderNav(route);
     $('#lang-btn').textContent = SAD.lang === 'ar' ? 'EN' : 'AR';

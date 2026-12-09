@@ -1374,3 +1374,10 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
   .modal .modal-body .row.wrap>label{flex:1 1 100%;min-width:0}
   .modal .modal-body .row.wrap>label input,.modal .modal-body .row.wrap>label select{width:100%}
 }
+
+/* Egyptian conditions sit inside the cause they belong to, as context for the technician: a gold
+   hairline in the text flow, no box, no badge floating over anything. (Taha, 8 Dec: local causes
+   are first-class, not a footnote.) */
+.eg{display:block;margin:.3rem 0 .1rem;padding-inline-start:.5rem;border-inline-start:2px solid var(--c-hairline-gold);
+  color:var(--c-gold-text);font-weight:500;line-height:1.5}
+.eg b{font-weight:800}

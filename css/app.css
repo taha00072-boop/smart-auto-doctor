@@ -1345,10 +1345,10 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
    gives it the room: the wordmark steps down one size and the gaps tighten at this width, and the
    pill keeps its full label at its own 10px. Nothing is hidden, removed or reordered. */
 @media (max-width:430px){
-  header.top{gap:4px}
-  header.top .brand{gap:5px}
-  header.top .brand svg.mk{width:30px}
-  header.top .brand .bt b{font-size:11.5px}
+  header.top{gap:3px}
+  header.top .brand{gap:4px}
+  header.top .brand svg.mk{width:28px}
+  header.top .brand .bt b{font-size:11px}
   header.top #status-pill{font-size:10px;padding:1px 5px}
   header.top #lang-btn,header.top #theme-btn{padding:.35rem .4rem}
 }
@@ -1381,3 +1381,19 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 .eg{display:block;margin:.3rem 0 .1rem;padding-inline-start:.5rem;border-inline-start:2px solid var(--c-hairline-gold);
   color:var(--c-gold-text);font-weight:500;line-height:1.5}
 .eg b{font-weight:800}
+
+/* THE STEP OWNS THE SCREEN (Taha, 9 Dec 8:00pm). The guided check was one card at the top of an
+   empty phone. Now the step card fills the height between the header and the tab bar, the step
+   number and title read as the main thing, and the two answers sit at the bottom where a thumb
+   reaches them without moving the hand. */
+.pt-wrap{display:flex;flex-direction:column;gap:.6rem;min-height:calc(100dvh - 200px)}
+.pt-step{flex:1 1 auto;display:flex;flex-direction:column}
+.pt-count{font-weight:800}
+.pt-ic{display:flex;justify-content:center;margin:1.2rem 0 .2rem;color:var(--c-gold-mark)}
+.pt-svg{width:64px;height:64px}
+.pt-title{font-size:1.5rem;line-height:1.25;margin:.35rem 0 .5rem}
+.pt-look{font-size:1.05rem;line-height:1.65}
+.pt-why{margin-top:auto;padding-top:1rem}
+.pt-actions{flex:0 0 auto;margin-top:auto}
+.pt-actions .row{display:flex;gap:.5rem}
+.pt-actions .btn{flex:1 1 0;min-height:48px;font-size:1rem}

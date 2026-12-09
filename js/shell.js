@@ -33,7 +33,7 @@
      into «اعرف» so a new tool can never disappear from here. */
   const MORE_SECTIONS = [
     { h: ['Read your car', 'اقرأ عربيتك'], k: ['diagnose', 'live', 'discover', 'analysis', 'ecu', 'car', 'freeze'] },
-    { h: ['Test and confirm', 'اختبر وأتأكد'], k: ['quick', 'vib', 'ready', 'guide', 'battery', 'drive', 'o2', 'symptom'] },
+    { h: ['Test and confirm', 'اختبر وأتأكد'], k: ['quick', 'pretrip', 'vib', 'ready', 'guide', 'battery', 'drive', 'o2', 'symptom'] },
     { h: ['My car', 'عربيتي'], k: ['records', 'carnet', 'maint', 'trips', 'odo', 'fuel', 'prebuy', 'compat'] },
     { h: ['Workshop and reports', 'الورشة والتقارير'], k: ['wshop', 'staff', 'jobs', 'workshop', 'carreport', 'repair', 'handover', 'emit', 'dash', 'reset', 'emergency'] },
     { h: ['Learn', 'اعرف'], k: ['ev', 'backup'] },

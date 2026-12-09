@@ -7,27 +7,27 @@
   const SAD = window.SAD, T = SAD.T, $ = SAD.$, esc = SAD.esc, V = SAD.views;
 
   const STEPS = [
-    { id: 'tyres', en: 'Tyres', ar: 'الكاوتش',
+    { id: 'tyres', icon: 'gauge', en: 'Tyres', ar: 'الكاوتش',
       lookEn: 'Walk round the car. Each tyre: soft, cut, a bulge in the sidewall, or tread worn down to the marks?',
       lookAr: 'لف حوالين العربية. كل عجلة: نايمة؟ فيها قطع؟ بلالين في الجناب؟ النقشة وصلت للعلامات؟',
       sayEn: 'Tyres. Walk round the car and look at each tyre. Is it soft, is there a cut or a bulge, and is the tread worn down to the marks?',
       sayAr: 'الكاوتش. لف حوالين العربية وبص على كل عجلة. نايمة، ولا فيها قطع، ولا بلالين، ولا النقشة وصلت للعلامات؟' },
-    { id: 'fluids', en: 'Fluids', ar: 'السوائل',
+    { id: 'fluids', icon: 'fuel', en: 'Fluids', ar: 'السوائل',
       lookEn: 'Engine cold: oil on the dipstick between the two marks, coolant at the line in the bottle, brake fluid above its minimum, washer bottle filled.',
       lookAr: 'المحرك بارد: الزيت بين العلامتين في العصاية، مياه التبريد على العلامة في التنك، زيت الفرامل فوق الحد الأدنى، ومياه المساحات مليانة.',
       sayEn: 'Fluids. With the engine cold, check the oil on the dipstick, the coolant level, the brake fluid and the washer bottle.',
       sayAr: 'السوائل. والمحرك بارد، شوف الزيت في العصاية، ومياه التبريد، وزيت الفرامل، ومياه المساحات.' },
-    { id: 'brakes', en: 'Brakes', ar: 'الفرامل',
+    { id: 'brakes', icon: 'shield', en: 'Brakes', ar: 'الفرامل',
       lookEn: 'Press the pedal with the engine off: it should feel firm, not sink. Pull the handbrake up and feel it hold. Look at the fluid level again after pressing.',
       lookAr: 'دوس الفرامل والمحرك واقف: لازم تبقى ماسكة مش بتنزل. اسحب الهاند وشوف بتمسك. وبص على مستوى الزيت تاني بعد الدوس.',
       sayEn: 'Brakes. With the engine off, press the pedal. It should feel firm and not sink. Pull the handbrake and feel it hold.',
       sayAr: 'الفرامل. والمحرك واقف، دوس على الدواسة. لازم تبقى ماسكة ومتنزلش. اسحب الهاند وشوف بتمسك.' },
-    { id: 'lights', en: 'Lights', ar: 'الأنوار',
+    { id: 'lights', icon: 'wave', en: 'Lights', ar: 'الأنوار',
       lookEn: 'Headlights on dipped beam, then main beam, both indicators each side, brake lights with someone behind or against a wall, and the hazards.',
       lookAr: 'الأنوار: الواطي، بعدين العالي، والإشارات يمين وشمال، ونور الفرامل (حد وراك أو قصاد حيطة)، وأربعة الخطر.',
       sayEn: 'Lights. Dipped beam, main beam, both indicators, the brake lights and the hazards. Check each one works.',
       sayAr: 'الأنوار. الواطي والعالي والإشارات ونور الفرامل وأربعة الخطر. شوف كل واحد شغال.' },
-    { id: 'belts', en: 'Belts and hoses', ar: 'السيور والخراطيم',
+    { id: 'belts', icon: 'gear', en: 'Belts and hoses', ar: 'السيور والخراطيم',
       lookEn: 'Engine off and cold: press the auxiliary belt with a finger, it should give a little and not be cracked or shiny. Squeeze the coolant hoses: firm, not spongy.',
       lookAr: 'المحرك واقف وبارد: دوس على سير الدينامو بصبعك، لازم يلين شوية وميكونش متشقق أو لامع. اضغط على خراطيم المياه: ماسكة مش طرية.',
       sayEn: 'Belts and hoses. With the engine off and cold, press the auxiliary belt and squeeze the coolant hoses.',
@@ -72,20 +72,22 @@
 
     if (!done) {
       const s = STEPS[idx];
-      root.innerHTML = `<h1>${T('Pre-trip check', 'فحص قبل السفر')}</h1>
-        <section class="card">
-          <div class="row between wrap"><span class="chip">${T('Step', 'خطوة')} ${SAD.lang === 'ar' ? String(idx + 1).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : (idx + 1)} ${T('of', 'من')} ${SAD.lang === 'ar' ? String(STEPS.length).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : STEPS.length}</span><span class="muted small">${T('Two minutes, at the kerb, engine off', 'دقيقتين على جنب، والمحرك واقف')}</span></div>
-          <div class="meter"><i style="width:${Math.round((idx / STEPS.length) * 100)}%"></i></div>
-          <h2>${esc(T(s.en, s.ar))}</h2>
-          <p>${esc(T(s.lookEn, s.lookAr))}</p>
+      const num = (n) => (SAD.lang === 'ar' ? String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n));
+      root.innerHTML = `<div class="pt-wrap">
+        <section class="card pt-step">
+          <div class="row between wrap"><span class="chip pt-count">${T('Step', 'خطوة')} ${num(idx + 1)} ${T('of', 'من')} ${num(STEPS.length)}</span><span class="muted small">${T('Two minutes, at the kerb, engine off', 'دقيقتين على جنب، والمحرك واقف')}</span></div>
+          <div class="meter"><i style="width:${Math.round(((idx + 1) / STEPS.length) * 100)}%"></i></div>
+          <div class="pt-ic">${SAD.icon(s.icon, 'pt-svg')}</div>
+          <h1 class="pt-title">${esc(T(s.en, s.ar))}</h1>
+          <p class="pt-look">${esc(T(s.lookEn, s.lookAr))}</p>
           <p class="noprint"><button type="button" class="btn sm" id="pt-say">${T('Hear the step', 'اسمع الخطوة')}</button></p>
           <p class="muted small" id="pt-note">${esc(speakNote(spoken))}</p>
+          <p class="muted small pt-why">${T('You are the one looking. The app only asks and writes down what you saw.', 'إنت اللي بتبص. التطبيق بيسأل ويسجل اللي شفته بس.')}</p>
         </section>
-        <section class="card"><div class="row wrap">
+        <section class="card pt-actions"><div class="row wrap">
           <button class="btn primary" id="pt-ok">${T('Fine, next', 'تمام، اللي بعده')}</button>
           <button class="btn" id="pt-look">${T('Needs a look', 'محتاج نظرة')}</button>
-        </div>
-        <p class="muted small">${T('You are the one looking. The app only asks and writes down what you saw.', 'إنت اللي بتبص. التطبيق بيسأل ويسجل اللي شفته بس.')}</p></section>`;
+        </div></section></div>`;
 
       const say = () => { speak(T(s.sayEn, s.sayAr)); const n = $('#pt-note', root); if (n) n.textContent = speakNote(spoken); };
       $('#pt-say', root).addEventListener('click', say);
@@ -100,18 +102,18 @@
     const flagged = STEPS.filter((s) => run.flagged.indexOf(s.id) >= 0);
     const skipped = STEPS.filter((s) => run.skipped.indexOf(s.id) >= 0);
     const go = run.verdict === 'go';
-    root.innerHTML = `<h1>${T('Pre-trip check', 'فحص قبل السفر')}</h1>
-      <section class="card ${go ? 'good' : 'bad'}">
+    root.innerHTML = `<div class="pt-wrap">
+      <section class="card pt-step ${go ? 'good' : 'bad'}">
         <h2>${go ? T('Nothing flagged: go ahead', 'مفيش حاجة متعلمة: امشي') : T('Do not set off yet', 'متسافرش دلوقتي')}</h2>
         <p>${go ? T('You went through all five steps and flagged nothing. This is your own check, not a diagnosis: the app did not measure anything.', 'عدّيت على الخمس خطوات ومعلمتش على حاجة. ده فحصك إنت مش تشخيص: التطبيق ماقاسش حاجة.') : T('Fix or have these looked at before the trip:', 'شوف الحاجات دي قبل المشوار:')}</p>
         ${flagged.length ? `<ul>${flagged.map((s) => `<li>${esc(T(s.en, s.ar))}</li>`).join('')}</ul>` : ''}
         ${skipped.length ? `<p class="muted small">${T('Not checked:', 'ماتفحصش')}: ${esc(skipped.map((s) => T(s.en, s.ar)).join(' · '))}</p>` : ''}
         <p class="muted small">${T('Last check', 'آخر فحص')}: ${SAD.fmtDateHTML ? SAD.fmtDateHTML(run.at) : new Date(run.at).toLocaleString()}</p>
       </section>
-      <section class="card"><div class="row wrap">
+      <section class="card pt-actions"><div class="row wrap">
         <button class="btn primary" id="pt-again">${T('Check again', 'افحص تاني')}</button>
         <a class="btn" href="#/home">${T('Home', 'الرئيسية')}</a>
-      </div></section>`;
+      </div></section></div>`;
     $('#pt-again', root).addEventListener('click', () => { idx = 0; answers = {}; spoken = ''; SAD.render(); });
   };
 

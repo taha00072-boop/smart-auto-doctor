@@ -14,4 +14,4 @@ window.SAD.config = { supabase: { url: 'https://jvthqihadfvjsovtqffv.supabase.co
    Console between the quotes. While it is empty the cloud path stays off and the screen says so in
    one line; the local export and import never depend on it. Steps: README, section "Google Drive". */
 window.SAD.config.googleClientId = '';
-window.SAD.build = '1.6.154';
+window.SAD.build = '1.6.155';

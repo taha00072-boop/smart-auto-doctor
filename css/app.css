@@ -1073,3 +1073,25 @@ html[data-theme="light"] .lg-toggle.is-on{color:#5d4708;border-color:#a8871f}
   nav#nav a{padding:.42rem .04rem;gap:0}
   nav#nav a .lb{font-size:.62rem;letter-spacing:-.01em}
 }
+
+/* ---- the cloud beside the app name ------------------------------------------------------------
+   The owner asked for it on 2026-12-09: «ابقى حط رسمت سحابة جمب الاسم شكلها شيك».
+   It is a line drawing from the app's own icon family (24 box, round caps, no fill, one stroke),
+   in the brand gold, so it reads as part of the lockup and not as a sticker. */
+.brand .bt .nm{display:inline-flex;align-items:center;gap:.2rem;min-width:0}
+.brand .bt .nm .cl{width:.9em;height:.9em;flex:0 0 auto;color:var(--gold);opacity:.92}
+/* It must not cost the status chip its words: the header pays for the cloud out of its own
+   spacing (the gaps and the two small buttons), never out of the name, the mark or the chip. */
+header.top{gap:.4rem;padding-inline:.8rem}
+@media(max-width:430px){
+  header.top{gap:4px}
+  header.top .btn.sm{padding-inline:.45rem}
+  header.top .brand .bt .nm .cl{width:.85em;height:.85em}
+  header.top .brand .bt b{font-size:14px}
+  header.top #status-pill{font-size:9.5px}
+}
+@media(min-width:381px) and (max-width:430px){header.top #status-pill{flex:0 0 auto}}
+@media(max-width:380px){
+  header.top .brand .bt b{font-size:12.5px}
+  header.top .brand .bt .nm .cl{width:.82em;height:.82em}
+}

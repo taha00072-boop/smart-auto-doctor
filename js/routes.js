@@ -75,7 +75,7 @@
     quick: 'test', battery: 'test', vib: 'test', o2: 'test', ready: 'test', guide: 'test', symptom: 'test', drive: 'test',
     records: 'mine', carnet: 'mine', maint: 'mine', trips: 'mine', odo: 'mine', fuel: 'mine', prebuy: 'mine', compat: 'mine',
     wshop: 'shop', workshop: 'shop', workshoprep: 'shop', carreport: 'shop', report: 'shop', repair: 'shop', handover: 'shop',
-    emergency: 'shop', emit: 'shop', reset: 'shop', dash: 'shop',
+    emergency: 'shop', emit: 'shop', reset: 'shop', dash: 'shop', staff: 'shop', jobs: 'shop',
     lamps: 'know', more: 'know', about: 'setup', audit: 'setup', license: 'setup', start: 'setup', connect: 'core', home: 'core'
   };
 

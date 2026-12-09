@@ -1097,3 +1097,17 @@ h1 .h1mk .ico{width:1.5rem;height:1.5rem}
   header.top #status-pill::after{content:'';position:absolute;inset:-14px}
   header.top #status-pill:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 }
+
+/* ---- staff and attendance, faults on jobs (workshop work) ------------------------------------- */
+.st-row{border-top:1px solid var(--line);padding:.7rem 0}
+.st-row:first-of-type{border-top:0}
+.st-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.st-h b{font-size:1.02rem}
+.st-row p{margin:.25rem 0 .45rem}
+.st-line{padding:.45rem 0;border-top:1px solid var(--line)}
+.st-line:first-of-type{border-top:0}
+.jb{border-top:1px solid var(--line);padding:.7rem 0}
+.jb:first-of-type{border-top:0}
+.jb-f{margin:.3rem 0 .5rem;line-height:1.6;white-space:pre-wrap}
+label.full{display:block;margin:.4rem 0}
+label.full textarea{width:100%}

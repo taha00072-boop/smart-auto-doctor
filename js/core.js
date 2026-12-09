@@ -71,7 +71,7 @@
   /* ---------- storage ---------- */
   const KEY = 'sad.db.v1';
   const fresh = () => ({
-    v: 1, vehicles: [], activeVehicleId: null, scans: [], repairs: [], recordings: [], trips: [], fills: [], vibrations: [], clears: [], prebuy: {},
+    v: 1, vehicles: [], activeVehicleId: null, scans: [], repairs: [], recordings: [], trips: [], fills: [], vibrations: [], clears: [], prebuy: {}, logs: [],
     audit: [], compatTests: {}, license: null, staff: [], att: [], jobs: [], ded: [], payroll: {},
     paySettings: { restDay: 0, hours: 8, monthDays: 26 },
     settings: { workshop: '', technician: '', phone: '', address: '', logo: '', unitsDist: 'km', writeEnabled: false, fuelPrice: 0, currency: 'EGP' }

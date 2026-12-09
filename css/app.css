@@ -79,7 +79,8 @@ canvas.chart{width:100%;height:170px;display:block}.lg{display:inline-flex;align
 .demo-panel{border:1px dashed var(--info);border-radius:12px;padding:.7rem;margin-top:.8rem}
 .legend{display:flex;flex-direction:column;gap:.3rem}
 .st.tested{border-color:var(--good);color:var(--good)}.st.documented{border-color:var(--info);color:var(--info)}.st.unverified{border-color:var(--warn);color:var(--warn)}.compat.byd{border-inline-start:4px solid var(--gold)}
-.mini{background:var(--card2);border-radius:10px;padding:.5rem .7rem;margin:.4rem 0}.dotbad,.dotok{display:inline-block;width:10px;height:10px;border-radius:50%}.dotbad{background:var(--bad)}.dotok{background:#3a4150}
+.mini{background:var(--card2);border-radius:10px;padding:.5rem .7rem;margin:.4rem 0}
+.logitem p{margin:.25rem 0}.logitem .chips{margin:.15rem 0 .3rem}.logitem .btn.sm{min-height:28px;padding:.05rem .45rem}.dotbad,.dotok{display:inline-block;width:10px;height:10px;border-radius:50%}.dotbad{background:var(--bad)}.dotok{background:#3a4150}
 /* car schematic */
 .carwrap{display:grid;grid-template-columns:1fr;gap:.8rem}@media(min-width:800px){.carwrap{grid-template-columns:1.4fr 1fr}}
 .stage{perspective:900px;display:flex;justify-content:center;touch-action:pan-y;padding:.5rem 0;min-height:340px;cursor:grab}

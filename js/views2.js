@@ -106,6 +106,28 @@
     const clrs = SAD.clearsOf ? SAD.clearsOf(id) : [];
     const sc2 = scans.length >= 2 ? SAD.engine.compare(scans[1], scans[0]) : null;
     return `<section class="card"><h2>${esc(SAD.vehicleLabel(v))}</h2><dl class="kv"><dt>${T('Engine', 'المحرك')}</dt><dd>${esc(v.engine || '-')}</dd><dt>${T('Transmission', 'ناقل الحركة')}</dt><dd>${esc(v.trans || '-')}</dd><dt>VIN</dt><dd>${esc(v.vin || '-')}</dd><dt>${T('Plate / Owner', 'اللوحة / المالك')}</dt><dd>${esc(v.plate || '-')} / ${esc(v.owner || '-')}</dd><dt>${T('Odometer', 'العداد')}</dt><dd>${esc(v.odo || '-')} km</dd></dl>
+    ${(() => {
+      /* the car log: one entry per visit, and the codes that keep coming back across visits and scans.
+         It lives on this phone only; nothing here is uploaded. */
+      const logs = (SAD.db.logs || []).filter((l) => l.vehicleId === id).sort((a, b) => b.ts - a.ts);
+      const seen = {};
+      const note = (code, ts) => { if (!code) return; const h = (seen[code] = seen[code] || { n: 0, last: 0 }); h.n++; h.last = Math.max(h.last, ts); };
+      scans.forEach((sc) => (sc.dtcs || []).forEach((d) => note(d.code, sc.ts)));
+      logs.forEach((l) => (l.codes || []).forEach((c) => note(c, l.ts)));
+      const thrice = Object.keys(seen).filter((c) => seen[c].n >= 3).sort((a, b) => seen[b].n - seen[a].n);
+      const warn = thrice.length ? `<div class="card bad"><h3>${T('Codes that came back three times', 'أكواد رجعت ٣ مرات أو أكتر')}</h3><ul class="plain">${thrice.map((c) => `<li><b class="code">${esc(c)}</b> · ${T('came back', 'رجع')} ${esc(SAD.lang === 'ar' ? SAD.arNum(seen[c].n) : seen[c].n)} ${T('times', 'مرات')} · ${T('last seen', 'آخر ظهور')} ${esc(SAD.fmtDate(seen[c].last))}</li>`).join('')}</ul><p class="muted small">${T('A code that comes back after a repair usually means the repair did not reach the cause. Read the freeze frame and test the cause before replacing the same part again.', 'الكود اللي بيرجع بعد الإصلاح معناه عادةً إن الإصلاح ما وصلش للسبب. اقرا إطار التجميد واختبر السبب قبل ما تبدّل نفس القطعة تاني.')}</p></div>` : '';
+      const codes0 = ((scans[0] && scans[0].dtcs) || []).map((d) => d.code).join(' ');
+      return `${warn}<h3>${T('Car log', 'سجل العربية')} (${SAD.lang === 'ar' ? SAD.arNum(logs.length) : logs.length})</h3>
+        <p class="muted small">${T('Plate, the codes that were read, what the owner reported and what was done. This log stays on this phone: it is never uploaded and never sent anywhere.', 'اللوحة، والأكواد اللي اتقرت، والأعراض اللي صاحب العربية بيقولها، واللي اتعمل. السجل ده على الموبايل بس: مش بيطلع لأي سيرفر ولا بيتبعت لأي حد.')}</p>
+        ${logs.length ? `<div class="loglist">${logs.map((l) => `<div class="mini logitem"><div class="row between wrap"><span><b>${esc(SAD.fmtDate(l.ts))}</b>${l.plate ? ` · <bdi>${esc(l.plate)}</bdi>` : ''}</span><button class="btn sm" data-ldel="${l.id}" aria-label="${T('Delete this entry', 'احذف الزيارة دي')}">×</button></div>${(l.codes || []).length ? `<div class="chips">${l.codes.map((c) => `<span class="chip code">${esc(c)}</span>`).join('')}</div>` : ''}${l.symptoms ? `<p>${esc(l.symptoms)}</p>` : ''}${l.work ? `<p class="muted small">${T('Done', 'اتعمل')}: ${esc(l.work)}</p>` : ''}</div>`).join('')}</div>` : `<p class="muted">${T('No visits logged yet.', 'مفيش زيارات متسجلة لسه.')}</p>`}
+        <details><summary>${T('Log a visit', 'سجّل زيارة')}</summary><form id="logf" class="row wrap">
+          <label>${T('Plate', 'اللوحة')}<input name="plate" value="${esc(v.plate || '')}"></label>
+          <label>${T('Codes read', 'الأكواد اللي اتقرت')}<input name="codes" dir="ltr" value="${esc(codes0)}" placeholder="P0300 P0171"></label>
+          <label style="flex:1 1 100%">${T('What the owner reported', 'الأعراض اللي صاحب العربية بيقولها')}<textarea name="symptoms" rows="2"></textarea></label>
+          <label style="flex:1 1 100%">${T('What was done', 'اللي اتعمل')}<textarea name="work" rows="2"></textarea></label>
+          <button class="btn primary">${T('Add to the log', 'ضيف للسجل')}</button>
+        </form></details>`;
+    })()}
     <h3>${T('Scans and reports', 'الفحوصات والتقارير')} (${scans.length})</h3>${scans.length ? `<ul class="plain">${scans.map((s) => `<li>${SAD.fmtDate(s.ts)} · ${s.dtcs.length} ${T('codes', 'أكواد')} ${s.simulated ? SAD.tagSim() : ''} <a class="btn sm" href="#/report/${s.id}">${T('Report', 'تقرير')}</a> <button class="btn sm" data-sdel="${s.id}">×</button></li>`).join('')}</ul>` : `<p class="muted">${T('No scans yet.', 'لا توجد فحوصات.')}</p>`}
     ${sc2 ? `<h3>${T('Latest vs previous scan', 'آخر فحص مقابل السابق')}</h3><p>${T('Fixed', 'اختفت')}: ${sc2.fixed.join(', ') || '-'} · ${T('still', 'باقية')}: ${sc2.still.join(', ') || '-'} · ${T('new', 'جديدة')}: ${sc2.added.join(', ') || '-'}</p>` : ''}
     <h3>${T('Code history', 'تاريخ الأكواد')}</h3>${Object.keys(hist).length ? `<div class="tablewrap"><table><thead><tr><th>${T('Code', 'الكود')}</th><th>${T('First seen', 'أول ظهور')}</th><th>${T('Last seen', 'آخر ظهور')}</th><th>${T('Scans', 'فحوصات')}</th></tr></thead><tbody>${Object.keys(hist).map((c) => `<tr><td><b class="code">${c}</b></td><td>${dcell(hist[c].first)}</td><td>${dcell(hist[c].last)}</td><td>${hist[c].n}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">-</p>'}
@@ -122,8 +144,20 @@
     SAD.$$('[data-rdel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.repairs = SAD.db.repairs.filter((s) => s.id !== b.dataset.rdel); SAD.save(); SAD.render(); }));
     SAD.$$('[data-cdel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.clears = (SAD.db.clears || []).filter((s) => s.id !== b.dataset.cdel); SAD.save(); SAD.render(); }));
     SAD.$$('[data-clearcopy]', root).forEach((b) => b.addEventListener('click', async () => { const s = (SAD.db.clears || []).find((x) => x.id === b.dataset.clearcopy); if (!s) return; await SAD.copyText(SAD.clearSummaryText(s)); SAD.toast(T('Copied', 'اتنسخ')); }));
+    const lf = $('#logf', root);
+    if (lf) lf.addEventListener('submit', (e) => {
+      e.preventDefault(); const f = new FormData(lf);
+      const raw = String(f.get('codes') || '').toUpperCase();
+      const codes = raw.split(/[^A-Z0-9]+/).filter((c) => /^[PBCU][0-9A-Z]{4}$/.test(c));
+      const symptoms = String(f.get('symptoms') || '').trim(), work = String(f.get('work') || '').trim();
+      if (!codes.length && !symptoms && !work) { SAD.toast(T('Write a code, a symptom, or what was done.', 'اكتب كود أو عرض أو اللي اتعمل.'), 'bad'); return; }
+      SAD.db.logs = SAD.db.logs || [];
+      SAD.db.logs.push({ id: SAD.uid(), vehicleId: id, plate: String(f.get('plate') || '').trim(), ts: Date.now(), codes, symptoms, work });
+      SAD.save(); SAD.render(); SAD.toast(T('Added to the log', 'اتضاف للسجل'), 'good');
+    });
+    SAD.$$('[data-ldel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.logs = (SAD.db.logs || []).filter((l) => l.id !== b.dataset.ldel); SAD.save(); SAD.render(); }));
     const rf = $('#repf', root); if (rf) rf.addEventListener('submit', (e) => { e.preventDefault(); const f = new FormData(rf); SAD.db.repairs.push({ id: SAD.uid(), vehicleId: id, ts: Date.now(), desc: f.get('desc'), part: f.get('part'), cost: +f.get('cost') || 0, odo: f.get('odo'), code: '' }); SAD.save(); SAD.render(); });
-    const dv = $('#delv', root); if (dv) dv.addEventListener('click', async () => { if (await SAD.modal({ title: T('Delete vehicle?', 'حذف السيارة؟'), html: `<p>${T('All its scans, repairs, recordings and trips will be deleted from this device.', 'كل فحوصاتها وإصلاحاتها وتسجيلاتها ورحلاتها ستُحذف من هذا الجهاز.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Delete', 'حذف'), value: true, danger: true }] })) { ['vehicles'].forEach((k) => (SAD.db[k] = SAD.db[k].filter((x) => x.id !== id))); ['scans', 'repairs', 'recordings', 'trips', 'fills'].forEach((k) => (SAD.db[k] = SAD.db[k].filter((x) => x.vehicleId !== id))); if (SAD.db.activeVehicleId === id) SAD.db.activeVehicleId = null; SAD.recordsOpen = null; SAD.audit({ action: 'Vehicle deleted', module: '-', vehicle: null, newValue: id }); SAD.save(); SAD.render(); } });
+    const dv = $('#delv', root); if (dv) dv.addEventListener('click', async () => { if (await SAD.modal({ title: T('Delete vehicle?', 'حذف السيارة؟'), html: `<p>${T('All its scans, repairs, recordings and trips will be deleted from this device.', 'كل فحوصاتها وإصلاحاتها وتسجيلاتها ورحلاتها ستُحذف من هذا الجهاز.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Delete', 'حذف'), value: true, danger: true }] })) { ['vehicles'].forEach((k) => (SAD.db[k] = SAD.db[k].filter((x) => x.id !== id))); ['scans', 'repairs', 'recordings', 'trips', 'fills', 'logs'].forEach((k) => (SAD.db[k] = (SAD.db[k] || []).filter((x) => x.vehicleId !== id))); if (SAD.db.activeVehicleId === id) SAD.db.activeVehicleId = null; SAD.recordsOpen = null; SAD.audit({ action: 'Vehicle deleted', module: '-', vehicle: null, newValue: id }); SAD.save(); SAD.render(); } });
   }
   async function editVehicle(id) {
     const v = id ? SAD.db.vehicles.find((x) => x.id === id) : { fuel: 'petrol' }; const makes = SAD.compatMakes();

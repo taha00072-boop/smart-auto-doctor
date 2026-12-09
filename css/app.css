@@ -1338,3 +1338,17 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 #cdb-more{width:100%;margin:.4rem 0 .2rem}
 .cdb-add{margin-top:1rem}
 @media(max-width:340px){.cc-h b{font-size:.9rem}.carcard>summary{padding:.45rem .6rem;gap:.35rem}.cc-t .chip,.cc-t .st{font-size:.64rem;padding:.08rem .42rem}}
+
+/* AT 430 AND BELOW, NOTHING IN THE HEADER IS CUT MID-WORD (Taha, 9 Dec 7:00pm: the 390 English
+   header truncated). The status pill needs 91px for "Not connected" and was being given 60, so it
+   clipped mid-word. The pill is the one thing in the header whose words carry a fact, so the row
+   gives it the room: the wordmark steps down one size and the gaps tighten at this width, and the
+   pill keeps its full label at its own 10px. Nothing is hidden, removed or reordered. */
+@media (max-width:430px){
+  header.top{gap:4px}
+  header.top .brand{gap:5px}
+  header.top .brand svg.mk{width:30px}
+  header.top .brand .bt b{font-size:11.5px}
+  header.top #status-pill{font-size:10px;padding:1px 5px}
+  header.top #lang-btn,header.top #theme-btn{padding:.35rem .4rem}
+}

@@ -158,10 +158,9 @@ Door defect found by the harness and fixed in the same push: a hash change fires
 
 ## Next pass, in order
 
-1. Prove the repair sheet and the emissions sheet as pages (the print-root change is in for both).
-2. Car report: Arabic-Indic digits in the fuel log, and a signature line.
-3. Customer card wording, when the file is next touched: «بيان أوضح» → «بيبان أوضح»، «يعدل نفس القطعة» → «يغيّر نفس القطعة»، and the header clock and the customer signature clock taken from one reading so a sheet never shows two times.
-4. Payslip for a month with nothing worked: his to decide, the owner's answer is pending.
+1. The five screens that still call `window.print()` on the whole page instead of handing their sheet to `SAD.printSheet()`: js/views2.js:283، js/workshop.js:61، js/views4.js:71، js/views5.js:89، js/reportid.js:107. Same rule as every other sheet: only the sheet prints, never the screen or its buttons.
+2. Customer card wording, when the file is next touched: «بيان أوضح» → «بيبان أوضح»، «يعدل نفس القطعة» → «يغيّر نفس القطعة»، and the header clock and the customer signature clock taken from one reading so a sheet never shows two times.
+3. Payslip for a month with nothing worked: his to decide, the owner's answer is pending.
 
 ## 1.6.253 - the car report after his three checks
 
@@ -169,3 +168,10 @@ Door defect found by the harness and fixed in the same push: a hash change fires
 - One numeral system on the sheet: odometer «١٠١٬٢٠٠ كم», litres «٤٠٫٠٠», consumption «٣٫٥ لتر لكل ١٠٠ كم». Latin stays only in genuinely Latin tokens: the model name and the VIN.
 - Technician signature line added, never a customer's.
 - «سجل الصيانة» no longer prints ten rows of «مفيش سجل». The reasoning: the intervals are the workshop's schedule, not a record of work, and a schedule of nothing is a table of nothing on a sheet whose rule is that only what happened prints. When nothing is recorded the sheet says it once, in a sentence, and keeps the table for when there is something in it.
+
+## 1.6.254-1.6.260 - the repair sheet and the emissions sheet proved, and the last screens that still print the page
+
+- Repair sheet (ورقة قبل وبعد الإصلاح), built 1.6.255 to 1.6.259, proved as one A4 page. It carried no signature line at all; it now prints the technician's. Three numeral faults went with it: the odometer printed «101100 km» (now «١٠١٬١٠٠ كم»), the readiness line printed «1/4 جاهز» (now «١/٤ جاهز»), and a dropped reading printed a Latin hyphen in the change column (now the true minus «−٢٠٫٠»).
+- The empty rule on that sheet, twice: the code rows «اختفت / لسه مخزّن / جديد» left a blank cell when there was nothing to list, and now each says «مفيش»; and a snapshot pair with no live readings printed the heading «القراءات» over an instruction line meant for the screen. On paper the readings section, and the readiness section when neither snapshot was read, are now absent rather than empty. Proved with the empty pair: no blank sections, no dashes, «مفيش أكواد قبل ولا بعد».
+- Emissions sheet (تقرير جاهزية الانبعاثات), 1.6.260: it printed two signature lines, technician and customer. A customer line on a shop's readiness printout is an empty field nobody signs at the counter, so it prints the technician's only. The report date now uses the paper form («١٠ ديسمبر ٢٠٢٦، الساعة ٣:٠٩ م») like every other sheet.
+- Readings units print beside the values (°C, rpm, %), with كم، كم/س، لتر/س in Arabic. Fault codes, the VIN and part numbers stay Latin because they are identifiers.

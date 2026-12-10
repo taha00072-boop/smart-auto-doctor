@@ -1451,3 +1451,19 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 .sigbox .signameline{display:block;margin:.3rem 0 .2rem}
 .sigbox .signame{width:100%;font:inherit;padding:.45rem .6rem;border-radius:10px}
 
+
+/* the staff month: a calendar with one cell per day */
+.sc-wd,.sc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.sc-wd{margin:.2rem 0 4px}.sc-wd span{text-align:center;font-size:.68rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-c{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:0;padding:3px 1px;border:1px solid var(--line);border-radius:9px;background:var(--card2);color:var(--text);font:inherit;cursor:pointer;min-width:0}
+.sc-c.sc-e{visibility:hidden;border:0}
+.sc-c b{font-size:.78rem;line-height:1.2}.sc-c i{font-style:normal;font-size:.95rem;line-height:1;font-weight:800}
+.sc-c small{font-size:.54rem;line-height:1.1;color:var(--muted);max-width:100%;overflow:hidden;white-space:nowrap}
+.sc-c.present{border-color:var(--good)}.sc-c.present i{color:var(--good)}
+.sc-c.absent{border-color:var(--bad)}.sc-c.absent i{color:var(--bad)}
+.sc-c.leave{border-color:var(--warn)}.sc-c.leave i{color:var(--warn)}
+.sc-c.derived{border-style:dashed}.sc-c.derived i{opacity:.5}
+.sc-c.today{box-shadow:0 0 0 2px var(--gold)}
+.sc-sum{margin-top:.6rem}
+.sl.add b,.pr-l .addn{color:var(--good)}
+.sc-c small span{display:block}

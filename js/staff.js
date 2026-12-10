@@ -69,7 +69,16 @@
   const todayShifts = (id) => att().filter((a) => a.staffId === id && dayKey(a.in) === todayKey()).sort((a, b) => a.in - b.in);
   const minsToday = (id) => todayShifts(id).reduce((s, a) => s + ((a.out || Date.now()) - a.in), 0);
   const monthRecs = (id, mk) => att().filter((a) => a.staffId === id && dayKey(a.in).slice(0, 7) === mk);
-  const workedDays = (id, mk) => new Set(monthRecs(id, mk).map((a) => dayKey(a.in)));
+  /* what the owner writes down for a day: present, absent or on leave. It beats the check-in records,
+     because the person who runs the workshop has the last word on his own people. */
+  const marks = () => (SAD.db.marks = SAD.db.marks || {});
+  const markOf = (id, dk) => ((marks()[id] || {})[dk]) || null;
+  const marksIn = (id, mk) => { const m = marks()[id] || {}; return Object.keys(m).filter((k) => k.slice(0, 7) === mk).map((k) => ({ day: k, s: m[k].s, note: m[k].note || '' })); };
+  const workedDays = (id, mk) => {
+    const set = new Set(monthRecs(id, mk).map((a) => dayKey(a.in)));
+    marksIn(id, mk).forEach((m) => { if (m.s === 'present') set.add(m.day); else set.delete(m.day); });
+    return set;
+  };
   const workedMs = (id, mk) => monthRecs(id, mk).reduce((s, a) => s + ((a.out || Date.now()) - a.in), 0);
 
   /* minutes late on the earliest check-in of each day, against that person's shift start */
@@ -95,6 +104,9 @@
     let n = 0;
     for (let d = 1; d <= end.getDate(); d++) {
       const dt = new Date(y, m - 1, d);
+      const mkd = markOf(id, dayKey(dt.getTime()));
+      if (mkd && mkd.s === 'leave') continue;
+      if (mkd && mkd.s === 'absent') { n++; continue; }
       if (dt.getDay() === paySet().restDay) continue;
       if (joinDay && dt < joinDay) continue;
       if (worked.has(dayKey(dt.getTime()))) continue;
@@ -118,17 +130,30 @@
   };
 
   /* ---------- check in / check out ---------- */
-  function checkIn(id) {
+  /* a person with the phone's own check turned on has to pass it before a time is written */
+  const bioWhy = (r) => ({ cancel: T('The phone did not confirm it, so nothing was written.', 'الموبايل مأكدش، فمفيش حاجة اتسجلت.'), unsupported: T('This phone cannot do the check here. Turn it off in his file or use another browser.', 'الموبايل ده مش قادر يعمل التأكيد هنا. اقفله من ملفه أو جرب متصفح تاني.') }[r.reason] || T('The check failed, so nothing was written.', 'التأكيد فشل، فمفيش حاجة اتسجلت.'));
+  async function bioGate(e) {
+    if (!e.bio || !SAD.bio) return true;
+    const r = await SAD.bio.verify(e);
+    if (!r.ok) { SAD.toast(bioWhy(r), 'bad'); return false; }
+    return true;
+  }
+  async function checkIn(id) {
     const e = emp(id); if (!e) return;
     if (openShift(id)) { SAD.toast(T('He is already checked in.', 'عنده حضور مفتوح أصلاً.'), 'bad'); return; }
+    if (!(await bioGate(e))) return;
+    if (openShift(id)) return;
     const rec = { id: SAD.uid(), staffId: id, name: e.name, in: Date.now(), out: null };
+    if (e.bio) rec.bio = true;
     att().push(rec); SAD.save();
     SAD.audit({ module: 'staff', action: 'حضور', oldValue: '-', newValue: e.name + ' ' + tOf(rec.in) });
     SAD.toast(T('Checked in at ' + tOf(rec.in), 'تم تسجيل الحضور ' + tOf(rec.in)));
     SAD.render();
   }
-  function checkOut(id) {
+  async function checkOut(id) {
     const rec = openShift(id); if (!rec) return;
+    if (!(await bioGate(emp(id) || {}))) return;
+    if (!openShift(id)) return;
     rec.out = Date.now(); SAD.save();
     SAD.audit({ module: 'staff', action: 'انصراف', oldValue: '-', newValue: rec.name + ' ' + tOf(rec.out) + ' (' + dur(rec.out - rec.in) + ')' });
     SAD.toast(T('Checked out at ' + tOf(rec.out) + ' - ' + dur(rec.out - rec.in), 'تم تسجيل الانصراف ' + tOf(rec.out) + ' — ' + dur(rec.out - rec.in)));
@@ -241,7 +266,7 @@
     const e = emp(id); if (!e) return;
     const r = ratingOf(id), rs = rated(id).sort((a, b) => (b.rating.ts || 0) - (a.rating.ts || 0)).slice(0, 5);
     const notes = rs.length ? `<ul class="rt-list">${rs.map((j) => `<li><b class="strs" dir="ltr">${esc(starsTxt(j.rating.stars))}</b> <span class="muted small">${esc(j.title)}${j.rating.note ? ' · ' + esc(j.rating.note) : ''}</span></li>`).join('')}</ul>` : `<p class="muted small">${T('No ratings yet. Close a job and rate it with the customer.', 'مفيش تقييمات لسه. اقفل شغلانة وقيّمها مع العميل.')}</p>`;
-    const val = await SAD.modal({
+    const pm = SAD.modal({
       title: e.name,
       wide: true,
       html: `<div class="row wrap">
@@ -255,6 +280,10 @@
         <label>${T('Shift starts', 'بداية الشغل')}<input id="p-start" type="time" value="${esc(hhmm(shiftStart(e)))}"></label>
       </div>
       <p class="muted small">${T('The shift start is what the lateness is measured against: a check-in after it is counted minute by minute.', 'بداية الشغل هي اللي التأخير بيتقاس عليها: أي حضور بعدها بيتحسب بالدقيقة.')}</p>
+      <h4>${T('Fingerprint or face on this phone', 'بصمة أو وش على الموبايل ده')}</h4>
+      <p class="muted small" id="p-bio-t"></p>
+      <div class="row wrap"><button type="button" class="btn sm" id="p-bio-b"></button></div>
+      <p class="muted small">${T('The phone asks for the fingerprint, face or lock before his check-in or check-out is written. The phone accepts any fingerprint or face saved in its own settings, so this shows the phone was unlocked, not which person did it.', 'الموبايل بيطلب البصمة أو الوش أو القفل قبل ما حضوره أو انصرافه يتسجل. الموبايل بيقبل أي بصمة أو وش متسجلين في إعداداته، فده بيثبت إن الموبايل اتفتح مش مين اللي فتحه.')}</p>
       <h4>${T('Customer rating', 'تقييم العملاء')}${r.n ? ` <span class="strs" dir="ltr">${esc(starsTxt(r.avg))}</span> <span class="muted small">${esc(rateLine(id))}</span>` : ''}</h4>
       ${notes}`,
       buttons: [
@@ -263,6 +292,27 @@
         { label: T('Save', 'احفظ'), value: true, primary: true }
       ]
     });
+    const bt = $('#p-bio-t'), bb = $('#p-bio-b');
+    const paintBio = async () => {
+      if (!bt || !bb) return;
+      const can = SAD.bio && await SAD.bio.available();
+      bb.hidden = false;
+      if (e.bio) { bt.textContent = T('On: his check-in and check-out ask the phone first.', 'شغال: حضوره وانصرافه بيسألوا الموبايل الأول.'); bb.textContent = T('Turn it off', 'اقفله'); bb.disabled = false; }
+      else if (can) { bt.textContent = T('Off.', 'مقفول.'); bb.textContent = T('Turn it on for him', 'شغله له'); bb.disabled = false; }
+      else { bt.textContent = T('This phone or browser cannot do it here.', 'الموبايل أو المتصفح ده مش قادر يعملها هنا.'); bb.textContent = T('Turn it on for him', 'شغله له'); bb.disabled = true; }
+    };
+    if (bb) bb.addEventListener('click', async () => {
+      bb.disabled = true;
+      if (e.bio) { delete e.bio; SAD.save(); SAD.audit({ module: 'staff', action: 'قفل البصمة', oldValue: e.name, newValue: '-' }); }
+      else {
+        const r = await SAD.bio.enroll(e);
+        if (r.ok) SAD.audit({ module: 'staff', action: 'تشغيل البصمة', oldValue: '-', newValue: e.name });
+        else SAD.toast(bioWhy(r), 'bad');
+      }
+      paintBio();
+    });
+    paintBio();
+    const val = await pm;
     if (!val) return;
     if (val === 'del') {
       const ok = await SAD.modal({
@@ -319,25 +369,13 @@
       </div>`;
     }).join('');
 
-    const monthCards = list.map((e) => {
-      const recs = monthRecs(e.id, mk).sort((a, b) => b.in - a.in).slice(0, 7);
-      const days = workedDays(e.id, mk).size;
-      return `<div class="card inner st-mc">
-        <div class="row between wrap"><b>${esc(e.name)}</b><span class="muted small">${esc(daysTxt(days))} · ${esc(dur(workedMs(e.id, mk)))}</span></div>
-        ${recs.length ? `<ul class="st-log">${recs.map((a) => `<li><span class="d"><span class="wd">${esc(wdOf(a.in))} </span>${esc(dmOf(a.in))}</span><span class="t">${a.out ? T('from ' + tOf(a.in) + ' to ' + tOf(a.out), 'من ' + tOf(a.in) + ' لـ ' + tOf(a.out)) : T('in ' + tOf(a.in) + ' - open', 'حضر ' + tOf(a.in) + ' — مفتوح')}</span><span class="h">${esc(dur((a.out || Date.now()) - a.in))}</span></li>`).join('')}</ul>` : `<p class="muted small">${T('Nothing recorded this month.', 'مفيش حاجة متسجلة الشهر ده.')}</p>`}
-      </div>`;
-    }).join('');
-
     body.innerHTML = `<section class="card">
       <div class="row between wrap"><h3>${T('Today', 'النهاردة')}</h3><span class="chip">${esc(dOf(Date.now()))}</span></div>
       <p class="muted small">${T('The time is the time on this phone when you press the button, and it is written down with the name.', 'الوقت هو وقت الموبايل لحظة ما تدوس، وبيتكتب مع الاسم.')}</p>
       ${rows || `<p class="muted">${T('No one on the team yet.', 'مفيش موظفين لسه.')}</p>`}
     </section>
-    <section class="card">
-      <h3>${T('This month, day by day', 'الشهر ده، يوم بيوم')}</h3>
-      <p class="muted small">${T('The last seven records for each one. The pay screen counts the same records.', 'آخر سبع تسجيلات لكل واحد. شاشة الرواتب بتحسب من نفس التسجيلات.')}</p>
-      ${monthCards || `<p class="muted">${T('No one on the team yet.', 'مفيش موظفين لسه.')}</p>`}
-    </section>`;
+    <section class="card" id="sc-host"></section>`;
+    if (SAD.staffcal) SAD.staffcal.mount($('#sc-host', body));
 
     SAD.$$('[data-in]', body).forEach((b) => b.addEventListener('click', () => checkIn(b.dataset.in)));
     SAD.$$('[data-out]', body).forEach((b) => b.addEventListener('click', () => checkOut(b.dataset.out)));
@@ -438,9 +476,9 @@
     ar: ar, money: money, num: num, arCount: SAD.arCount, daysTxt: daysTxt, rateTxt: rateTxt, dayKey: dayKey, monthKey: monthKey, todayKey: todayKey,
     tOf: tOf, dOf: dOf, dmOf: dmOf, wdOf: wdOf, dur: dur,
     dayRate: dayRate, hourRate: hourRate, shiftStart: shiftStart, hhmm: hhmm,
-    wageType: wageType, monthRecs: monthRecs, workedDays: workedDays, workedMs: workedMs,
+    wageType: wageType, workedDays: workedDays, workedMs: workedMs,
     lateMin: lateMin, absenceDays: absenceDays, ratingOf: ratingOf, starsTxt: starsTxt, rateLine: rateLine,
-    openPerson: openPerson, paySet: paySet
+    openPerson: openPerson, paySet: paySet, marks: marks, markOf: markOf, marksIn: marksIn, monthRecs: monthRecs
   };
   if (SAD.addTile) {
     SAD.addTile('staff', 'staff', 'Staff', 'الموظفين', 'Attendance, pay, deductions', 'حضور ورواتب وخصومات');

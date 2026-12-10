@@ -11,7 +11,7 @@
     ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
     en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
   };
-  const DTYPES = [['absence', 'Absence', 'غياب'], ['late', 'Lateness', 'تأخير'], ['advance', 'Advance', 'سلفة'], ['manual', 'Manual', 'خصم يدوي']];
+  const DTYPES = [['absence', 'Absence', 'غياب'], ['late', 'Lateness', 'تأخير'], ['advance', 'Advance', 'سلفة'], ['manual', 'Manual', 'خصم يدوي'], ['bonus', 'Addition', 'إضافة']];
   const dtypeName = (k) => { const d = DTYPES.find((x) => x[0] === k); return d ? T(d[1], d[2]) : T('Manual', 'خصم يدوي'); };
 
   /* the three numbers the owner controls: the rest day, the hours in a day, and the working
@@ -48,9 +48,10 @@
     const list = S.deductions().filter((d) => d.staffId === e.id && d.month === mk).sort((a, b) => a.ts - b.ts);
     const live = S.wageType(e) === 'day' ? days * dr : (Number(e.wage) || 0);
     const snap = isClosed(mk) ? ((SAD.db.payroll[mk].lines || {})[e.id] || null) : null;
-    if (snap) return { closed: true, days: snap.days, dr: dr, hr: hr, gross: snap.gross, list: list, dedTotal: snap.ded, net: snap.net, late: S.lateMin(e.id, mk), abs: S.absenceDays(e.id, mk) };
-    const dedTotal = list.reduce((s, d) => s + (Number(d.amount) || 0), 0);
-    return { closed: false, days: days, dr: dr, hr: hr, gross: live, list: list, dedTotal: dedTotal, net: live - dedTotal, late: S.lateMin(e.id, mk), abs: S.absenceDays(e.id, mk) };
+    if (snap) return { closed: true, days: snap.days, dr: dr, hr: hr, gross: snap.gross, list: list, dedTotal: snap.ded, addTotal: snap.add || 0, net: snap.net, late: S.lateMin(e.id, mk), abs: S.absenceDays(e.id, mk) };
+    const dedTotal = list.filter((d) => d.type !== 'bonus').reduce((s, d) => s + (Number(d.amount) || 0), 0);
+    const addTotal = list.filter((d) => d.type === 'bonus').reduce((s, d) => s + (Number(d.amount) || 0), 0);
+    return { closed: false, days: days, dr: dr, hr: hr, gross: live, list: list, dedTotal: dedTotal, addTotal: addTotal, net: live + addTotal - dedTotal, late: S.lateMin(e.id, mk), abs: S.absenceDays(e.id, mk) };
   }
   /* what the app would deduct if he asked it to: never applied by itself */
   function suggestions(e, mk) {
@@ -75,7 +76,7 @@
     S.deductions().push(rec);
     SAD.save();
     SAD.audit({ module: 'staff', action: 'خصم', oldValue: '-', newValue: S.empName(staffId) + ' / ' + dtypeName(type) + ' ' + S.money(rec.amount) });
-    SAD.toast(T('Deduction added', 'الخصم اتضاف'));
+    SAD.toast(type === 'bonus' ? T('Addition added', 'الإضافة اتضافت') : T('Deduction added', 'الخصم اتضاف'));
     SAD.render();
   }
 
@@ -154,7 +155,7 @@
           <div class="pr-t"><b>${esc(e.name)}</b><small>${esc(sub)}</small><small class="muted">${esc(wageTxt)}</small></div>
           <div class="pr-net"><small>${T('net', 'الصافي')}</small><b>${esc(S.money(c.net))}</b></div>
         </div>
-        <div class="pr-l"><span>${T('total', 'الإجمالي')} ${esc(S.money(c.gross))}</span><span class="ded">${T('deductions', 'الخصومات')} ${esc(S.money(c.dedTotal))}</span></div>
+        <div class="pr-l"><span>${T('total', 'الإجمالي')} ${esc(S.money(c.gross))}</span><span class="ded">${T('deductions', 'الخصومات')} ${esc(S.money(c.dedTotal))}</span>${c.addTotal ? `<span class="addn">${T('additions', 'الإضافات')} ${esc(S.money(c.addTotal))}</span>` : ''}</div>
         <div class="row wrap"><button class="btn sm" data-slip="${esc(e.id)}">${T('Payslip', 'قسيمة الراتب')}</button></div>
       </div>`;
     }).join('');
@@ -207,14 +208,21 @@
     out.push({ k: T('Wage', 'الأجر'), v: (S.wageType(e) === 'day' ? T('daily', 'يومي') : T('monthly', 'شهري')) + ' ' + S.money(e.wage) });
     /* a line prints only when it carries something: no zero days, no zero deduction, no empty row */
     if (c.days) out.push({ k: T('Days worked', 'أيام الحضور'), v: S.daysTxt(c.days) });
+    const mks = S.marksIn(e.id, mk), nAbs = mks.filter((x) => x.s === 'absent').length, nLv = mks.filter((x) => x.s === 'leave').length;
+    if (nAbs) out.push({ k: T('Days marked absent', 'أيام الغياب المسجلة'), v: S.daysTxt(nAbs) });
+    if (nLv) out.push({ k: T('Days marked on leave', 'أيام الإجازة المسجلة'), v: S.daysTxt(nLv) });
     if (S.wageType(e) === 'day') out.push({ k: T('Day rate', 'قيمة اليوم'), v: S.money(c.dr) });
     out.push({ k: T('Total', 'الإجمالي'), v: S.money(c.gross), strong: true });
-    c.list.forEach((d) => {
+    const lineOf = (d) => {
       const extra = d.days ? ' (' + S.daysTxt(d.days) + ')' : d.mins ? ' (' + S.dur(d.mins * 60000) + ')' : '';
       const nm = d.note && d.note !== dtypeName(d.type) ? ' — ' + d.note : '';
-      out.push({ k: dtypeName(d.type) + extra + nm, v: '-\u00A0' + S.money(d.amount), ded: true });
-    });
-    if (c.dedTotal) out.push({ k: T('Total deductions', 'إجمالي الخصم'), v: '-\u00A0' + S.money(c.dedTotal), ded: true, strong: true });
+      return dtypeName(d.type) + extra + nm;
+    };
+    const adds = c.list.filter((d) => d.type === 'bonus'), deds = c.list.filter((d) => d.type !== 'bonus');
+    adds.forEach((d) => out.push({ k: lineOf(d), v: '+\u00A0' + S.money(d.amount), add: true }));
+    if (adds.length > 1) out.push({ k: T('Total additions', 'إجمالي الإضافات'), v: '+\u00A0' + S.money(c.addTotal), add: true, strong: true });
+    deds.forEach((d) => out.push({ k: lineOf(d), v: '-\u00A0' + S.money(d.amount), ded: true }));
+    if (c.dedTotal && deds.length > 1) out.push({ k: T('Total deductions', 'إجمالي الخصم'), v: '-\u00A0' + S.money(c.dedTotal), ded: true, strong: true });
     out.push({ k: T('Net', 'الصافي'), v: S.money(c.net), net: true });
     return { c: c, lines: out };
   }
@@ -224,13 +232,14 @@
     const mk = curMonth();
     const built = slipLines(e, mk);
     const r = S.ratingOf(id);
-    const rows = built.lines.map((l) => `<div class="sl${l.net ? ' net' : ''}${l.ded ? ' ded' : ''}"><span>${esc(l.k)}</span><b>${esc(l.v)}</b></div>`).join('');
+    const rows = built.lines.map((l) => `<div class="sl${l.net ? ' net' : ''}${l.ded ? ' ded' : ''}${l.add ? ' add' : ''}"><span>${esc(l.k)}</span><b>${esc(l.v)}</b></div>`).join('');
     const val = await SAD.modal({
       title: T('Payslip', 'قسيمة راتب'),
       wide: true,
       html: `<div class="slip">
         <div class="sl-h"><b>${esc(e.name)}</b><small class="muted">${esc(S.roleName(e.role))} · ${esc(monthLabel(mk))}</small></div>
         ${rows}
+        ${(!built.c.days && !built.c.list.length && !S.marksIn(id, mk).length) ? `<p class="muted small">${T('Nothing is written for this month: no attendance, no day marks, no deduction or addition. It prints only if you press Print.', 'مفيش حاجة مكتوبة للشهر ده: لا حضور ولا أيام ولا خصم ولا إضافة. الورقة بتتطبع بس لو دوست طباعة.')}</p>` : ''}
         <div class="sl-rate">${T('Customer rating', 'تقييم العملاء')}: <b class="strs" dir="ltr">${esc(S.starsTxt(r.avg))}</b> ${esc(S.rateLine(id))}</div>
         <p class="muted small">${T('The rating is shown next to the pay for the incentive. It does not change the numbers by itself.', 'التقييم بيتعرض جنب الراتب للحافز. مش بيغيّر الأرقام لوحده.')}</p>
       </div>`,
@@ -308,7 +317,7 @@
     const lines = {};
     S.list().forEach((e) => {
       const c = compute(e, mk);
-      lines[e.id] = { name: e.name, days: c.days, gross: Math.round(c.gross * 100) / 100, ded: Math.round(c.dedTotal * 100) / 100, net: Math.round(c.net * 100) / 100 };
+      lines[e.id] = { name: e.name, days: c.days, gross: Math.round(c.gross * 100) / 100, ded: Math.round(c.dedTotal * 100) / 100, add: Math.round((c.addTotal || 0) * 100) / 100, net: Math.round(c.net * 100) / 100 };
     });
     SAD.db.payroll = SAD.db.payroll || {};
     SAD.db.payroll[mk] = { closed: true, at: Date.now(), lines: lines };
@@ -354,7 +363,7 @@
       const extra = d.days ? ' · ' + S.daysTxt(d.days) : d.mins ? ' · ' + S.dur(d.mins * 60000) : '';
       return `<div class="dg">
         <div class="dg-t"><b>${esc(S.empName(d.staffId))}</b><small>${esc(dtypeName(d.type))}${esc(extra)}${d.note ? ' · ' + esc(d.note) : ''}</small></div>
-        <b class="dg-a ded">-&#160;${esc(S.money(d.amount))}</b>
+        <b class="dg-a${d.type === 'bonus' ? '' : ' ded'}">${d.type === 'bonus' ? '+' : '-'}&#160;${esc(S.money(d.amount))}</b>
         ${closed ? '' : `<button class="btn sm" data-un="${esc(d.id)}">${T('Remove', 'شيل')}</button>`}
       </div>`;
     }).join('');
@@ -368,13 +377,13 @@
     </section>
 
     <section class="card">
-      <h3>${T('Deductions on ' + monthLabel(mk), 'خصومات ' + monthLabel(mk))}</h3>
+      <h3>${T('Deductions and additions on ' + monthLabel(mk), 'خصومات وإضافات ' + monthLabel(mk))}</h3>
       ${closed ? `<p class="note warn">${T('This month is closed. Open it again from the pay tab to change a deduction.', 'الشهر ده مقفول. افتحه تاني من تاب الرواتب عشان تعدّل خصم.')}</p>` : ''}
-      ${rows || `<p class="muted">${T('No deduction has been added this month.', 'مفيش خصومات متضافة الشهر ده.')}</p>`}
+      ${rows || `<p class="muted">${T('Nothing has been added this month.', 'مفيش حاجة متضافة الشهر ده.')}</p>`}
     </section>
 
     ${list.length && !closed ? `<section class="card">
-      <h3>${T('Add a deduction', 'ضيف خصم')}</h3>
+      <h3>${T('Add a deduction or an addition', 'ضيف خصم أو إضافة')}</h3>
       <div class="row wrap">
         <label>${T('Who', 'مين')}<select id="dd-who">${list.map((e) => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select></label>
         <label>${T('Type', 'النوع')}<select id="dd-type">${DTYPES.map((d) => `<option value="${d[0]}">${T(d[1], d[2])}</option>`).join('')}</select></label>
@@ -384,7 +393,7 @@
       <div class="row wrap">
         <label class="full">${T('Note (optional)', 'ملاحظة (اختياري)')}<input id="dd-note" autocomplete="off" placeholder="${T('What it was for', 'الخصم كان على إيه')}"></label>
       </div>
-      <div class="row wrap"><button class="btn primary" id="dd-add">${T('Add the deduction', 'ضيف الخصم')}</button></div>
+      <div class="row wrap"><button class="btn primary" id="dd-add">${T('Add it', 'ضيفه')}</button></div>
       <p class="lg-msg" id="dd-msg"></p>
     </section>` : ''}`;
 
@@ -428,7 +437,7 @@
       } else {
         valLbl.childNodes[0].nodeValue = t === 'advance' ? T('Amount', 'المبلغ') : T('Amount', 'المبلغ');
         valIn.step = '1'; valIn.min = '0';
-        hint.textContent = T('The amount in EGP.', 'المبلغ بالجنيه.');
+        hint.textContent = t === 'bonus' ? T('An amount added to the pay, in EGP.', 'مبلغ بيتضاف على الراتب، بالجنيه.') : T('The amount in EGP.', 'المبلغ بالجنيه.');
       }
       const v = Number(valIn.value) || 0;
       if (e && v > 0) {

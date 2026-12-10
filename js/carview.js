@@ -116,6 +116,9 @@
     </svg>`;
   }
 
+  /* the same seven parts the drawing numbers, so the photo tiles can never drift from it */
+  SAD.carParts = PARTS;
+
   SAD.carMapHtml = function () {
     const states = {};
     PARTS.forEach((p) => (states[p.id] = stateOf(p)));

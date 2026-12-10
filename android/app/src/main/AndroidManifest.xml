@@ -45,4 +45,10 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The voice answer in «اسأل الميكانيكي»: the WebView records through getUserMedia, and Android
+         grants it only when these two are declared. Capacitor asks for RECORD_AUDIO at run time when
+         the page requests the microphone; without the declaration the request is refused before the
+         user ever sees a prompt. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 </manifest>

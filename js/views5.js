@@ -93,8 +93,8 @@
         <p>${SAD.fmtDatePaper ? SAD.fmtDatePaper(Date.now()) : esc(SAD.fmtDate(Date.now()))}</p>
         ${SAD.paperKv([[T('Car', 'العربية'), esc(SAD.vehicleLabel(v))], [T('Plate', 'اللوحة'), v.plate ? '<bdi>' + esc(v.plate) + '</bdi>' : ''], [T('VIN', 'الشاسيه'), v.vin ? '<bdi>' + esc(v.vin) + '</bdi>' : ''], [T('Odometer', 'العداد'), odoTxt]])}
         ${read.length ? `<h2>${T('From the readings', 'من القراءات')}</h2>${read.map((x) => `<p><b>${esc(x.n)}:</b> ${x.code ? '<bdi dir="ltr">' + esc(x.code) + '</bdi>' : esc(digits(x.val))}</p>`).join('')}` : ''}
-        <h2>${T('The checks by eye', 'الفحوصات بالعين')} (${done.length ? qn(done.length) + (SAD.lang === 'ar' ? ' من ' : ' of ') + qn(CHECKS.length) : T('none yet', 'ولا واحد لسه')})</h2>
-        <table class="rtab"><colgroup><col style="width:62%"><col style="width:38%"></colgroup><thead><tr><th>${T('Check', 'الفحص')}</th><th>${T('Result', 'النتيجة')}</th></tr></thead><tbody>${CHECKS.map(([k, en, ar]) => `<tr><td>${esc(T(en, ar))}</td><td>${s.checks[k] ? T('looked at', 'اتفحص') : T('not looked at', 'ما اتفحصش')}</td></tr>`).join('')}</tbody></table>
+        ${done.length ? `<h2>${T('The checks by eye', 'الفحوصات بالعين')} (${qn(done.length)})</h2><ul class="plain">${done.map(([k, en, ar]) => `<li>${esc(T(en, ar))}</li>`).join('')}</ul>` : ''}
+        ${CHECKS.length - done.length ? `<p><b>${T('Not looked at', 'ما اتفحصش')} (${qn(CHECKS.length - done.length)}):</b> ${CHECKS.filter(([k]) => !s.checks[k]).map(([k, en, ar]) => esc(T(en, ar))).join('، ')}</p>` : ''}
         ${s.notes && s.notes.trim() ? `<p><b>${T('Notes', 'ملاحظات')}:</b> ${esc(s.notes.trim())}</p>` : ''}
         <div class="rep-foot">${SAD.sign ? SAD.sign.reportHTML(v.id, 'prebuy', { cust: false }) : ''}
         <p class="muted small">${T('Made with <bdi>Smart Auto Doctor</bdi>. A scan of the engine and gearbox computers only; it is not a full mechanical inspection.', 'اتعمل بـ <bdi>Smart Auto Doctor</bdi>. فحص لكمبيوتر المحرك والفتيس بس؛ مش فحص ميكانيكي كامل.')}</p></div>`;

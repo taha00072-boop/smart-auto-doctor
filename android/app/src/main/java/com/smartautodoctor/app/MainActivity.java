@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BluetoothSppPlugin.class);
         registerPlugin(BluetoothLePlugin.class);
         registerPlugin(DeviceInfoPlugin.class);
+        registerPlugin(PdfSharePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

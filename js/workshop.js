@@ -67,7 +67,7 @@
       ${sc.simulated ? `<p class="note warn">${T('The last scan was in demo mode: the codes are not from a real car.', 'آخر فحص كان في وضع التجربة: الأكواد مش من عربية حقيقية.')}</p>` : ''}` : '';
     const repSec = reps.length ? `<h2>${T('Work done and costs', 'الشغل اللي اتعمل والتكاليف')}</h2><table class="rtab"><colgroup><col style="width:56%"><col style="width:22%"><col style="width:22%"></colgroup><thead><tr><th>${T('Work', 'الشغل')}</th><th>${T('Part', 'القطعة')}</th><th class="amt">${T('Cost', 'التكلفة')}</th></tr></thead><tbody>${reps.map((r) => `<tr><td>${r.desc ? esc(r.desc) + '<br>' : ''}<small class="rdate">${esc(when(r.ts))}</small></td><td>${esc(r.part || '')}</td><td class="amt">${(+r.cost || 0) > 0 ? '<bdi>' + SAD.paperNum(+r.cost, 0) + ' ' + esc(cur3) + '</bdi>' : ''}</td></tr>`).join('')}</tbody>
         <tfoot><tr><th colspan="2">${T('Total', 'الإجمالي')}</th><th class="amt"><bdi>${SAD.paperNum(total, 0)} ${esc(cur3)}</bdi></th></tr></tfoot></table>` : '';
-    root.innerHTML = `<div class="noprint row between wrap"><h1>${T('Workshop report', 'تقرير الورشة')}</h1><div class="row"><a class="btn" href="#/workshop">${T('Workshop profile', 'بيانات الورشة')}</a><button class="btn primary" id="wprint">${T('Print / Save as PDF', 'طباعة / حفظ PDF')}</button></div></div>
+    root.innerHTML = `<div class="noprint row between wrap"><h1>${T('Workshop report', 'تقرير الورشة')}</h1><div class="row"><a class="btn" href="#/workshop">${T('Workshop profile', 'بيانات الورشة')}</a><button class="btn primary" id="wprint">${T('Print / Save as PDF', 'طباعة / حفظ PDF')}</button>${(SAD.pdfShare && SAD.pdfShare.available()) ? `<button class="btn primary" id="wpdf">${T('Send the PDF on WhatsApp', 'ابعت PDF على واتساب')}</button>` : ''}</div></div>
     ${!s.workshop ? `<p class="note warn noprint">${T('Fill your workshop details so they print at the top of this sheet.', 'املا بيانات الورشة عشان تتطبع فوق الورقة دي.')}</p>` : ''}
     <article class="report card" id="wr-body">
       <header class="whead">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : ''}<div>${s.workshop ? `<h1>${esc(s.workshop)}</h1>` : ''}
@@ -89,6 +89,22 @@
     ${SAD.sign.padHTML(cur.id, 'workshop')}`;
     SAD.sign.mount(root, cur.id, 'workshop');
     $('#wprint', root).addEventListener('click', () => { const b = $('#wr-body', root); if (b) SAD.printSheet(b.cloneNode(true)); });
+    /* the native shell draws the sheet it is showing, so the paper has to be on screen first */
+    const wpdf = $('#wpdf', root);
+    if (wpdf) wpdf.addEventListener('click', async () => {
+      wpdf.disabled = true;
+      try {
+        if (SAD.paperize) SAD.paperize();
+        await new Promise((r) => setTimeout(r, 350));
+        const r = await SAD.pdfShare.send('workshop-report', T('Workshop report', 'تقرير الورشة'));
+        if (SAD.toast) SAD.toast(r && r.ok
+          ? T('The PDF is ready: choose WhatsApp.', 'الـPDF جاهز: اختار واتساب.')
+          : T('The PDF could not be made on this phone. Use Print / Save as PDF.', 'الـPDF مش اتعمل على الموبايل ده. استخدم طباعة / حفظ PDF.'), r && r.ok ? 'ok' : 'bad');
+      } finally {
+        if (SAD.unpaperize) SAD.unpaperize();
+        wpdf.disabled = false;
+      }
+    });
   };
   SAD.addTile('workshop', 'printer', 'Workshop report', 'تقرير الورشة', 'Your name, logo and costs', 'اسمك وشعارك والتكاليف', 12);
 })();

@@ -63,6 +63,7 @@ const ASSETS = [
  "./js/views5.js",
  "./js/views6.js",
  "./js/carphoto.js",
+ "./js/pdfshare.js",
  "./js/ev.js",
  "./js/gitems.js",
  "./js/gitems2.js",

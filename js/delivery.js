@@ -36,8 +36,8 @@
           <div class="row wrap noprint" style="margin-top:.35rem"><button type="button" class="btn sm${draft[k] === 'ok' ? ' primary' : ''}" data-ok="${k}">${T('Fine', 'تمام')}</button><button type="button" class="btn sm${draft[k] === 'no' ? ' primary' : ''}" data-no="${k}">${T('Needs work', 'محتاج شغل')}</button></div></div>`).join('')}
         <p class="muted small" id="dl-count">${T(done + ' of ' + ITEMS.length + ' answered', num(done) + ' من ' + num(ITEMS.length) + ' اتحددوا')}</p></section>
       <section class="card"><h3>${T('Who takes it', 'مين بيستلم')}</h3>
-        <label>${T('Customer name', 'اسم العميل')}<input id="dl-who" maxlength="60" value="${esc(who)}" placeholder="${T('as written on the job', 'زي ما هو مكتوب في الشغلانة')}"></label>
-        <label>${T('A note on the sheet (optional)', 'ملاحظة على الورقة (اختياري)')}<input id="dl-note" maxlength="200" value="${esc(note)}" placeholder="${T('e.g. spare key handed over, radio code written', 'مثال: اتسلمت المفتاح الاحتياطي، كود الكاسيت اتكتب')}"></label>
+        <label>${T('Customer name', 'اسم العميل')}<input id="dl-who" maxlength="60" value="${esc(who)}" placeholder="${T('as written on the job', 'زي ما هو مكتوب في ورقة الشغل')}"></label>
+        <label>${T('A note on the sheet (optional)', 'ملاحظة على الورقة (اختياري)')}<input id="dl-note" maxlength="200" value="${esc(note)}" placeholder="${T('e.g. spare key handed over, radio code written', 'مثال: اتسلم المفتاح الاحتياطي، كود الكاسيت اتكتب')}"></label>
         <p class="muted small">${T('Delivery date:', 'تاريخ التسليم:')} ${esc(when(Date.now()))}</p>
         <div class="row wrap noprint"><button type="button" class="btn primary" id="dl-save" ${ready ? '' : 'disabled'}>${T('Hand over and keep the sheet', 'سلّم واحفظ الورقة')}</button></div>
         ${ready ? '' : `<p class="muted small">${T('Tick all six and write the customer name to finish the sheet.', 'علّم على الستة واكتب اسم العميل علشان تخلص الورقة.')}</p>`}</section>

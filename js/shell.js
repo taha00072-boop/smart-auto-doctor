@@ -32,7 +32,7 @@
      One row per screen, two to a line so the page stays short, and a tile no group names falls
      into «اعرف» so a new tool can never disappear from here. */
   const MORE_SECTIONS = [
-    { h: ['Read your car', 'اقرأ عربيتك'], k: ['diagnose', 'live', 'discover', 'analysis', 'postclear', 'ecu', 'car', 'freeze'] },
+    { h: ['Read your car', 'اقرأ عربيتك'], k: ['diagnose', 'live', 'discover', 'analysis', 'postclear', 'baseline', 'ecu', 'car', 'freeze'] },
     { h: ['Test and confirm', 'اختبر وأتأكد'], k: ['quick', 'pretrip', 'vib', 'ready', 'guide', 'battery', 'drive', 'o2', 'symptom'] },
     { h: ['My car', 'عربيتي'], k: ['records', 'carnet', 'maint', 'trips', 'odo', 'fuel', 'prebuy', 'compat'] },
     { h: ['Workshop and reports', 'الورشة والتقارير'], k: ['wshop', 'staff', 'jobs', 'workshop', 'carreport', 'repair', 'handover', 'delivery', 'emit', 'dash', 'reset', 'emergency'] },

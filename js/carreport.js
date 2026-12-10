@@ -88,7 +88,8 @@
     const v = SAD.vehicle();
     if (!v) { root.innerHTML = `<h1>${T('Car report', 'تقرير العربية')}</h1><div class="card empty"><p>${T('Pick a car first.', 'اختار عربية الأول.')}</p><a class="btn primary" href="#/records">${T('Go to the cars', 'روح للعربيات')}</a></div>`; return; }
     root.innerHTML = `<div class="noprint row wrap" style="margin-bottom:8px"><button class="btn primary" id="cr-print">${T('Print or save as PDF', 'اطبع أو احفظ PDF')}</button>
-      <button class="btn" id="cr-wa">${T('Send on WhatsApp', 'ابعت على واتساب')}</button></div>
+      <button class="btn" id="cr-wa">${T('Send the file on WhatsApp', 'ابعت الملف على واتساب')}</button></div>
+      <p class="noprint muted small" style="margin:0 0 8px">${T('The second button sends the sheet as a web page file, not a PDF: it opens on the phone and prints exactly like this sheet. For a PDF, use Print or save as PDF.', 'الزرار التاني بيبعت الورقة كملف صفحة ويب، مش PDF: بيتفتح على الموبايل وبيتطبع زي الورقة دي بالظبط. لو عايز PDF استخدم «اطبع أو احفظ PDF».')}</p>
       <article class="report card" id="cr-body">${build(v)}</article>
       <p class="noprint muted small" id="cr-msg"></p>`;
     /* the sheet is printed through the print root, like every other sheet: only it reaches the
@@ -106,7 +107,7 @@
         const file = new File([html], name, { type: 'text/html' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], title: T('Car report', 'تقرير العربية') });
-          if (msg) msg.textContent = T('The file went to the share sheet: choose WhatsApp.', 'الملف راح لقائمة المشاركة: اختار واتساب.');
+          if (msg) msg.textContent = T('The page file went to the share sheet: choose WhatsApp.', 'ملف الصفحة راح لقائمة المشاركة: اختار واتساب.');
           return;
         }
       } catch (e) { /* the share sheet was closed or refused: fall through to the file and WhatsApp */ }

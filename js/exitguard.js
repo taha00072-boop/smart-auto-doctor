@@ -13,6 +13,9 @@
   const GUARD = { sad: 'guard' };
   const ROUTE = { sad: 'route' };
   let asking = false;
+  /* the address the app was showing when the question opened: a press while the question is up puts
+     exactly this address back, so the screen behind the dialog can never change */
+  let askedHash = '';
   let leaving = false;
 
   const here = () => location.hash || '#/home';
@@ -53,6 +56,7 @@
   async function ask() {
     if (asking) return;
     asking = true;
+    askedHash = location.hash || curHash;
     let leave = false;
     try {
       leave = await SAD.modal({
@@ -90,7 +94,7 @@
     /* a press that arrives while the question is on screen must not move the app underneath it:
        the question is still his to answer, so the entry he just consumed is put back */
     if (asking) {
-      try { history.replaceState(ROUTE, '', curHash); } catch (e) {}
+      try { history.replaceState(ROUTE, '', askedHash || curHash); } catch (e) {}
       onGuard = false; guard();
       if (SAD.render) SAD.render();
       return;

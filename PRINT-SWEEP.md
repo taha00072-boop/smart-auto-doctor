@@ -31,3 +31,8 @@
 6. The three sheets that do not print at all: دفتر القطع, payslip (staff/payroll), customer card.
 7. Numeral rule across the remaining sheets.
 8. «كل التسليمات» control on the handover screen (per-car list stays primary).
+
+## 1.6.218 — type size control per workshop
+- workshop settings carry `printSize` (صغير/عادي/كبير), saved with the workshop, applied as `data-printsize` on <html>.
+- print.css scales `.report` only: عادي 14.67px, كبير 17.89px, صغير 12.61px on the workshop report; 0 clipped cells, report width 749/749 at all three.
+- price check verified earlier: part bought 100, sold 150 → invoice printed 150, 100 nowhere.

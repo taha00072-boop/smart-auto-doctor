@@ -43,3 +43,8 @@
  html.printing body>*:not(#print-root){display:none!important}
  html.printing #print-root{display:block!important}
 }
+/* the workshop's own type size on paper: three steps, applied to the sheet only */
+@media print{
+ html[data-printsize="sm"] .report{font-size:.86em}
+ html[data-printsize="lg"] .report{font-size:1.22em}
+}

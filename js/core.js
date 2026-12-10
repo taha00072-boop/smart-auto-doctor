@@ -163,7 +163,15 @@
     };
     fr.readAsDataURL(file);
   };
+  /* the workshop picks the type size its sheets print at: صغير / عادي / كبير, saved once and applied
+     to every sheet it prints. The attribute is read by the print stylesheet, so the size follows the
+     workshop and not the screen. */
+  SAD.applyPrintSize = function () {
+    const v = (SAD.db && SAD.db.settings && SAD.db.settings.printSize) || 'md';
+    document.documentElement.setAttribute('data-printsize', v === 'sm' || v === 'lg' ? v : 'md');
+  };
   SAD.save = function () {
+    try { SAD.applyPrintSize(); } catch (e) {}
     try { localStorage.setItem(KEY, JSON.stringify(SAD.db)); return true; }
     catch (e) {
       // quota: drop oldest recordings and retry once

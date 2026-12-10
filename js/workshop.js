@@ -10,6 +10,7 @@
       <div class="row wrap"><label>${T('Workshop name', 'اسم الورشة')}<input id="wname" autocomplete="off" value="${esc(s.workshop || '')}" placeholder="ورشة النور"></label>
       <label>${T('Technician', 'الفني')}<input id="wtech" autocomplete="off" value="${esc(s.technician || '')}"></label>
       <label>${T('Phone', 'التليفون')}<input id="wphone" autocomplete="off" inputmode="tel" value="${esc(s.phone || '')}"></label>
+      <label>${T('Type size on printed sheets', 'حجم الخط في الورق المطبوع')}<select id="wpsize"><option value="sm"${(s.printSize === 'sm' ? ' selected' : '')}>${T('Small', 'صغير')}</option><option value="md"${(!s.printSize || s.printSize === 'md' ? ' selected' : '')}>${T('Normal', 'عادي')}</option><option value="lg"${(s.printSize === 'lg' ? ' selected' : '')}>${T('Large', 'كبير')}</option></select></label>
       <label>${T('Address', 'العنوان')}<input id="waddr" autocomplete="off" value="${esc(s.address || '')}" placeholder="${T('Street, area, city', 'الشارع والمنطقة والمدينة')}"></label></div>
       <h4>${T('Logo', 'الشعار')}</h4>
       <div class="row wrap"><img id="wlogo" alt="" src="${s.logo ? esc(s.logo) : ''}" style="max-width:140px;max-height:90px;${s.logo ? '' : 'display:none'}">
@@ -20,7 +21,7 @@
       <h4>${T('The team', 'الفريق')}</h4>
       <div class="row wrap"><a class="btn" href="#/staff">${T('Staff', 'الموظفين')}</a><a class="btn" href="#/staff/pay">${T('Pay and deductions', 'الرواتب والخصومات')}</a><a class="btn" href="#/jobs">${T('Faults on jobs', 'أعطال الشغل')}</a></div>
       <p class="muted small">${T('Who is in today, the hours that came out of it, the pay of the month, and a fault report written on every job.', 'مين حاضر النهاردة، والساعات اللي طلعت من كده، وراتب الشهر، وتقرير عطل بيتكتب على كل شغلانة.')}</p></section>`;
-    $('#wsave', root).addEventListener('click', () => { const s2 = set(); s2.workshop = $('#wname', root).value; s2.technician = $('#wtech', root).value; s2.phone = $('#wphone', root).value; s2.address = $('#waddr', root).value; SAD.save(); SAD.toast(T('Saved', 'اتحفظ')); });
+    $('#wsave', root).addEventListener('click', () => { const s2 = set(); s2.workshop = $('#wname', root).value; s2.technician = $('#wtech', root).value; s2.phone = $('#wphone', root).value; s2.address = $('#waddr', root).value; s2.printSize = ($('#wpsize', root) || {}).value || 'md'; SAD.save(); SAD.toast(T('Saved', 'اتحفظ')); });
     $('#wfile', root).addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
       SAD.readLogo(f, (data) => {

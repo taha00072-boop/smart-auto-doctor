@@ -286,7 +286,7 @@
       }).join('')}</tbody></table>` : ''}
       <p>${T('Labour', 'مصنعية')}: ${money(+j.labour || 0)}</p>
       <p><b>${T('Total', 'الإجمالي')}: ${money(total)}</b></p>
-      <p class="muted small">${T('The numbers on this sheet are the workshop\'s own: the app adds them up and keeps no price of its own.', 'الأرقام اللي في الورقة دي بتاعة الورشة: التطبيق بيجمعها ومالوش سعر من عنده.')}</p>`;
+      <p class="muted small">${T('The numbers on this sheet are the workshop\'s own: the app adds them up and keeps no price of its own.', 'الأرقام اللي في الورقة دي بتاعة الورشة. التطبيق بيجمعها وبس، ومالوش سعر من عنده.')}</p>`;
     document.body.appendChild(box);
     try { window.print(); } finally { setTimeout(() => box.remove(), 900); }
   }

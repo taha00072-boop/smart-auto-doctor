@@ -42,7 +42,8 @@
     try {
       const d = new Date(ts), ar = SAD.lang === 'ar'; const loc = ar ? 'ar-EG-u-nu-arab' : 'en-GB';
       const day = d.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
-      const tm = d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' }).replace(/[\s\u202f]+(?=(ص|م|AM|PM|am|pm)$)/, '\u00a0');
+      /* English carries AM or PM: 7:42 alone cannot be told from morning or night */
+      const tm = d.toLocaleTimeString(ar ? loc : 'en-US', { hour: 'numeric', minute: '2-digit' }).replace(/[\s\u202f]+(?=(ص|م|AM|PM|am|pm)$)/, '\u00a0');
       return day + (ar ? '، ' : ', ') + tm;
     } catch (e) { return new Date(ts).toISOString(); }
   };

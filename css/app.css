@@ -1424,5 +1424,8 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 
 /* the money column of a printed sheet sits against its own header, beside the part it belongs to,
    and never floats at the far edge with the header over empty paper */
-[dir="rtl"] .report .rtab th.amt,[dir="rtl"] .report .rtab td.amt{text-align:right}
-[dir="ltr"] .report .rtab th.amt,[dir="ltr"] .report .rtab td.amt{text-align:left}
+[dir="rtl"] .report .amt,[dir="rtl"] .report td:has(> bdi:only-child){text-align:right}
+[dir="ltr"] .report .amt,[dir="ltr"] .report td:has(> bdi:only-child){text-align:left}
+/* the internal sheet says so on the paper, at the top, in words and not by colour alone */
+.report .rep-internal{margin:.15rem 0 .2rem;font-size:.95rem}
+.report .rep-internal b{letter-spacing:.02em}

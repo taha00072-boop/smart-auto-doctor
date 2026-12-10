@@ -262,7 +262,7 @@
   /* ----- alerts / badges ----- */
   /* the strip speaks about the car, so the admin screens (staff, workshop, settings, log)
      never show it: money and customers are not the scan */
-  const NO_ALERTBAR = ['staff', 'more', 'about', 'audit', 'license', 'start', 'wshop', 'workshop', 'workshoprep', 'jobs', 'report', 'carreport'];
+  const NO_ALERTBAR = ['staff', 'more', 'about', 'audit', 'license', 'start', 'wshop', 'workshop', 'workshoprep', 'jobs', 'report', 'carreport', 'delivery'];
   SAD.renderAlerts = function () {
     const host = $('#alertbar'); if (!host) return;
     if (NO_ALERTBAR.indexOf(SAD.currentRoute()) >= 0) { host.className = 'alertbar hidden'; host.innerHTML = ''; SAD.reserveAlertBar(); return; }

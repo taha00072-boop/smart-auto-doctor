@@ -157,3 +157,21 @@ html[data-printsize="lg"]{--psz:1.22}
 
 /* a rule on paper is ink: no coloured line survives the print root */
 .paperwrap .report *{border-color:#111!important}
+
+/* ---- the workshop's paper settings. Each one is an attribute on <html>, so the sheet measured on
+   screen is the sheet that prints: type weight, frame weight, an Arabic face, and what the header
+   band carries. The values are clamped in js/core.js, so no combination can overflow the frame. */
+html[data-printface="cairo"] .paperwrap .report,html[data-printface="cairo"] .paperwrap .pband{font-family:"Cairo SAD","Noto Sans Arabic",Tahoma,sans-serif}
+html[data-printface="naskh"] .paperwrap .report,html[data-printface="naskh"] .paperwrap .pband{font-family:"Noto Naskh Arabic","Traditional Arabic","Sakkal Majalla","Times New Roman",serif}
+html[data-printface="kufi"] .paperwrap .report,html[data-printface="kufi"] .paperwrap .pband{font-family:"Noto Kufi Arabic","Droid Arabic Kufi","Cairo SAD",Tahoma,sans-serif}
+html[data-printweight="bold"] .paperwrap .report{font-weight:600}
+html[data-printweight="bold"] .paperwrap .report h1,html[data-printweight="bold"] .paperwrap .report h2,html[data-printweight="bold"] .paperwrap .report h3,html[data-printweight="bold"] .paperwrap .report th{font-weight:800}
+html[data-printframe="thin"] .paperwrap .pframe{border-width:1px}
+html[data-printframe="thick"] .paperwrap .pframe{border-width:3.5px}
+/* the header band keeps its height whatever it carries, so the body below it starts in the same
+   place on every sheet: a logo alone is centred, a name alone sits at the reading edge */
+html[data-printhead="logo"] .paperwrap .pband .whead h1,html[data-printhead="logo"] .paperwrap .pband .whead p{display:none!important}
+html[data-printhead="logo"] .paperwrap .pband .whead{justify-content:center!important}
+html[data-printhead="logo"] .paperwrap .pband .whead img{max-height:18px!important}
+html[data-printhead="name"] .paperwrap .pband .whead img{display:none!important}
+html[data-printhead="logo"] .paperwrap .pband .rep-shop,html[data-printhead="name"] .paperwrap .pband .rep-shop{font-size:calc(10pt * var(--psz))}

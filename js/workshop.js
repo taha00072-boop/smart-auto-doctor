@@ -5,13 +5,28 @@
   const set = () => SAD.db.settings;
   V.workshop = function (root) {
     const s = set();
+    const P = SAD.printCfg ? SAD.printCfg() : { size: 'md', weight: 'normal', frame: 'normal', face: 'cairo', head: 'both', fit: false, sig: true, notes: true, costs: true };
+    const sel = (id, label, opts, cur) => `<label>${label}<select id="${id}">${opts.map(([v, t]) => `<option value="${v}"${String(cur) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
     root.innerHTML = `<h1>${T('Workshop profile', 'بيانات الورشة')}</h1>
     <section class="card"><p>${T('The workshop owner controls this: it is what prints at the top of every report. Everything here stays on this device.', 'صاحب الورشة هو اللي بيتحكم في ده: هو اللي بيطبع فوق كل تقرير. كل حاجة هنا بتفضل على الجهاز ده.')}</p>
       <div class="row wrap"><label>${T('Workshop name', 'اسم الورشة')}<input id="wname" autocomplete="off" value="${esc(s.workshop || '')}" placeholder="ورشة النور"></label>
       <label>${T('Technician', 'الفني')}<input id="wtech" autocomplete="off" value="${esc(s.technician || '')}"></label>
       <label>${T('Phone', 'التليفون')}<input id="wphone" autocomplete="off" inputmode="tel" value="${esc(s.phone || '')}"></label>
-      <label>${T('Type size on printed sheets', 'حجم الخط في الورق المطبوع')}<select id="wpsize"><option value="sm"${(s.printSize === 'sm' ? ' selected' : '')}>${T('Small', 'صغير')}</option><option value="md"${(!s.printSize || s.printSize === 'md' ? ' selected' : '')}>${T('Normal', 'عادي')}</option><option value="lg"${(s.printSize === 'lg' ? ' selected' : '')}>${T('Large', 'كبير')}</option></select></label>
       <label>${T('Address', 'العنوان')}<input id="waddr" autocomplete="off" value="${esc(s.address || '')}" placeholder="${T('Street, area, city', 'الشارع والمنطقة والمدينة')}"></label></div>
+      <h4>${T('Paper', 'الورق')}</h4>
+      <p class="muted small">${T('These settings belong to the workshop: every sheet it prints follows them, on this phone.', 'الإعدادات دي بتاعة الورشة: كل ورقة بتتطبع منها بتمشي عليها، على التليفون ده.')}</p>
+      <div class="row wrap">
+      ${sel('wpsize', T('Type size', 'حجم الخط'), [['sm', T('Small', 'صغير')], ['md', T('Normal', 'عادي')], ['lg', T('Large', 'كبير')]], P.size)}
+      ${sel('wpweight', T('Type weight', 'سماكة الخط'), [['normal', T('Normal', 'عادي')], ['bold', T('Bold', 'عريض')]], P.weight)}
+      ${sel('wpframe', T('Frame weight', 'سماكة الإطار'), [['thin', T('Thin', 'رفيع')], ['normal', T('Normal', 'عادي')], ['thick', T('Thick', 'عريض')]], P.frame)}
+      ${sel('wpface', T('Arabic typeface', 'نوع الخط العربي'), [['cairo', 'Cairo · القاهرة'], ['naskh', 'Naskh · نسخ'], ['kufi', 'Kufi · كوفي']], P.face)}
+      ${sel('wphead', T('Header on paper', 'الترويسة على الورق'), [['both', T('Logo and name', 'الشعار والاسم')], ['logo', T('Logo only', 'الشعار بس')], ['name', T('Name only', 'الاسم بس')], ['none', T('None', 'بدون')]], P.head)}
+      ${sel('wpfit', T('Fit the sheet', 'ملاءمة الورقة'), [['0', T('Off', 'مقفول')], ['1', T('On: a smaller type step to save a page', 'مفتوح: خط أصغر درجة عشان يوفّر صفحة')]], P.fit ? '1' : '0')}
+      ${sel('wpsig', T('Signature line', 'خط التوقيع'), [['1', T('Printed', 'بيتطبع')], ['0', T('Not printed', 'مش بيتطبع')]], P.sig ? '1' : '0')}
+      ${sel('wpnotes', T('Closing note', 'الملاحظة الختامية'), [['1', T('Printed', 'بتتطبع')], ['0', T('Not printed', 'مش بتتطبع')]], P.notes ? '1' : '0')}
+      ${sel('wpcosts', T('Costs on the sheet', 'التكاليف على الورقة'), [['1', T('Printed', 'بتتطبع')], ['0', T('Removed from the sheet', 'بتتشال من الورقة')]], P.costs ? '1' : '0')}
+      </div>
+      <p class="muted small">${T('Cairo is inside the app and prints the same on every phone. Naskh and Kufi use the phone own Arabic fonts, so they look a little different from one phone to another.', 'خط القاهرة جوه التطبيق وبيطبع زي ما هو على أي تليفون. نسخ وكوفي بيستخدموا خطوط التليفون نفسه، فشكلهم بيختلف شوية من تليفون لتليفون.')}</p>
       <h4>${T('Logo', 'الشعار')}</h4>
       <div class="row wrap"><img id="wlogo" alt="" src="${s.logo ? esc(s.logo) : ''}" style="max-width:140px;max-height:90px;${s.logo ? '' : 'display:none'}">
         <label class="btn sm" style="cursor:pointer">${T('Choose an image', 'اختار صورة')}<input id="wfile" type="file" accept="image/*" hidden></label>
@@ -21,7 +36,14 @@
       <h4>${T('The team', 'الفريق')}</h4>
       <div class="row wrap"><a class="btn" href="#/staff">${T('Staff', 'الموظفين')}</a><a class="btn" href="#/staff/pay">${T('Pay and deductions', 'الرواتب والخصومات')}</a><a class="btn" href="#/jobs">${T('Faults on jobs', 'أعطال الشغل')}</a></div>
       <p class="muted small">${T('Who is in today, the hours that came out of it, the pay of the month, and a fault report written on every job.', 'مين حاضر النهاردة، والساعات اللي طلعت من كده، وراتب الشهر، وتقرير عطل بيتكتب على كل شغلانة.')}</p></section>`;
-    $('#wsave', root).addEventListener('click', () => { const s2 = set(); s2.workshop = $('#wname', root).value; s2.technician = $('#wtech', root).value; s2.phone = $('#wphone', root).value; s2.address = $('#waddr', root).value; s2.printSize = ($('#wpsize', root) || {}).value || 'md'; SAD.save(); SAD.toast(T('Saved', 'اتحفظ')); });
+    $('#wsave', root).addEventListener('click', () => { const s2 = set(); s2.workshop = $('#wname', root).value; s2.technician = $('#wtech', root).value; s2.phone = $('#wphone', root).value; s2.address = $('#waddr', root).value; const g = (id, d) => { const el = $('#' + id, root); return el ? el.value : d; };
+      s2.print = {
+        size: g('wpsize', 'md'), weight: g('wpweight', 'normal'), frame: g('wpframe', 'normal'),
+        face: g('wpface', 'cairo'), head: g('wphead', 'both'), fit: g('wpfit', '0') === '1',
+        sig: g('wpsig', '1') === '1', notes: g('wpnotes', '1') === '1', costs: g('wpcosts', '1') === '1'
+      };
+      s2.printSize = s2.print.size;
+      SAD.save(); SAD.toast(T('Saved', 'اتحفظ')); });
     $('#wfile', root).addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
       SAD.readLogo(f, (data) => {

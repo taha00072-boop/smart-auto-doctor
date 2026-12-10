@@ -214,9 +214,35 @@
   /* the workshop picks the type size its sheets print at: صغير / عادي / كبير, saved once and applied
      to every sheet it prints. The attribute is read by the print stylesheet, so the size follows the
      workshop and not the screen. */
+  /* every printed sheet follows the workshop's own paper settings: type size, type weight, frame
+     weight, an Arabic face, how the header band is filled, and what a sheet carries at all. Values
+     are clamped here, so a stored value can never reach the stylesheet out of range. */
+  const PRINT_DEF = { size: 'md', weight: 'normal', frame: 'normal', face: 'cairo', head: 'both', fit: false, sig: true, notes: true, costs: true };
+  SAD.printCfg = function () {
+    const st = (SAD.db && SAD.db.settings) || {};
+    const p = Object.assign({}, PRINT_DEF, st.print || {});
+    /* the old single setting still counts when the new block has never been written */
+    if (st.printSize && !(st.print && st.print.size)) p.size = st.printSize;
+    const one = (v, ok, d) => (ok.indexOf(v) >= 0 ? v : d);
+    return {
+      size: one(p.size, ['sm', 'md', 'lg'], 'md'),
+      weight: one(p.weight, ['normal', 'bold'], 'normal'),
+      frame: one(p.frame, ['thin', 'normal', 'thick'], 'normal'),
+      face: one(p.face, ['cairo', 'naskh', 'kufi'], 'cairo'),
+      head: one(p.head, ['both', 'logo', 'name', 'none'], 'both'),
+      fit: !!p.fit,
+      sig: p.sig !== false,
+      notes: p.notes !== false,
+      costs: p.costs !== false
+    };
+  };
   SAD.applyPrintSize = function () {
-    const v = (SAD.db && SAD.db.settings && SAD.db.settings.printSize) || 'md';
-    document.documentElement.setAttribute('data-printsize', v === 'sm' || v === 'lg' ? v : 'md');
+    const c = SAD.printCfg(), h = document.documentElement;
+    h.setAttribute('data-printsize', c.size);
+    h.setAttribute('data-printweight', c.weight);
+    h.setAttribute('data-printframe', c.frame);
+    h.setAttribute('data-printface', c.face);
+    h.setAttribute('data-printhead', c.head);
   };
   SAD.save = function () {
     try { SAD.applyPrintSize(); } catch (e) {}

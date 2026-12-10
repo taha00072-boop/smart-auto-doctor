@@ -153,13 +153,42 @@
     return right;
   }
 
-  SAD.paperize = function () {
-    if (document.documentElement.classList.contains('paperizing')) return 0;
+  /* what a sheet carries is the workshop's choice, not a blank: a section switched off leaves the
+     sheet, it does not print as an empty heading or a dash */
+  function applySections(sheet, cfg) {
+    if (!cfg.costs) {
+      sheet.querySelectorAll('table').forEach((t) => {
+        const head = t.querySelector('thead tr');
+        if (!head) return;
+        const cells = Array.from(head.children);
+        const at = cells.findIndex((th) => th.classList.contains('amt') || /^(التكلفة|Cost)$/i.test((th.textContent || '').trim()));
+        if (at < 0) return;
+        const cg = t.querySelector('colgroup');
+        if (cg && cg.children[at]) cg.children[at].remove();
+        cells[at].remove();
+        t.querySelectorAll('tbody tr').forEach((tr) => { if (tr.children[at]) tr.children[at].remove(); });
+      });
+      /* the line that warns the sheet carries cost has nothing to warn about once it does not */
+      sheet.querySelectorAll('.rep-internal').forEach((n) => n.remove());
+    }
+    if (!cfg.notes) sheet.querySelectorAll('.disc,[data-notes]').forEach((n) => n.remove());
+    if (!cfg.sig) sheet.querySelectorAll('.sign,[data-sig]').forEach((n) => n.remove());
+    /* a foot that is left holding nothing is not printed at all */
+    sheet.querySelectorAll('.rep-foot').forEach((n) => { if (!n.textContent.trim() && !n.querySelector('img,canvas')) n.remove(); });
+  }
+
+  function build(cfg, scale) {
     const src = document.querySelector('#print-root .report') || document.querySelector('#view .report') || document.querySelector('.report');
     if (!src) return 0;
 
     const root = document.createElement('div');
     root.id = 'paper-root';
+    /* auto-fit shrinks the type a step at a time, always as a fraction of the size the workshop
+       picked: the same variable the stylesheet prints with */
+    if (scale && scale !== 1) {
+      const base = { sm: 0.86, md: 1, lg: 1.22 }[cfg.size] || 1;
+      root.style.setProperty('--psz', String(Math.round(base * scale * 1000) / 1000));
+    }
     const wrap = document.createElement('div');
     wrap.className = 'paperwrap';
     root.appendChild(wrap);
@@ -169,6 +198,7 @@
     const sheet = src.cloneNode(true);
     sheet.removeAttribute('id');
     sheet.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    applySections(sheet, cfg);
 
     /* the workshop line leaves the body and becomes the frame's header band, so every sheet the app
        prints starts the same way: the workshop inside the frame, a rule under it, the sheet below. */
@@ -178,7 +208,8 @@
       const b = sheet.querySelector('.whead');
       return b && b.textContent.trim() ? b : null;
     })();
-    NOBAND = !bandSrc;
+    /* a header of "none" is no band at all: the frame closes at the top and the body starts higher */
+    NOBAND = !bandSrc || cfg.head === 'none';
     /* it leaves the sheet before the sheet is measured: the band is outside the body, so counting it
        inside would split the sheet a line too early */
     if (bandSrc) bandSrc.remove();
@@ -275,7 +306,7 @@
     const all = Array.from(wrap.querySelectorAll('.page'));
     const total = all.length;
     /* the band repeats on every page the sheet runs to, so page two is still the workshop's paper */
-    if (bandSrc) {
+    if (bandSrc && cfg.head !== 'none') {
       all.forEach((p, i) => {
         const band = document.createElement('div');
         band.className = 'pband';
@@ -286,6 +317,32 @@
     all.forEach((p, i) => {
       p.querySelector('.pfoot').textContent = (SAD.lang === 'ar' ? 'صفحة ' : 'Page ') + num(i + 1) + (SAD.lang === 'ar' ? ' من ' : ' of ') + num(total);
     });
+    return total;
+  }
+
+  /* the one door: build the pages, and when the owner asked for auto-fit, try one smaller step of
+     type while the sheet spills a nearly empty last page. Three steps is the floor, so the sheet
+     never gets small enough to be hard to read. */
+  SAD.paperize = function () {
+    if (document.documentElement.classList.contains('paperizing')) return 0;
+    const cfg = SAD.printCfg ? SAD.printCfg() : { head: 'both', fit: false, sig: true, notes: true, costs: true };
+    const first = build(cfg, 1);
+    if (!cfg.fit || first <= 1) return first;
+    /* a smaller step of type is only kept when it really costs fewer pages: the sheet never gets
+       smaller for nothing, and never below 84% of the size the workshop picked */
+    let best = { scale: 1, total: first }, total = first, cur = 1;
+    for (const scale of [0.94, 0.88, 0.84]) {
+      SAD.unpaperize();
+      total = build(cfg, scale);
+      cur = scale;
+      if (total < best.total) best = { scale: scale, total: total };
+      if (total <= 1) break;
+    }
+    /* the last attempt did not pay off: the sheet goes back to the size that did */
+    if (cur !== best.scale) {
+      SAD.unpaperize();
+      total = build(cfg, best.scale);
+    }
     return total;
   };
 

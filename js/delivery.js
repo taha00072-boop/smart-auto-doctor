@@ -34,7 +34,7 @@
       <section class="card"><h3>${T('The check', 'الفحص')}</h3>
         ${ITEMS.map(([k, en, ar]) => `<div class="acard"><div class="ac-head"><span>${esc(T(en, ar))}</span><span class="chip ${draft[k] === 'ok' ? 'good' : draft[k] === 'no' ? 'warn' : ''}">${draft[k] === 'ok' ? T('looked at', 'اتشاف') : draft[k] === 'no' ? T('needs work', 'محتاج شغل') : T('not answered', 'مش متحدد')}</span></div>
           <div class="row wrap noprint" style="margin-top:.35rem"><button type="button" class="btn sm${draft[k] === 'ok' ? ' primary' : ''}" data-ok="${k}">${T('Fine', 'تمام')}</button><button type="button" class="btn sm${draft[k] === 'no' ? ' primary' : ''}" data-no="${k}">${T('Needs work', 'محتاج شغل')}</button></div></div>`).join('')}
-        <p class="muted small">${T(done + ' of ' + ITEMS.length + ' answered', num(done) + ' من ' + num(ITEMS.length) + ' اتحددوا')}</p></section>
+        <p class="muted small" id="dl-count">${T(done + ' of ' + ITEMS.length + ' answered', num(done) + ' من ' + num(ITEMS.length) + ' اتحددوا')}</p></section>
       <section class="card"><h3>${T('Who takes it', 'مين بيستلم')}</h3>
         <label>${T('Customer name', 'اسم العميل')}<input id="dl-who" maxlength="60" value="${esc(who)}" placeholder="${T('as written on the job', 'زي ما هو مكتوب في الشغلانة')}"></label>
         <label>${T('A note on the sheet (optional)', 'ملاحظة على الورقة (اختياري)')}<input id="dl-note" maxlength="200" value="${esc(note)}" placeholder="${T('e.g. spare key handed over, radio code written', 'مثال: اتسلمت المفتاح الاحتياطي، كود الكاسيت اتكتب')}"></label>
@@ -47,9 +47,18 @@
           <div class="row wrap noprint"><button type="button" class="btn sm" data-print="${d.id}">${T('Print', 'اطبع')}</button><button type="button" class="btn sm danger" data-del="${d.id}">${T('Delete', 'امسح')}</button></div></div>`).join('')
           : `<p class="muted">${T('No sheet saved for this car yet.', 'مفيش ورقة محفوظة للعربية دي لسه.')}</p>`}</section>`;
 
-    SAD.$$('[data-ok]', root).forEach((b) => b.addEventListener('click', () => { draft[b.dataset.ok] = 'ok'; SAD.render(); }));
-    SAD.$$('[data-no]', root).forEach((b) => b.addEventListener('click', () => { draft[b.dataset.no] = 'no'; SAD.render(); }));
-    const w = $('#dl-who', root); if (w) w.addEventListener('input', () => { who = w.value; const b = $('#dl-save', root); const d = ITEMS.filter((i) => draft[i[0]]).length; if (b) b.disabled = !(d === ITEMS.length && who.trim().length > 1); });
+    /* the counter and the button read the same state through one function, so a repaint can never
+       leave the number one answer behind the button */
+    const sync = (scope) => {
+      const d = ITEMS.filter((i) => draft[i[0]]).length;
+      const c = $('#dl-count', scope || root);
+      if (c) c.textContent = T(d + ' of ' + ITEMS.length + ' answered', num(d) + ' من ' + num(ITEMS.length) + ' اتحددوا');
+      const b = $('#dl-save', scope || root);
+      if (b) b.disabled = !(d === ITEMS.length && who.trim().length > 1);
+    };
+    SAD.$$('[data-ok]', root).forEach((b) => b.addEventListener('click', () => { draft[b.dataset.ok] = 'ok'; SAD.render(); sync(); }));
+    SAD.$$('[data-no]', root).forEach((b) => b.addEventListener('click', () => { draft[b.dataset.no] = 'no'; SAD.render(); sync(); }));
+    const w = $('#dl-who', root); if (w) w.addEventListener('input', () => { who = w.value; sync(); });
     const n = $('#dl-note', root); if (n) n.addEventListener('input', () => { note = n.value; });
     const sv = $('#dl-save', root);
     if (sv) sv.addEventListener('click', () => {
@@ -74,6 +83,7 @@
 
   function printSheet(d) {
     if (!d) return;
+    const flagged = d.items.filter((i) => i.state !== 'ok');
     const s = SAD.shop ? SAD.shop() : {};
     const box = document.createElement('section');
     box.className = 'card report'; box.id = 'dl-printbox';
@@ -81,9 +91,10 @@
     box.innerHTML = `<h1>${T('Checklist before delivery', 'قايمة قبل التسليم')}</h1>
       ${s.name ? `<p><b>${esc(s.name)}</b>${s.phone ? ' · <bdi>' + esc(s.phone) + '</bdi>' : ''}</p>` : ''}
       <p>${T('Car', 'العربية')}: <bdi>${esc(v ? SAD.vehicleLabel(v) : '-')}</bdi> · ${T('delivered', 'اتسلّمت')}: ${esc(when(d.ts))}</p>
-      <table class="rpt"><tbody>${d.items.map((i) => `<tr><td>${esc(SAD.lang === 'ar' ? i.ar : i.en)}</td><td>${i.state === 'ok' ? T('fine', 'تمام') : T('needs work', 'محتاج شغل')}</td></tr>`).join('')}</tbody></table>
+      <table class="rpt"><tbody>${d.items.map((i) => `<tr><td>${esc(SAD.lang === 'ar' ? i.ar : i.en)}</td><td>${i.state === 'ok' ? T('fine', 'تمام') : `<b style="font-weight:700;border:2px solid #000;padding:0 6px;white-space:nowrap">${T('NEEDS WORK', 'محتاج شغل')}</b>`}</td></tr>`).join('')}</tbody></table>
+      ${flagged.length ? `<p><b>${T('Needs work: ', 'محتاج شغل: ')}</b>${esc(flagged.map((i) => (SAD.lang === 'ar' ? i.ar : i.en)).join('، '))}</p>` : ''}
       ${d.note ? `<p><b>${T('Note', 'ملاحظة')}:</b> ${esc(d.note)}</p>` : ''}
-      <p><b>${T('Received by', 'استلمها')}:</b> ${esc(d.who)}</p>
+      <p><b>${T('Received by', 'المستلم')}:</b> ${esc(d.who)}</p>
       <p>${T('Signature: ______________________', 'التوقيع: ______________________')}</p>
       <p class="muted small">${T('This sheet records what the workshop looked at before the car left. It is not a full technical inspection and it is not a guarantee.', 'الورقة دي بتسجل اللي الورشة بصت عليه قبل ما العربية تخرج. مش فحص فني شامل ومش ضمان.')}</p>`;
     document.body.appendChild(box);

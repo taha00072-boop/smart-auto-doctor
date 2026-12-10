@@ -13,7 +13,13 @@
   const needConn = (t) => `<h1>${t}</h1><div class="card empty"><p>${T('Connect to a car or start the demo first.', 'اتصل بعربية أو ابدأ التجربة الأول.')}</p><a class="btn primary" href="#/connect">${T('Go to Connect', 'روح للاتصال')}</a></div>`;
   /* a reading on paper: Arabic-Indic when the app speaks Arabic, and nothing at all when there is no
      reading, so a sheet never prints a dash in place of a number */
-  const valText = (x) => (x == null ? '' : (SAD.paperNum ? SAD.paperNum(x, Math.abs(x) >= 100 ? 0 : 1) : (Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(1))));
+  const unitAr = (u) => T({ 'km': 'km', 'km/h': 'km/h', 'L/h': 'L/h' }[u] || u, { 'km': 'كم', 'km/h': 'كم/س', 'L/h': 'لتر/س' }[u] || u);
+  const valText = (x) => {
+    if (x == null) return '';
+    const s = SAD.paperNum ? SAD.paperNum(x, Math.abs(x) >= 100 ? 0 : 1) : (Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(1));
+    /* Arabic paper: the minus is the true minus sign, not a hyphen that reads as a dash in a blank cell */
+    return (SAD.lang === 'ar' && s.charAt(0) === '-') ? '\u2212' + s.slice(1) : s;
+  };
 
   function capture(extra) {
     const v = SAD.vehicle();
@@ -45,25 +51,28 @@
   function codesRow(before, after) {
     const c = cmp(before, after);
     const chip = (x, cls) => `<span class="chip code ${cls}">${esc(x)}</span>`;
+    /* a blank next to a label reads as a gap on paper: the sheet says «مفيش» so the reader knows
+       the row was checked and the answer is nothing */
+    const none = `<span class="muted small">${T('none', 'مفيش')}</span>`;
     return `<dl class="kv">
-      <dt>${T('Gone', 'اختفت')}</dt><dd>${c.gone.length ? c.gone.map((x) => chip(x, 'good')).join(' ') : ''}</dd>
-      <dt>${T('Still stored', 'لسه مخزّن')}</dt><dd>${c.still.length ? c.still.map((x) => chip(x, 'bad')).join(' ') : ''}</dd>
-      <dt>${T('New', 'جديد')}</dt><dd>${c.added.length ? c.added.map((x) => chip(x, 'warn')).join(' ') : ''}</dd>
+      <dt>${T('Gone', 'اختفت')}</dt><dd>${c.gone.length ? c.gone.map((x) => chip(x, 'good')).join(' ') : none}</dd>
+      <dt>${T('Still stored', 'لسه مخزّن')}</dt><dd>${c.still.length ? c.still.map((x) => chip(x, 'bad')).join(' ') : none}</dd>
+      <dt>${T('New', 'جديد')}</dt><dd>${c.added.length ? c.added.map((x) => chip(x, 'warn')).join(' ') : none}</dd>
     </dl>`;
   }
 
-  function readTable(before, after) {
+  function readTable(before, after, paper) {
     const ids = PIDS.filter((id) => before.live[id] != null || after.live[id] != null);
-    if (!ids.length) return `<p class="muted small">${T('No live readings were captured. Open Live data for a few seconds before taking the snapshot.', 'مفيش قراءات حية اتسجلت. افتح البيانات الحية كام ثانية قبل ما تاخد اللقطة.')}</p>`;
-    return `<div class="tablewrap"><table><thead><tr><th>${T('Reading', 'القراءة')}</th><th>${T('Before', 'قبل')}</th><th>${T('After', 'بعد')}</th><th>Δ</th></tr></thead><tbody>${ids.map((id) => {
+    if (!ids.length) return paper ? '' : `<p class="muted small">${T('No live readings were captured. Open Live data for a few seconds before taking the snapshot.', 'مفيش قراءات حية اتسجلت. افتح البيانات الحية كام ثانية قبل ما تاخد اللقطة.')}</p>`;
+    return `<div class="tablewrap"><table><thead><tr><th>${T('Reading', 'القراءة')}</th><th>${T('Before', 'قبل')}</th><th>${T('After', 'بعد')}</th><th>${T('Change', 'الفرق')}</th></tr></thead><tbody>${ids.map((id) => {
       const p = SAD.pidById(id), a = before.live[id], b = after.live[id];
       const d = (a != null && b != null) ? b - a : null;
       const out = (b != null && p.warn && ((p.warn[0] != null && b < p.warn[0]) || (p.warn[1] != null && b > p.warn[1])));
-      return `<tr><td>${esc(SAD.L(p))}${out ? ' <span class="chip warn">' + T('out of range', 'خارج المدى') + '</span>' : ''}</td><td><bdi>${valText(a)}</bdi></td><td><bdi>${valText(b)}</bdi> ${esc(p.unit || '')}</td><td><bdi>${d == null ? '' : (d > 0 ? '+' : '') + valText(d)}</bdi></td></tr>`;
+      return `<tr><td>${esc(SAD.L(p))}${out ? ' <span class="chip warn">' + T('out of range', 'خارج المدى') + '</span>' : ''}</td><td><bdi>${valText(a)}</bdi></td><td><bdi>${valText(b)}</bdi> ${esc(unitAr(p.unit || ''))}</td><td><bdi>${d == null ? '' : (d > 0 ? '+' : '') + valText(d)}</bdi></td></tr>`;
     }).join('')}</tbody></table></div>`;
   }
 
-  const readyLine = (x) => (x.readiness ? `${x.readiness.ready}/${x.readiness.total} ${T('ready', 'جاهز')}` : T('not read', 'ما اقرتش'));
+  const readyLine = (x) => (x.readiness ? `${SAD.paperNum(x.readiness.ready)}/${SAD.paperNum(x.readiness.total)} ${T('ready', 'جاهز')}` : T('not read', 'ما اقرتش'));
 
   function summaryText(cur) {
     const v = verdict(cur.before, cur.after), c = cmp(cur.before, cur.after);
@@ -90,14 +99,14 @@
       const vd = verdict(cur.before, cur.after);
       root.innerHTML = `<div class="row wrap noprint" style="margin-bottom:.6rem"><button class="btn" id="rsback">${T('Back', 'رجوع')}</button><button class="btn primary" id="rsshare">${T('Share', 'شارك')}</button><button class="btn" id="rsprint">${T('Print', 'اطبع')}</button><button class="btn" data-ask>${T('Ask the mechanic', 'اسأل الميكانيكي')}</button></div>
       <section class="card report"><h1>${T('Before / after the repair', 'ورقة قبل وبعد الإصلاح')}</h1>${SAD.paperHead()}
-        <p>${esc(cur.before.label || T('No car selected', 'مفيش عربية مختارة'))}${cur.before.vin ? ' · VIN ' + esc(cur.before.vin) : ''}${cur.before.odo ? ' · ' + T('odometer', 'العداد') + ' ' + esc(cur.before.odo) + ' km' : ''}</p>
-        <dl class="kv"><dt>${T('Before', 'قبل')}</dt><dd>${esc(SAD.fmtDate(cur.before.ts))}</dd><dt>${T('After', 'بعد')}</dt><dd>${esc(SAD.fmtDate(cur.after.ts))}</dd>
+        <p>${esc(cur.before.label || T('No car selected', 'مفيش عربية مختارة'))}${cur.before.vin ? ' · VIN <bdi>' + esc(cur.before.vin) + '</bdi>' : ''}${cur.before.odo ? ' · ' + T('odometer', 'العداد') + ' ' + esc(SAD.paperNum(cur.before.odo)) + ' ' + T('km', 'كم') : ''}</p>
+        <dl class="kv"><dt>${T('Before', 'قبل')}</dt><dd>${SAD.fmtDatePaper ? SAD.fmtDatePaper(cur.before.ts) : esc(SAD.fmtDate(cur.before.ts))}</dd><dt>${T('After', 'بعد')}</dt><dd>${SAD.fmtDatePaper ? SAD.fmtDatePaper(cur.after.ts) : esc(SAD.fmtDate(cur.after.ts))}</dd>
           ${cur.done && cur.done.desc ? `<dt>${T('Work done', 'اللي اتعمل')}</dt><dd>${esc(cur.done.desc)}</dd>` : ''}
           ${cur.done && cur.done.part ? `<dt>${T('Part', 'القطعة')}</dt><dd>${esc(cur.done.part)}</dd>` : ''}</dl>
         <h2>${T('Result', 'النتيجة')}</h2><p><b>${esc(SAD.L(vd))}</b></p><p class="muted small">${esc(vd.note)}</p>
         <h2>${T('Codes', 'الأكواد')}</h2>${codesRow(cur.before, cur.after)}
         <h2>${T('Readiness monitors', 'فحوصات الجاهزية')}</h2><p>${esc(readyLine(cur.before))} → ${esc(readyLine(cur.after))}</p>
-        <h2>${T('Readings', 'القراءات')}</h2>${readTable(cur.before, cur.after)}
+        ${readTable(cur.before, cur.after, true) ? `<h2>${T('Readings', 'القراءات')}</h2>` + readTable(cur.before, cur.after, true) : ''}
         ${cur.after.freeze ? `<p class="muted small">${T('Freeze frame code', 'كود إطار التجميد')}: <b class="code" dir="ltr">${esc(cur.after.freeze)}</b></p>` : ''}
         ${SAD.sign ? SAD.sign.reportHTML((SAD.vehicle() ? SAD.vehicle().id : 'none'), 'repair', { cust: false }) : ''}
         <p class="muted small">${T('Made with Smart Auto Doctor. Every number here was read from the car computer. It is not a mechanical inspection and it does not replace a technician.', 'اتعمل بـ <bdi>Smart Auto Doctor</bdi>. كل رقم هنا مقروء من كمبيوتر العربية. ده مش فحص ميكانيكي ومش بديل عن فني.')}</p></section>`;
@@ -147,7 +156,7 @@
       root.innerHTML = `<h1>${h}</h1>
       <section class="card good"><h3>${T('Before the repair', 'قبل الإصلاح')} · ${esc(SAD.fmtDate(b.ts))}</h3>
         <p>${T('Codes', 'الأكواد')}: ${b.codes.length ? b.codes.map((c) => `<span class="chip code">${esc(c)}</span>`).join(' ') : '<span class="muted">' + T('none stored', 'مفيش مخزّن') + '</span>'}</p>
-        <p class="muted small">${T('Readiness', 'الجاهزية')}: ${esc(readyLine(b))}${b.freeze ? ' · ' + T('freeze frame', 'إطار التجميد') + ' <b class="code" dir="ltr">' + esc(b.freeze) + '</b>' : ''}${b.odo ? ' · ' + T('odometer', 'العداد') + ' ' + esc(b.odo) + ' km' : ''}${b.simulated ? ' ' + SAD.tagSim() : ''}</p>
+        <p class="muted small">${T('Readiness', 'الجاهزية')}: ${esc(readyLine(b))}${b.freeze ? ' · ' + T('freeze frame', 'إطار التجميد') + ' <b class="code" dir="ltr">' + esc(b.freeze) + '</b>' : ''}${b.odo ? ' · ' + T('odometer', 'العداد') + ' ' + esc(SAD.paperNum(b.odo)) + ' ' + T('km', 'كم') : ''}${b.simulated ? ' ' + SAD.tagSim() : ''}</p>
         ${b.complaint ? `<p>${T('Complaint', 'الشكوى')}: ${esc(b.complaint)}</p>` : ''}</section>
       <section class="card"><h3>${T('After the repair', 'بعد الإصلاح')}</h3>
         <p>${T('Do the work, drive the car normally, then come back here. Scan again first if you want the sheet to use a fresh scan.', 'اعمل الشغل، وسوق العربية مشوار عادي، وبعدين ارجع هنا. افحص تاني الأول لو عايز الورقة تاخد فحص جديد.')}</p>

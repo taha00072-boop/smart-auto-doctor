@@ -1451,9 +1451,7 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 .sigbox .signameline{display:block;margin:.3rem 0 .2rem}
 .sigbox .signame{width:100%;font:inherit;padding:.45rem .6rem;border-radius:10px}
 
-#sad-back{flex:0 0 44px;min-height:44px;padding:0;display:grid;place-items:center}
-#sad-back[hidden],body.route-closed #nav,body.route-closed #alertbar,body.route-closed header.top{display:none}
-html[dir="rtl"] #sad-back svg{transform:scaleX(-1)}
+body.route-closed #nav,body.route-closed #alertbar,body.route-closed header.top{display:none}
 body.route-closed #view{width:100%;height:auto;overflow:visible;display:block;padding:0 16px}
 body.route-closed #app{display:block}
 .sad-closed{min-height:85dvh;display:grid;align-content:center;justify-items:center;gap:16px;text-align:center}

@@ -12,13 +12,10 @@
   const markerTokens = (h) => (suffix.exec(h || '')?.[1] || '').split('.').filter(Boolean);
   const hasRoute = (r) => r && r[0] !== '_' && r !== 'notfound' && Object.hasOwn(SAD.views, r);
   const view = () => document.querySelector('#view');
-  const headerBack = document.getElementById('sad-back');
   const headerExit = document.getElementById('sad-exit');
   SAD.currentRoute = () => routeName(shown || location.hash);
   SAD.routeArg = () => routeHash(shown || location.hash).split('/')[2];
   const labelBack = () => {
-    headerBack.hidden = closed || SAD.currentRoute() === 'home';
-    headerBack.setAttribute('aria-label', T('Back', 'رجوع'));
     headerExit.hidden = closed || SAD.currentRoute() !== 'home';
     headerExit.setAttribute('aria-label', T('Exit', 'خروج'));
     headerExit.title = T('Exit', 'خروج');
@@ -136,14 +133,6 @@
     paint(safe);
   });
 
-  function back() {
-    if (closed || asking || settling) return;
-    if (overlay.length) { overlay[overlay.length - 1].close(false); return; }
-    if (shown === initial && shown !== HOME && shown !== '#/start') { initial = HOME; location.replace(HOME); return; }
-    if (shown === initial) { ask(); return; }
-    settling = true; history.back();
-  }
-  headerBack.addEventListener('click', back);
   headerExit.addEventListener('click', () => { if (SAD.canNavigate()) ask(); });
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('a[href^="#/"]');

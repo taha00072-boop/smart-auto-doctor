@@ -1424,8 +1424,16 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 
 /* the money column of a printed sheet sits against its own header, beside the part it belongs to,
    and never floats at the far edge with the header over empty paper */
-[dir="rtl"] .report .amt,[dir="rtl"] .report td:has(> bdi:only-child){text-align:right}
-[dir="ltr"] .report .amt,[dir="ltr"] .report td:has(> bdi:only-child){text-align:left}
+/* on paper every cell hugs the side its own column starts from, so a value sits against the edge it
+   shares with the label beside it. «start» alone was not enough: a cell whose first strong character
+   is Latin, such as a fault code or a price wrapper, resolved its own direction and drifted to the far
+   edge of the sheet, away from its header. */
+[dir="rtl"] .report table th,[dir="rtl"] .report table td{text-align:right}
+[dir="ltr"] .report table th,[dir="ltr"] .report table td{text-align:left}
+/* the label-and-value block has the same fault as the tables: a value that carries its own direction
+   drifts to the far edge of the sheet, away from its label. Set the side explicitly, on both parts. */
+[dir="rtl"] .report dl.kv dt,[dir="rtl"] .report dl.kv dd,[dir="rtl"] .report .kv dt,[dir="rtl"] .report .kv dd{text-align:right}
+[dir="ltr"] .report dl.kv dt,[dir="ltr"] .report dl.kv dd,[dir="ltr"] .report .kv dt,[dir="ltr"] .report .kv dd{text-align:left}
 /* the internal sheet says so on the paper, at the top, in words and not by colour alone */
 .report .rep-internal{margin:.15rem 0 .2rem;font-size:.95rem}
 .report .rep-internal b{letter-spacing:.02em}

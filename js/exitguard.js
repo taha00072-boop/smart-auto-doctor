@@ -65,7 +65,17 @@
       });
     } catch (e) { leave = false; }
     asking = false;
-    if (leave) { leaving = true; try { history.back(); } catch (e) {} return; }
+    if (leave) {
+      leaving = true;
+      /* خروج means the app is gone, not one step back inside it: close the window when the platform
+         allows it, walk back past every entry the app owns, and blank the page if the app is somehow
+         still here, which is what the installed app shows when it closes */
+      try { window.close(); } catch (e) {}
+      const depth = stack.length + 2;
+      setTimeout(function () { try { history.go(-depth); } catch (e) {} }, 30);
+      setTimeout(function () { if (!document.hidden) { try { location.replace('about:blank'); } catch (e) {} } }, 400);
+      return;
+    }
     if (!onGuard) guard();
   }
 

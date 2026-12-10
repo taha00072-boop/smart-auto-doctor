@@ -398,7 +398,6 @@
     try { if (SAD.db.entry) { delete SAD.db.entry; SAD.save(); } if ('trial' in SAD.db) { delete SAD.db.trial; SAD.save(); } } catch (e) {}
     $('#lang-btn').addEventListener('click', () => SAD.setLang(SAD.lang === 'ar' ? 'en' : 'ar'));
     window.addEventListener('sad:lang', () => SAD.render());
-    window.addEventListener('hashchange', SAD.render);
     $('#alertbar').addEventListener('click', () => {});
     SAD.render();
     if (SAD.track) SAD.track.init();

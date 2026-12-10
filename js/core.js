@@ -363,8 +363,17 @@
       SAD.isolateLatin(wrap);
       const yes = SAD.$('#cw-yes', wrap), upd = () => (yes.disabled = !(SAD.$('#cw1', wrap).checked && SAD.$('#cw2', wrap).checked));
       SAD.$('#cw1', wrap).onchange = upd; SAD.$('#cw2', wrap).onchange = upd;
-      SAD.$('#cw-no', wrap).onclick = () => { wrap.remove(); resolve(false); };
-      yes.onclick = () => { wrap.remove(); resolve(true); };
+      /* the write confirmation is a window like any other: it takes one entry in the back stack, and
+         a press closes it and leaves the screen and its half-typed state alone */
+      const finish = (v) => {
+        wrap.remove();
+        const i = SAD._sheets.indexOf(finish); if (i >= 0) SAD._sheets.splice(i, 1);
+        if (SAD.sheetClosed) SAD.sheetClosed();
+        resolve(v);
+      };
+      SAD._sheets.push(finish); if (SAD.sheetOpened) SAD.sheetOpened();
+      SAD.$('#cw-no', wrap).onclick = () => finish(false);
+      yes.onclick = () => finish(true);
       host.appendChild(wrap);
     });
   };

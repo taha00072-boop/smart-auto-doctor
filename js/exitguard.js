@@ -111,8 +111,19 @@
      it (a raw hash change), and we simply re-arm; landing on our own route entry means the guard was
      consumed, which is the press that belongs to the app. Events that carry neither state are hash
      changes and are not door presses. */
+  /* one owner for both events. A traversal fires popstate and, when the address changed, hashchange
+     as well; the render below is skipped for the event the door has already answered, so the screen
+     is never drawn twice for one press. */
+  let drawnByPress = false;
+  window.addEventListener('hashchange', function () {
+    if (leaving) return;
+    if (drawnByPress) { drawnByPress = false; return; }
+    if (SAD.render) SAD.render();
+  });
   window.addEventListener('popstate', function (e) {
     if (leaving) return;
+    drawnByPress = true;
+    setTimeout(function () { drawnByPress = false; }, 0);
     /* the entry under a sheet: the sheet was closed by its own button, so this press is already spent */
     if (closingSheet) { closingSheet = false; onGuard = true; return; }
     /* an open modal or sheet owns the press: it closes, the route does not move and its state stays */

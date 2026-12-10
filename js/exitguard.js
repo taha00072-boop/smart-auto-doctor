@@ -17,9 +17,14 @@
 
   const here = () => location.hash || '#/home';
 
+  /* A step is a place he went to. Returning to a screen that is already in the stack cuts the stack
+     back to it instead of adding a second copy, so home → المزيد → home leaves one step, not three,
+     and the next press reaches the door instead of walking backwards through the tabs. */
   SAD.stackPush = function (h) {
     if (!h) return;
-    if (stack[stack.length - 1] !== h) stack.push(h);
+    const i = stack.lastIndexOf(h);
+    if (i >= 0) { stack.length = i + 1; return; }
+    stack.push(h);
     if (stack.length > 60) stack.splice(0, stack.length - 60);
   };
   SAD.stackLength = function () { return stack.length; };

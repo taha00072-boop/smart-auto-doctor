@@ -140,3 +140,10 @@ Door defect found by the harness and fixed in the same push: a hash change fires
 - «أيام الحضور: ٠ أيام» and «إجمالي الخصم: ٠ ج.م» are gone: a line prints only when it carries something. The day-rate line prints only on a daily wage, the deductions total only when there are deductions.
 - Proved with a payslip that carries one: monthly wage 6,000, three attendance days, one advance of 500. The page prints الأجر ٦٬٠٠٠، أيام الحضور ٣ أيام، الإجمالي ٦٬٠٠٠، سلفة ٥٠٠-، إجمالي الخصم ٥٠٠-، الصافي ٥٬٥٠٠. The arithmetic reconciles on the page: 6,000 − 500 = 5,500.
 - Open question for the owner, not decided here: a month with nothing in it still prints a full month of a monthly wage (total and net, no days line). Whether such a month should print at all is his call.
+
+## 1.6.246-1.6.250 - the customer card prints, and the door is one press
+
+- Customer card prints: «طباعة» in the card dialog builds a customer sheet with the codes read and their meanings, the likely cause, how it is confirmed, what was done and what to watch, the technician line and the customer line with its date. Only sections that carry something print; with nothing recorded for the car it refuses and says so. Proved as one A4 page, 0 form controls.
+- The door, measured on the deployed build 1.6.250, seven cases: cold open on home + one press asks; home → المزيد → home + one press asks; home → المزيد + one press goes home with no question; home → المزيد → a screen + one press goes back to المزيد with no question; a car file opened inside a tab + one press goes to the tab with the file closed; stay keeps him and the next press asks; exit leaves to a blank page with the app gone.
+- The model, after two wrong attempts caught by measurement: navigation the app does by itself while it is opening is not a step; a step is a place he went to; returning to a screen already in the stack cuts back to it. 1.6.248 kept the opening screen as a step, and 1.6.249 swallowed a real step (home → المزيد asked instead of going back); both were measured, not reasoned.
+- Still open for the owner: a payslip for a month with nothing worked prints a full month today.

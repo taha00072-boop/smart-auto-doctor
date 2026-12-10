@@ -89,7 +89,7 @@
     box.className = 'card report'; box.id = 'dl-printbox';
     const v = SAD.vehicle();
     box.innerHTML = `<h1>${T('Checklist before delivery', 'قايمة قبل التسليم')}</h1>
-      ${s.name ? `<p><b>${esc(s.name)}</b>${s.phone ? ' · <bdi>' + esc(s.phone) + '</bdi>' : ''}</p>` : ''}
+      ${s.name ? `<p><b>${esc(s.name)}</b>${s.phone ? ' · <bdi>' + esc(SAD.latinDigits(s.phone)) + '</bdi>' : ''}</p>` : ''}
       <p>${T('Car', 'العربية')}: <bdi>${esc(v ? SAD.vehicleLabel(v) : '-')}</bdi> · ${T('delivered', 'اتسلّمت')}: ${esc(when(d.ts))}</p>
       <table class="rpt"><tbody>${d.items.map((i) => `<tr><td>${esc(SAD.lang === 'ar' ? i.ar : i.en)}</td><td>${i.state === 'ok' ? T('fine', 'تمام') : `<b style="font-weight:700;border:2px solid #000;padding:0 6px;white-space:nowrap">${T('NEEDS WORK', 'محتاج شغل')}</b>`}</td></tr>`).join('')}</tbody></table>
       ${flagged.length ? `<p><b>${T('Needs work: ', 'محتاج شغل: ')}</b>${esc(flagged.map((i) => (SAD.lang === 'ar' ? i.ar : i.en)).join('، '))}</p>` : ''}

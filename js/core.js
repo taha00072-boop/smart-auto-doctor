@@ -96,6 +96,9 @@
   if (!SAD.db.ded) SAD.db.ded = [];
   if (!SAD.db.payroll) SAD.db.payroll = {};
   /* ---- the workshop record: the five things his reports carry ---- */
+  /* a phone number is dialled, never converted: on every sheet it prints in Latin digits whatever
+     was typed into the settings, so the same number reads the same on the invoice and on the report */
+  SAD.latinDigits = (x) => String(x == null ? '' : x).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
   SAD.shop = function () {
     const s = (SAD.db && SAD.db.settings) || {};
     const g = (k) => String(s[k] == null ? '' : s[k]).trim();
@@ -110,7 +113,7 @@
     const s = SAD.shop();
     if (!s.name) return '';
     return `<p class="rep-shop">${SAD.shopAvatar('rep-av')}<span><b>${SAD.T('Workshop', 'الورشة')}:</b> ${SAD.esc(s.name)}` +
-      (s.phone ? ' · <bdi>' + SAD.esc(s.phone) + '</bdi>' : '') +
+      (s.phone ? ' · <bdi>' + SAD.esc(SAD.latinDigits(s.phone)) + '</bdi>' : '') +
       (s.address ? '<br>' + SAD.esc(s.address) : '') + '</span></p>';
   };
   SAD.shopAvatar = function (cls) {

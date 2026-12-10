@@ -205,7 +205,8 @@
     const c = compute(e, mk);
     const out = [];
     out.push({ k: T('Wage', 'الأجر'), v: (S.wageType(e) === 'day' ? T('daily', 'يومي') : T('monthly', 'شهري')) + ' ' + S.money(e.wage) });
-    out.push({ k: T('Days worked', 'أيام الحضور'), v: S.daysTxt(c.days) });
+    /* a line prints only when it carries something: no zero days, no zero deduction, no empty row */
+    if (c.days) out.push({ k: T('Days worked', 'أيام الحضور'), v: S.daysTxt(c.days) });
     if (S.wageType(e) === 'day') out.push({ k: T('Day rate', 'قيمة اليوم'), v: S.money(c.dr) });
     out.push({ k: T('Total', 'الإجمالي'), v: S.money(c.gross), strong: true });
     c.list.forEach((d) => {
@@ -213,7 +214,7 @@
       const nm = d.note && d.note !== dtypeName(d.type) ? ' — ' + d.note : '';
       out.push({ k: dtypeName(d.type) + extra + nm, v: '-\u00A0' + S.money(d.amount), ded: true });
     });
-    out.push({ k: T('Total deductions', 'إجمالي الخصم'), v: '-\u00A0' + S.money(c.dedTotal), ded: true, strong: true });
+    if (c.dedTotal) out.push({ k: T('Total deductions', 'إجمالي الخصم'), v: '-\u00A0' + S.money(c.dedTotal), ded: true, strong: true });
     out.push({ k: T('Net', 'الصافي'), v: S.money(c.net), net: true });
     return { c: c, lines: out };
   }

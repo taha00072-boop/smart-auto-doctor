@@ -134,3 +134,9 @@ Payslip: «طباعة» in the payslip dialog builds a staff sheet and it prints
 Two faults on that page, not fixed yet: a month with no attendance prints «أيام الحضور: ٠ أيام», and a month with no deductions prints «إجمالي الخصم: ٠ ج.م». Both are zero lines that did not happen. Next pass drops them and prints only lines that carry something.
 
 Door defect found by the harness and fixed in the same push: a hash change fires popstate, and the guard was reading every popstate as a door press, so an internal navigation could raise «تحب تقفل التطبيق؟» out of nowhere. The guard entry now always sits on top (every navigation replaces the entry under it and re-arms), and the press is read from the entry the app lands on: landing on the guard re-arms, landing on the app's own entry is the door. Re-measured after the fix: one press asks, stay keeps him and asks again next time, exit leaves to a blank page with the app gone.
+
+## 1.6.245 - the payslip drops its zero lines, and carries a real deduction
+
+- «أيام الحضور: ٠ أيام» and «إجمالي الخصم: ٠ ج.م» are gone: a line prints only when it carries something. The day-rate line prints only on a daily wage, the deductions total only when there are deductions.
+- Proved with a payslip that carries one: monthly wage 6,000, three attendance days, one advance of 500. The page prints الأجر ٦٬٠٠٠، أيام الحضور ٣ أيام، الإجمالي ٦٬٠٠٠، سلفة ٥٠٠-، إجمالي الخصم ٥٠٠-، الصافي ٥٬٥٠٠. The arithmetic reconciles on the page: 6,000 − 500 = 5,500.
+- Open question for the owner, not decided here: a month with nothing in it still prints a full month of a monthly wage (total and net, no days line). Whether such a month should print at all is his call.

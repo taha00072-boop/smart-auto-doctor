@@ -15,10 +15,10 @@
   const day = (ts) => (SAD.fmtDate ? SAD.fmtDate(ts) : new Date(ts).toLocaleDateString());
   const num = (n) => (SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(n) : n);
   /* the printed sheet speaks the workshop's language: ج.م in Arabic, the currency code in English */
-  const money = (n) => `<bdi>${num(Math.round(n))} ${esc(T('EGP', 'ج.م'))}</bdi>`;
-  const cash = (n) => num(Math.round(n)) + ' ' + T('EGP', 'ج.م');
   /* the parts book prints a gearbox at five figures: thousands grouped so the number reads at a glance */
   const grp = (n) => String(Math.round(Math.abs(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, SAD.lang === 'ar' ? '٬' : ',');
+  const money = (n) => `<bdi>${num(grp(n))} ${esc(T('EGP', 'ج.م'))}</bdi>`;
+  const cash = (n) => num(grp(n)) + ' ' + T('EGP', 'ج.م');
   /* A job number is per workshop and per year, and it is written on the job at the moment the job
      is saved. It is never recomputed and never reused: a deleted job leaves its number behind as a
      gap, because two papers with the same number are worse than a missing one. */
@@ -331,7 +331,8 @@
     const box = document.createElement('section');
     box.className = 'card report'; box.id = 'ws-inv';
     box.innerHTML = `<h1>${T('Invoice', 'فاتورة')}</h1>
-      <p>${j.no ? `<b>${T('Invoice number', 'رقم الفاتورة')}:</b> <bdi>${esc(j.no)}</bdi> · ` : ''}${esc(day(j.ts))}</p>
+      ${j.no ? `<p class="rep-no"><b>${T('Invoice number', 'رقم الفاتورة')}:</b> <bdi>${esc(j.no)}</bdi></p>` : ''}
+      <p>${esc(day(j.ts))}</p>
       <p class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<span><b>${T('Workshop', 'الورشة')}:</b> ${esc(set.workshop || '-')}${set.phone ? ' · <bdi>' + esc(set.phone) + '</bdi>' : ''}${set.address ? '<br>' + esc(set.address) : ''}</span></p>
       <p><b>${T('Customer', 'العميل')}:</b> ${esc(c.name)}${c.phone ? ' · <bdi>' + esc(c.phone) + '</bdi>' : ''}</p>
       <p><b>${T('Car', 'العربية')}:</b> ${esc(c.car || '-')}${c.plate ? ' · <bdi>' + esc(c.plate) + '</bdi>' : ''}${j.km ? ' · <bdi>' + esc(num(j.km)) + '</bdi> ' + T('km', 'كم') : ''}</p>

@@ -60,10 +60,11 @@
             <label>${T('Next visit in (km)', 'الزيارة الجاية بعد (كم)')}<input id="ws-nextkm" inputmode="numeric" placeholder="10000"></label>
             <label>${T('Or in (days)', 'أو بعد (يوم)')}<input id="ws-nextdays" inputmode="numeric" placeholder="90"></label></div>
           <div class="row wrap"><label>${T('Labour', 'المصنعية')}<input id="ws-lab" inputmode="decimal" placeholder="0"></label></div>
-          ${book().length ? `<div class="ws-field"><label for="ws-ppick">${T('Part from the parts book', 'قطعة من دفتر القطع')}</label><select id="ws-ppick"><option value="">${T('Not in the book', 'مش في الدفتر')}</option>${book().slice().sort((x, y) => x.name.localeCompare(y.name)).map((x) => `<option value="${esc(x.id)}">${esc(x.name)} — ${cash(x.price)}</option>`).join('')}</select></div>` : ''}
-          <div class="row wrap"><label>${T('Part', 'قطعة')}<input id="ws-pname" placeholder="${T('Name', 'الاسم')}"></label>
-            <label>${T('Qty', 'عدد')}<input id="ws-pqty" inputmode="numeric" placeholder="1"></label>
-            <label>${T('Price', 'السعر')}<input id="ws-pcost" inputmode="decimal" placeholder="0"></label></div>
+          ${book().length ? `<div class="ws-field"><label for="ws-ppick">${T('Add a part from the parts book', 'زوّد قطعة من دفتر القطع')}</label><select id="ws-ppick"><option value="">${T('Pick a part', 'اختار قطعة')}</option>${book().slice().sort((x, y) => x.name.localeCompare(y.name)).map((x) => `<option value="${esc(x.id)}">${esc(x.name)} — ${cash(x.price)}</option>`).join('')}</select></div>` : ''}
+          <div class="ws-field"><label>${T('Parts on this job', 'القطع اللي في الشغل ده')}</label>
+            <div id="ws-plines"></div>
+            <div class="row wrap noprint"><button type="button" class="btn sm" id="ws-padd">${T('Add a line', 'زوّد سطر')}</button></div>
+          </div>
           <div class="row wrap"><label>${T('Status', 'الحالة')}<select id="ws-status"><option value="in">${T('Car received', 'العربية استلمت')}</option><option value="working">${T('In progress', 'شغال')}</option><option value="done">${T('Finished', 'خلصت')}</option><option value="delivered">${T('Delivered', 'اتسلمت')}</option></select></label></div>
           <div class="row wrap noprint"><button class="btn primary" id="ws-addjob">${T('Save the job', 'احفظ الشغل')}</button></div></section>
         <section class="card"><h3>${T('Work done', 'الشغل اللي اتعمل')} (${js.length})</h3>
@@ -75,21 +76,51 @@
           ${js.length ? `<p><b>${T('Total on this car', 'إجمالي العربية دي')}: ${money(total)}</b></p>` : ''}</section>`;
       $('#ws-back', root).addEventListener('click', () => { sel = null; SAD.render(); });
       $('#ws-edit', root).addEventListener('click', () => editCust(c));
+      /* the lines of this job: each one may come from the book, and each keeps the entry it used */
+      const lines = $('#ws-plines', root);
+      const addLine = (p) => {
+        const d = document.createElement('div');
+        d.className = 'pl';
+        d.dataset.book = (p && p.id) || '';
+        d.dataset.bookname = (p && p.name) || '';
+        d.dataset.bookcost = (p && p.cost != null) ? String(p.cost) : '';
+        d.innerHTML = `<input class="pl-n" placeholder="${T('Part', 'القطعة')}" value="${esc((p && p.name) || '')}">
+          <input class="pl-q" inputmode="numeric" value="1" aria-label="${T('Qty', 'العدد')}">
+          <input class="pl-p" inputmode="decimal" placeholder="${T('Price', 'السعر')}" value="${esc(p && p.price != null ? String(p.price) : '')}">
+          <button type="button" class="btn sm danger pl-x" aria-label="${T('Remove', 'شيل')}">×</button>`;
+        d.querySelector('.pl-x').addEventListener('click', () => { d.remove(); });
+        lines.appendChild(d);
+        return d;
+      };
+      addLine(null);
       const ppick = $('#ws-ppick', root);
       if (ppick) ppick.addEventListener('change', () => {
         const b = book().find((x) => x.id === ppick.value); if (!b) return;
-        $('#ws-pname', root).value = b.name;
-        $('#ws-pcost', root).value = String(b.price == null ? '' : b.price);
+        const first = lines.querySelector('.pl');
+        const empty = first && !first.querySelector('.pl-n').value.trim() && !first.querySelector('.pl-p').value;
+        const target = empty ? first : addLine(b);
+        if (empty) {
+          target.dataset.book = b.id; target.dataset.bookname = b.name; target.dataset.bookcost = String(b.cost == null ? '' : b.cost);
+          target.querySelector('.pl-n').value = b.name;
+          target.querySelector('.pl-p').value = b.price == null ? '' : String(b.price);
+        }
+        ppick.value = '';
       });
+      $('#ws-padd', root).addEventListener('click', () => addLine(null));
       $('#ws-addjob', root).addEventListener('click', () => {
         const km = $('#ws-km', root).value.trim(); const nx = $('#ws-nextkm', root).value.trim(); const nd = $('#ws-nextdays', root).value.trim();
-        const pname = $('#ws-pname', root).value.trim();
-        const pb = ppick && ppick.value ? book().find((x) => x.id === ppick.value) : null;
-        /* the book entry and the numbers used that day are written onto the job, so changing a
-           price in the book later never rewrites an invoice that was already given out */
-        const parts = pname ? [{ name: pname, qty: +$('#ws-pqty', root).value || 1, cost: +$('#ws-pcost', root).value || 0,
-          bookId: pb ? pb.id : null, bookName: pb ? pb.name : '', bookCost: pb ? +pb.cost || 0 : null }] : [];
-        const j = { id: SAD.uid(), custId: c.id, ts: Date.now(), work: $('#ws-work', root).value.trim(), km: km, labour: +$('#ws-lab', root).value || 0, parts: parts, status: $('#ws-status', root).value };
+        /* every line keeps the book entry it came from and the numbers used that day, so a later
+           price change in the book can never rewrite an invoice that was already given out */
+        const parts = SAD.$$('.pl', lines).map((d) => {
+          const name = d.querySelector('.pl-n').value.trim();
+          if (!name) return null;
+          return { name: name, qty: +d.querySelector('.pl-q').value || 1, cost: +d.querySelector('.pl-p').value || 0,
+            bookId: d.dataset.book || null, bookName: d.dataset.bookname || '', bookCost: d.dataset.bookcost === '' ? null : +d.dataset.bookcost };
+        }).filter(Boolean);
+        /* the car is written on the job itself, not only on the customer, so a car file can be
+           built from the jobs later without resolving through the customer record */
+        const j = { id: SAD.uid(), custId: c.id, ts: Date.now(), car: c.car || '', plate: c.plate || '', vin: c.vin || '',
+          work: $('#ws-work', root).value.trim(), km: km, labour: +$('#ws-lab', root).value || 0, parts: parts, status: $('#ws-status', root).value };
         if (nx) j.nextKm = Number(km || 0) + Number(nx);
         if (nd) j.nextAt = Date.now() + Number(nd) * 864e5;
         jobs().push(j); SAD.save(); SAD.toast(T('Saved', 'اتحفظ')); SAD.render();
@@ -165,15 +196,19 @@
     const list = book().slice().sort((a, b) => a.name.localeCompare(b.name));
     const rows = list.map((p) => {
       const mv = movedTxt(p);
-      return `<div class="ws-cust"><div class="ws-h"><b>${esc(p.name)}</b>${p.supplier ? `<span class="chip">${esc(p.supplier)}</span>` : ''}${mv ? `<span class="chip warn">${esc(mv)}</span>` : ''}</div>
-        <p class="muted small">${T('buys at', 'بتشتريها بـ')} ${money(p.cost)} · ${T('sells at', 'بتبيعها بـ')} ${money(p.price)} · ${T('margin', 'الفرق')} ${money((+p.price || 0) - (+p.cost || 0))}${p.unit ? ' · ' + esc(p.unit) : ''}</p>
+      return `<div class="ws-cust"><div class="ws-h"><b>${esc(p.name)}</b>${p.supplier ? `<span class="chip">${esc(p.supplier)}</span>` : ''}${p.unit ? `<span class="chip">${esc(p.unit)}</span>` : ''}${mv ? `<span class="chip warn">${esc(mv)}</span>` : ''}</div>
+        <div class="pb-nums">
+          <div><small>${T('cost', 'بتشتريها')}</small><b>${money(p.cost)}</b></div>
+          <div><small>${T('sell', 'بتبيعها')}</small><b>${money(p.price)}</b></div>
+          <div class="pb-m"><small>${T('margin', 'الفرق')}</small><b>${money((+p.price || 0) - (+p.cost || 0))}</b></div>
+        </div>
         <div class="row wrap noprint"><button class="btn sm" data-pedit="${esc(p.id)}">${T('Edit', 'تعديل')}</button><button class="btn sm danger" data-pdel="${esc(p.id)}">${T('Delete', 'امسح')}</button></div></div>`;
     }).join('');
     root.innerHTML = `<div class="row between wrap"><h1>${T('Parts book', 'دفتر القطع')}</h1><button class="btn sm" id="pb-back">${T('Back', 'رجوع')}</button></div>
-      <section class="card"><p>${T('The prices here are the workshop\'s own. The app has no price of its own and never fills one in for you.', 'الأسعار اللي هنا بتاعة الورشة. التطبيق مالوش سعر من عنده ومش بيحط سعر بدالك.')}</p></section>
+      <section class="card"><p>${T('The prices here are the workshop\'s own. The app has no price of its own and never fills one in for you.', 'الأسعار اللي هنا بتاعة الورشة. التطبيق مالوش سعر من عنده ومش بيحط سعر بدالك.')}</p>
+        <div class="row wrap noprint"><button class="btn primary" id="pb-new">${T('Add a part', 'ضيف قطعة')}</button></div></section>
       <section class="card"><h3>${T('Parts', 'القطع')} (${num(list.length)})</h3>
-        ${rows || `<p class="muted">${T('The book is empty. Add the first part you buy.', 'الدفتر فاضي. ضيف أول قطعة بتشتريها.')}</p>`}
-        <div class="row wrap noprint"><button class="btn primary" id="pb-new">${T('Add a part', 'ضيف قطعة')}</button></div></section>`;
+        ${rows || `<p class="muted">${T('The book is empty. Add the first part you buy.', 'الدفتر فاضي. ضيف أول قطعة بتشتريها.')}</p>`}</section>`;
     $('#pb-back', root).addEventListener('click', () => { showBook = false; SAD.render(); });
     $('#pb-new', root).addEventListener('click', () => editPart(null));
     SAD.$$('[data-pedit]', root).forEach((b) => b.addEventListener('click', () => editPart(book().find((x) => x.id === b.dataset.pedit))));

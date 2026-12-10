@@ -1130,6 +1130,17 @@ label.full{display:block;margin:.4rem 0}
 .ws-field{display:flex;flex-direction:column;gap:4px;margin:.45rem 0}
 .ws-field>label{font-size:.82rem;color:var(--muted)}
 .ws-field>select,.ws-field>input{width:100%;box-sizing:border-box}
+/* the parts book: three short numbers on one line, the margin standing out */
+.pb-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:.35rem 0}
+.pb-nums>div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:.3rem .5rem;display:flex;flex-direction:column;min-width:0}
+.pb-nums small{font-size:.66rem;color:var(--muted);line-height:1.2}
+.pb-nums b{font-size:.82rem;line-height:1.3;overflow-wrap:anywhere}
+.pb-nums .pb-m b{color:var(--gold2)}
+/* the part lines of one job: name, qty, price, remove */
+.pl{display:grid;grid-template-columns:1fr 52px 78px 34px;gap:6px;align-items:center;margin:.35rem 0}
+.pl input{width:100%;box-sizing:border-box;font:inherit;font-size:.86rem;padding:.45rem .5rem;border-radius:9px;background:var(--c-sheet-in,var(--card2));border:1px solid var(--line);color:var(--text)}
+.pl .pl-x{padding:.35rem 0;min-width:0}
+@media (max-width:340px){.pl{grid-template-columns:1fr 44px 66px 30px;gap:4px}}
 label.full textarea{width:100%}
 
 /* ---------- the staff section: team, attendance, pay, deductions ---------- */

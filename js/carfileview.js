@@ -77,7 +77,9 @@
     return `<p class="muted small cf-line">${seen} ${T('Up by ', 'زادت ')}${km(g.d)}.</p>`;
   }
 
-  /* the one sentence a buyer reads first: how many separate times, over how long, and by whom */
+  /* What a buyer reads first: the total on its own line, then the breakdown on the line below it,
+     largest count first. One line carrying «مرة» next to «٣ مرات» was misread by a careful reader at
+     normal size, and this line is the one a customer reads, so the total never sits inside it. */
   function summary(es) {
     es = es.filter((e) => !e.simulated); const n = es.length; if (!n) return '';
     const ar = SAD.lang === 'ar';
@@ -86,15 +88,16 @@
     const en1 = (c) => (c === 1 ? 'once' : c === 2 ? 'twice' : c + ' times');
     const arT = (c) => SAD.arCount(c, { one: 'مرة واحدة', two: 'مرتين', few: 'مرات', many: 'مرة' });
     const label = { workshop: ['by a workshop', 'من ورشة'], scanner: ['read from the car’s computer', 'قراية من كمبيوتر العربية'], entered: ['by the owner', 'من صاحب العربية'] };
-    const parts = ['workshop', 'scanner', 'entered'].filter((k) => by[k]).map((k) => (ar ? (by[k] === 1 ? 'مرة' : arT(by[k])) + ' ' + label[k][1] : en1(by[k]) + ' ' + label[k][0]));
-    const joinEn = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
-    const joinAr = parts.length > 1 ? parts.slice(0, -1).join('، ') + '، و' + parts[parts.length - 1] : parts[0];
+    const keys = ['workshop', 'scanner', 'entered'].filter((k) => by[k]).sort((a, b) => by[b] - by[a]);
+    const part = (k) => (ar ? (by[k] === 1 ? 'مرة' : arT(by[k])) + ' ' + label[k][1] : en1(by[k]) + ' ' + label[k][0]);
     let spanEn, spanAr;
-    if (days < 2) { spanEn = 'on one day'; spanAr = 'في يوم واحد'; }
-    else if (days < 45) { const d = Math.round(days); spanEn = 'over ' + d + ' days'; spanAr = 'على مدى ' + SAD.arCount(d, { one: 'يوم واحد', two: 'يومين', few: 'أيام', many: 'يوم' }); }
-    else { const m = Math.round(days / 30.44); spanEn = 'over ' + m + ' months'; spanAr = 'على مدى ' + SAD.arCount(m, { one: 'شهر واحد', two: 'شهرين', few: 'شهور', many: 'شهر' }); }
-    if (n === 1) return T('This car was recorded once, ' + joinEn + '.', 'العربية دي اتسجلت مرة واحدة، ' + joinAr + '.');
-    return T('This car was recorded ' + en1(n) + ' ' + spanEn + ': ' + joinEn + '.', 'العربية دي اتسجلت ' + arT(n) + ' ' + spanAr + ': ' + joinAr + '.');
+    if (days < 2) { spanEn = ' on one day'; spanAr = ' في يوم واحد'; }
+    else if (days < 45) { const d = Math.round(days); spanEn = ' over ' + d + ' days'; spanAr = ' على مدى ' + SAD.arCount(d, { one: 'يوم واحد', two: 'يومين', few: 'أيام', many: 'يوم' }); }
+    else { const m = Math.round(days / 30.44); spanEn = ' over ' + m + ' months'; spanAr = ' على مدى ' + SAD.arCount(m, { one: 'شهر واحد', two: 'شهرين', few: 'شهور', many: 'شهر' }); }
+    /* one record: the sentence carries its own source and there is no breakdown line to misread */
+    if (n === 1) return T('This car was recorded once, ' + part(keys[0]) + '.', 'العربية دي اتسجلت مرة واحدة، ' + part(keys[0]) + '.');
+    const head = T('This car was recorded ' + en1(n) + spanEn + '.', 'العربية دي اتسجلت ' + arT(n) + spanAr + '.');
+    return head + '\n' + keys.map(part).join(' · ');
   }
 
   /* the owner's hand-over: a plain copy of what this phone recorded, with who wrote each line.
@@ -107,7 +110,7 @@
       '.cf-doc .cf-gap{border:1px solid #8a5a00;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px}.cf-doc .chip{border:1px solid #d8dbe0;border-radius:6px;padding:0 6px;margin:0 2px;font-family:monospace}.cf-doc .cf-sum{font-size:15px;font-weight:600}.cf-doc footer{margin-top:18px;border-top:1px solid #d8dbe0;padding-top:8px;font-size:12px;color:#5a6068}';
     const note = T('This is a copy of what this phone recorded about this car, with who wrote each line: the car’s computer, a workshop, or the owner. It is not a certificate and nobody has checked it. A buyer can read each line and its source and judge for himself. The odometer is sent by the car itself when the car supports it. An empty line means it was not available, not that anyone hid it.', 'ده نسخة من اللي التليفون ده سجّله عن العربية دي، ومعاه مين كتب كل سطر: كمبيوتر العربية، أو ورشة، أو صاحب العربية. مش شهادة ومحدش راجعه. المشتري يقرا كل سطر ومصدره ويحكم بنفسه. العداد بيتبعت من العربية نفسها لما العربية تدعمه. السطر الفاضي معناه إنه مش متاح، مش إن حد خبّاه.');
     return `<style>${css}</style><div class="cf-doc" xmlns="http://www.w3.org/1999/xhtml" dir="${ar ? 'rtl' : 'ltr'}" lang="${ar ? 'ar' : 'en'}">
-      <h1>${T('Car file', 'ملف العربية')}</h1><p>${esc(carName(c))} · ${idLabel(c)}</p><p class="cf-sum">${esc(summary(es))}</p>
+      <h1>${T('Car file', 'ملف العربية')}</h1><p>${esc(carName(c))} · ${idLabel(c)}</p><p class="cf-sum">${esc(summary(es)).replace(/\n/g, '<br>')}</p>
       ${es.map((e) => entryHtml(e) + (gm.get(e.id) ? gapHtml(gm.get(e.id)) : '')).join('')}
       <footer>${note}<br/>${T('Copied on ', 'اتنسخ يوم ')}${esc(day(Date.now()))}. ${T('Made by Smart Auto Doctor, kept on the phone it was recorded on.', 'من Smart Auto Doctor، ومحفوظ على التليفون اللي اتسجل عليه.')}</footer></div>`;
   }
@@ -193,7 +196,7 @@
     else if (!sel) body = `<section class="card">${cs.map((c) => `<div class="acard"><div class="ac-head"><b>${esc(carName(c))}</b><span class="chip">${c.entries.length}</span></div><small class="muted">${idLabel(c)}</small><div class="row"><button class="btn sm primary" data-cf="${esc(c.key)}">${T('Open the file', 'افتح الملف')}</button></div></div>`).join('')}</section>`;
     else {
       const c = cs.find((x) => x.key === sel); const g = gaps(c.entries); const gm = new Map(g.map((x) => [x.at, x]));
-      body = `<section class="card"><h2>${esc(carName(c))}</h2><p class="small">${idLabel(c)}</p><p class="cf-sum">${esc(summary(c.entries))}</p><div class="cf-share noprint"><button class="btn primary" id="cf-share">${T('Hand over a copy', 'سلّم نسخة')}</button> <button class="btn" id="cf-print">${T('Print or save as PDF', 'اطبع أو احفظ PDF')}</button></div>${cs.length > 1 ? `<button class="btn sm" data-cf="">${T('All cars', 'كل العربيات')}</button>` : ''}</section>
+      body = `<section class="card"><h2>${esc(carName(c))}</h2><p class="small">${idLabel(c)}</p><p class="cf-sum">${esc(summary(c.entries)).replace(/\n/g, '<br>')}</p><div class="cf-share noprint"><button class="btn primary" id="cf-share">${T('Hand over a copy', 'سلّم نسخة')}</button> <button class="btn" id="cf-print">${T('Print or save as PDF', 'اطبع أو احفظ PDF')}</button></div>${cs.length > 1 ? `<button class="btn sm" data-cf="">${T('All cars', 'كل العربيات')}</button>` : ''}</section>
         <section class="card">${c.entries.map((e) => entryHtml(e) + (gm.get(e.id) ? gapHtml(gm.get(e.id)) : '')).join('')}</section>`;
     }
     root.innerHTML = `<h1>${T('Car file', 'ملف العربية')}</h1>${off}${lateNote}${healed}${intro}${body}`;

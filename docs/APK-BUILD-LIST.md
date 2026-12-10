@@ -45,6 +45,12 @@ browser, five seeded records from three scans, one workshop job and one visit):
   kept, a silent answer recorded as «asked, no answer», the value used only when plausible and never
   derived. A hidden «ردود العداد» view keeps every reply for us, and it is never in the copy
 
+**Note for the owner, not done on this branch:** the model year prints in Latin digits («تويوتا
+كورولا 2018») while the rest of the sheet is Arabic-Indic. It comes from one function,
+`SAD.vehicleLabel` in js/core.js, used in 33 places across 22 files, so unifying it is one change with
+app-wide reach (every screen and every printed sheet), plus a review of the 25 other places that
+build the year themselves. It is his decision, not this branch's.
+
 **What is left before it can be called done:**
 1. A check on a real car with a real adapter: whether the car answers PID A6 at all, and whether
    the number it answers matches the dashboard. Not testable in a browser; nothing on this branch

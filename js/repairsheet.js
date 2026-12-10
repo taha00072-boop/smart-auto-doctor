@@ -42,7 +42,12 @@
 
   function verdict(before, after) {
     const c = cmp(before, after);
-    if (!before.codes.length && !after.codes.length) return { cls: '', en: 'No codes before and none after', ar: 'مفيش أكواد قبل ولا بعد', note: T('The car was not storing a fault code at either point. The sheet still shows the readings.', 'العربية مكانتش مخزّنة كود عطل في الحالتين. الورقة بتوريك القراءات بس.') };
+    if (!before.codes.length && !after.codes.length) {
+      const anyRead = PIDS.some((id) => before.live[id] != null || after.live[id] != null);
+      return { cls: '', en: 'No codes before and none after', ar: 'مفيش أكواد قبل ولا بعد', note: anyRead
+        ? T('The car was not storing a fault code at either point. The sheet still shows the readings.', 'العربية مكانتش مخزّنة كود عطل في الحالتين. الورقة بتوريك القراءات بس.')
+        : T('The car was not storing a fault code at either point.', 'العربية مكانتش مخزّنة كود عطل في الحالتين.') };
+    }
     if (c.still.length) return { cls: 'bad', en: 'The fault is still there', ar: 'العطل لسه موجود', note: T('The same code is still stored after the work. Read the likely causes for it and check them again before changing another part.', 'نفس الكود لسه مخزّن بعد الشغل. راجع الأسباب المحتملة بتاعته واتأكد منها تاني قبل ما تغيّر قطعة تانية.') };
     if (c.gone.length && !c.added.length) return { cls: 'good', en: 'The codes that were there are gone', ar: 'الأكواد اللي كانت موجودة اختفت', note: T('That is a good sign, not proof. If the cause is still there the code comes back after a normal drive. Scan again after a few days of driving.', 'ده مؤشر كويس، مش دليل. لو السبب لسه موجود الكود بيرجع بعد مشوار عادي. افحص تاني بعد كام يوم سواقة.') };
     return { cls: 'warn', en: 'Something changed, and a new code appeared', ar: 'في حاجة اتغيرت وظهر كود جديد', note: T('A new code after a repair is common: a plug left off, a hose not fitted back, or the computer noticing something while the work was done. Read the new code before deciding.', 'ظهور كود جديد بعد الإصلاح حاجة عادية: فيشة ما اتركبتش، خرطوم مش راجع مكانه، أو الكمبيوتر لاحظ حاجة وقت الشغل. اقرأ الكود الجديد قبل ما تقرر.') };
@@ -83,7 +88,7 @@
     L.push(T('Codes before', 'الأكواد قبل') + ': ' + (cur.before.codes.join(', ') || '-'));
     L.push(T('Codes after', 'الأكواد بعد') + ': ' + (cur.after.codes.join(', ') || '-'));
     L.push(T('Gone', 'اختفت') + ': ' + (c.gone.join(', ') || '-') + ' · ' + T('Still', 'لسه') + ': ' + (c.still.join(', ') || '-') + ' · ' + T('New', 'جديد') + ': ' + (c.added.join(', ') || '-'));
-    L.push(T('Readiness', 'الجاهزية') + ': ' + readyLine(cur.before) + ' → ' + readyLine(cur.after));
+    if (cur.before.readiness || cur.after.readiness) L.push(T('Readiness', 'الجاهزية') + ': ' + readyLine(cur.before) + ' → ' + readyLine(cur.after));
     PIDS.forEach((id) => { const p = SAD.pidById(id); const a = cur.before.live[id], b = cur.after.live[id]; if ((a != null || b != null) && p) L.push(SAD.L(p) + ': ' + valText(a) + ' → ' + valText(b) + ' ' + (p.unit || '')); });
     L.push(T('A code that disappeared is a good sign, not proof the cause is fixed.', 'اختفاء الكود مؤشر كويس، مش دليل إن السبب اتصلح.'));
     return L.join('\n');
@@ -105,7 +110,7 @@
           ${cur.done && cur.done.part ? `<dt>${T('Part', 'القطعة')}</dt><dd>${esc(cur.done.part)}</dd>` : ''}</dl>
         <h2>${T('Result', 'النتيجة')}</h2><p><b>${esc(SAD.L(vd))}</b></p><p class="muted small">${esc(vd.note)}</p>
         <h2>${T('Codes', 'الأكواد')}</h2>${codesRow(cur.before, cur.after)}
-        <h2>${T('Readiness monitors', 'فحوصات الجاهزية')}</h2><p>${esc(readyLine(cur.before))} → ${esc(readyLine(cur.after))}</p>
+        ${(cur.before.readiness || cur.after.readiness) ? `<h2>${T('Readiness monitors', 'فحوصات الجاهزية')}</h2><p>${esc(readyLine(cur.before))} → ${esc(readyLine(cur.after))}</p>` : ''}
         ${readTable(cur.before, cur.after, true) ? `<h2>${T('Readings', 'القراءات')}</h2>` + readTable(cur.before, cur.after, true) : ''}
         ${cur.after.freeze ? `<p class="muted small">${T('Freeze frame code', 'كود إطار التجميد')}: <b class="code" dir="ltr">${esc(cur.after.freeze)}</b></p>` : ''}
         ${SAD.sign ? SAD.sign.reportHTML((SAD.vehicle() ? SAD.vehicle().id : 'none'), 'repair', { cust: false }) : ''}

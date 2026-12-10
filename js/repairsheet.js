@@ -87,7 +87,7 @@
     if (printMode && cur && cur.after) {
       const vd = verdict(cur.before, cur.after);
       root.innerHTML = `<div class="row wrap noprint" style="margin-bottom:.6rem"><button class="btn" id="rsback">${T('Back', 'رجوع')}</button><button class="btn primary" id="rsshare">${T('Share', 'شارك')}</button><button class="btn" id="rsprint">${T('Print', 'اطبع')}</button><button class="btn" data-ask>${T('Ask the mechanic', 'اسأل الميكانيكي')}</button></div>
-      <section class="card report"><h1>${T('Before / after the repair', 'ورقة قبل وبعد الإصلاح')}</h1>
+      <section class="card report"><h1>${T('Before / after the repair', 'ورقة قبل وبعد الإصلاح')}</h1>${SAD.paperHead()}
         <p>${esc(cur.before.label || T('No car selected', 'مفيش عربية مختارة'))}${cur.before.vin ? ' · VIN ' + esc(cur.before.vin) : ''}${cur.before.odo ? ' · ' + T('odometer', 'العداد') + ' ' + esc(cur.before.odo) + ' km' : ''}</p>
         <dl class="kv"><dt>${T('Before', 'قبل')}</dt><dd>${esc(SAD.fmtDate(cur.before.ts))}</dd><dt>${T('After', 'بعد')}</dt><dd>${esc(SAD.fmtDate(cur.after.ts))}</dd>
           ${cur.done && cur.done.desc ? `<dt>${T('Work done', 'اللي اتعمل')}</dt><dd>${esc(cur.done.desc)}</dd>` : ''}

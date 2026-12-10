@@ -59,7 +59,7 @@
       <p class="muted small">${T('This reads answers and codes. It cannot see inside a computer and it never programs or flashes one.', 'الفحص ده بيقرا ردود وأكواد. مش بيشوف جوه الكمبيوتر، ومش بيبرمج ولا بيعمل فلاش لأي كمبيوتر.')}</p></section>`;
   }
   V.ecu = function (root) {
-    const head = `<h1>${T('Car computer health check', 'فحص صحة كمبيوتر العربية')}</h1>`;
+    const head = `<h1>${T('Car computer health check', 'فحص صحة كمبيوتر العربية')}</h1>${SAD.paperHead()}`;
     if (!SAD.session) { root.innerHTML = head + `<div class="card empty"><p>${T('Connect to a car or start the demo first.', 'اتصل بعربية أو ابدأ التجربة الأول.')}</p><a class="btn primary" href="#/connect">${T('Go to Connect', 'روح للاتصال')}</a></div>`; return; }
     const demo = SAD.session.kind === 'sim' ? `<div class="demo-panel"><h4>${T('Demo controls', 'تحكم التجربة')}</h4><div class="row wrap"><button class="btn sm" data-link="ok">${T('Car answers normally', 'العربية بترد عادي')}</button><button class="btn sm" data-link="flaky">${T('Some answers lost', 'ردود بتضيع')}</button><button class="btn sm" data-link="muted">${T('Car does not answer', 'العربية مش بترد')}</button></div></div>` : '';
     root.innerHTML = head + `<section class="card"><p>${T('This looks at three things: does the car answer at all, which computers answered, and does any stored code point inside a computer.', 'الفحص ده بيبص على تلات حاجات: هل العربية بترد أصلاً، وأنهي كمبيوترات ردت، وهل في كود مخزّن بيشاور على جوه كمبيوتر.')}</p>

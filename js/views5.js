@@ -80,7 +80,7 @@
     $('#pbsave', root).addEventListener('click', () => { save(); SAD.toast(T('Saved', 'اتحفظ')); });
     $('#pbprint', root).addEventListener('click', () => {
       save(); const s = SAD.db.prebuy[key]; const done = CHECKS.filter(([k]) => s.checks[k]).length;
-      $('#pbout', root).innerHTML = `<section class="card report"><h1>${T('Pre-purchase check', 'فحص قبل الشراء')}</h1><p>${esc(v ? SAD.vehicleLabel(v) : T('No car selected', 'مفيش عربية مختارة'))} · ${esc(SAD.fmtDate(Date.now()))}</p>
+      $('#pbout', root).innerHTML = `<section class="card report"><h1>${T('Pre-purchase check', 'فحص قبل الشراء')}</h1>${SAD.paperHead()}<p>${esc(v ? SAD.vehicleLabel(v) : T('No car selected', 'مفيش عربية مختارة'))} · ${esc(SAD.fmtDate(Date.now()))}</p>
         <dl class="kv"><dt>${T('Odometer', 'العداد')}</dt><dd>${esc(s.odo || '-')}</dd><dt>${T('Checks done', 'فحوصات اتعملت')}</dt><dd>${done}/${CHECKS.length}</dd></dl>
         <h2>${T('Readings', 'القراءات')}</h2><ul>${auto.map(([n, val]) => `<li>${esc(n)}: ${esc(val)}</li>`).join('')}</ul>
         <h2>${T('Manual checks', 'الفحوصات اليدوية')}</h2><ul>${CHECKS.map(([k, en, ar]) => `<li>${s.checks[k] ? '✔' : '☐'} ${esc(T(en, ar))}</li>`).join('')}</ul>

@@ -85,7 +85,7 @@
     const imgs = [];
     for (const pid of h.photos) { const rec = await SAD.dashcam.get(pid); if (rec && rec.blob) imgs.push(URL.createObjectURL(rec.blob)); }
     const v = SAD.vehicle();
-    box.innerHTML = `<h1>${T('Car condition at handover', 'حالة العربية وقت التسليم')}</h1>
+    box.innerHTML = `<h1>${T('Car condition at handover', 'حالة العربية وقت التسليم')}</h1>${SAD.paperHead()}
       <p>${esc(when(h.ts))}</p>
       <p><b>${T('Car', 'العربية')}:</b> <bdi>${esc(v ? SAD.vehicleLabel(v) : '-')}</bdi>${h.odo ? ` · <b>${T('reading', 'العداد')}:</b> <bdi>${esc(h.odo)} km</bdi>` : ''}</p>
       ${h.note ? `<p><b>${T('Handed to', 'اتسلّمت لـ')}:</b> ${esc(h.note)}</p>` : ''}

@@ -15,7 +15,7 @@
       : '';
     root.innerHTML = `<div class="noprint row between wrap"><h1>${T('Emissions readiness report', 'تقرير جاهزية الانبعاثات')}</h1><div class="row"><a class="btn" href="#/ready">${T('Readiness monitors', 'جاهزية الفحوصات')}</a><button class="btn primary" id="eprint" ${r && r.available ? '' : 'disabled'}>${T('Print / Save as PDF', 'طباعة / حفظ PDF')}</button></div></div>
     ${body ? `<section class="card">${body}</section>` : ''}
-    <article class="report card">
+    <article class="report card">${SAD.paperHead()}
       <header class="whead"><div><h1>${T('Emissions readiness report', 'تقرير جاهزية الانبعاثات')}</h1><p>${esc(SAD.vehicleLabel(v))}${v.vin ? ' · ' + esc(v.vin) : ''}</p></div></header>
       <dl class="kv"><dt>${T('Report date', 'تاريخ التقرير')}</dt><dd>${d.day} · ${d.time}</dd><dt>${T('Odometer', 'العداد')}</dt><dd>${esc(v.odo || '-')}</dd><dt>${T('Engine', 'المحرك')}</dt><dd>${r && r.diesel ? T('diesel', 'ديزل') : T('petrol', 'بنزين')}</dd><dt>${T('Engine light', 'لمبة المحرك')}</dt><dd>${r && r.mil ? T('on', 'مولّعة') : T('off', 'مطفية')}</dd></dl>
       <h2>${T('Readiness monitors', 'فحوصات الجاهزية')}</h2>

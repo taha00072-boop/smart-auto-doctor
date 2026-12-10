@@ -103,6 +103,16 @@
   };
   /* the logo as an avatar; the first letter of the workshop name shows through when there is no
      logo, and stays there if the stored image fails to load */
+  /* every printed sheet starts the same way: the workshop that hands it over, then its phone and
+     address. A sheet with no workshop name stored simply prints without this block rather than with
+     an empty line. Same markup as the diagnostic report, so the paper matches the app. */
+  SAD.paperHead = function () {
+    const s = SAD.shop();
+    if (!s.name) return '';
+    return `<p class="rep-shop">${SAD.shopAvatar('rep-av')}<span><b>${SAD.T('Workshop', 'الورشة')}:</b> ${SAD.esc(s.name)}` +
+      (s.phone ? ' · <bdi>' + SAD.esc(s.phone) + '</bdi>' : '') +
+      (s.address ? '<br>' + SAD.esc(s.address) : '') + '</span></p>';
+  };
   SAD.shopAvatar = function (cls) {
     const s = SAD.shop();
     const letter = SAD.esc((s.name || 'S').trim().charAt(0).toUpperCase());

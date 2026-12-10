@@ -17,7 +17,7 @@
     ${body ? `<section class="card">${body}</section>` : ''}
     <article class="report card">${SAD.paperHead()}
       <header class="whead"><div><h1>${T('Emissions readiness report', 'تقرير جاهزية الانبعاثات')}</h1><p>${esc(SAD.vehicleLabel(v))}${v.vin ? ' · ' + esc(v.vin) : ''}</p></div></header>
-      <dl class="kv"><dt>${T('Report date', 'تاريخ التقرير')}</dt><dd>${d.day} · ${d.time}</dd>${v.odo ? `<dt>${T('Odometer', 'العداد')}</dt><dd>${SAD.paperNum(v.odo)} ${T('km', 'كم')}</dd>` : ''}<dt>${T('Engine', 'المحرك')}</dt><dd>${r && r.diesel ? T('diesel', 'ديزل') : T('petrol', 'بنزين')}</dd><dt>${T('Engine light', 'لمبة المحرك')}</dt><dd>${r && r.mil ? T('on', 'مولّعة') : T('off', 'مطفية')}</dd></dl>
+      <dl class="kv"><dt>${T('Report date', 'تاريخ التقرير')}</dt><dd>${SAD.fmtDatePaper ? SAD.fmtDatePaper(Date.now()) : d.day + ' · ' + d.time}</dd>${v.odo ? `<dt>${T('Odometer', 'العداد')}</dt><dd>${SAD.paperNum(v.odo)} ${T('km', 'كم')}</dd>` : ''}<dt>${T('Engine', 'المحرك')}</dt><dd>${r && r.diesel ? T('diesel', 'ديزل') : T('petrol', 'بنزين')}</dd><dt>${T('Engine light', 'لمبة المحرك')}</dt><dd>${r && r.mil ? T('on', 'مولّعة') : T('off', 'مطفية')}</dd></dl>
       <h2>${T('Readiness monitors', 'فحوصات الجاهزية')}</h2>
       ${r && r.available ? `<p>${T('Ran ' + ready + ' of ' + r.available.length + ' monitors.', 'اتعمل ' + SAD.paperNum(ready) + ' من ' + SAD.paperNum(r.available.length) + ' فحوصات.')}</p><table class="rtab"><colgroup><col style="width:70%"><col style="width:30%"></colgroup><thead><tr><th>${T('Monitor', 'الفحص')}</th><th>${T('Status', 'الحالة')}</th></tr></thead><tbody>${r.available.map((m) => `<tr><td>${esc(T(m.en, m.ar))}</td><td>${m.complete ? T('ran', 'اتعمل') : T('not finished', 'ما خلصش')}</td></tr>`).join('')}</tbody></table>` : `<p>${T('Not read.', 'ما اقرتش.')}</p>`}
       <h2>${T('Fault codes', 'أكواد الأعطال')}</h2>
@@ -27,7 +27,7 @@
       ${notes ? `<h2>${T('Notes', 'ملاحظات')}</h2><p class="small">${esc(notes)}</p>` : ''}
       <p class="disc">${T('This report is what the car sent through the adapter on the date above. It is not an emissions certificate and it does not replace the official test. A monitor that has not run can finish after normal driving.', 'التقرير ده هو اللي العربية بعتته من خلال الوصلة في التاريخ اللي فوق. مش شهادة انبعاثات ومش بديل عن الفحص الرسمي. الفحص اللي ما خلصش ممكن يخلص بعد مشوار عادي.')}</p>
       ${r && r.simulated ? `<p class="note warn">${T('Read in demo mode: the numbers are not from a real car.', 'مقروء في وضع التجربة: الأرقام مش من عربية حقيقية.')}</p>` : ''}
-      ${SAD.sign.reportHTML(v.id, 'emit')}
+      ${SAD.sign.reportHTML(v.id, 'emit', { cust: false })}
     </article>
     ${SAD.sign.padHTML(v.id, 'emit')}
     <section class="card noprint"><h4>${T('Notes for this report', 'ملاحظات على التقرير')}</h4><textarea id="enotes" rows="3" placeholder="${T('What you saw, what you told the owner', 'اللي شفته واللي قلته لصاحب العربية')}">${esc(notes)}</textarea><div class="row wrap"><button class="btn" id="esave">${T('Save', 'احفظ')}</button></div></section>`;

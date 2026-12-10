@@ -19,6 +19,29 @@
   const cash = (n) => num(Math.round(n)) + ' ' + T('EGP', 'ج.م');
   /* the parts book prints a gearbox at five figures: thousands grouped so the number reads at a glance */
   const grp = (n) => String(Math.round(Math.abs(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, SAD.lang === 'ar' ? '٬' : ',');
+  /* A job number is per workshop and per year, and it is written on the job at the moment the job
+     is saved. It is never recomputed and never reused: a deleted job leaves its number behind as a
+     gap, because two papers with the same number are worse than a missing one. */
+  const yearOf = (ts) => String(new Date(ts || Date.now()).getFullYear());
+  const noOf = (y, n) => y + '-' + String(n).padStart(4, '0');
+  function nextNo(ts) {
+    const s2 = shop(); s2.seq = s2.seq || {};
+    const y = yearOf(ts);
+    const n = (Number(s2.seq[y]) || 0) + 1;
+    s2.seq[y] = n;
+    return noOf(y, n);
+  }
+  /* A restored copy must never hand out a number that was already used after the copy was taken,
+     so the counter is lifted to the higher of what the copy holds and what this phone has issued. */
+  function fixSeq(db) {
+    const s2 = (db && db.shop) || null; if (!s2) return;
+    s2.seq = s2.seq || {};
+    const top = {};
+    (s2.jobs || []).forEach((j) => { const m = /^(\d{4})-(\d+)$/.exec(String(j.no || '')); if (m) top[m[1]] = Math.max(top[m[1]] || 0, Number(m[2]) || 0); });
+    Object.keys(top).forEach((y) => { s2.seq[y] = Math.max(Number(s2.seq[y]) || 0, top[y]); });
+    const here = (SAD.db && SAD.db.shop && SAD.db.shop.seq) || {};
+    Object.keys(here).forEach((y) => { s2.seq[y] = Math.max(Number(s2.seq[y]) || 0, Number(here[y]) || 0); });
+  }
   const readNum = (x) => { const n = parseFloat(String(x == null ? '' : x).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,٬]/g, '.').replace(/[^0-9.]/g, '')); return isNaN(n) ? 0 : n; };
   const bookMoney = (n) => `<bdi>${n < 0 ? '-' : ''}${num(grp(n))} ${esc(T('EGP', 'ج.م'))}</bdi>`;
   const waOf = (phone) => { const d = String(phone || '').replace(/\D/g, ''); if (d.length < 8) return ''; return /^0/.test(d) ? '20' + d.slice(1) : d; };
@@ -72,7 +95,7 @@
           <div class="row wrap"><label>${T('Status', 'الحالة')}<select id="ws-status"><option value="in">${T('Car received', 'العربية استلمت')}</option><option value="working">${T('In progress', 'شغال')}</option><option value="done">${T('Finished', 'خلصت')}</option><option value="delivered">${T('Delivered', 'اتسلمت')}</option></select></label></div>
           <div class="row wrap noprint"><button class="btn primary" id="ws-addjob">${T('Save the job', 'احفظ الشغل')}</button></div></section>
         <section class="card"><h3>${T('Work done', 'الشغل اللي اتعمل')} (${js.length})</h3>
-          ${js.length ? js.map((j) => `<div class="ws-job"><div class="ws-h"><b>${esc(day(j.ts))}</b><span class="chip">${esc(statusText(j.status))}</span></div>
+          ${js.length ? js.map((j) => `<div class="ws-job"><div class="ws-h"><b>${esc(day(j.ts))}</b>${j.no ? `<span class="chip"><bdi>${esc(j.no)}</bdi></span>` : ''}<span class="chip">${esc(statusText(j.status))}</span></div>
             <p>${esc(j.work || '-')}${j.km ? ' · <bdi>' + esc(j.km) + '</bdi> km' : ''}</p>
             ${(j.parts || []).length ? `<p class="muted small">${j.parts.map((p) => esc(p.name) + ' ×' + esc(p.qty) + ' ' + money((+p.cost || 0) * (+p.qty || 1))).join(' · ')}</p>` : ''}
             <p class="muted small">${T('Labour', 'مصنعية')}: ${money(+j.labour || 0)}</p>
@@ -123,7 +146,7 @@
         }).filter(Boolean);
         /* the car is written on the job itself, not only on the customer, so a car file can be
            built from the jobs later without resolving through the customer record */
-        const j = { id: SAD.uid(), custId: c.id, ts: Date.now(), car: c.car || '', plate: c.plate || '', vin: c.vin || '',
+        const j = { id: SAD.uid(), no: nextNo(Date.now()), custId: c.id, ts: Date.now(), car: c.car || '', plate: c.plate || '', vin: c.vin || '',
           work: $('#ws-work', root).value.trim(), km: km, labour: +$('#ws-lab', root).value || 0, parts: parts, status: $('#ws-status', root).value };
         if (nx) j.nextKm = Number(km || 0) + Number(nx);
         if (nd) j.nextAt = Date.now() + Number(nd) * 864e5;
@@ -183,7 +206,11 @@
         let j = null; try { j = JSON.parse(String(r.result)); } catch (x) { j = null; }
         if (!j || !j.db || j.app !== 'smart-auto-doctor') { $('#ws-bmsg', root).textContent = T('This file is not a copy from this app.', 'الملف ده مش نسخة من التطبيق.'); return; }
         if (!(await SAD.modal({ title: T('Restore this copy?', 'ترجّع النسخة دي؟'), html: `<p>${T('Everything on this phone is replaced by what is in the file: cars, records, customers and jobs.', 'كل اللي على التليفون هيتستبدل باللي في الملف: العربيات والسجلات والعملاء والشغل.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Restore', 'رجّع'), value: true, danger: true }] }))) return;
-        SAD.db = j.db; SAD.save(); SAD.toast(T('Restored', 'اترجع')); SAD.render();
+        const before = SAD.db && SAD.db.shop && SAD.db.shop.seq ? Object.assign({}, SAD.db.shop.seq) : null;
+        SAD.db = j.db;
+        fixSeq(SAD.db);
+        if (before && SAD.db.shop) { SAD.db.shop.seq = SAD.db.shop.seq || {}; Object.keys(before).forEach((y) => { SAD.db.shop.seq[y] = Math.max(Number(SAD.db.shop.seq[y]) || 0, Number(before[y]) || 0); }); }
+        SAD.save(); SAD.toast(T('Restored', 'اترجع')); SAD.render();
       };
       r.readAsText(f); e.target.value = '';
     });
@@ -304,7 +331,7 @@
     const box = document.createElement('section');
     box.className = 'card report'; box.id = 'ws-inv';
     box.innerHTML = `<h1>${T('Invoice', 'فاتورة')}</h1>
-      <p>${esc(day(j.ts))}</p>
+      <p>${j.no ? `<b>${T('Invoice number', 'رقم الفاتورة')}:</b> <bdi>${esc(j.no)}</bdi> · ` : ''}${esc(day(j.ts))}</p>
       <p class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<span><b>${T('Workshop', 'الورشة')}:</b> ${esc(set.workshop || '-')}${set.phone ? ' · <bdi>' + esc(set.phone) + '</bdi>' : ''}${set.address ? '<br>' + esc(set.address) : ''}</span></p>
       <p><b>${T('Customer', 'العميل')}:</b> ${esc(c.name)}${c.phone ? ' · <bdi>' + esc(c.phone) + '</bdi>' : ''}</p>
       <p><b>${T('Car', 'العربية')}:</b> ${esc(c.car || '-')}${c.plate ? ' · <bdi>' + esc(c.plate) + '</bdi>' : ''}${j.km ? ' · <bdi>' + esc(num(j.km)) + '</bdi> ' + T('km', 'كم') : ''}</p>

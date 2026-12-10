@@ -113,13 +113,15 @@
     /* a page that is mostly white reads as a broken document, so a block is split at its rows or its
        items to fill the page it started on. A short block is moved whole instead, because splitting
        something that would have fitted on the next page reads worse than a small gap. */
-    const put = (node) => {
+    const putBlock = (node) => {
       state.cur.b.appendChild(node);
       if (fits(state.cur.holder)) return;
       state.cur.b.removeChild(node);
       const h = node.getBoundingClientRect ? node.getBoundingClientRect().height : 0;
       const pageH = state.cur.holder.clientHeight || 1;
-      const splittable = !(h > 0 && h < pageH * 0.4);
+      /* the signature and the line that closes the sheet are one thing: they never land on two pages */
+      const keep = node.nodeType === 1 && (node.classList.contains('rep-foot') || node.classList.contains('sign') || node.hasAttribute('data-keep'));
+      const splittable = !keep && !(h > 0 && h < pageH * 0.4);
       if (splittable && node.nodeType === 1 && node.tagName === 'TABLE' && node.querySelectorAll('tbody tr').length > 1) {
         splitTable(node, state); return;
       }
@@ -128,12 +130,23 @@
       }
       state.cur = newPage(wrap, state.cls);
       state.cur.b.appendChild(node);
-      if (!fits(state.cur.holder) && node.nodeType === 1 && node.children.length) {
+      if (!fits(state.cur.holder) && !keep && node.nodeType === 1 && node.children.length) {
         state.cur.b.removeChild(node);
         if (node.tagName === 'TABLE') splitTable(node, state); else splitBlock(node, state);
       }
     };
 
+    /* a signature never starts a page on its own: the line that closes the sheet above it comes with it */
+    const put = (node) => {
+      const start = state.cur;
+      putBlock(node);
+      const isSign = node.nodeType === 1 && (node.classList.contains('sign') || !!node.querySelector('.sign'));
+      if (!isSign || state.cur === start) return;
+      const tail = start.b.lastElementChild;
+      if (!tail || tail.tagName !== 'P') return;
+      state.cur.b.insertBefore(tail, state.cur.b.firstChild);
+      if (!fits(state.cur.holder)) start.b.appendChild(tail);
+    };
     Array.from(sheet.childNodes).forEach((n) => {
       /* blank text between blocks carries nothing onto paper */
       if (n.nodeType === 3 && !n.textContent.trim()) return;
@@ -154,6 +167,32 @@
     }
     const all = Array.from(wrap.querySelectorAll('.page'));
     const total = all.length;
+    /* a last page carrying one short line reads as a broken sheet, not a two-page one. When the last
+       page is nearly empty, the block before it moves down whole, so that page carries real content.
+       A heading never moves alone, and the move is undone if it does not fit. */
+    if (all.length > 1) {
+      const used = (body) => {
+        const kids = [...body.firstElementChild.children];
+        if (!kids.length) return 0;
+        return kids[kids.length - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top;
+      };
+      const lastBody = all[all.length - 1].querySelector('.pbody');
+      const prevBody = all[all.length - 2].querySelector('.pbody');
+      if (used(lastBody) < lastBody.clientHeight * 0.3 && prevBody.firstElementChild.children.length > 1) {
+        const move = prevBody.firstElementChild.lastElementChild;
+        if (move && !/^H[1-4]$/.test(move.tagName) && !move.classList.contains('rep-foot') && !move.hasAttribute('data-keep')) {
+          /* a heading never stays behind at the foot of the page the block it introduces left */
+          const h = move.previousElementSibling;
+          const head = h && /^H[1-4]$/.test(h.tagName) ? h : null;
+          lastBody.firstElementChild.insertBefore(move, lastBody.firstElementChild.firstChild);
+          if (head) lastBody.firstElementChild.insertBefore(head, move);
+          if (!fits(lastBody)) {
+            if (head) prevBody.firstElementChild.appendChild(head);
+            prevBody.firstElementChild.appendChild(move);
+          }
+        }
+      }
+    }
     /* the band repeats on every page the sheet runs to, so page two is still the workshop's paper */
     if (bandSrc) {
       all.forEach((p, i) => {

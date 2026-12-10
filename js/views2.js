@@ -8,7 +8,7 @@
   const SEV = [['', ''], ['Info', 'معلومة'], ['Caution', 'تنبيه'], ['Warning', 'تحذير'], ['Critical', 'حرج']];
   const sevT = (n) => T(SEV[n] ? SEV[n][0] : '', SEV[n] ? SEV[n][1] : '');
   const DST = { stored: ['stored', 'مخزّن'], pending: ['pending', 'معلّق'], permanent: ['permanent', 'دائم'] };
-  const dstT = (s) => { const d = DST[s]; return d ? T(d[0], d[1]) : s; };
+  const dstT = (s) => (SAD.dtcStatus ? SAD.dtcStatus(s) : (DST[s] ? T(DST[s][0], DST[s][1]) : s));
   const SYSN = { engine: ['Engine (ECM)', 'المحرك (ECM)'], tcm: ['Transmission (TCM)', 'ناقل الحركة (TCM)'], abs: ['ABS / ESP', 'ABS / ESP'], srs: ['Airbag (SRS)', 'الوسادة الهوائية (SRS)'], bcm: ['Body (BCM)', 'الجسم (BCM)'], eps: ['Steering (EPS)', 'التوجيه (EPS)'], hvac: ['A/C (HVAC)', 'التكييف (HVAC)'], tpms: ['Tyres (TPMS)', 'الإطارات (TPMS)'], ev: ['Battery / EV', 'البطارية / EV'], network: ['Network (CAN)', 'الشبكة (CAN)'] };
   const sysName = (k) => T(SYSN[k][0], SYSN[k][1]);
   const needConn = (t) => `<h1>${t}</h1><div class="card empty"><p>${T('Connect to a car or start the demo first.', 'اتصل بسيارة أو ابدأ التجربة أولاً.')}</p><a class="btn primary" href="#/connect">${T('Go to Connect', 'اذهب للاتصال')}</a></div>`;
@@ -254,10 +254,10 @@
     <p class="noprint muted small">${T('Sharing sends a self-contained file to WhatsApp or any app you pick. If the print preview comes up blank in the installed app, open the app in Chrome instead, or use Share.', 'المشاركة بتبعت ملف مستقل على واتساب أو أي تطبيق تختاره. لو معاينة الطباعة طلعت فاضية في التطبيق المثبّت، افتح التطبيق من كروم، أو استخدم المشاركة.')}</p>
     <article class="report card">${lic.active ? '' : `<div class="wm">${T('UNLICENSED DEMO', 'نسخة تجريبية غير مرخصة')}</div>`}
     <header><h1>${T('Vehicle diagnostic report', 'تقرير فحص العربية')}</h1>
-    ${SAD.reportid ? `<p class="rep-no">${T('Report', 'تقرير')} <bdi><b>${esc(SAD.reportid.numberFor(sc, set))}</b></bdi></p>` : ''}<div class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<div><p><b>${esc(set.workshop || 'Smart Auto Doctor')}</b>${[set.technician, set.phone].filter(Boolean).length ? `<span class="rep-sep"> · </span><span class="rep-meta">${[set.technician, set.phone].filter(Boolean).map(esc).join(' · ')}</span>` : ''}</p>${set.address ? `<p class="rep-addr">${esc(set.address)}</p>` : ''}<p>${SAD.fmtReportDate ? SAD.fmtReportDate(sc.ts).day + ' · ' + SAD.fmtReportDate(sc.ts).time : SAD.fmtDate(sc.ts)}</p></div></div></header>
+    ${SAD.reportid ? `<p class="rep-no"><b>${T('Report number', 'رقم التقرير')}:</b> <bdi dir="ltr">${esc(SAD.reportid.numberFor(sc, set))}</bdi></p>` : ''}<div class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<div><p><b>${esc(set.workshop || 'Smart Auto Doctor')}</b>${[set.technician, set.phone].filter(Boolean).length ? `<span class="rep-sep"> · </span><span class="rep-meta">${[set.technician, set.phone].filter(Boolean).map(esc).join(' · ')}</span>` : ''}</p>${set.address ? `<p class="rep-addr">${esc(set.address)}</p>` : ''}<p>${SAD.fmtReportDate ? SAD.fmtReportDate(sc.ts).day + ' · ' + SAD.fmtReportDate(sc.ts).time : SAD.fmtDate(sc.ts)}</p></div></div></header>
     ${sc.simulated ? `<p class="note warn"><b>${SAD.SIM_NOTE()}</b></p>` : ''}
     <h2>${T('Vehicle', 'العربية')}</h2>${SAD.paperKv([
-      [T('Make / model / year', 'الماركة / الموديل / السنة'), esc(SAD.vehicleLabel(v))],
+      [T('Make / model / year', 'الماركة / الموديل / السنة'), esc(SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(SAD.vehicleLabel(v)) : SAD.vehicleLabel(v))],
       [T('Engine / transmission', 'المحرك / الفتيس'), (v.engine || v.trans) ? `<span dir="ltr">${esc([v.engine, v.trans].filter(Boolean).join(' / '))}</span>` : ''],
       ['VIN', (sc.vin || v.vin) ? `<span dir="ltr">${esc(sc.vin || v.vin)}</span>` : ''],
       [T('Plate / owner', 'اللوحة / المالك'), (v.plate || v.owner) ? `<span dir="ltr">${esc([v.plate, v.owner].filter(Boolean).join(' / '))}</span>` : ''],

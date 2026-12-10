@@ -23,7 +23,9 @@
     const clean = words.map((w) => w.replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean);
     let letters = clean.map((w) => w.charAt(0)).join('').toUpperCase();
     if (letters.length < 2 && clean[0]) letters = clean[0].slice(0, 2).toUpperCase();
-    return letters || '';
+    /* the number has to stay one readable run: Arabic initials glued to Latin digits reverse in an RTL
+       line, so a prefix that is not Latin is not used. An Arabic workshop gets the product prefix. */
+    return /^[A-Z0-9]+$/.test(letters) ? letters : '';
   }
   function numberFor(scan, set) {
     if (scan.reportNo) return scan.reportNo;

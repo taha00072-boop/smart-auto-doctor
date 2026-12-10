@@ -120,8 +120,22 @@
     root.appendChild(box);
     document.body.appendChild(root);
     document.documentElement.classList.add('printing');
-    const done = () => { document.documentElement.classList.remove('printing'); if (root.parentNode) root.remove(); };
+    const done = () => { try { if (SAD.unpaperize) SAD.unpaperize(); } catch (e) {} document.documentElement.classList.remove('printing'); if (root.parentNode) root.remove(); };
+    try { if (SAD.paperize) SAD.paperize(); } catch (e) {}
     try { window.print(); } finally { setTimeout(done, 900); }
+  };
+  /* a fault-code status reaches paper in Arabic whatever the scan carries: an adapter may hand us
+     'confirmed' or anything else, and Latin text on an Arabic sheet is a defect. Unknown values print
+     as غير معروف rather than passing through raw. The raw value stays in the data. */
+  SAD.dtcStatus = function (v) {
+    const k = String(v == null ? '' : v).trim().toLowerCase();
+    if (!k) return '';
+    const M = {
+      stored: ['stored', 'مخزّن'], pending: ['pending', 'معلّق'], permanent: ['permanent', 'دائم'],
+      confirmed: ['confirmed', 'مؤكد'], active: ['active', 'نشط'], present: ['present', 'موجود'],
+      historic: ['historic', 'قديم'], cleared: ['cleared', 'اتمسح']
+    };
+    return M[k] ? SAD.T(M[k][0], M[k][1]) : SAD.T('unknown', 'غير معروف');
   };
   /* a sheet carries only what actually happened: a label with no value is dropped, never printed as a dash */
   SAD.paperKv = function (pairs) {

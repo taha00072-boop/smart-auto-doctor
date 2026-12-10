@@ -50,3 +50,16 @@
 - The live-data table used to sit in a sideways scroll wrapper, which is a scroll container and cannot break across pages; on paper it now flows as a normal table.
 - Ink on paper: the sheet prints black on white everywhere. The workshop avatar was a solid dark disc with a dark letter inside (an empty black blob on paper); it now prints as a white disc with a black outline and a black letter.
 - Page numbers inside the frame: NOT built yet.
+
+## 1.6.224-1.6.225 frame and page number on every page
+- Chrome cannot count pages for a stylesheet, so the sheet is cut into real A4 boxes at print time (js/paper.js). Each box carries the frame and «صفحة ن من م» at its foot, inside the frame.
+- Measured on screen at exactly the printed size, with the same type scale the print stylesheet uses; a page that does not fit is reported by its own scrollHeight/clientHeight.
+- Fault report: 5 pages, every box 0px overflow, footers صفحة ١ من ٥ … صفحة ٥ من ٥. Invoice from the customer screen: 1 page, صفحة ١ من ١, zero form controls inside the paper boxes.
+- A table taller than a page is cut between rows with the header row repeated; a block taller than a page is cut between its children with the wrapper repeated.
+- A heading alone at the foot of a page moves to the page it belongs to.
+- The five-column fault table keeps its grid; the lighter tables (invoice parts, live data) keep the app's bottom-border look, no new grid.
+
+## Report identity and status on paper (2:14pm 10 Dec)
+- The report number line is now «رقم التقرير: SAD-261210-02SE», label and number, number one LTR run. The workshop-initials prefix is used only when it is Latin: Arabic initials glued to Latin digits reverse in an RTL line, so an Arabic workshop gets the product prefix.
+- Fault-code status prints Arabic whatever the scan carries: مخزّن / معلّق / دائم / مؤكد / نشط / موجود / قديم / اتمسح, and غير معروف for anything else. The raw value stays in the data. Applied to the fault table and to the code pills.
+- The car year on the fault report prints Arabic-Indic like the workshop report; engine and gearbox stay Latin because they are datasheet codes (1.6, CVT), not quantities.

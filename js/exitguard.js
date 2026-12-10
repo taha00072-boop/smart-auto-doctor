@@ -66,10 +66,6 @@
     asking = true;
     askedHash = location.hash || curHash;
     frozenRoute = routeOf();
-    /* The question owns the door from this moment. The press that opened it consumed the guard, so a
-       guard goes back on top straight away: the next press is then answered here instead of walking
-       out of the app to whatever page the browser was on before it opened. */
-    onGuard = false; guard();
     let leave = false;
     try {
       leave = await SAD.modal({
@@ -108,37 +104,27 @@
      changes and are not door presses. */
   window.addEventListener('popstate', function (e) {
     if (leaving) return;
-    /* A press that arrives while the question is on screen closes the question. He stays exactly where
-       he was, the address is put back so the screen behind it never changed, and the press does
-       something he can see instead of being swallowed. The next press asks again. */
+    /* The question is up: the press changes nothing. The question stays, the app does not move, and
+       the app does not close. */
     if (asking) {
-      try { history.replaceState(ROUTE, '', askedHash || curHash); } catch (e) {}
-      /* the press consumed the guard, so the question's own re-arm puts one back when it closes */
-      onGuard = false;
-      const box = document.querySelector('#modal-host .modal-bg');
-      if (box && box._close) { box._close(false); return; }
+      try { history.replaceState(ROUTE, '', askedHash || curHash); } catch (err) {}
+      onGuard = false; guard();
+      return;
+    }
+    /* One press is one step back or the question, and nothing else. The guard goes back on top inside
+       this handler, synchronously, before anything asynchronous can run: on the installed app the
+       moment the browser finishes the history on the app's own entry Android closes the activity and
+       no code of ours runs again. So the entry the browser lands on is never left as the last one. */
+    if (stack.length > 1) {
+      stack.pop();
+      const to = stack[stack.length - 1];
+      curHash = to;
+      try { history.replaceState(ROUTE, '', to); } catch (err) {}
       onGuard = false; guard();
       if (SAD.render) SAD.render();
       return;
     }
-    const st = e.state;
-    /* landed on a guard: a stray entry sat above the guard and this press consumed it. Repair to
-       exactly one guard above the app's own entry instead of stacking a second guard, which is what
-       used to make the next presses do nothing at all. */
-    if (st && st.sad === 'guard') { onGuard = true; own(); guard(); if (SAD.render) SAD.render(); return; }
-    /* landed on an entry the app does not own: he is one press from the browser leaving. Put him back
-       on an app entry with one guard above it, so the next press is answered by the app. */
-    if (!st || !st.sad) { own(); guard(); if (SAD.render) SAD.render(); return; }
-    onGuard = false;
-    if (stack.length > 1) {
-      stack.pop();
-      const to = stack[stack.length - 1];
-      try { history.replaceState(ROUTE, '', to); } catch (err) {}
-      curHash = to;
-      if (SAD.render) SAD.render();
-      guard();
-      return;
-    }
+    onGuard = false; guard();
     ask();
   });
 

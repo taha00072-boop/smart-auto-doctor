@@ -63,7 +63,13 @@
       : (tDist > 0.5 && tFuel > 0 ? { v: (tFuel / tDist) * 100, src: 'trips', n: allTrips.length } : null);
     const priceSet = (SAD.db.settings && +SAD.db.settings.fuelPrice > 0) ? +SAD.db.settings.fuelPrice : null;
     const priceAt = (SAD.db.settings && SAD.db.settings.fuelPriceAt) || null;
-    const perKm = (basis && priceSet) ? (priceSet * basis.v) / 100 : null;
+    /* one chain, each figure derived from the one printed above it, so the page can be checked by
+       hand with a calculator and come out the same: consumption to 2 places, cost per km from that
+       printed consumption to 3 places, the trip from that printed cost per km. */
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const r3 = (x) => Math.round(x * 1000) / 1000;
+    const consP = basis ? r2(basis.v) : null;
+    const perKm = (consP != null && priceSet) ? r3((priceSet * consP) / 100) : null;
     const tripKm = (SAD.db.settings && SAD.db.settings.costKm != null) ? +SAD.db.settings.costKm : (allTrips.length ? Math.round((+allTrips[allTrips.length - 1].dist || 0) * 10) / 10 : 0);
     const costCard = `<section class="card"><h3>${T('Cost of a trip and of a kilometre', 'تكلفة المشوار والكيلو')}</h3>
       ${basis ? `<p class="muted small">${basis.src === 'fill'
@@ -75,8 +81,8 @@
         <label>${T('Trip distance km', 'مسافة المشوار كم')}<input name="km" type="number" step="0.1" min="0" inputmode="decimal" value="${tripKm ? esc(String(tripKm)) : ''}"></label>
         <button class="btn primary">${T('Work it out', 'احسب')}</button>${perKm != null ? `<button type="button" class="btn noprint" id="costprint">${T('Print', 'اطبع')}</button>` : ''}</form>
       ${perKm != null ? `<div class="stat-row">
-          <div class="stat"><b>${money(perKm, 2)}</b><span>${T('per km', 'لكل كيلو')}</span></div>
-          ${tripKm > 0 ? `<div class="stat"><b>${money(perKm * tripKm, 2)}</b><span>${T('for ' + SAD.n(tripKm, 1) + ' km', 'لمشوار ' + q(tripKm, 1) + ' كم')}</span></div>` : ''}
+          <div class="stat"><b>${money(perKm, 3)}</b><span>${T('per km', 'لكل كيلو')}</span></div>
+          ${tripKm > 0 ? `<div class="stat"><b>${money(r2(perKm * tripKm), 2)}</b><span>${T('for ' + SAD.n(tripKm, 1) + ' km', 'لمشوار ' + q(tripKm, 1) + ' كم')}</span></div>` : ''}
         </div>`
         : `<p class="muted small">${T('Write the price you pay per litre and the cost per kilometre appears.', 'اكتب سعر اللتر اللي بتدفعه وتكلفة الكيلو تظهر.')}</p>`}
       ${priceSet != null && priceAt ? `<p class="muted small">${T('The price you wrote on ', 'السعر اللي كتبته في ') + esc(SAD.fmtDate(priceAt))}</p>` : ''}
@@ -137,12 +143,13 @@
         ${SAD.paperHead()}
         <p><b>${T('Car', 'العربية')}:</b> ${esc(SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(SAD.vehicleLabel(v)) : SAD.vehicleLabel(v))} · <b>${T('Sheet date', 'تاريخ الورقة')}:</b> ${esc(SAD.fmtDate(Date.now()))}</p>
         <dl class="kv">
-          <dt>${T('Consumption used', 'الاستهلاك المستخدم')}</dt><dd>${q(basis.v, 1)} ${T('L/100 km', 'لتر لكل ١٠٠ كم')}</dd>
+          <dt>${T('Consumption used', 'الاستهلاك المستخدم')}</dt><dd>${q(consP, 2)} ${T('L/100 km', 'لتر لكل ١٠٠ كم')}</dd>
           <dt>${T('Measured from', 'محسوب من')}</dt><dd>${q(lit2, 1)} ${T('litres over', 'لتر على')} ${q(km2, 0)} ${T('km between two full tanks', 'كم بين تفويلتين بخزان ممتلئ')}</dd>
           <dt>${T('Price per litre you typed', 'سعر اللتر اللي كتبته')}</dt><dd><bdi>${esc(arF(set2.fuelPrice))}</bdi> ${esc(cur)}</dd>
           ${set2.fuelPriceAt ? `<dt>${T('That price was written on', 'السعر ده اتكتب في')}</dt><dd>${esc(SAD.fmtDate(set2.fuelPriceAt))}</dd>` : ''}
-          <dt>${T('Cost of one kilometre', 'تكلفة الكيلو')}</dt><dd>${money(perKm, 2)}</dd>
-          ${tripKm > 0 ? `<dt>${T('Trip distance', 'مسافة المشوار')}</dt><dd>${q(tripKm, 1)} ${T('km', 'كم')}</dd><dt>${T('Cost of the trip', 'تكلفة المشوار')}</dt><dd>${money(perKm * tripKm, 2)}</dd>` : ''}
+          <dt>${T('Cost of one kilometre', 'تكلفة الكيلو')}</dt><dd>${money(perKm, 3)}</dd>
+          ${tripKm > 0 ? `<dt>${T('Trip distance', 'مسافة المشوار')}</dt><dd>${q(tripKm, 1)} ${T('km', 'كم')}</dd><dt>${T('Cost of the trip', 'تكلفة المشوار')}</dt><dd>${money(r2(perKm * tripKm), 2)}</dd>` : ''}
+          ${tripKm > 0 ? `<dt>${T('The sum on this sheet', 'الحساب اللي في الورقة')}</dt><dd><bdi>${q(perKm, 3)} × ${q(tripKm, 1)} = ${q(r2(perKm * tripKm), 2)}</bdi> ${T('and per km', 'وللكيلو')} <bdi>${q(consP, 2)} × ${esc(arF(set2.fuelPrice))} ÷ ١٠٠</bdi></dd>` : ''}
         </dl>
         ${SAD.sign ? SAD.sign.reportHTML('tripcost', 'tripcost', { cust: false }) : ''}
         <p class="muted small">${T('Multiplication on your own price and this car own consumption. The app has no prices of its own and no market averages, and the official car reports stay in litres. This sheet is for the driver, not for the customer.', 'ضرب وقسمة على سعرك انت واستهلاك العربية دي. التطبيق ماعندوش أسعار من عنده ولا متوسطات سوق، وتقارير العربية الرسمية بتفضل باللترات. الورقة دي للسواق مش للعميل.')}</p>`;

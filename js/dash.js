@@ -41,7 +41,7 @@
         const pids = SAD.$$('#dpick input', root).filter((i) => i.checked).map((i) => i.dataset.dp).slice(0, MAXP);
         if (!pids.length) { SAD.toast(T('Pick at least one reading.', 'اختار قراءة واحدة على الأقل.'), 'warn'); return; }
         const d = { id: SAD.uid(), name, pids };
-        SAD.db.dash.push(d); SAD.save(); location.hash = '#/dash/' + d.id;
+        SAD.db.dash.push(d); SAD.save(); if (SAD.nav) SAD.nav('#/dash/' + d.id); else location.hash = '#/dash/' + d.id;
       });
       SAD.$$('[data-ddel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.dash = SAD.db.dash.filter((x) => x.id !== b.dataset.ddel); SAD.save(); SAD.render(); }));
       return;

@@ -87,3 +87,17 @@ Free text the owner typed (customer name, car name as he wrote it) prints exactl
 - Dashboard lamps sheet: technician signature line only, same reason.
 - Proved as printed pages: fault report (4 pages), invoice, handover, قايمة قبل التسليم, trip cost. Each with the frame, the page number inside it, no form control, and the empty rule applied.
 - Still to prove or build: دفتر القطع (does not print), payslip (does not print), customer card (does not print), car report, emissions, repair sheet.
+
+## 1.6.235 - the trip-cost arithmetic, one chain
+
+The sheet printed figures that could not be reproduced by hand: consumption 5.2, price 15.25, cost per km 0.79, trip 120.0, trip cost 94.00. 15.25 x 5.2 / 100 = 0.793, and 0.793 x 120 = 95.16, so 94.00 belonged to no chain. Cause: each figure was rounded on its own and the total came from a different rounded value than the one printed.
+
+Now one chain, computed once from the source values, rounded only at display and never before a multiplication: `cons = r2(litres * 100 / km)`, `perKm = r3(price * cons / 100)`, `trip = r2(perKm * km)`. A new row «الحساب اللي في الورقة» prints the multiplication itself, so the page can be checked with a pen: with 62.0 L over 1200 km at 15.25, it prints 0.788 x 120.0 = 94.56 and 5.17 x 15.25 / 100.
+
+## 1.6.236 - the door of the app
+
+`js/exitguard.js`. Two rules: a back press undoes exactly one thing he did, and the exit question is the app's own dialog.
+
+- No navigation grows the browser's history any more. `SAD.nav()` replaces the current entry and the app keeps its own stack (`SAD.goTab`, `SAD.go`, and the five stray `location.hash =` assignments in lock.js, carview.js, dash.js, mycodes.js, ev.js all route through it). Measured: ten navigations add 0 entries now, 4 before.
+- One guard entry sits at the bottom. Any back press consumes it, so the app always answers: inside the app it pops one screen and re-arms; at the top it asks «تحب تقفل التطبيق؟» with خروج and البقاء. خروج lets the exit happen, البقاء re-arms the guard so the next press asks again.
+- No `beforeunload` anywhere in the app, so the browser's grey box can never paint over it.

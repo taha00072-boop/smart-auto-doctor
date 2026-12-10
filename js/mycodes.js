@@ -191,7 +191,7 @@
     });
     box.querySelectorAll('[data-myc-edit]').forEach((b) => b.addEventListener('click', () => {
       SAD.myCodes._edit = b.getAttribute('data-myc-edit');
-      location.hash = '#/discover';
+      if (SAD.nav) SAD.nav('#/discover'); else location.hash = '#/discover';
       if (SAD.render) SAD.render();
     }));
     box.querySelectorAll('[data-myc-del]').forEach((b) => b.addEventListener('click', async () => {

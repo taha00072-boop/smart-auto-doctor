@@ -142,7 +142,7 @@
   /* wire the drawing and the legend to the routes */
   SAD.carMapWire = function (root) {
     const host = root || document;
-    const go = (id) => { const p = PARTS.filter((x) => x.id === id)[0]; if (p) location.hash = '#/' + p.route; };
+    const go = (id) => { const p = PARTS.filter((x) => x.id === id)[0]; if (p) { if (SAD.nav) SAD.nav(p.route); else location.hash = '#/' + p.route; } };
     SAD.$$('.carmap [data-part]', host).forEach((el) => {
       if (el.tagName === 'A') return;
       el.addEventListener('click', () => go(el.getAttribute('data-part')));

@@ -18,13 +18,17 @@
       SAD.goTab(k);
     }));
   };
-  /* tabs replace the current entry so history does not stack; detail screens push */
-  SAD.goTab = function (k) {
-    const cur = SAD.currentRoute();
-    if (k === 'home' || cur !== 'home') location.replace('#/' + k); else location.hash = '#/' + k;
-    if (location.hash === '#/' + k) SAD.render();
+  /* Navigation never grows the browser's history: the address is replaced and the app keeps its own
+     stack, so a back press undoes one screen and the exit question is always one press away. */
+  SAD.nav = function (h) {
+    const to = String(h || '').charAt(0) === '#' ? String(h) : '#/' + String(h || '');
+    if (location.hash === to) { SAD.render(); return; }
+    if (SAD.stackPush) SAD.stackPush(to);
+    try { history.replaceState(null, '', to); } catch (e) { try { location.replace(to); } catch (e2) {} }
+    SAD.render();
   };
-  SAD.go = function (r) { if (SAD.TABS.includes(r)) SAD.goTab(r); else location.hash = '#/' + r; };
+  SAD.goTab = function (k) { SAD.nav(k); };
+  SAD.go = function (r) { SAD.nav(r); };
 
   /* no library sizes anywhere a customer can see: the tile says what the screen is for, not how big it is */
   const tileHTML = (t) => `<a class="card tile" href="${SAD.routes.href(t[0])}">${SAD.icon(t[1], 'ti')}<b>${T(t[2], t[3])}</b><small>${T(t[4], t[5])}</small></a>`;

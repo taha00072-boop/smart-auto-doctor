@@ -94,7 +94,7 @@
     e.preventDefault();
     document.body.classList.remove('route-locked');
     document.body.classList.remove('route-empty');
-    if (location.hash === '#/home') { SAD.render(); } else { location.hash = '#/home'; }
+    if (location.hash === '#/home') { SAD.render(); } else if (SAD.nav) { SAD.nav('#/home'); } else { location.hash = '#/home'; }
   });
 
   /* «Check now» on the stopped card: one check, no waiting for the timer. */

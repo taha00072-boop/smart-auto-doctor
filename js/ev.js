@@ -126,7 +126,7 @@
         <div class="row wrap"><button class="btn primary" id="ev-add">${T('Add my car', 'ضيّف عربيتي')}</button></div></section>`;
     if (SAD.isolateLatin) SAD.isolateLatin(root);
     const add = $('#ev-add', root);
-    if (add) add.addEventListener('click', () => { if (SAD.addVehicleDialog) SAD.addVehicleDialog(); else location.hash = '#/records'; });
+    if (add) add.addEventListener('click', () => { if (SAD.addVehicleDialog) SAD.addVehicleDialog(); else if (SAD.nav) SAD.nav('#/records'); else location.hash = '#/records'; });
   };
 
   if (SAD.addTile) SAD.addTile('ev', 'battery', 'Electric cars', 'قسم الكهربا', 'EV models, EV faults, 12 V battery', 'موديلات الكهربا وأعطالها وبطارية ١٢ فولت', 2);

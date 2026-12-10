@@ -172,10 +172,14 @@
         });
         /* the columns that are left share the width the removed one held, so the table still
            runs from the reading edge to the other one */
-        /* the fixed widths were set for the column that left: with it gone the table lays its
-           two columns out itself, so it still runs from one reading edge to the other */
+        /* the widths were set for three columns: the two that are left take the whole width, so the
+           table still runs from one reading edge to the other */
         const cg = t.querySelector('colgroup');
-        if (cg) cg.remove();
+        if (cg) {
+          if (cg.children[at]) cg.children[at].remove();
+          const cols = Array.from(cg.children);
+          if (cols.length === 2) { cols[0].style.width = '62%'; cols[1].style.width = '38%'; }
+        }
       });
       /* the line that warns the sheet carries cost has nothing to warn about once it does not,
          and the note under the table no longer names a cost that is not there */
@@ -227,7 +231,8 @@
       const b = sheet.querySelector('.whead');
       return b && b.textContent.trim() ? b : null;
     })();
-    /* a header of "none" is no band at all: the frame closes at the top and the body starts higher */
+    /* a header of "none" is no band and no workshop line at all: the sheet opens with its own title,
+       below the frame's top rule, with the clearance every other sheet has */
     NOBAND = !bandSrc || cfg.head === 'none';
     /* it leaves the sheet before the sheet is measured: the band is outside the body, so counting it
        inside would split the sheet a line too early */

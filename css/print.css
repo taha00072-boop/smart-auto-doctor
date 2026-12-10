@@ -111,7 +111,15 @@ html[data-printsize="lg"]{--psz:1.22}
 .paperwrap .pband .whead h1{font-size:calc(12pt * var(--psz));margin:0;line-height:1.1}
 .paperwrap .pband .whead p{margin:0;font-size:calc(9.5pt * var(--psz));line-height:1.25}
 .paperwrap .pbody{position:absolute;inset:0;padding:17mm 5mm 6.5mm;overflow:hidden}
-.paperwrap .page.noband .pbody{padding-top:6mm}
+/* a sheet with no header band still starts its first line where every other sheet does, so the
+   title sits below the frame's top rule with the same clearance and can never run off the paper */
+.paperwrap .page.noband .pbody{padding-top:17mm}
+/* the table is a table on paper: the same layout the print block asks for, declared here too so the
+   box that is measured on screen is the box that prints, and it always runs the full column width */
+.paperwrap .report .ftab,.paperwrap .report .rtab{display:table!important;table-layout:fixed!important;width:100%!important}
+.paperwrap .report .ftab thead,.paperwrap .report .rtab thead{display:table-header-group!important}
+.paperwrap .report .ftab tbody,.paperwrap .report .rtab tbody{display:table-row-group!important}
+.paperwrap .report .ftab tr,.paperwrap .report .rtab tr{display:table-row!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;background:none!important;gap:0!important}
 .paperwrap .pfoot{position:absolute;bottom:2.2mm;left:0;right:0;text-align:center;font-size:9pt;color:#111}
 .paperwrap .report{margin:0;max-width:none;width:100%;padding:0;border:0;border-radius:0;box-shadow:none;background:#fff;overflow:visible}
 .paperwrap .report{font-size:calc(11pt * var(--psz))}

@@ -20,6 +20,14 @@
 
   const here = () => location.hash || '#/home';
 
+  /* While the question is on screen the app must not paint anything else. Whatever a press does to
+     the address, the screen behind the dialog stays the screen he was looking at when it opened, and
+     when he answers البقاء the address is put back to match it. This is what stops the licence page
+     from turning into المزيد underneath the question. */
+  let frozenRoute = '';
+  const routeOf = SAD.currentRoute;
+  SAD.currentRoute = function () { return (asking && frozenRoute) ? frozenRoute : routeOf(); };
+
   /* A step is a place he went to. Returning to a screen that is already in the stack cuts the stack
      back to it instead of adding a second copy, so home → المزيد → home leaves one step, not three,
      and the next press reaches the door instead of walking backwards through the tabs. */
@@ -57,6 +65,11 @@
     if (asking) return;
     asking = true;
     askedHash = location.hash || curHash;
+    frozenRoute = routeOf();
+    /* The question owns the door from this moment. The press that opened it consumed the guard, so a
+       guard goes back on top straight away: the next press is then answered here instead of walking
+       out of the app to whatever page the browser was on before it opened. */
+    onGuard = false; guard();
     let leave = false;
     try {
       leave = await SAD.modal({
@@ -69,18 +82,22 @@
       });
     } catch (e) { leave = false; }
     asking = false;
+    frozenRoute = '';
     if (leave) {
       leaving = true;
       /* خروج means the app is gone, not one step back inside it: close the window when the platform
          allows it, walk back past every entry the app owns, and blank the page if the app is somehow
          still here, which is what the installed app shows when it closes */
       try { window.close(); } catch (e) {}
-      const depth = stack.length + 2;
+      const depth = stack.length + 2 + (onGuard ? 1 : 0);
       setTimeout(function () { try { history.go(-depth); } catch (e) {} }, 30);
       setTimeout(function () { if (!document.hidden) { try { location.replace('about:blank'); } catch (e) {} } }, 400);
       return;
     }
+    /* البقاء: he is where he was, and the address is put back to the screen that stayed on screen */
     if (!onGuard) guard();
+    try { if (askedHash && location.hash !== askedHash) history.replaceState(ROUTE, '', askedHash); } catch (e) {}
+    if (SAD.render) SAD.render();
   }
 
   /* The guard entry always sits on top: every navigation replaces the entry under it and then puts
@@ -91,10 +108,15 @@
      changes and are not door presses. */
   window.addEventListener('popstate', function (e) {
     if (leaving) return;
-    /* a press that arrives while the question is on screen must not move the app underneath it:
-       the question is still his to answer, so the entry he just consumed is put back */
+    /* A press that arrives while the question is on screen closes the question. He stays exactly where
+       he was, the address is put back so the screen behind it never changed, and the press does
+       something he can see instead of being swallowed. The next press asks again. */
     if (asking) {
       try { history.replaceState(ROUTE, '', askedHash || curHash); } catch (e) {}
+      /* the press consumed the guard, so the question's own re-arm puts one back when it closes */
+      onGuard = false;
+      const box = document.querySelector('#modal-host .modal-bg');
+      if (box && box._close) { box._close(false); return; }
       onGuard = false; guard();
       if (SAD.render) SAD.render();
       return;

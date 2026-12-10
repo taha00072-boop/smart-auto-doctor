@@ -202,7 +202,14 @@
       const c = cs.find((x) => x.key === sel);
       const ask = () => SAD.modal({ title: T('Hand over a copy?', 'تسلّم نسخة؟'), html: `<p>${T('You are about to give someone a copy of this car’s file: dates, odometer readings, fault codes, repairs and parts names, each with who wrote it. No prices, no customer names, no phone numbers. Only you decide who gets it.', 'انت هتدّي حد نسخة من ملف العربية: تواريخ وقراءات عداد وأكواد أعطال وإصلاحات وأسماء قطع، وكل سطر معاه مين كتبه. من غير أسعار ولا أسماء عملاء ولا أرقام تليفونات. انت بس اللي تقرر مين ياخدها.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Hand over', 'سلّم'), value: true }] });
       sh.addEventListener('click', async () => { if (!(await ask())) return; await handOver(c); });
-      root.querySelector('#cf-print').addEventListener('click', () => window.print());
+      /* the print goes through the app's paper path like every other sheet, so it comes out framed
+         with the workshop line and «صفحة ن من م», not as a screenshot of the screen */
+      root.querySelector('#cf-print').addEventListener('click', () => {
+        const cc = cs.find((x) => x.key === sel);
+        if (!cc) return;
+        if (SAD.printSheet) { const box = document.createElement('div'); box.className = 'report'; box.innerHTML = docBody(cc); SAD.printSheet(box); }
+        else window.print();
+      });
     }
     SAD.$$('[data-cf]', root).forEach((b) => b.addEventListener('click', () => { sel = b.dataset.cf || null; SAD.render(); }));
   };

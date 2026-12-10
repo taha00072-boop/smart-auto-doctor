@@ -39,6 +39,8 @@ browser, five seeded records from three scans, one workshop job and one visit):
 - every line says «مش متسجل» in words when a value was not recorded, never a zero and never a dash
 - the hand-over copy: one tall picture drawn by the browser, Arabic shaped correctly, handed to the
   share sheet or downloaded; its footer says it is not a certificate and that nobody checked it
+- printing goes through the app's own paper path, so the sheet comes out framed on A4 with the
+  workshop line and «صفحة ن من م», not as a screenshot of the screen (proved headless: 2 pages)
 - the odometer read from the car itself (mode 01, PID A6): asked once per full scan, the raw reply
   kept, a silent answer recorded as «asked, no answer», the value used only when plausible and never
   derived. A hidden «ردود العداد» view keeps every reply for us, and it is never in the copy

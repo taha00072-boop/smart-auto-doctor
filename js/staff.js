@@ -145,7 +145,7 @@
   let TAB = 'team';
 
   V.staff = function (root, arg) {
-    if (arg && TABS.some((t) => t.k === arg)) TAB = arg;
+    TAB = arg && TABS.some((t) => t.k === arg) ? arg : 'team';
     root.innerHTML = `<h1>${T('Staff', 'الموظفين')}</h1>
       <nav class="stt" role="tablist">${TABS.map((t) => `<button type="button" role="tab" class="stt-b${t.k === TAB ? ' on' : ''}" data-sttab="${t.k}" aria-selected="${t.k === TAB ? 'true' : 'false'}">${T(t.en, t.ar)}</button>`).join('')}</nav>
       <div id="st-body"></div>
@@ -156,10 +156,7 @@
     else if (TAB === 'pay') { if (SAD.payroll) SAD.payroll.salaries(body); else body.innerHTML = '<p class="muted">-</p>'; }
     else if (TAB === 'ded') { if (SAD.payroll) SAD.payroll.deductions(body); else body.innerHTML = '<p class="muted">-</p>'; }
     SAD.$$('[data-sttab]', root).forEach((b) => b.addEventListener('click', () => {
-      TAB = b.dataset.sttab;
-      try { history.replaceState(null, '', '#/staff/' + TAB); } catch (e) {}
-      V.staff(root, TAB);
-      window.scrollTo(0, 0);
+      SAD.nav('#/staff/' + b.dataset.sttab);
     }));
   };
 

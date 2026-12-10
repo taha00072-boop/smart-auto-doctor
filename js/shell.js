@@ -18,21 +18,13 @@
       SAD.goTab(k);
     }));
   };
-  /* Navigation never grows the browser's history: the address is replaced and the app keeps its own
-     stack, so a back press undoes one screen and the exit question is always one press away. */
-  /* one tap, one navigation: a second call inside the same instant is a double tap on the same
-     button, not a second thing he asked for */
-  let navAt = 0;
+  let lastNav = '', navAt = 0;
   SAD.nav = function (h) {
-    const now = Date.now();
-    if (now - navAt < 220) return;
-    navAt = now;
-    const to = String(h || '').charAt(0) === '#' ? String(h) : '#/' + String(h || '');
-    if (location.hash === to) { SAD.render(); return; }
-    if (SAD.stackPush) SAD.stackPush(to);
-    try { history.replaceState({ sad: 'route' }, '', to); } catch (e) { try { location.replace(to); } catch (e2) {} }
-    if (SAD.rearmGuard) SAD.rearmGuard();
-    SAD.render();
+    const to = String(h || '').startsWith('#/') ? String(h) : '#/' + String(h || '');
+    const now = performance.now();
+    if (!SAD.canNavigate() || location.hash === to || (lastNav === to && now - navAt < 220)) return;
+    lastNav = to; navAt = now;
+    location.hash = to;
   };
   SAD.goTab = function (k) { SAD.nav(k); };
   SAD.go = function (r) { SAD.nav(r); };

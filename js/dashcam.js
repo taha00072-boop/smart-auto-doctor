@@ -150,7 +150,7 @@
   let host = null, state = null, url = null;
   function el(h) { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; }
   function revoke() { if (url) { try { URL.revokeObjectURL(url); } catch (e) {} url = null; } }
-  function close() { revoke(); if (host) host.remove(); host = null; state = null; document.removeEventListener('keydown', onKey); }
+  function close() { if (!host) return; revoke(); if (host) host.remove(); host = null; state = null; document.removeEventListener('keydown', onKey); SAD.sheetClosed?.(close); }
   function onKey(e) { if (e.key === 'Escape') close(); }
 
   function shell() {
@@ -457,7 +457,7 @@
 
   SAD.dashcam.open = function () {
     if (host) return;
-    host = el(shell()); document.body.appendChild(host);
+    host = el(shell()); document.body.appendChild(host); SAD.sheetOpened?.(close);
     document.getElementById('dc-x').addEventListener('click', close);
     host.addEventListener('click', (e) => { if (e.target === host) close(); });
     document.addEventListener('keydown', onKey);
@@ -466,7 +466,7 @@
   /* opened on its own, without a photo: the twelve lamps and their meanings, nothing to mark */
   SAD.dashcam.openAll = function () {
     if (host) return;
-    host = el(shell()); document.body.appendChild(host);
+    host = el(shell()); document.body.appendChild(host); SAD.sheetOpened?.(close);
     document.getElementById('dc-x').addEventListener('click', close);
     host.addEventListener('click', (e) => { if (e.target === host) close(); });
     document.addEventListener('keydown', onKey);

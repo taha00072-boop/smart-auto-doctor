@@ -341,19 +341,7 @@
   
   SAD.render = function () {
     SAD.applyLang();
-    let route = SAD.currentRoute(); const arg = location.hash.replace(/^#\/?/, '').split('/')[1];
-    /* A hash that is not a screen. An old link we can still honour goes to its real screen and the
-       address bar is rewritten, so a reload lands on the same place; anything else gets the plain
-       "not here" page, never the home view drawn without the home styling. */
-    if (!Object.prototype.hasOwnProperty.call(SAD.views, route)) {
-      const ALIAS = SAD.routes.aliases();
-      const to = ALIAS[route];
-      if (to && SAD.views[to]) {
-        route = to;
-        try { history.replaceState(null, '', '#/' + to + (arg ? '/' + arg : '')); } catch (e) {}
-      }
-    }
-    const unknown = !Object.prototype.hasOwnProperty.call(SAD.views, route);
+    const route = SAD.currentRoute(); const arg = SAD.routeArg();
     /* which screen was opened, for the owner's panel. The call never blocks the screen. */
     if (SAD.track) { SAD.track.screen(route); if (!SAD.track._on) SAD.track.init(); }
     const nav = $('#nav');
@@ -366,7 +354,6 @@
     const root = $('#view'); SAD.views._live = null; SAD.views._tick = null;
     if (document.body) document.body.classList.toggle('route-start', route === 'start');
     if (document.body) document.body.classList.toggle('route-home', route === 'home');
-    if (document.body) document.body.classList.toggle('route-404', unknown);
     try { const hd = document.querySelector('header.top'); if (hd) { const setH = () => document.documentElement.style.setProperty('--hdrH', hd.offsetHeight + 'px'); setH(); if (!hd._roSAD && window.ResizeObserver) { hd._roSAD = new ResizeObserver(setH); hd._roSAD.observe(hd); } } } catch (e) {}
     /* a phone with no license browses the open screens and gets a short locked state for the rest */
     if (SAD.syncActBtn) SAD.syncActBtn();
@@ -388,12 +375,7 @@
   };
   SAD.boot = function () {
     SAD.applyLang();
-    /* a phone with no license opens on the activation page, not on the home screen */
-    try {
-      const lic = SAD.license.current();
-      const first = location.hash.replace(/^#\/?/, '').split('/')[0];
-      if (!lic.active && (!first || first === 'home')) location.replace('#/start');
-    } catch (e) {}
+    SAD.bootNavigation();
     /* the trial and the demo entry are gone from the app: clear what an older build left */
     try { if (SAD.db.entry) { delete SAD.db.entry; SAD.save(); } if ('trial' in SAD.db) { delete SAD.db.trial; SAD.save(); } } catch (e) {}
     $('#lang-btn').addEventListener('click', () => SAD.setLang(SAD.lang === 'ar' ? 'en' : 'ar'));

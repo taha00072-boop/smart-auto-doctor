@@ -310,8 +310,6 @@
     } catch (e) {}
   };
   /* every open modal or sheet, newest last: a back press closes the top one before anything else */
-  SAD._sheets = [];
-  SAD.closeTopSheet = function () { const f = SAD._sheets.pop(); if (f) { f(false); return true; } return false; };
   SAD.modal = function ({ title, html, buttons, wide, door }) {
     return new Promise((resolve) => {
       const host = SAD.$('#modal-host');
@@ -319,13 +317,14 @@
       wrap.innerHTML = `<div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true"><h2>${SAD.esc(title)}</h2><div class="modal-body">${html}</div><div class="modal-actions"></div></div>`;
       SAD.isolateLatin(wrap);
       const acts = SAD.$('.modal-actions', wrap);
+      let finished = false;
       const close = (val) => {
+        if (finished) return; finished = true;
         wrap.remove();
-        const i = SAD._sheets.indexOf(close); if (i >= 0) SAD._sheets.splice(i, 1);
-        if (!door && SAD.sheetClosed) SAD.sheetClosed();
+        if (!door && SAD.sheetClosed) SAD.sheetClosed(close);
         resolve(val);
       };
-      if (!door) { SAD._sheets.push(close); if (SAD.sheetOpened) SAD.sheetOpened(); }
+      if (!door && SAD.sheetOpened) SAD.sheetOpened(close);
       (buttons || [{ label: SAD.t('common.ok'), value: true, primary: true }]).forEach((b) => {
         const btn = document.createElement('button');
         btn.className = 'btn ' + (b.primary ? 'primary' : '') + (b.danger ? ' danger' : '');
@@ -365,13 +364,14 @@
       SAD.$('#cw1', wrap).onchange = upd; SAD.$('#cw2', wrap).onchange = upd;
       /* the write confirmation is a window like any other: it takes one entry in the back stack, and
          a press closes it and leaves the screen and its half-typed state alone */
+      let finished = false;
       const finish = (v) => {
+        if (finished) return; finished = true;
         wrap.remove();
-        const i = SAD._sheets.indexOf(finish); if (i >= 0) SAD._sheets.splice(i, 1);
-        if (SAD.sheetClosed) SAD.sheetClosed();
+        if (SAD.sheetClosed) SAD.sheetClosed(finish);
         resolve(v);
       };
-      SAD._sheets.push(finish); if (SAD.sheetOpened) SAD.sheetOpened();
+      if (SAD.sheetOpened) SAD.sheetOpened(finish);
       SAD.$('#cw-no', wrap).onclick = () => finish(false);
       yes.onclick = () => finish(true);
       host.appendChild(wrap);

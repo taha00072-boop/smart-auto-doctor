@@ -31,3 +31,10 @@
  .sav{border-color:#111!important;color:#111!important}
  .sav i{color:#111!important}
 }
+/* the sheet has an edge: a thin ink frame inside the A4 margin, drawn in black so it survives a
+   cheap laser, and the content is inset by the frame's width so nothing touches it. A fixed box
+   repeats on every printed page. */
+@media print{
+ body{padding:6mm!important}
+ body::after{content:'';position:fixed;inset:0;border:1px solid #111;pointer-events:none}
+}

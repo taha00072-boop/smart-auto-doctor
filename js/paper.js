@@ -133,39 +133,6 @@
     return cut;
   }
 
-  /* where the last few lines of a block begin, in characters. -1 when the block is too short to give
-     any away */
-  function tailCut(el, maxLines) {
-    const nodes = textNodesOf(el);
-    const total = nodes.reduce((a, n) => a + n.nodeValue.length, 0);
-    if (!nodes.length || !total) return -1;
-    const at = (k) => {
-      let left = k;
-      for (const n of nodes) { const L = n.nodeValue.length; if (left <= L) return [n, left]; left -= L; }
-      const l = nodes[nodes.length - 1]; return [l, l.nodeValue.length];
-    };
-    const linesFrom = (k) => {
-      const [n, o] = at(k);
-      const r = document.createRange();
-      r.setStart(n, o);
-      r.setEnd(nodes[nodes.length - 1], nodes[nodes.length - 1].nodeValue.length);
-      return r.getClientRects().length;
-    };
-    let lo = 0, hi = total, best = -1;
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1;
-      if (linesFrom(mid) <= maxLines) { best = mid; hi = mid - 1; } else lo = mid + 1;
-    }
-    if (best <= 0 || best >= total) return -1;
-    const flat = nodes.map((n) => n.nodeValue).join('');
-    let cut = best;
-    if (cut < flat.length && !/\s/.test(flat.charAt(cut))) {
-      const sp = flat.lastIndexOf(' ', cut);
-      if (sp > 0 && cut - sp < 40) cut = sp + 1;
-    }
-    return cut;
-  }
-
   /* cut a block at a character count, keeping the markup on both sides. Null when a side comes out
      empty, because half a bold label or an empty wrapper reads as a defect on paper. */
   function cutBlock(el, cut) {
@@ -275,29 +242,6 @@
       put(n);
     });
 
-    /* a last page holding only the signature reads as an orphan. When it is nearly empty, the last
-       two lines of the page before it move down, so both pages carry real content. */
-    {
-      const pgs = Array.from(wrap.querySelectorAll('.page'));
-      if (pgs.length > 1) {
-        const lastHolder = pgs[pgs.length - 1].querySelector('.pbody');
-        const lastBody = lastHolder.firstElementChild;
-        const prevBody = pgs[pgs.length - 2].querySelector('.pbody').firstElementChild;
-        const kids = [...lastBody.children];
-        const used = kids.length ? kids[kids.length - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top : 0;
-        const src = prevBody.lastElementChild;
-        if (used < lastHolder.clientHeight * 0.2 && src && isTextBlock(src)) {
-          const cut = tailCut(src, 2);
-          if (cut > 0) {
-            const right = cutBlock(src, cut);
-            if (right) {
-              lastBody.insertBefore(right, lastBody.firstChild);
-              if (!fits(lastHolder)) { right.remove(); prevBody.appendChild(right); }
-            }
-          }
-        }
-      }
-    }
     /* a page never ends on a single line, and a heading never sits at the foot of a page without two
        lines under it. Whatever is left over moves to the page it belongs to, and the move is undone if
        it would overflow the page it moves to. */

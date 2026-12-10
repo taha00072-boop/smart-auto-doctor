@@ -146,5 +146,10 @@ html[data-printsize="lg"]{--psz:1.22}
 .paperwrap .report .whead{border-bottom-color:#111!important}
 .paperwrap .report .whead img{filter:grayscale(1)}
 
+/* the label and its value are one pair: on paper they sit next to each other at the reading edge,
+   instead of the value floating away at the far side of a wide column */
+.paperwrap .report dl.kv{grid-template-columns:max-content minmax(0,1fr)!important;column-gap:6mm!important;row-gap:1.2mm!important;margin:2mm 0!important}
+.paperwrap .report dl.kv dt,.paperwrap .report dl.kv dd{text-align:start!important;justify-self:start!important}
+
 /* a rule on paper is ink: no coloured line survives the print root */
 .paperwrap .report *{border-color:#111!important}

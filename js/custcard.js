@@ -69,6 +69,9 @@
   C.print = function (id) {
     const v = (SAD.db.vehicles || []).find((x) => x.id === id);
     if (!v) return;
+    /* one reading of the clock for the whole card: the sheet date and the customer's signature
+       date can never disagree by a second */
+    const now = Date.now();
     const set = SAD.db.settings || {};
     const scans = SAD.scansOf ? SAD.scansOf(id) : [];
     const sc = scans.slice(-1)[0] || null;
@@ -97,11 +100,11 @@
     const box = document.createElement('section');
     box.className = 'card report'; box.id = 'cc-sheet';
     box.innerHTML = `<h1>${T('A short report on your car', 'تقرير سريع عن عربيتك')}</h1>
-      <p>${SAD.fmtDatePaper ? SAD.fmtDatePaper(sc ? sc.ts : (logs[0] ? logs[0].ts : Date.now())) : ''}</p>
+      <p>${SAD.fmtDatePaper ? SAD.fmtDatePaper(now) : ''}</p>
       <p class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<span><b>${T('Workshop', 'الورشة')}:</b> ${esc(set.workshop || '')}${set.phone ? ' · <bdi>' + esc(SAD.latinDigits(set.phone)) + '</bdi>' : ''}${set.address ? '<br>' + esc(set.address) : ''}</span></p>
       <p><b>${T('Car', 'العربية')}:</b> ${carBits}</p>
       <table class="rtab"><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th>${T('Item', 'البيان')}</th><th>${T('Detail', 'التفصيل')}</th></tr></thead><tbody>${rows.join('')}</tbody></table>
-      ${SAD.sign ? SAD.sign.reportHTML(id, 'custcard', { cust: true, custDate: SAD.fmtDate(Date.now()) }) : ''}
+      ${SAD.sign ? SAD.sign.reportHTML(id, 'custcard', { cust: true, custDate: SAD.fmtDate(now) }) : ''}
       <p class="muted small">${T('Written on the workshop phone from what the workshop recorded. No server was used and nothing was uploaded.', 'مكتوب على موبايل الورشة من اللي الورشة سجلته. مفيش سيرفر اتستخدم ومفيش حاجة اترفعت.')}</p>`;
     SAD.printSheet(box);
   };

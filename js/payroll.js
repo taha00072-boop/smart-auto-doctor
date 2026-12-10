@@ -259,7 +259,7 @@
     box.className = 'card report'; box.id = 'slip-sheet';
     box.innerHTML = `<h1>${T('Payslip', 'قسيمة راتب')}</h1>
       <p>${SAD.fmtDatePaper ? SAD.fmtDatePaper(Date.now()) : esc(new Date().toLocaleString())}</p>
-      <p class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<span><b>${T('Workshop', 'الورشة')}:</b> ${esc(set.workshop || '-')}${set.phone ? ' · <bdi>' + esc(SAD.latinDigits(set.phone)) + '</bdi>' : ''}${set.address ? '<br>' + esc(set.address) : ''}</span></p>
+      ${SAD.paperHead()}
       <p><b>${T('Employee', 'الموظف')}:</b> ${esc(e.name)} · ${esc(S.roleName(e.role))}</p>
       <p><b>${T('Month', 'الشهر')}:</b> ${esc(monthLabel(mk))}</p>
       <p class="muted small">${T('Staff sheet: it carries the wage and the deductions. It stays inside the workshop and is never handed to a customer.', 'ورقة موظفين: فيها الراتب والخصومات. فبتفضل جوه الورشة وعمرها ما تتسلم لعميل.')}</p>

@@ -14,8 +14,12 @@
   /* one printed page: frame, a body that is exactly the printable height, and the page number at the
      foot inside the frame. The sheet keeps its own .report class inside the body so the sheet's own
      typography applies on paper as it does on screen. */
+  /* a sheet with no workshop line gets no band: the frame closes at the top and the body starts
+     higher, so an empty band never prints as a blank strip */
+  let NOBAND = false;
+
   function newPage(wrap, cls) {
-    const p = document.createElement('div'); p.className = 'page';
+    const p = document.createElement('div'); p.className = 'page' + (NOBAND ? ' noband' : '');
     const f = document.createElement('div'); f.className = 'pframe';
     const holder = document.createElement('div'); holder.className = 'pbody';
     const b = document.createElement('div'); b.className = cls || 'report';
@@ -92,6 +96,19 @@
     sheet.removeAttribute('id');
     sheet.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
 
+    /* the workshop line leaves the body and becomes the frame's header band, so every sheet the app
+       prints starts the same way: the workshop inside the frame, a rule under it, the sheet below. */
+    const bandSrc = (() => {
+      const a = sheet.querySelector('.rep-shop');
+      if (a && a.textContent.trim()) return a;
+      const b = sheet.querySelector('.whead');
+      return b && b.textContent.trim() ? b : null;
+    })();
+    NOBAND = !bandSrc;
+    /* it leaves the sheet before the sheet is measured: the band is outside the body, so counting it
+       inside would split the sheet a line too early */
+    if (bandSrc) bandSrc.remove();
+
     const state = { wrap, cls: src.className, cur: newPage(wrap, src.className) };
     /* a page that is mostly white reads as a broken document, so a block is split at its rows or its
        items to fill the page it started on. A short block is moved whole instead, because splitting
@@ -137,6 +154,15 @@
     }
     const all = Array.from(wrap.querySelectorAll('.page'));
     const total = all.length;
+    /* the band repeats on every page the sheet runs to, so page two is still the workshop's paper */
+    if (bandSrc) {
+      all.forEach((p, i) => {
+        const band = document.createElement('div');
+        band.className = 'pband';
+        band.appendChild(i === 0 ? bandSrc : bandSrc.cloneNode(true));
+        p.querySelector('.pframe').appendChild(band);
+      });
+    }
     all.forEach((p, i) => {
       p.querySelector('.pfoot').textContent = (SAD.lang === 'ar' ? 'صفحة ' : 'Page ') + num(i + 1) + (SAD.lang === 'ar' ? ' من ' : ' of ') + num(total);
     });

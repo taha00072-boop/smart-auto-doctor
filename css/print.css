@@ -97,9 +97,22 @@ html[data-printsize="lg"]{--psz:1.22}
 .paperwrap{position:absolute;left:-20000px;top:0;width:182mm;background:#fff}
 .paperwrap .page{position:relative;width:182mm;height:268.5mm;box-sizing:border-box;background:#fff;overflow:hidden;break-after:page;page-break-after:always}
 .paperwrap .page:last-child{break-after:auto;page-break-after:auto}
-.paperwrap .pframe{position:absolute;inset:0;border:1px solid #111;pointer-events:none}
-.paperwrap .pbody{position:absolute;inset:0;padding:3mm 3mm 9mm;overflow:hidden}
-.paperwrap .pfoot{position:absolute;bottom:1.6mm;left:0;right:0;text-align:center;font-size:9pt;color:#111}
+.paperwrap .pframe{position:absolute;inset:0;border:2px solid #111;pointer-events:none}
+/* the frame's header band: the workshop line sits inside the frame at the top, a thin rule under it,
+   and the sheet runs below it inside the same frame. Every printed sheet carries it. */
+.paperwrap .pband{position:absolute;top:0;left:0;right:0;height:15mm;padding:2.6mm 5mm 0;box-sizing:border-box;border-bottom:1.2px solid #111;overflow:hidden}
+.paperwrap .pband,.paperwrap .pband *{color:#111!important;background-color:transparent!important;box-shadow:none!important;text-shadow:none!important;border-color:#111!important}
+.paperwrap .pband .sav{background:#fff!important;border:1px solid #111!important}
+.paperwrap .pband .sav i{color:#111!important}
+.paperwrap .pband .sav img{filter:grayscale(1)}
+.paperwrap .pband .rep-shop{font-size:calc(10pt * var(--psz));margin:0;line-height:1.25}
+.paperwrap .pband .whead{border-bottom:0!important;padding:0!important;margin:0!important;gap:.5rem!important;align-items:center!important}
+  .paperwrap .pband .whead img{max-height:24px!important}
+.paperwrap .pband .whead h1{font-size:calc(12pt * var(--psz));margin:0;line-height:1.1}
+.paperwrap .pband .whead p{margin:0;font-size:calc(9.5pt * var(--psz));line-height:1.25}
+.paperwrap .pbody{position:absolute;inset:0;padding:17mm 5mm 6.5mm;overflow:hidden}
+.paperwrap .page.noband .pbody{padding-top:6mm}
+.paperwrap .pfoot{position:absolute;bottom:2.2mm;left:0;right:0;text-align:center;font-size:9pt;color:#111}
 .paperwrap .report{margin:0;max-width:none;width:100%;padding:0;border:0;border-radius:0;box-shadow:none;background:#fff;overflow:visible}
 .paperwrap .report{font-size:calc(11pt * var(--psz))}
 .paperwrap .report th,.paperwrap .report td{font-size:calc(9.5pt * var(--psz));overflow-wrap:anywhere;word-break:break-word}

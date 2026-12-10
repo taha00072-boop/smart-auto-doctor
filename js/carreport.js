@@ -14,7 +14,21 @@
     ['belt', 'Drive belt', 'سير المجموعة', 60000], ['tyres', 'Tyres (inspect)', 'الكاوتش (فحص)', 10000]
   ];
   const dayStr = (s) => { if (!s) return ''; try { const d = new Date(s); return d.toLocaleDateString(SAD.lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return s; } };
-  const n = (x, d) => (SAD.n ? SAD.n(x, d) : String(x));
+  /* one numeral system on the sheet: Arabic-Indic with the Arabic decimal separator and the Arabic
+     thousands mark when the app speaks Arabic, Latin when it does not. Only a genuinely Latin token,
+     like a model name, keeps Latin digits. */
+  const loc = (v, d = 0) => {
+    const num = Number(v);
+    if (v == null || v === '' || isNaN(num)) return '';
+    const s = num.toFixed(d);
+    const parts = s.split('.');
+    const grouped = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
+    if (SAD.lang !== 'ar') return s;
+    const ar = (x) => (SAD.arNum ? SAD.arNum(x) : x);
+    return ar(grouped) + (parts[1] ? '٫' + ar(parts[1]) : '');
+  };
+  const KM = () => T('km', 'كم');
+  const n = (x, d) => loc(x, d);
 
   function build(v) {
     const set = SAD.db.settings || {};
@@ -37,13 +51,14 @@
       const d = (car.docs && car.docs[k]) || {};
       return d.date ? `<tr><td>${T(en, ar)}</td><td>${esc(dayStr(d.date))}</td></tr>` : '';
     }).filter(Boolean).join('');
+    const anyMaint = ITEMS.some(([k]) => maint[k] != null && maint[k] !== '');
     const maintRows = ITEMS.map(([k, en, ar, def]) => {
       const every = Number(iv[k]) || def; const last = maint[k];
       const next = last != null && last !== '' ? Number(last) + every : null;
       const state = next == null ? T('no record', 'مفيش سجل') : odo >= next ? T('due', 'مستحق') : T('left ' + n(next - odo) + ' km', 'باقي ' + n(next - odo) + ' كم');
-      return `<tr><td>${T(en, ar)}</td><td>${n(every)} km</td><td>${last != null && last !== '' ? n(last) + ' km' : ''}</td><td>${next != null ? n(next) + ' km' : ''}</td><td>${esc(state)}</td></tr>`;
+      return `<tr><td>${T(en, ar)}</td><td>${loc(every)} ${KM()}</td><td>${last != null && last !== '' ? loc(last) + ' ' + KM() : ''}</td><td>${next != null ? loc(next) + ' ' + KM() : ''}</td><td>${esc(state)}</td></tr>`;
     }).join('');
-    const fuelRows = fills.length ? fills.map((f) => `<tr><td>${f.ts ? esc(dayStr(new Date(f.ts).toISOString().slice(0, 10))) : '-'}</td><td>${n(f.odo)}</td><td>${n(f.liters, 2)}</td><td>${f.full ? T('full', 'كامل') : T('partial', 'جزئي')}</td></tr>`).join('') : '';
+    const fuelRows = fills.length ? fills.map((f) => `<tr><td>${f.ts ? esc(dayStr(new Date(f.ts).toISOString().slice(0, 10))) : ''}</td><td>${loc(f.odo)}</td><td>${loc(f.liters, 2)}</td><td>${f.full ? T('full', 'كامل') : T('partial', 'جزئي')}</td></tr>`).join('') : '';
     return `<h1>${T('Car report', 'تقرير العربية')}</h1>
       <p>${esc(SAD.fmtDate ? SAD.fmtDate(Date.now()) : new Date().toLocaleString())}</p>
       <p><b>${esc(SAD.vehicleLabel(v))}</b>${v.plate ? ' · <bdi>' + esc(v.plate) + '</bdi>' : ''}</p>
@@ -54,15 +69,17 @@
         [T('Engine', 'المحرك'), v.engine ? '<bdi>' + esc(v.engine) + '</bdi>' : ''],
         [T('Transmission', 'الفتيس'), v.trans ? '<bdi>' + esc(v.trans) + '</bdi>' : ''],
         ['VIN', (v.vin || car.vin) ? '<bdi>' + esc(v.vin || car.vin) + '</bdi>' : ''],
-        [T('Odometer', 'العداد'), odo ? n(odo) + ' km' : '']
+        [T('Odometer', 'العداد'), odo ? loc(odo) + ' ' + KM() : '']
       ].filter((r) => r[1]).map((r) => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>
       ${docRows ? `<h2>${T('The notebook', 'دفتر العربية')}</h2>
       <table class="rtab"><colgroup><col style="width:62%"><col style="width:38%"></colgroup><thead><tr><th>${T('Paper', 'الورقة')}</th><th>${T('Date', 'التاريخ')}</th></tr></thead><tbody>${docRows}</tbody></table>` : ''}
       <h2>${T('Service log', 'سجل الصيانة')}</h2>
-      <div class="tablewrap"><table class="rtab"><colgroup><col style="width:30%"><col style="width:14%"><col style="width:18%"><col style="width:18%"><col style="width:20%"></colgroup><thead><tr><th>${T('Item', 'البند')}</th><th>${T('Every', 'كل')}</th><th>${T('Last done at', 'اتعمل عند')}</th><th>${T('Next at', 'الجاي عند')}</th><th>${T('State', 'الحالة')}</th></tr></thead><tbody>${maintRows}</tbody></table></div>
+      ${anyMaint ? `<div class="tablewrap"><table class="rtab"><colgroup><col style="width:30%"><col style="width:14%"><col style="width:18%"><col style="width:18%"><col style="width:20%"></colgroup><thead><tr><th>${T('Item', 'البند')}</th><th>${T('Every', 'كل')}</th><th>${T('Last done at', 'اتعمل عند')}</th><th>${T('Next at', 'الجاي عند')}</th><th>${T('State', 'الحالة')}</th></tr></thead><tbody>${maintRows}</tbody></table></div>`
+        : `<p class="muted">${T('No service is recorded for this car yet.', 'مفيش صيانة متسجلة للعربية دي لسه.')}</p>`}
       <h2>${T('Fuel log', 'سجل الوقود')}</h2>
-      ${cons != null ? `<p><b>${T('Actual consumption', 'الاستهلاك الفعلي')}: ${n(cons, 1)} L/100 km</b></p>` : `<p class="muted small">${T('Add two full-tank fill-ups to compute the actual consumption.', 'أضف تعبئتين بخزان ممتلئ لحساب الاستهلاك الفعلي.')}</p>`}
+      ${cons != null ? `<p><b>${T('Actual consumption', 'الاستهلاك الفعلي')}: ${loc(cons, 1)} ${T('litres per 100 km', 'لتر لكل ١٠٠ كم')}</b></p>` : `<p class="muted small">${T('Add two full-tank fill-ups to compute the actual consumption.', 'أضف تعبئتين بخزان ممتلئ لحساب الاستهلاك الفعلي.')}</p>`}
       ${fuelRows ? `<div class="tablewrap"><table class="rtab"><colgroup><col style="width:28%"><col style="width:24%"><col style="width:24%"><col style="width:24%"></colgroup><thead><tr><th>${T('Date', 'التاريخ')}</th><th>${T('Odometer km', 'العداد كم')}</th><th>${T('Litres', 'لترات')}</th><th>${T('Tank', 'الخزان')}</th></tr></thead><tbody>${fuelRows}</tbody></table></div>` : `<p class="muted">${T('No fill-ups recorded.', 'مفيش تعبئات مسجلة.')}</p>`}
+      ${SAD.sign ? SAD.sign.reportHTML(v.id, 'carreport', { cust: false }) : ''}
       <p class="muted small">${T('Everything here was written down by the owner of the car on this phone. This sheet is not an inspection and it is not a valuation, and it holds no prices.', 'كل اللي هنا كتبه صاحب العربية على التليفون ده. الورقة دي مش فحص ومش تقييم، ومفيها أي أسعار.')}</p>
       <p class="muted small rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<span>${esc(set.workshop || '')}${set.phone ? ' · ' + esc(set.phone) : ''}${set.address ? '<br>' + esc(set.address) : ''}</span></p>`;
   }

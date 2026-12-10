@@ -162,3 +162,10 @@ Door defect found by the harness and fixed in the same push: a hash change fires
 2. Car report: Arabic-Indic digits in the fuel log, and a signature line.
 3. Customer card wording, when the file is next touched: «بيان أوضح» → «بيبان أوضح»، «يعدل نفس القطعة» → «يغيّر نفس القطعة»، and the header clock and the customer signature clock taken from one reading so a sheet never shows two times.
 4. Payslip for a month with nothing worked: his to decide, the owner's answer is pending.
+
+## 1.6.253 - the car report after his three checks
+
+- VIN prints as stored, Latin, and the row drops when there is nothing stored. (The «X» he saw was my own test seed, not the app; the row now prints the VIN as typed.)
+- One numeral system on the sheet: odometer «١٠١٬٢٠٠ كم», litres «٤٠٫٠٠», consumption «٣٫٥ لتر لكل ١٠٠ كم». Latin stays only in genuinely Latin tokens: the model name and the VIN.
+- Technician signature line added, never a customer's.
+- «سجل الصيانة» no longer prints ten rows of «مفيش سجل». The reasoning: the intervals are the workshop's schedule, not a record of work, and a schedule of nothing is a table of nothing on a sheet whose rule is that only what happened prints. When nothing is recorded the sheet says it once, in a sentence, and keeps the table for when there is something in it.

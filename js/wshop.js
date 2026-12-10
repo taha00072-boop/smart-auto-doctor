@@ -337,11 +337,11 @@
       <p><b>${T('Customer', 'العميل')}:</b> ${esc(c.name)}${c.phone ? ' · <bdi>' + esc(c.phone) + '</bdi>' : ''}</p>
       <p><b>${T('Car', 'العربية')}:</b> ${esc(c.car || '-')}${c.plate ? ' · <bdi>' + esc(c.plate) + '</bdi>' : ''}${j.km ? ' · <bdi>' + esc(num(j.km)) + '</bdi> ' + T('km', 'كم') : ''}</p>
       <p><b>${T('Work', 'الشغل')}:</b> ${esc(j.work || '-')}</p>
-      ${parts.length ? `<table class="rtab"><thead><tr><th>${T('Part', 'القطعة')}</th><th>${T('Qty and price', 'العدد والسعر')}</th></tr></thead><tbody>${parts.map((p) => {
+      ${parts.length ? `<table class="rtab"><thead><tr><th>${T('Part', 'القطعة')}</th><th class="amt">${T('Qty and price', 'العدد والسعر')}</th></tr></thead><tbody>${parts.map((p) => {
         const q = +p.qty || 1, cost = +p.cost || 0, line = q * cost;
         /* quantity then price in one phrase, so a single part never reads as a stray «1» */
         const phrase = q > 1 ? `${num(q)} × ${money(cost)} = ${money(line)}` : `${num(q)} × ${money(line)}`;
-        return `<tr><td>${esc(p.name)}</td><td>${phrase}</td></tr>`;
+        return `<tr><td>${esc(p.name)}</td><td class="amt">${phrase}</td></tr>`;
       }).join('')}</tbody></table>` : ''}
       <p>${T('Labour', 'مصنعية')}: ${money(+j.labour || 0)}</p>
       <p><b>${T('Total', 'الإجمالي')}: ${money(total)}</b></p>

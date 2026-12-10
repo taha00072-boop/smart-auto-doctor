@@ -1421,3 +1421,8 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 .pt-actions{flex:0 0 auto;margin-top:auto}
 .pt-actions .row{display:flex;gap:.5rem}
 .pt-actions .btn{flex:1 1 0;min-height:48px;font-size:1rem}
+
+/* the money column of a printed sheet sits against its own header, beside the part it belongs to,
+   and never floats at the far edge with the header over empty paper */
+[dir="rtl"] .report .rtab th.amt,[dir="rtl"] .report .rtab td.amt{text-align:right}
+[dir="ltr"] .report .rtab th.amt,[dir="ltr"] .report .rtab td.amt{text-align:left}

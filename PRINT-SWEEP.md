@@ -115,3 +115,9 @@ Printed from the real screen: the photo goes in through the app's own file input
 ## 1.6.238 - دفتر القطع prints
 
 A workshop sheet, never a customer's: buying price, selling price and the margin, with a line on its face saying it stays in the workshop. Part with no price prints no money rather than a zero; an empty book does not print at all. Built; not yet proved as a page.
+
+## 1.6.241 - دفتر القطع proved as a page, and the workshop screen hardened
+
+Proved: one A4 page from the real screen (workshop home → «افتح دفتر القطع» → «طباعة»). Frame, «صفحة ١ من ١», the date with «الساعة», the workshop block, «القطع: ٤», the staff-only line on its face, four rows with the buying price, the selling price and the margin, the technician signature line only, and the closing line. Zero form controls. A part with no price (بوجيهات in the test) prints no money at all: no zero, no dash.
+
+Found on the way and fixed: `shop()` returned whatever object was saved, so a shop object written before a list existed (or by hand) took the whole workshop screen down with `Cannot read properties of undefined (reading 'forEach')`. It now guarantees `custs`, `jobs` and `parts` are arrays before anything reads them.

@@ -4,7 +4,15 @@
    WhatsApp; the owner makes the call or sends the message himself. */
 (function () {
   const SAD = window.SAD, T = SAD.T, $ = SAD.$, esc = SAD.esc, V = SAD.views;
-  const shop = () => (SAD.db.shop = SAD.db.shop || { custs: [], jobs: [] });
+  /* the workshop's own store. Every list is guaranteed here, so a shop object saved before a list
+     existed (or written by hand) can never take the whole workshop screen down. */
+  const shop = () => {
+    const s = (SAD.db.shop = SAD.db.shop || {});
+    if (!Array.isArray(s.custs)) s.custs = [];
+    if (!Array.isArray(s.jobs)) s.jobs = [];
+    if (!Array.isArray(s.parts)) s.parts = [];
+    return s;
+  };
   const custs = () => shop().custs;
   const jobs = () => shop().jobs;
   const jobsOf = (id) => jobs().filter((j) => j.custId === id).sort((a, b) => b.ts - a.ts);

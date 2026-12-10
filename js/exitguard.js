@@ -20,11 +20,13 @@
   /* A step is a place he went to. Returning to a screen that is already in the stack cuts the stack
      back to it instead of adding a second copy, so home → المزيد → home leaves one step, not three,
      and the next press reaches the door instead of walking backwards through the tabs. */
+  /* Navigation the app does by itself while it is opening is not something he did, so it never
+     becomes a step: during the first moment after a cold open every route replaces the one before
+     it. After that a step is a place he went to. */
+  let booting = true;
   SAD.stackPush = function (h) {
     if (!h) return;
-    /* the screen the app opened on is not something he did, so the first place he goes replaces it
-       rather than sitting on top of it: from home the very first press is the door. */
-    if (stack.length <= 1) { stack[0] = h; return; }
+    if (booting) { stack[0] = h; return; }
     const i = stack.lastIndexOf(h);
     if (i >= 0) { stack.length = i + 1; return; }
     stack.push(h);
@@ -84,7 +86,11 @@
     ask();
   });
 
-  function boot() { SAD.stackPush(here()); own(); guard(); }
+  function boot() {
+    stack.length = 0;
+    own(); guard();
+    setTimeout(function () { booting = false; }, 700);
+  }
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

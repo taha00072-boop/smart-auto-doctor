@@ -34,7 +34,7 @@
   const MORE_SECTIONS = [
     { h: ['Read your car', 'اقرأ عربيتك'], k: ['diagnose', 'live', 'discover', 'analysis', 'postclear', 'baseline', 'ecu', 'car', 'freeze'] },
     { h: ['Test and confirm', 'اختبر وأتأكد'], k: ['quick', 'pretrip', 'vib', 'ready', 'guide', 'battery', 'drive', 'o2', 'symptom'] },
-    { h: ['My car', 'عربيتي'], k: ['records', 'carlog', 'carnet', 'maint', 'trips', 'odo', 'fuel', 'prebuy', 'compat'] },
+    { h: ['My car', 'عربيتي'], k: ['records', 'carlog', 'carfile', 'carnet', 'maint', 'trips', 'odo', 'fuel', 'prebuy', 'compat'] },
     { h: ['Workshop and reports', 'الورشة والتقارير'], k: ['wshop', 'staff', 'jobs', 'workshop', 'carreport', 'custcard', 'warn', 'money', 'repair', 'handover', 'delivery', 'emit', 'dash', 'reset', 'emergency'] },
     { h: ['Learn', 'اعرف'], k: ['ev', 'mycodes', 'backup'] },
     { h: ['Settings and help', 'الإعدادات والمساعدة'], k: ['about', 'audit', 'activity', 'lock', 'license'] }

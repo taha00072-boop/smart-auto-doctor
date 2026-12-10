@@ -243,6 +243,7 @@
     const s = SAD.session; if (!s) return null; const v = SAD.vehicle();
     progress && progress(T('Reading adapter and ECUs...', 'قراءة الوصلة والوحدات...'), 0.1);
     const info = await s.identify(); s.info = info;
+    try { info.odoRead = await SAD.odoread.read(s); } catch (e) {} /* car file: the odometer, only if the car answers */
     progress && progress(T('Reading fault codes...', 'قراءة أكواد الأعطال...'), 0.3); await SAD.readCodes(true);
     progress && progress(T('Reading live data...', 'بيقرأ البيانات...'), 0.5);
     const ids = SAD.livePidList(); const n0 = (SAD.live.buf[ids[0]] || []).length;
@@ -251,7 +252,7 @@
     const stats = SAD.stats(ids, want + 4); const flat = {}; Object.keys(stats).forEach((k) => (flat[k] = stats[k]));
     const prevScans = SAD.db.scans.filter((x) => v && x.vehicleId === v.id);
     let frames = []; try { frames = await SAD.freezewatch.probeFrames(); } catch (e) {}
-    const scan = { id: SAD.uid(), vehicleId: v ? v.id : null, ts: Date.now(), transport: s.label, simulated: !!s.simulated, adapter: info.adapter, protocol: info.protocol, vin: info.vin,
+    const scan = { id: SAD.uid(), vehicleId: v ? v.id : null, ts: Date.now(), transport: s.label, simulated: !!s.simulated, adapter: info.adapter, protocol: info.protocol, vin: info.vin, odoRead: info.odoRead || null,
       dtcs: SAD.allDtcs().map((d) => ({ code: d.code, status: d.status, module: d.module, ecu: d.ecu })), mil: info.status ? info.status.mil : SAD.dtcs.stored.length > 0, stats: flat, samples: (SAD.live.ticks || []).slice(-40).map((x) => ({ t: x.t, v: x.v })), tests: {}, ecus: info.ecus, cal: info.cal || null, frames, freeze: SAD.freezeResult || null, notReported: SAD.readplan.notReported() };
     SAD.db.scans.push(scan); SAD.save(); SAD.audit({ action: 'Full scan', module: 'all', newValue: scan.dtcs.length + ' codes' });
     progress && progress(T('Done', 'تم'), 1); return scan;

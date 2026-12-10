@@ -17,7 +17,7 @@
   const APP = 'smart-auto-doctor';
   const SCHEMA = 2;
   /* collections that hold records with an identity */
-  const ARRAYS = ['vehicles', 'scans', 'repairs', 'recordings', 'trips', 'fills', 'vibrations', 'clears', 'mycodes', 'dashboards', 'freezes', 'odo'];
+  const ARRAYS = ['vehicles', 'scans', 'repairs', 'recordings', 'trips', 'fills', 'vibrations', 'clears', 'mycodes', 'dashboards', 'freezes', 'odo', 'carfile'];
   /* maps of key -> value */
   const MAPS = ['maint', 'prebuy', 'compatTests'];
   /* never leave the device */

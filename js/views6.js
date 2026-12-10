@@ -123,14 +123,14 @@
     root.innerHTML = `<h1>${T('Activity and users', 'النشاط والمستخدمين')}</h1>
       <section class="g2 tiles-uni">
         ${tile('#/audit', 'clock', num(aud.length), T('Events in the log', 'حدث في السجل'))}
-        ${tile('#/audit', 'grid', num(Object.keys(by).length), T('Kinds of action', 'نوع نشاط'))}
+        ${tile('#/audit', 'grid', num(Object.keys(by).length), T('Kinds of action', 'أنواع النشاط'))}
         ${tile('#/activity', 'cloud', num(qn), T('Waiting to be sent', 'مستني يتبعت'))}
         ${tile('#/activity', 'shield', trOn ? T('On', 'شغال') : T('Off', 'مقفول'), T('Sending activity', 'إرسال النشاط'))}
       </section>
       <section class="card"><h3>${T('What the app recorded on this phone', 'اللي التطبيق سجله على الموبايل ده')}</h3>
         ${top.length ? `<div class="tablewrap"><table><tbody>${top.map((k) => `<tr><td>${esc(label({ action: k }))}</td><td><b>${num(by[k])}</b></td></tr>`).join('')}</tbody></table></div>` : `<p class="muted small">${T('Nothing recorded yet.', 'مفيش حاجة متسجلة لسه.')}</p>`}
         ${aud.length ? `<p class="muted small">${T('Latest', 'آخر')}: ${aud.slice(0, 5).map((a) => esc(label(a)) + ' · ' + esc(SAD.fmtDate(a.ts))).join(' · ')}</p>` : ''}
-        <a class="btn sm" href="${SAD.routes.href('audit')}">${T('Open the full log', 'افتح السجل كامل')}</a></section>
+        <a class="btn sm" href="${SAD.routes.href('audit')}">${T('Open the full log', 'افتح السجل كله')}</a></section>
       <section class="card"><h3>${T('What is sent, and what is never sent', 'اللي بيتبعت واللي عمره ما بيتبعت')}</h3>
         <ul class="plain">
           <li>${T('Sent: that the app was opened, which screen was opened, which named action ran, and which error was hit. Fixed names and numbers only.', 'بيتبعت: إن التطبيق اتفتح، وأنهي شاشة اتفتحت، وأنهي أمر بالاسم اشتغل، وأنهي خطأ حصل. أسماء وأرقام ثابتة بس.')}</li>

@@ -20,12 +20,11 @@
   /* A step is a place he went to. Returning to a screen that is already in the stack cuts the stack
      back to it instead of adding a second copy, so home → المزيد → home leaves one step, not three,
      and the next press reaches the door instead of walking backwards through the tabs. */
-  let landingOnly = true;
   SAD.stackPush = function (h) {
     if (!h) return;
-    /* the screen the app opened on is not something he did, so it is replaced by the first place he
-       goes rather than kept underneath it: from home the very first press is the door. */
-    if (landingOnly) { stack[0] = h; landingOnly = false; return; }
+    /* the screen the app opened on is not something he did, so the first place he goes replaces it
+       rather than sitting on top of it: from home the very first press is the door. */
+    if (stack.length <= 1) { stack[0] = h; return; }
     const i = stack.lastIndexOf(h);
     if (i >= 0) { stack.length = i + 1; return; }
     stack.push(h);

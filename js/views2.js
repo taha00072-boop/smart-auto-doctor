@@ -143,8 +143,7 @@
           ${tripKm > 0 ? `<dt>${T('Trip distance', 'مسافة المشوار')}</dt><dd>${q(tripKm, 1)} ${T('km', 'كم')}</dd><dt>${T('Cost of the trip', 'تكلفة المشوار')}</dt><dd>${money(perKm * tripKm, 2)}</dd>` : ''}
         </dl>
         <p class="muted small">${T('Multiplication on your own price and this car own consumption. The app has no prices of its own and no market averages, and the official car reports stay in litres. This sheet is for the driver, not for the customer.', 'ضرب وقسمة على سعرك انت واستهلاك العربية دي. التطبيق ماعندوش أسعار من عنده ولا متوسطات سوق، وتقارير العربية الرسمية بتفضل باللترات. الورقة دي للسواق مش للعميل.')}</p>`;
-      document.body.appendChild(box);
-      try { window.print(); } finally { setTimeout(() => box.remove(), 900); }
+      SAD.printSheet(box);
     });
   };
 

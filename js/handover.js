@@ -91,8 +91,8 @@
       ${h.note ? `<p><b>${T('Handed to', 'اتسلّمت لـ')}:</b> ${esc(h.note)}</p>` : ''}
       <p class="muted small">${T('These pictures show the car as it was at the date above. They are the owner\'s own photographs, not an inspection.', 'الصور دي بتوضح العربية زي ما كانت في التاريخ اللي فوق. دي صور صاحب العربية نفسه، مش فحص.')}</p>
       <div class="ho-print">${imgs.map((u) => `<img alt="" src="${u}">`).join('')}</div>`;
-    document.body.appendChild(box);
-    try { window.print(); } finally { setTimeout(() => { box.remove(); imgs.forEach((u) => { try { URL.revokeObjectURL(u); } catch (e) {} }); }, 900); }
+    SAD.printSheet(box);
+    setTimeout(() => imgs.forEach((u) => { try { URL.revokeObjectURL(u); } catch (e) {} }), 1200);
   }
 
   SAD.addTile('handover', 'camera', 'Before handover', 'تصوير قبل التسليم', 'Photos with the date on them', 'صور وعليها التاريخ', 12);

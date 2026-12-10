@@ -97,8 +97,7 @@
       <p><b>${T('Received by', 'المستلم')}:</b> ${esc(d.who)}</p>
       <p>${T('Signature: ______________________', 'التوقيع: ______________________')}</p>
       <p class="muted small">${T('This sheet records what the workshop looked at before the car left. It is not a full technical inspection and it is not a guarantee.', 'الورقة دي بتسجل اللي الورشة بصت عليه قبل ما العربية تخرج. مش فحص فني شامل ومش ضمان.')}</p>`;
-    document.body.appendChild(box);
-    try { window.print(); } finally { setTimeout(() => box.remove(), 900); }
+    SAD.printSheet(box);
   }
 
   SAD.addTile('delivery', 'clipboard', 'Before delivery', 'قايمة قبل التسليم', 'Checklist and customer sign-off', 'قايمة فحص وتوقيع العميل', 13);

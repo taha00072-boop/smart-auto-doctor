@@ -109,6 +109,20 @@
   /* every printed sheet starts the same way: the workshop that hands it over, then its phone and
      address. A sheet with no workshop name stored simply prints without this block rather than with
      an empty line. Same markup as the diagnostic report, so the paper matches the app. */
+  /* Printing isolates the sheet. The sheet is moved into one top-level print root and, in print
+     media, everything else in the document is not rendered: the app shell, the screen behind it,
+     and every form control with it. A rule that says «only this prints» cannot be defeated by
+     forgetting to mark something as screen-only. */
+  SAD.printSheet = function (box) {
+    if (!box) return;
+    const root = document.createElement('div');
+    root.id = 'print-root';
+    root.appendChild(box);
+    document.body.appendChild(root);
+    document.documentElement.classList.add('printing');
+    const done = () => { document.documentElement.classList.remove('printing'); if (root.parentNode) root.remove(); };
+    try { window.print(); } finally { setTimeout(done, 900); }
+  };
   SAD.paperHead = function () {
     const s = SAD.shop();
     if (!s.name) return '';

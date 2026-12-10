@@ -452,8 +452,7 @@
       <p class="muted small">${esc(T('The numbers are the lamps the owner marked on his own photo in the app. These are their meanings, not a diagnosis of the car.', 'الأرقام دي هي اللمبات اللي صاحب العربية علّمها على صورته في التطبيق. دي معانيها، مش تشخيص للعربية.'))}</p>
       <table class="rtab"><thead><tr><th>#</th><th>${T('Lamp', 'اللمبة')}</th><th>${T('What to do', 'القرار')}</th><th>${T('Meaning', 'المعنى')}</th><th>${T('How to check', 'إزاي تتأكد')}</th></tr></thead><tbody>${rows}</tbody></table></section>`);
     box.id = 'dc-printbox';
-    document.body.appendChild(box);
-    try { window.print(); } finally { setTimeout(() => box.remove(), 800); }
+    SAD.printSheet(box);
   }
 
   SAD.dashcam.open = function () {

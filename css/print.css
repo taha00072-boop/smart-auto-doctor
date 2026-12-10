@@ -38,3 +38,8 @@
  body{padding:6mm!important}
  body::after{content:'';position:fixed;inset:0;border:1px solid #111;pointer-events:none}
 }
+/* only the sheet prints: everything outside the print root is not rendered, inputs included */
+@media print{
+ html.printing body>*:not(#print-root){display:none!important}
+ html.printing #print-root{display:block!important}
+}

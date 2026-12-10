@@ -101,3 +101,7 @@ Now one chain, computed once from the source values, rounded only at display and
 - No navigation grows the browser's history any more. `SAD.nav()` replaces the current entry and the app keeps its own stack (`SAD.goTab`, `SAD.go`, and the five stray `location.hash =` assignments in lock.js, carview.js, dash.js, mycodes.js, ev.js all route through it). Measured: ten navigations add 0 entries now, 4 before.
 - One guard entry sits at the bottom. Any back press consumes it, so the app always answers: inside the app it pops one screen and re-arms; at the top it asks «تحب تقفل التطبيق؟» with خروج and البقاء. خروج lets the exit happen, البقاء re-arms the guard so the next press asks again.
 - No `beforeunload` anywhere in the app, so the browser's grey box can never paint over it.
+
+## 1.6.237 - dashboard lamps proved as a page
+
+Printed from the real screen: the photo goes in through the app's own file input, three lamps marked on it by tapping the tile then the photo, then the print button. Result: one A4 page, frame, «صفحة ١ من ١» inside it, title, date, the disclosure line, three complete rows (lamp, decision, meaning, how to check), technician signature line only. Zero form controls in the printed page. Row numbers and their header are Arabic now («م», ١ ٢ ٣) instead of a Latin «#» column.

@@ -14,6 +14,9 @@
   const ROUTE = { sad: 'route' };
   let asking = false;
   /* how many modals or sheets are open, and one history entry per open sheet so a press closes it */
+  /* the app is closed and showing its own closed screen: presses stay here, they never walk back
+     into the app and never blank the page */
+  let closed = false;
   let sheets = 0;
   let closingSheet = false;
   SAD.sheetOpened = function () { sheets++; try { history.pushState({ sad: 'sheet' }, '', location.href); } catch (e) {} };
@@ -69,6 +72,25 @@
      The navigation replaced the entry under it, so this entry is the app's own again. */
   SAD.rearmGuard = function () { onGuard = false; guard(); };
 
+  /* the closed screen: the app's own colours and type, one line, one button back to home */
+  function closedScreen() {
+    const v = document.querySelector('#view');
+    if (!v) return;
+    if (v.querySelector('#sad-reopen')) return;
+    v.innerHTML = '<div style="min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px 18px">'
+      + '<div style="font-weight:800;font-size:1.05rem;letter-spacing:.4px;color:var(--ink)">Smart Auto Doctor</div>'
+      + '<p class="muted" style="max-width:30ch;margin:0;line-height:1.9">' + T('The app is closed. You can close this window from the top, or open it again from here.', 'التطبيق مقفول. تقدر تقفل الشباك من فوق، أو تفتحه تاني من هنا.') + '</p>'
+      + '<button class="btn primary" id="sad-reopen" type="button">' + T('Open the app again', 'افتح التطبيق تاني') + '</button>'
+      + '</div>';
+    const b = v.querySelector('#sad-reopen');
+    if (b) b.addEventListener('click', function () {
+      closed = false;
+      try { history.replaceState(ROUTE, '', '#/home'); } catch (e) {}
+      if (SAD.render) SAD.render();
+      onGuard = false; guard();
+    });
+  }
+
   async function ask() {
     if (asking) return;
     asking = true;
@@ -90,13 +112,15 @@
     frozenRoute = '';
     if (leave) {
       leaving = true;
-      /* خروج means the app is gone, not one step back inside it: close the window when the platform
-         allows it, walk back past every entry the app owns, and blank the page if the app is somehow
-         still here, which is what the installed app shows when it closes */
+      /* خروج closes the window when the platform lets us. When it does not (a plain Chrome tab), the
+         app shows its own closed screen: never a blank page, and never a walk back into the app. */
       try { window.close(); } catch (e) {}
-      const depth = stack.length + 2 + (onGuard ? 1 : 0);
-      setTimeout(function () { try { history.go(-depth); } catch (e) {} }, 30);
-      setTimeout(function () { if (!document.hidden) { try { location.replace('about:blank'); } catch (e) {} } }, 400);
+      setTimeout(function () {
+        if (document.hidden || !document.body || !document.querySelector('#view')) return;
+        leaving = false; closed = true;
+        onGuard = false; guard();
+        closedScreen();
+      }, 150);
       return;
     }
     /* البقاء: he is where he was, and the address is put back to the screen that stayed on screen */
@@ -116,12 +140,14 @@
      is never drawn twice for one press. */
   let drawnByPress = false;
   window.addEventListener('hashchange', function () {
-    if (leaving) return;
+    if (leaving || closed) return;
     if (drawnByPress) { drawnByPress = false; return; }
     if (SAD.render) SAD.render();
   });
   window.addEventListener('popstate', function (e) {
     if (leaving) return;
+    /* closed: the history ends here, so a press puts the guard back and changes nothing */
+    if (closed) { onGuard = false; guard(); return; }
     drawnByPress = true;
     setTimeout(function () { drawnByPress = false; }, 0);
     /* the entry under a sheet: the sheet was closed by its own button, so this press is already spent */

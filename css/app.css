@@ -1476,3 +1476,12 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 .warncard .dot.bad{background:#c0392b}
 .warncard .dot.warn{background:#c9820a}
 .warncard .wl.bad span:last-child{font-weight:600}
+
+/* دفتر الفلوس: three numbers on a line, the label above the figure, so the eye reads one column at a time */
+.mb-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.4rem,1fr));gap:.6rem;margin:.5rem 0}
+.mb-nums>div{background:var(--soft,rgba(255,255,255,.04));border-radius:.7rem;padding:.5rem .65rem}
+.mb-nums small{display:block;opacity:.75;font-size:.78rem;line-height:1.3}
+.mb-nums b{display:block;font-size:1.05rem;margin-top:.15rem}
+.mb-nums .mb-note{opacity:.6;margin-top:.2rem}
+.mb-owed{margin:.6rem 0;padding-top:.4rem;border-top:1px solid rgba(255,255,255,.08)}
+.mb-pay{align-items:flex-end}

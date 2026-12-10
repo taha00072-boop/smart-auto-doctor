@@ -45,13 +45,14 @@
   }
 
   /* the signing card that sits above the report; it never prints */
-  function padHTML(vid, kind) {
+  function padHTML(vid, kind, opt) {
+    opt = opt || {};
     return `<section class="card noprint sigcard">
       <h4>${T('Signatures on this report', 'التوقيعات على التقرير')}</h4>
       <p class="muted small">${T('Sign inside the box with a finger. The signature is kept on this phone with this car and printed on its line in the report. It is never uploaded or sent anywhere.', 'وقّع بصبعك جوه المربع. التوقيع بيتخزن على الموبايل ده مع العربية، وبيتطبع على خطه في التقرير. وعمره ما بيترفع ولا بيتبعت لأي حتة.')}</p>
       <div class="sigrow">
-        ${box(vid, kind, 'tech', T('Technician signature', 'توقيع الفني'))}
-        ${box(vid, kind, 'cust', T('Customer signature', 'توقيع العميل'))}
+        ${opt.custOnly ? '' : box(vid, kind, 'tech', T('Technician signature', 'توقيع الفني'))}
+        ${opt.techOnly ? '' : box(vid, kind, 'cust', T('Customer signature', 'توقيع العميل'))}
       </div>
       <p class="muted small">${T('A signature lives on the phone that drew it. Open the same report on another phone and the line is empty, not copied.', 'التوقيع مربوط بالموبايل اللي اتوقّع عليه. لو نفس التقرير اتفتح على موبايل تاني، الخط بيطلع فاضي، مش منقول.')}</p>
     </section>`;

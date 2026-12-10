@@ -27,10 +27,11 @@
         <div class="ho-grid" id="ho-draft">${draft.map((f, i) => `<div class="ho-ph"><img alt="" src="${(tmp[i] || '')}"><button type="button" class="ho-x" data-drop="${i}" aria-label="${esc(T('Remove', 'شيل'))}">✕</button></div>`).join('')}</div>
         ${draft.length ? `<p class="muted small">${T(draft.length + ' photo(s) ready to save.', draft.length + ' صورة جاهزة للحفظ.')}</p>` : ''}</section>
       <section class="card"><h3>${T('Saved handovers', 'التسليمات المحفوظة')}</h3>
-        ${recs.length ? recs.map((h) => `<div class="ho-rec"><div class="ho-h"><b>${esc(when(h.ts))}</b><span class="chip">${h.photos.length} ${T('photos', 'صور')}</span></div>
+        ${recs.length ? recs.map((h) => `<div class="ho-rec" id="ho-r-${h.id}"><div class="ho-h"><b>${esc(when(h.ts))}</b><span class="chip">${h.photos.length} ${T('photos', 'صور')}</span></div>
           ${h.note ? `<p>${esc(h.note)}</p>` : ''}${h.odo ? `<p class="muted small">${T('reading', 'العداد')} <bdi>${esc(h.odo)} km</bdi></p>` : ''}
           <div class="ho-grid" id="ho-g-${h.id}"></div>
-          <div class="row wrap noprint"><button type="button" class="btn sm" data-print="${h.id}">${T('Print', 'اطبع')}</button><button type="button" class="btn sm danger" data-del="${h.id}">${T('Delete', 'امسح')}</button></div></div>`).join('')
+          <div class="row wrap noprint"><button type="button" class="btn sm" data-print="${h.id}">${T('Print', 'اطبع')}</button><button type="button" class="btn sm danger" data-del="${h.id}">${T('Delete', 'امسح')}</button></div>
+          ${SAD.sign ? SAD.sign.padHTML(h.id, 'handover', { custOnly: true }) : ''}</div>`).join('')
           : `<p class="muted">${T('Nothing saved yet.', 'مفيش حاجة محفوظة لسه.')}</p>`}</section>`;
 
     const file = $('#ho-file', root);
@@ -65,6 +66,9 @@
     }));
     SAD.$$('[data-print]', root).forEach((b) => b.addEventListener('click', () => printIt(all().find((x) => x.id === b.dataset.print))));
 
+    /* the customer signs this handover on the phone, and the signature is kept with the record */
+    recs.forEach((h) => { const el = document.getElementById('ho-r-' + h.id); if (el && SAD.sign) SAD.sign.mount(el, h.id, 'handover'); });
+
     /* the saved pictures are loaded from the phone's store, one by one */
     recs.forEach(async (h) => {
       const box = document.getElementById('ho-g-' + h.id); if (!box) return;
@@ -87,10 +91,11 @@
     const v = SAD.vehicle();
     box.innerHTML = `<h1>${T('Car condition at handover', 'حالة العربية وقت التسليم')}</h1>${SAD.paperHead()}
       <p>${esc(when(h.ts))}</p>
-      <p><b>${T('Car', 'العربية')}:</b> <bdi>${esc(v ? SAD.vehicleLabel(v) : '-')}</bdi>${h.odo ? ` · <b>${T('reading', 'العداد')}:</b> <bdi>${esc(h.odo)} km</bdi>` : ''}</p>
+      <p><b>${T('Car', 'العربية')}:</b> <bdi>${esc(v ? (SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(SAD.vehicleLabel(v)) : SAD.vehicleLabel(v)) : '-')}</bdi>${h.odo ? ` · <b>${T('reading', 'العداد')}:</b> <bdi>${esc(SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(h.odo) : h.odo)} ${T('km', 'كم')}</bdi>` : ''}</p>
       ${h.note ? `<p><b>${T('Handed to', 'اتسلّمت لـ')}:</b> ${esc(h.note)}</p>` : ''}
       <p class="muted small">${T('These pictures show the car as it was at the date above. They are the owner\'s own photographs, not an inspection.', 'الصور دي بتوضح العربية زي ما كانت في التاريخ اللي فوق. دي صور صاحب العربية نفسه، مش فحص.')}</p>
-      <div class="ho-print">${imgs.map((u) => `<img alt="" src="${u}">`).join('')}</div>`;
+      <div class="ho-print">${imgs.map((u) => `<img alt="" src="${u}">`).join('')}</div>
+      ${SAD.sign ? SAD.sign.reportHTML(h.id, 'handover', { cust: true, custDate: when(h.ts) }) : ''}`;
     SAD.printSheet(box);
     setTimeout(() => imgs.forEach((u) => { try { URL.revokeObjectURL(u); } catch (e) {} }), 1200);
   }

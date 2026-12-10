@@ -74,3 +74,10 @@
 Arabic-Indic on an Arabic sheet: car year, odometer reading, quantities, prices the owner typed, dates, page numbers, counts.
 Latin always: VIN, plate, phone, job number, invoice number, report number, fault codes (P0300), PIDs, engine and gearbox spec (1.6, CVT), units (km, V), EGP on English screens.
 Free text the owner typed (customer name, car name as he wrote it) prints exactly as typed, except the year inside it, which follows the car rule.
+
+## 1.6.228-1.6.230 signatures
+- Technician signature is stored once for the workshop (`settings.sigTech`) and prints on every sheet the workshop prints, on any car. Customer signature is stored per sheet: invoice per job, handover per handover record.
+- Print lines: signature above a ruled line, the label under it, and on a customer line the name and the date under the label. No stored signature prints the ruled line empty, never a filled box.
+- Handover screen now has a customer signature pad per saved handover; the printed handover sheet carries the technician and customer lines with the date under the customer line.
+- Open gap: the handover record has no customer-name field, so only the date prints under the customer line there. The invoice prints the customer name because the job has one.
+- Car numerals on handover and delivery sheets now follow the same rule as the invoice and the fault report.

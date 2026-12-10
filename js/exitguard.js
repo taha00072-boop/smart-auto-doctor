@@ -24,8 +24,16 @@
      becomes a step: during the first moment after a cold open every route replaces the one before
      it. After that a step is a place he went to. */
   let booting = true;
+  /* the app's own screen, remembered: a press that arrives while the question is on screen puts this
+     address back, so the app never changes screen underneath the dialog */
+  let curHash = location.hash || '#/home';
+  /* whether the entry the browser is sitting on right now is the guard. Exactly one guard must sit
+     above the app's own entry at all times: pushing a second one is what made a press do nothing. */
+  let onGuard = false;
   SAD.stackPush = function (h) {
     if (!h) return;
+    /* the screen he is on, not the ones the app passed through while opening */
+    if (!booting) curHash = h;
     if (booting) { stack[0] = h; return; }
     const i = stack.lastIndexOf(h);
     if (i >= 0) { stack.length = i + 1; return; }
@@ -36,10 +44,11 @@
 
   /* one entry of our own sits at the bottom of the stack. When it is popped, the back press belongs
      to the door and the app answers it, never the browser. */
-  function guard() { try { history.pushState(GUARD, '', location.href); } catch (e) {} }
-  function own() { try { history.replaceState(ROUTE, '', location.href); } catch (e) {} }
-  /* after every navigation the guard goes back on top, so it is always exactly one press away */
-  SAD.rearmGuard = function () { guard(); };
+  function guard() { try { history.pushState(GUARD, '', location.href); onGuard = true; } catch (e) {} }
+  function own() { try { history.replaceState(ROUTE, '', location.href); } catch (e) {} onGuard = false; }
+  /* after every navigation the guard goes back on top, so it is always exactly one press away.
+     The navigation replaced the entry under it, so this entry is the app's own again. */
+  SAD.rearmGuard = function () { onGuard = false; guard(); };
 
   async function ask() {
     if (asking) return;
@@ -57,7 +66,7 @@
     } catch (e) { leave = false; }
     asking = false;
     if (leave) { leaving = true; try { history.back(); } catch (e) {} return; }
-    guard();
+    if (!onGuard) guard();
   }
 
   /* The guard entry always sits on top: every navigation replaces the entry under it and then puts
@@ -68,17 +77,28 @@
      changes and are not door presses. */
   window.addEventListener('popstate', function (e) {
     if (leaving) return;
-    const st = e.state;
-    if (!st || !st.sad) { if (SAD.render) SAD.render(); return; }
-    if (st.sad === 'guard') {
+    /* a press that arrives while the question is on screen must not move the app underneath it:
+       the question is still his to answer, so the entry he just consumed is put back */
+    if (asking) {
+      try { history.replaceState(ROUTE, '', curHash); } catch (e) {}
+      onGuard = false; guard();
       if (SAD.render) SAD.render();
-      guard();
       return;
     }
+    const st = e.state;
+    /* landed on a guard: a stray entry sat above the guard and this press consumed it. Repair to
+       exactly one guard above the app's own entry instead of stacking a second guard, which is what
+       used to make the next presses do nothing at all. */
+    if (st && st.sad === 'guard') { onGuard = true; own(); guard(); if (SAD.render) SAD.render(); return; }
+    /* landed on an entry the app does not own: he is one press from the browser leaving. Put him back
+       on an app entry with one guard above it, so the next press is answered by the app. */
+    if (!st || !st.sad) { own(); guard(); if (SAD.render) SAD.render(); return; }
+    onGuard = false;
     if (stack.length > 1) {
       stack.pop();
       const to = stack[stack.length - 1];
       try { history.replaceState(ROUTE, '', to); } catch (err) {}
+      curHash = to;
       if (SAD.render) SAD.render();
       guard();
       return;
@@ -86,10 +106,24 @@
     ask();
   });
 
+  /* Every link inside the app is handled by the app. A plain hash link makes the browser push an
+     entry of its own, and that entry is a press that undoes nothing: it is what made «المزيد» raise
+     the exit question and what made the presses after it do nothing. One press now undoes one thing. */
+  document.addEventListener('click', function (e) {
+    const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+    const to = a.getAttribute('href');
+    if (!to || to === '#' || to === location.hash) return;
+    if (!SAD.nav) return;
+    e.preventDefault();
+    SAD.nav(to);
+  }, true);
+
   function boot() {
     stack.length = 0;
+    curHash = location.hash || '#/home';
     own(); guard();
-    setTimeout(function () { booting = false; }, 700);
+    setTimeout(function () { booting = false; curHash = location.hash || curHash; }, 700);
   }
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', boot);
   else boot();

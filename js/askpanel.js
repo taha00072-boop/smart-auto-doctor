@@ -272,7 +272,8 @@
     else if (code === 'network') line = T('The browser speech service is not answering: it needs internet and it can be off in this browser. Try again, or type your question.', 'خدمة الصوت في المتصفح مش واصلة: محتاجة نت وممكن تكون مقفولة في المتصفح ده. جرّب تاني أو اكتب سؤالك.');
     else if (code === 'aborted') line = T('The mic closed before I heard anything. Try again, or type your question.', 'المايك اتقفل قبل ما أسمع حاجة. جرّب تاني أو اكتب سؤالك.');
     else if (code === 'language-not-supported') { line = T('This browser cannot listen in Arabic. Type your question.', 'المتصفح ده مش بيعرف يسمع بالعربي. اكتب سؤالك.'); retry = false; }
-    else if (code === 'no-speech') line = T('I did not hear anything. Try again, or type it.', 'مسمعتش حاجة. جرّب تاني أو اكتبها.');
+    else if (code === 'no-speech') line = T('I listened twice and heard nothing. Hold the phone nearer and try again, or type it.', 'سمعتك مرتين ومسمعتش حاجة. قرّب التليفون وجرّب تاني، أو اكتبها.');
+    else if (code === 'stuck') line = T('The mic opened but no sound ever reached me. Another app may be holding it, or this browser cannot pass sound to the page. Typing works the same.', 'المايك فتح بس مفيش صوت وصلي. ممكن تطبيق تاني ماسكه، أو المتصفح ده مش بيوصّل الصوت للصفحة. والكتابة بتشتغل بنفس الطريقة.');
     else if (code === 'nosupport') { line = T('This browser cannot record sound. Type your question and I answer the same way.', 'المتصفح ده مش قادر يسجل صوت. اكتب سؤالك وأنا برد بنفس الطريقة.'); retry = false; }
     else if (code === 'none') { line = T('Speech is not available in this browser. Type your question.', 'الصوت مش متاح في المتصفح ده. اكتب سؤالك.'); retry = false; }
     else line = T('The mic stopped. Type your question.', 'المايك وقف. اكتب سؤالك.');
@@ -287,7 +288,13 @@
     else note(T('Listening… speak, and I will answer.', 'بسمعك… اتكلم وأنا برد.'));
     SAD.voice.listen({
       local: mode === 'offline',
-      onState: (st) => { if (mic) mic.classList.toggle('on', st === 'listening'); setState(st === 'listening' ? 'listen' : 'idle'); },
+      tries: 2,
+      onState: (st) => {
+        if (mic) mic.classList.toggle('on', st === 'listening' || st === 'retry');
+        setState(st === 'listening' || st === 'retry' ? 'listen' : 'idle');
+      },
+      /* the second try needs no tap: the mic opens again and one line says so */
+      onRetry: () => note(T('I did not hear anything. The mic is open again, speak now.', 'مسمعتش حاجة. المايك فتح تاني، اتكلم دلوقتي.')),
       onPartial: (t) => { const f = $('#am-field'); if (f && t) f.value = t; },
       onText: onTranscript,
       onError: onVoiceError
@@ -360,6 +367,13 @@
     if (field) { try { field.blur(); } catch (e) {} }
     setState('think');
     note(T('One moment…', 'لحظة واحدة…'));
+    /* the permission first, the listening second: the dialog takes a moment, and a recognizer
+       that is already running gives up with "no speech" while he is still reading it */
+    try {
+      const perm = SAD.voice.permission ? await SAD.voice.permission() : 'unknown';
+      if (perm === 'denied') { micHelp(); return; }
+      if (perm === 'no-device') { onVoiceError('no-device'); return; }
+    } catch (e) { /* the recognizer will report whatever it hits */ }
     try { await decide(); } catch (e) {
       setState('idle');
       note(T('The mic did not start. Type your question for now.', 'المايك مشتغلش. اكتب سؤالك دلوقتي.'),

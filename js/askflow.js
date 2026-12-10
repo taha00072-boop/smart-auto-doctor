@@ -184,14 +184,14 @@
   const hasCar = (nq) => CAR_WORDS.some((w) => nq.indexOf(norm(w)) >= 0) || ENGINE.hasCarWord(nq);
 
   const SOC = [
-    { id: 'morning', keys: ['صباح', 'صباحو'],
+    { id: 'morning', keys: ['صباح الخير', 'صباح النور', 'صباح الفل', 'صباحو', 'صباح'],
       ack: { ar: 'صباح الخير.', en: 'Morning.' },
       lines: [
         { ar: 'صباح الخير. أنا هنا. العربية فيها حاجة مضايقاك النهاردة؟', en: 'Morning. I am here. Is something in the car bothering you today?' },
         { ar: 'صباح النور. قولي إيه اللي في العربية وأنا أبدأ معاك.', en: 'Morning. Tell me what the car is doing and I will start with you.' },
         { ar: 'صباح الفل. تحب نبدأ من الكود اللي على الشاشة ولا من العرض اللي حاسس بيه؟', en: 'Morning. Shall we start from the code on the screen, or from the symptom you feel?' }
       ] },
-    { id: 'evening', keys: ['مساء', 'مسا الخير', 'مساءو'],
+    { id: 'evening', keys: ['مساء الخير', 'مساء النور', 'مساء الورد', 'مسا الخير', 'مساءو', 'مساء'],
       ack: { ar: 'مساء الخير.', en: 'Good evening.' },
       lines: [
         { ar: 'مساء الورد. أنا جاهز. العربية بتعمل إيه معاك؟', en: 'Good evening. I am ready. What is the car doing?' },
@@ -205,7 +205,7 @@
         { ar: 'وعليكم السلام. أنا هنا. قولي إيه اللي في العربية.', en: 'Peace be with you. I am here. Tell me what the car is doing.' },
         { ar: 'وعليكم السلام. تمام إنك جيت. نبدأ منين في العربية؟', en: 'Peace be with you. Glad you came. Where do we start with the car?' }
       ] },
-    { id: 'hi', keys: ['اهلا', 'هاي', 'hi', 'hello', 'ازيك', 'ازايك', 'عامل ايه', 'عامل إيه', 'اخبارك', 'أخبارك', 'ايه الاخبار', 'إيه الأخبار', 'ايه الجديد'],
+    { id: 'hi', keys: ['اهلا بيك', 'اهلا', 'هاي', 'hi', 'hello', 'ازيك', 'ازايك', 'عامل ايه', 'عامل إيه', 'اخبارك ايه', 'اخبارك', 'أخبارك', 'ايه الاخبار', 'إيه الأخبار', 'ايه الجديد'],
       ack: { ar: 'أهلاً.', en: 'Hello.' },
       lines: [
         { ar: 'أهلاً بيك. أنا هنا. العربية فيها إيه؟', en: 'Hello. I am here. What is the car doing?' },
@@ -218,19 +218,19 @@
         { ar: 'ولا يهمك. المهم العربية تبقى تمام. تحب نكمّل في حاجة؟', en: 'No trouble. What matters is the car. Shall we carry on with something?' },
         { ar: 'ربنا يكرمك. أنا هنا لو احتجت حاجة تانية في العربية.', en: 'Thank you. I am here if you need anything else on the car.' }
       ] },
-    { id: 'bye', keys: ['سلام', 'باي', 'تصبح على خير', 'اشوفك', 'يلا باي', 'bye', 'good night', 'goodnight'],
+    { id: 'bye', keys: ['تصبح على خير', 'مع السلامه', 'مع السلامة', 'يلا باي', 'اشوفك', 'باي', 'سلام', 'bye', 'good night', 'goodnight'],
       lines: [
         { ar: 'سلام. خلي بالك من نفسك، ولو العربية عملت حاجة أنا موجود.', en: 'Bye. Take care, and if the car acts up I am here.' },
         { ar: 'تصبح على خير. تحت أمرك في أي وقت.', en: 'Good night. Here whenever you need.' },
         { ar: 'باي. العربية معاك، وأنا معاك في التطبيق.', en: 'Bye. The car is with you, and I am in the app.' }
       ] },
-    { id: 'praise', keys: ['جامد', 'حلو', 'تحفه', 'عاش', 'برافو', 'شاطر', 'بتفهم', 'فاهم حاجه', 'عظيم', 'ممتاز', 'بجد', 'هاتسيب الشغل', 'تشتغل عندي', 'بتشتغل عندي'],
+    { id: 'praise', keys: ['كلامك حلو', 'كلام جميل', 'انت شاطر', 'شاطر', 'جامد', 'حلو', 'تحفه', 'عاش', 'برافو', 'بتفهم', 'فاهم حاجه', 'عظيم', 'ممتاز', 'بجد', 'هاتسيب الشغل', 'تشتغل عندي', 'بتشتغل عندي'],
       lines: [
         { ar: 'تسلم. أنا مش بعرف أكتر من اللي في التطبيق، بس بحاول أوصله بسرعة.', en: 'Thanks. I do not know more than what is in the app; I just try to get to it fast.' },
         { ar: 'حبيبي. أنا مكتبة شغالة أوفلاين، مش عبقري. بس جرّبني في العربية.', en: 'Thank you. I am an offline library, not a genius. Try me on the car.' },
         { ar: 'لو جيت أشتغل عندك هجيب معايا المكتبة كلها. بس برّه المكتبة دي مش بعرف حاجة.', en: 'If I came to work for you I would bring the whole library. Outside it I know nothing.' }
       ] },
-    { id: 'joke', keys: ['نكته', 'نكتة', 'بتضحك', 'ضحكني', 'قولي نكته', 'tell me a joke'],
+    { id: 'joke', keys: ['قولي نكته', 'نكته', 'نكتة', 'بتضحك', 'ضحكني', 'tell me a joke'],
       lines: [
         { ar: 'النكت مش شغلتي بصراحة، ومش هخترع واحدة. أنا في العربية: كود، سبب، اختبار. نبدأ؟', en: 'Jokes are not my job honestly, and I will not invent one. On the car I have: code, cause, test. Shall we start?' },
         { ar: 'ضحكتني. طيب نرجع للعربية: فيها إيه دلوقتي؟', en: 'That made me laugh. Now back to the car: what is it doing right now?' },
@@ -238,17 +238,24 @@
       ] }
   ];
 
-  /* a car question the library does not hold: honest, and softer than a wall */
+  /* a car question the library does not hold: say plainly that it is not one of the things
+     the app knows, and name the things it does know. No guessing, no small talk. */
   const OUT_CAR = [
-    { ar: 'الحتة دي مش عندي بصراحة، ومش هخمّن. اللي أعرفه كويس: الأكواد وأسبابها وأول اختبار لكل واحدة.', en: 'I honestly do not have that one, and I will not guess. What I do know well: the codes, their causes and the first test for each.' },
-    { ar: 'مش لاقي إجابة عندي للسؤال ده. بس مش هسيبك: اوصفلي العرض اللي في العربية وأنا أدور عليه في اللي عندي.', en: 'I cannot find an answer for that. But I will not leave you there: describe the symptom and I will look for it in what I have.' },
-    { ar: 'ده برّه اللي عندي. جرّب تقولي الكود اللي على الشاشة أو تحكي العرض بكلامك.', en: 'That is outside what I hold. Try giving me the code on the screen, or describe the symptom in your own words.' }
+    { ar: 'السؤال ده مش من الحاجات اللي أنا عارفها، ومش هخمّن فيه. اللي أنا عارفه: الأكواد اللي على الشاشة، وخطورة كل كود، وأسبابه، وأول اختبار، ومسح الأكواد والجاهزية، والقراءات الحية. دوس على واحدة من اللي تحت وأنا أكمّل.',
+      en: 'That is not one of the things I know, and I will not guess at it. What I do know: the codes on the screen, how serious each one is, its causes, the first test, clearing and readiness, and the live readings. Tap one of the questions below and I will carry on.' },
+    { ar: 'مفيش عندي إجابة للسؤال ده. أنا بعرف اللي في التطبيق بس: كود، سبب، اختبار، وقراءة. أوصفلي العرض اللي في العربية أو قولي الكود اللي على الشاشة.',
+      en: 'I have no answer for that one. I only know what is in the app: a code, a cause, a test, a reading. Describe the symptom, or give me the code on the screen.' },
+    { ar: 'ده برّه اللي أنا عارفه، وهقولك كده على طول بدل ما أفتي. اللي ينفعني: الكود اللي على الشاشة، أو العرض اللي حاسس بيه في العربية.',
+      en: 'That is outside what I know, and I will say so instead of making something up. What helps me: the code on the screen, or the symptom you feel in the car.' }
   ];
-  /* not about the car at all: light, then straight back to it */
+  /* not about the car at all: say so plainly, and leave the door to the car open */
   const OUT_OTHER = [
-    { ar: 'دي خارج شغلي، وأنا مش هخمّن. بس لو العربية فيها حاجة، أنا هنا.', en: 'That is outside my work and I will not guess. But if the car has something, I am here.' },
-    { ar: 'مش هفتي في دي. اللي أنا فيه: أكواد، أسباب، واختبارات. العربية فيها إيه؟', en: 'I will not hold forth on that. What I have is codes, causes and tests. What is the car doing?' },
-    { ar: 'مش عارف أرد على دي بجد. خلّينا في اللي ينفع: العربية بتعمل إيه؟', en: 'I cannot really answer that one. Let us do what helps: what is the car doing?' }
+    { ar: 'ده مش من شغل التطبيق، ومش هفتي فيه. لو العربية فيها حاجة أنا موجود: أكواد، أسباب، واختبارات.',
+      en: 'That is not the app\'s work and I will not hold forth on it. If the car has something, I am here: codes, causes and tests.' },
+    { ar: 'مش عندي حاجة أقولها في ده. اللي أنا فيه: أكواد العربية، أسبابها، والاختبار الأول لكل واحدة.',
+      en: 'I have nothing to say on that. What I have is the car: codes, their causes, and the first test for each.' },
+    { ar: 'السؤال ده برّه اللي بعرفه، ومش هخمّن. لو تحب نتكلم في العربية، قولي فيها إيه.',
+      en: 'That one is outside what I know, and I will not guess. If you want to talk about the car, tell me what it is doing.' }
   ];
 
   /* ---- the variation layer: a vetted opener and, sometimes, one short aside. Never the
@@ -288,15 +295,60 @@
     if (Math.random() < 0.34) { const a = pick('aside', ASIDES); out = out + ' ' + T(a.en, a.ar); }
     return out;
   }
-  const hit = (nq, k) => (k.length <= 3 ? (' ' + nq + ' ').indexOf(' ' + k + ' ') >= 0 : nq.indexOf(k) >= 0);
-  function socialMatch(nq) {
-    if (hasCode(nq) || nq.split(' ').length > 9) return null;
-    return SOC.find((c) => c.keys.some((k) => hit(nq, norm(k)))) || null;
+  /* two words are the same word when one letter slips, either in typing or in the transcript */
+  function near(a, b) {
+    if (a === b) return true;
+    if (!a || !b || a.length < 4 || b.length < 4 || Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, d = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++d > 1) return false;
+      if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; }
+    }
+    return d + (a.length - i) + (b.length - j) <= 1;
   }
+  /* the words a person puts around a greeting and that carry nothing: "صباح الخير يا باشا" */
+  const FILL = new Set(('يا يالا يلا باشا باشمهندس بشمهندس هندسه مهندس مهندسه استاذ اخي حبيبي حبيبى صاحبي كابتن فندم بيه بيك الغالي الغالى ورحمه وبركاته الله جميعا كلكم انت انتي انا قولي قول احكي جدا اوي اوى معلم ريس كلامك ايدك there everyone all').split(' ').filter(Boolean));
+  /* which tokens of the sentence a category's own phrases cover, and what is left over */
+  function covered(nq, keys) {
+    const w = nq.split(' ').filter(Boolean);
+    const used = new Array(w.length).fill(false);
+    let hits = 0;
+    keys.forEach((k) => {
+      const kt = norm(k).split(' ').filter(Boolean);
+      if (!kt.length) return;
+      for (let i = 0; i + kt.length <= w.length; i++) {
+        let ok = true;
+        for (let j = 0; j < kt.length; j++) {
+          if (used[i + j] || !(w[i + j] === kt[j] || near(w[i + j], kt[j]))) { ok = false; break; }
+        }
+        if (ok) { for (let j = 0; j < kt.length; j++) used[i + j] = true; hits += kt.length; return; }
+      }
+    });
+    return { hits, left: w.filter((x, i) => !used[i] && !FILL.has(x)) };
+  }
+  /* a greeting only when the whole sentence is one. "ازيك عامل ايه" and "صباح الخير يا باشا"
+     are; "العربية فيها ايه" and "سلامة الفرامل" are not, and a sentence with a car word in it
+     is never small talk, whatever else it holds. */
+  function socialMatch(nq) {
+    if (hasCode(nq)) return null;
+    if (nq.split(' ').filter(Boolean).length > 6) return null;
+    let best = null, bestHits = 0;
+    SOC.forEach((c) => {
+      const r = covered(nq, c.keys);
+      if (r.hits && !r.left.length && r.hits > bestHits) { bestHits = r.hits; best = c; }
+    });
+    return best;
+  }
+  /* the ack that may sit in front of a real answer: only when the sentence opens with a
+     greeting, matched word for word so "سلامة" is not read as "سلام" */
   function greetAck(nq) {
-    if (nq.split(' ').length > 9) return null;
-    const c = SOC.find((x) => x.ack && x.keys.some((k) => hit(nq, norm(k))));
-    return c || null;
+    const w = nq.split(' ').filter(Boolean);
+    if (!w.length || w.length > 9) return null;
+    return SOC.find((x) => x.ack && x.keys.some((k) => {
+      const kt = norm(k).split(' ').filter(Boolean);
+      return kt.length > 0 && kt.every((t, j) => w[j] === t);
+    })) || null;
   }
 
   /* ---- seven more topics, same shape as the first eight: one narrowing question, options that
@@ -522,9 +574,12 @@
     function classify(text) {
       const { wsArr, out } = scores(text);
       const top = out[0] || { id: null, s: 0 }, second = out[1] || { id: null, s: 0 };
+      /* a sentence with no car word in it has to earn its topic: one fuzzy word that happens
+         to look like another ("حياة" against "مياه") is not a question about the car */
+      const min = wsArr.some((w) => CARWORD.has(w)) ? 2.5 : 5.5;
       let mode = 'none';
-      if (top.s >= 2.5 && second.s >= 2.5 && top.s < second.s * 1.35) mode = 'two';
-      else if (top.s >= 2.5) mode = 'topic';
+      if (top.s >= min && second.s >= min && top.s < second.s * 1.35) mode = 'two';
+      else if (top.s >= min) mode = 'topic';
       return { mode, top, second, out, wsArr };
     }
     const hasCarWord = (text) => ws(text).some((w) => CARWORD.has(w));
@@ -628,7 +683,7 @@
     /* 0. a greeting, thanks, a goodbye, praise or a joke is not a car question: answer it, and
        leave a way back into the car. Never "I do not know" for one of these. */
     const soc = socialMatch(nq);
-    if (soc && !hasCar(nq)) {
+    if (soc) {
       pending = null;
       const line = pick('soc:' + soc.id, soc.lines);
       return { id: 'social:' + soc.id, state: 'talk', text: T(line.en, line.ar), chips: ['start', 'sev'] };

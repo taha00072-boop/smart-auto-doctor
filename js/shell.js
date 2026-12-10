@@ -20,7 +20,13 @@
   };
   /* Navigation never grows the browser's history: the address is replaced and the app keeps its own
      stack, so a back press undoes one screen and the exit question is always one press away. */
+  /* one tap, one navigation: a second call inside the same instant is a double tap on the same
+     button, not a second thing he asked for */
+  let navAt = 0;
   SAD.nav = function (h) {
+    const now = Date.now();
+    if (now - navAt < 220) return;
+    navAt = now;
     const to = String(h || '').charAt(0) === '#' ? String(h) : '#/' + String(h || '');
     if (location.hash === to) { SAD.render(); return; }
     if (SAD.stackPush) SAD.stackPush(to);

@@ -309,14 +309,23 @@
       });
     } catch (e) {}
   };
-  SAD.modal = function ({ title, html, buttons, wide }) {
+  /* every open modal or sheet, newest last: a back press closes the top one before anything else */
+  SAD._sheets = [];
+  SAD.closeTopSheet = function () { const f = SAD._sheets.pop(); if (f) { f(false); return true; } return false; };
+  SAD.modal = function ({ title, html, buttons, wide, door }) {
     return new Promise((resolve) => {
       const host = SAD.$('#modal-host');
       const wrap = document.createElement('div'); wrap.className = 'modal-bg';
       wrap.innerHTML = `<div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true"><h2>${SAD.esc(title)}</h2><div class="modal-body">${html}</div><div class="modal-actions"></div></div>`;
       SAD.isolateLatin(wrap);
       const acts = SAD.$('.modal-actions', wrap);
-      const close = (val) => { wrap.remove(); resolve(val); };
+      const close = (val) => {
+        wrap.remove();
+        const i = SAD._sheets.indexOf(close); if (i >= 0) SAD._sheets.splice(i, 1);
+        if (!door && SAD.sheetClosed) SAD.sheetClosed();
+        resolve(val);
+      };
+      if (!door) { SAD._sheets.push(close); if (SAD.sheetOpened) SAD.sheetOpened(); }
       (buttons || [{ label: SAD.t('common.ok'), value: true, primary: true }]).forEach((b) => {
         const btn = document.createElement('button');
         btn.className = 'btn ' + (b.primary ? 'primary' : '') + (b.danger ? ' danger' : '');

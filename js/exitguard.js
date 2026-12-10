@@ -13,6 +13,14 @@
   const GUARD = { sad: 'guard' };
   const ROUTE = { sad: 'route' };
   let asking = false;
+  /* how many modals or sheets are open, and one history entry per open sheet so a press closes it */
+  let sheets = 0;
+  let closingSheet = false;
+  SAD.sheetOpened = function () { sheets++; try { history.pushState({ sad: 'sheet' }, '', location.href); } catch (e) {} };
+  SAD.sheetClosed = function () {
+    if (sheets > 0) sheets--;
+    try { if (history.state && history.state.sad === 'sheet') { closingSheet = true; history.back(); } } catch (e) {}
+  };
   /* the address the app was showing when the question opened: a press while the question is up puts
      exactly this address back, so the screen behind the dialog can never change */
   let askedHash = '';
@@ -71,6 +79,7 @@
       leave = await SAD.modal({
         title: T('Do you want to close the app?', 'تحب تقفل التطبيق؟'),
         html: `<p class="muted small">${T('Nothing is deleted. Your cars, your jobs and your sheets stay on this phone.', 'مفيش حاجة بتتمسح. عربياتك وشغلك وورقك بيفضلوا على الموبايل ده.')}</p>`,
+        door: true,
         buttons: [
           { label: T('Stay', 'البقاء'), value: false },
           { label: T('Exit', 'خروج'), value: true, primary: true }
@@ -104,6 +113,14 @@
      changes and are not door presses. */
   window.addEventListener('popstate', function (e) {
     if (leaving) return;
+    /* the entry under a sheet: the sheet was closed by its own button, so this press is already spent */
+    if (closingSheet) { closingSheet = false; onGuard = true; return; }
+    /* an open modal or sheet owns the press: it closes, the route does not move and its state stays */
+    if (sheets > 0) {
+      if (SAD.closeTopSheet && SAD.closeTopSheet()) return;
+      /* the count and the screen disagree: trust the screen and answer the press normally */
+      sheets = 0;
+    }
     /* The question is up: the press changes nothing. The question stays, the app does not move, and
        the app does not close. */
     if (asking) {

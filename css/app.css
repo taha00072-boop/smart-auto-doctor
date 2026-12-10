@@ -1451,5 +1451,3 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 .sigbox .signameline{display:block;margin:.3rem 0 .2rem}
 .sigbox .signame{width:100%;font:inherit;padding:.45rem .6rem;border-radius:10px}
 
-#sad-exit[hidden]{display:none}
-#sad-backrow{padding:.3rem .9rem 0}#sad-backrow[hidden]{display:none}#sad-backrow .btn{display:inline-flex;align-items:center;gap:.3rem}[dir=rtl] #sad-backrow svg{transform:scaleX(-1)}

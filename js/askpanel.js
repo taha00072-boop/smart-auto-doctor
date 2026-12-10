@@ -410,7 +410,6 @@
         <p class="am-note" id="am-note" hidden></p>
       </div></div>`);
     document.body.appendChild(host);
-    SAD.sheetOpened?.(closePanel);
     host.addEventListener('click', (e) => { if (e.target === host) closePanel(); });
     $('#am-x').addEventListener('click', closePanel);
     syncVox();
@@ -451,7 +450,6 @@
     document.removeEventListener('keydown', onKey);
     if (host) host.remove();
     host = null;
-    SAD.sheetClosed?.(closePanel);
   }
   function onKey(e) { if (e.key === 'Escape') closePanel(); }
 

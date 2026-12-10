@@ -58,7 +58,7 @@
     },
     /* the in-app case: how to get out of WhatsApp's own browser into the real one */
     browserSheet() {
-      if (document.querySelector('.inst-bg')) return;
+      document.querySelectorAll('.inst-bg').forEach((n) => n.remove());
       const steps = ios()
         ? [[SHARE, T('Tap the share button at the bottom', 'دوس على زرار المشاركة اللي تحت')], ['2', T('Choose "Open in Safari"', 'اختار «فتح في سفاري»')]]
         : [['1', T('Tap the three dots at the top', 'دوس على النقط الثلاثة اللي فوق')], ['2', T('Choose "Open in browser" or "Open in Chrome"', 'اختار «فتح في المتصفح» أو «فتح في كروم»')]];
@@ -71,10 +71,8 @@
         <button type="button" class="inst wide-inst" data-copy>${esc(T('Copy the link', 'انسخ الرابط'))}</button>
       </div>`;
       document.body.appendChild(bg);
-      const close = () => { if (bg.isConnected) { bg.remove(); SAD.sheetClosed?.(close); } };
-      SAD.sheetOpened?.(close);
       bg.addEventListener('click', async (ev) => {
-        if (ev.target === bg || ev.target.closest('[data-inst-close]')) { close(); return; }
+        if (ev.target === bg || ev.target.closest('[data-inst-close]')) { bg.remove(); return; }
         const cp = ev.target.closest('[data-copy]');
         if (cp) {
           const url = location.href;
@@ -84,7 +82,7 @@
       });
     },
     sheet() {
-      if (document.querySelector('.inst-bg')) return;
+      document.querySelectorAll('.inst-bg').forEach((n) => n.remove());
       const steps = ios()
         ? [[SHARE, T('Tap the share button in Safari', 'دوس على زرار المشاركة في سفاري')], ['2', T('Choose "Add to Home Screen"', 'اختار «إضافة إلى الشاشة الرئيسية»')], ['3', T('Tap "Add"', 'دوس «إضافة»')]]
         : [['1', T('Open the browser menu', 'افتح قائمة المتصفح')], ['2', T('Choose "Install app" or "Add to Home Screen"', 'اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»')], ['3', T('Confirm', 'أكّد')]];
@@ -96,9 +94,7 @@
         <button type="button" class="inst wide-inst" data-inst-close>${T('Got it', 'تمام')}</button>
       </div>`;
       document.body.appendChild(bg);
-      const close = () => { if (bg.isConnected) { bg.remove(); SAD.sheetClosed?.(close); } };
-      SAD.sheetOpened?.(close);
-      bg.addEventListener('click', (ev) => { if (ev.target === bg || ev.target.closest('[data-inst-close]')) close(); });
+      bg.addEventListener('click', (ev) => { if (ev.target === bg || ev.target.closest('[data-inst-close]')) bg.remove(); });
     }
   };
 

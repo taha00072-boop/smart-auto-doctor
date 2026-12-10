@@ -309,22 +309,14 @@
       });
     } catch (e) {}
   };
-  /* every open modal or sheet, newest last: a back press closes the top one before anything else */
-  SAD.modal = function ({ title, html, buttons, wide, door }) {
+  SAD.modal = function ({ title, html, buttons, wide }) {
     return new Promise((resolve) => {
       const host = SAD.$('#modal-host');
       const wrap = document.createElement('div'); wrap.className = 'modal-bg';
       wrap.innerHTML = `<div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true"><h2>${SAD.esc(title)}</h2><div class="modal-body">${html}</div><div class="modal-actions"></div></div>`;
       SAD.isolateLatin(wrap);
       const acts = SAD.$('.modal-actions', wrap);
-      let finished = false;
-      const close = (val) => {
-        if (finished) return; finished = true;
-        wrap.remove();
-        if (!door && SAD.sheetClosed) SAD.sheetClosed(close);
-        resolve(val);
-      };
-      if (!door && SAD.sheetOpened) SAD.sheetOpened(close);
+      const close = (val) => { wrap.remove(); resolve(val); };
       (buttons || [{ label: SAD.t('common.ok'), value: true, primary: true }]).forEach((b) => {
         const btn = document.createElement('button');
         btn.className = 'btn ' + (b.primary ? 'primary' : '') + (b.danger ? ' danger' : '');
@@ -362,18 +354,8 @@
       SAD.isolateLatin(wrap);
       const yes = SAD.$('#cw-yes', wrap), upd = () => (yes.disabled = !(SAD.$('#cw1', wrap).checked && SAD.$('#cw2', wrap).checked));
       SAD.$('#cw1', wrap).onchange = upd; SAD.$('#cw2', wrap).onchange = upd;
-      /* the write confirmation is a window like any other: it takes one entry in the back stack, and
-         a press closes it and leaves the screen and its half-typed state alone */
-      let finished = false;
-      const finish = (v) => {
-        if (finished) return; finished = true;
-        wrap.remove();
-        if (SAD.sheetClosed) SAD.sheetClosed(finish);
-        resolve(v);
-      };
-      if (SAD.sheetOpened) SAD.sheetOpened(finish);
-      SAD.$('#cw-no', wrap).onclick = () => finish(false);
-      yes.onclick = () => finish(true);
+      SAD.$('#cw-no', wrap).onclick = () => { wrap.remove(); resolve(false); };
+      yes.onclick = () => { wrap.remove(); resolve(true); };
       host.appendChild(wrap);
     });
   };

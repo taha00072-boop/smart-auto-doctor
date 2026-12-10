@@ -27,12 +27,10 @@ try{document.documentElement.setAttribute("data-theme",localStorage.getItem("sad
  </g><path d="M82 46 L184 46 L196 22 L210 64 L220 46 L280 46" fill="none" stroke="url(#sadg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bt"><b dir="ltr">Smart Auto Doctor</b></span></a>
   <span id="veh-chip" class="chip"></span><span class="grow"></span>
   <span id="net-chip" hidden></span><span id="status-pill" class="pill off">-</span>
-  <button class="btn sm ico" id="sad-exit" type="button" aria-label="خروج" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5m4-11 4 4-4 4m4-4H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="btn sm ico" id="theme-btn" aria-label="Theme / المظهر"></button>
   <button class="btn sm" id="lang-btn" aria-label="Language / اللغة">EN</button>
   <i class="tg"><span class="ar">خبير سيارتك... في جيبك</span><span class="en">Your car expert... in your pocket</span></i>
 </header>
-<div id="sad-backrow" hidden><button class="btn sm" id="sad-back" type="button" aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>رجوع</span></button></div>
 <div id="alertbar" class="alertbar hidden" role="status" aria-live="polite"></div>
 <div id="app"><nav id="nav" aria-label="Main"></nav><main id="view" tabindex="-1"></main></div>
 <div id="toasts" aria-live="polite"></div><div id="modal-host"></div>
@@ -152,7 +150,6 @@ try{document.documentElement.setAttribute("data-theme",localStorage.getItem("sad
 <script src="js/staff.js"></script>
 <script src="js/payroll.js"></script>
 <script src="js/paper.js"></script>
-<script src="js/exitguard.js"></script>
 <script>SAD.boot();</script>
 </body>
 </html>

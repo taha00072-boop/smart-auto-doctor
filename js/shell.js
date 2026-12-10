@@ -18,16 +18,13 @@
       SAD.goTab(k);
     }));
   };
-  let lastNav = '', navAt = 0;
-  SAD.nav = function (h) {
-    const to = String(h || '').startsWith('#/') ? String(h) : '#/' + String(h || '');
-    const now = performance.now();
-    if (!SAD.canNavigate() || location.hash === to || (lastNav === to && now - navAt < 220)) return;
-    lastNav = to; navAt = now;
-    location.hash = to;
+  /* tabs replace the current entry so history does not stack; detail screens push */
+  SAD.goTab = function (k) {
+    const cur = SAD.currentRoute();
+    if (k === 'home' || cur !== 'home') location.replace('#/' + k); else location.hash = '#/' + k;
+    if (location.hash === '#/' + k) SAD.render();
   };
-  SAD.goTab = function (k) { SAD.nav(k); };
-  SAD.go = function (r) { SAD.nav(r); };
+  SAD.go = function (r) { if (SAD.TABS.includes(r)) SAD.goTab(r); else location.hash = '#/' + r; };
 
   /* no library sizes anywhere a customer can see: the tile says what the screen is for, not how big it is */
   const tileHTML = (t) => `<a class="card tile" href="${SAD.routes.href(t[0])}">${SAD.icon(t[1], 'ti')}<b>${T(t[2], t[3])}</b><small>${T(t[4], t[5])}</small></a>`;

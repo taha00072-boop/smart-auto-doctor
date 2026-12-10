@@ -151,5 +151,9 @@ html[data-printsize="lg"]{--psz:1.22}
 .paperwrap .report dl.kv{grid-template-columns:max-content minmax(0,1fr)!important;column-gap:6mm!important;row-gap:1.2mm!important;margin:2mm 0!important}
 .paperwrap .report dl.kv dt,.paperwrap .report dl.kv dd{text-align:start!important;justify-self:start!important}
 
+/* the line that closes a sheet reads with the sheet: it sits at the reading edge like every other
+   line, not centred under the signature */
+.paperwrap .report > p:last-child,.paperwrap .report p.disc{text-align:start!important;width:auto!important;max-width:none!important;margin-inline:0!important}
+
 /* a rule on paper is ink: no coloured line survives the print root */
 .paperwrap .report *{border-color:#111!important}

@@ -155,3 +155,10 @@ Door defect found by the harness and fixed in the same push: a hash change fires
 - The first print of it broke the empty rule and that is why it was rebuilt: rows with a dash for engine, transmission, VIN, and a «دفتر العربية» table of three papers that were never recorded. Now a field with nothing behind it is not printed, and a table with no rows is not printed. The report went from two pages to one.
 - Two things on that sheet still to do: the fuel log prints Latin digits (40.00, 100000, 3.5 L/100 km) where the rest of the app prints Arabic-Indic, and the sheet carries no signature line yet.
 - Repair sheet and emissions: the same print-root change is in, not yet proved as pages.
+
+## Next pass, in order
+
+1. Prove the repair sheet and the emissions sheet as pages (the print-root change is in for both).
+2. Car report: Arabic-Indic digits in the fuel log, and a signature line.
+3. Customer card wording, when the file is next touched: «بيان أوضح» → «بيبان أوضح»، «يعدل نفس القطعة» → «يغيّر نفس القطعة»، and the header clock and the customer signature clock taken from one reading so a sheet never shows two times.
+4. Payslip for a month with nothing worked: his to decide, the owner's answer is pending.

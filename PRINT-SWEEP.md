@@ -81,3 +81,9 @@ Free text the owner typed (customer name, car name as he wrote it) prints exactl
 - Handover screen now has a customer signature pad per saved handover; the printed handover sheet carries the technician and customer lines with the date under the customer line.
 - Open gap: the handover record has no customer-name field, so only the date prints under the customer line there. The invoice prints the customer name because the job has one.
 - Car numerals on handover and delivery sheets now follow the same rule as the invoice and the fault report.
+
+## 1.6.233-1.6.234 trip cost and dashboard lamps
+- Trip cost sheet: the «price written on» row drops when there is no date instead of printing a dash; money and consumption now print Arabic-Indic with the Arabic decimal separator (٥٫٢ لتر لكل ١٠٠ كم، ٩٤٫٥٥ ج.م); technician signature line only, because it is a sheet for the driver.
+- Dashboard lamps sheet: technician signature line only, same reason.
+- Proved as printed pages: fault report (4 pages), invoice, handover, قايمة قبل التسليم, trip cost. Each with the frame, the page number inside it, no form control, and the empty rule applied.
+- Still to prove or build: دفتر القطع (does not print), payslip (does not print), customer card (does not print), car report, emissions, repair sheet.

@@ -42,14 +42,16 @@
     /* one app, one currency name per language: an Arabic screen says ج.م, an English one says EGP */
     const cur = SAD.lang === 'ar' ? 'ج.م' : ((SAD.db.settings && SAD.db.settings.currency) || 'EGP');
     /* a quantity a person reads prints in the sheet's own numerals; a price he typed stays as he typed it */
-    const q = (x, d) => (SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(SAD.n(x, d)) : SAD.n(x, d));
+    /* Arabic-Indic digits and the Arabic decimal separator, the same money the invoice prints */
+    const arF = (t) => (SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(String(t)).replace('.', '\u066B') : String(t));
+    const q = (x, d) => arF(SAD.n(x, d));
     const costOf = (f) => (f.price > 0 && f.liters > 0 ? f.price * f.liters : null);
     const priced = fills.filter((f) => costOf(f) != null);
     const spent = priced.reduce((s2, f) => s2 + costOf(f), 0);
     const odos = fills.map((f) => +f.odo || 0).filter((x) => x > 0);
     const kmSpan = odos.length > 1 ? Math.max.apply(null, odos) - Math.min.apply(null, odos) : 0;
     const mNow = new Date(); const mSpent = priced.filter((f) => { const d = new Date(f.ts); return d.getFullYear() === mNow.getFullYear() && d.getMonth() === mNow.getMonth(); }).reduce((s2, f) => s2 + costOf(f), 0);
-    const money = (n, d) => `<bdi>${SAD.n(n, d == null ? 0 : d)} ${esc(cur)}</bdi>`;
+    const money = (n, d) => `<bdi>${arF(SAD.n(n, d == null ? 0 : d))} ${esc(cur)}</bdi>`;
 
     /* ---- cost of a trip and of a kilometre: his own price per litre against the car's own
        consumption. Nothing here is a price the app knows; every number is arithmetic on what he
@@ -137,11 +139,12 @@
         <dl class="kv">
           <dt>${T('Consumption used', 'الاستهلاك المستخدم')}</dt><dd>${q(basis.v, 1)} ${T('L/100 km', 'لتر لكل ١٠٠ كم')}</dd>
           <dt>${T('Measured from', 'محسوب من')}</dt><dd>${q(lit2, 1)} ${T('litres over', 'لتر على')} ${q(km2, 0)} ${T('km between two full tanks', 'كم بين تفويلتين بخزان ممتلئ')}</dd>
-          <dt>${T('Price per litre you typed', 'سعر اللتر اللي كتبته')}</dt><dd><bdi>${esc(String(set2.fuelPrice))}</bdi> ${esc(cur)}</dd>
-          <dt>${T('That price was written on', 'السعر ده اتكتب في')}</dt><dd>${set2.fuelPriceAt ? esc(SAD.fmtDate(set2.fuelPriceAt)) : '-'}</dd>
+          <dt>${T('Price per litre you typed', 'سعر اللتر اللي كتبته')}</dt><dd><bdi>${esc(arF(set2.fuelPrice))}</bdi> ${esc(cur)}</dd>
+          ${set2.fuelPriceAt ? `<dt>${T('That price was written on', 'السعر ده اتكتب في')}</dt><dd>${esc(SAD.fmtDate(set2.fuelPriceAt))}</dd>` : ''}
           <dt>${T('Cost of one kilometre', 'تكلفة الكيلو')}</dt><dd>${money(perKm, 2)}</dd>
           ${tripKm > 0 ? `<dt>${T('Trip distance', 'مسافة المشوار')}</dt><dd>${q(tripKm, 1)} ${T('km', 'كم')}</dd><dt>${T('Cost of the trip', 'تكلفة المشوار')}</dt><dd>${money(perKm * tripKm, 2)}</dd>` : ''}
         </dl>
+        ${SAD.sign ? SAD.sign.reportHTML('tripcost', 'tripcost', { cust: false }) : ''}
         <p class="muted small">${T('Multiplication on your own price and this car own consumption. The app has no prices of its own and no market averages, and the official car reports stay in litres. This sheet is for the driver, not for the customer.', 'ضرب وقسمة على سعرك انت واستهلاك العربية دي. التطبيق ماعندوش أسعار من عنده ولا متوسطات سوق، وتقارير العربية الرسمية بتفضل باللترات. الورقة دي للسواق مش للعميل.')}</p>`;
       SAD.printSheet(box);
     });

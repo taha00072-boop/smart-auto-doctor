@@ -144,6 +144,9 @@
   function boot() {
     stack.length = 0;
     curHash = location.hash || '#/home';
+    /* the screen the app opened on is the first step, so a press from a screen he opened next walks
+       back to it instead of raising the question early */
+    stack[0] = curHash;
     own(); guard();
     setTimeout(function () { booting = false; curHash = location.hash || curHash; }, 700);
   }

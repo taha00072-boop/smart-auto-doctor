@@ -17,6 +17,10 @@
   /* the printed sheet speaks the workshop's language: ج.م in Arabic, the currency code in English */
   const money = (n) => `<bdi>${num(Math.round(n))} ${esc(T('EGP', 'ج.م'))}</bdi>`;
   const cash = (n) => num(Math.round(n)) + ' ' + T('EGP', 'ج.م');
+  /* the parts book prints a gearbox at five figures: thousands grouped so the number reads at a glance */
+  const grp = (n) => String(Math.round(Math.abs(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, SAD.lang === 'ar' ? '٬' : ',');
+  const readNum = (x) => { const n = parseFloat(String(x == null ? '' : x).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,٬]/g, '.').replace(/[^0-9.]/g, '')); return isNaN(n) ? 0 : n; };
+  const bookMoney = (n) => `<bdi>${n < 0 ? '-' : ''}${num(grp(n))} ${esc(T('EGP', 'ج.م'))}</bdi>`;
   const waOf = (phone) => { const d = String(phone || '').replace(/\D/g, ''); if (d.length < 8) return ''; return /^0/.test(d) ? '20' + d.slice(1) : d; };
   let sel = null;
 
@@ -198,20 +202,47 @@
       const mv = movedTxt(p);
       return `<div class="ws-cust"><div class="ws-h"><b>${esc(p.name)}</b>${p.supplier ? `<span class="chip">${esc(p.supplier)}</span>` : ''}${p.unit ? `<span class="chip">${esc(p.unit)}</span>` : ''}${mv ? `<span class="chip warn">${esc(mv)}</span>` : ''}</div>
         <div class="pb-nums">
-          <div><small>${T('cost', 'بتشتريها')}</small><b>${money(p.cost)}</b></div>
-          <div><small>${T('sell', 'بتبيعها')}</small><b>${money(p.price)}</b></div>
-          <div class="pb-m"><small>${T('margin', 'الفرق')}</small><b>${money((+p.price || 0) - (+p.cost || 0))}</b></div>
+          <div><small>${T('cost', 'بتشتريها')}</small><b><button type="button" class="pb-num" data-pcost="${esc(p.id)}" aria-label="${esc(T('change the cost price', 'غيّر سعر الشراء'))}">${bookMoney(p.cost)}</button></b></div>
+          <div><small>${T('sell', 'بتبيعها')}</small><b><button type="button" class="pb-num" data-psell="${esc(p.id)}" aria-label="${esc(T('change the selling price', 'غيّر سعر البيع'))}">${bookMoney(p.price)}</button></b></div>
+          <div class="pb-m"><small>${T('margin', 'الفرق')}</small><b>${bookMoney((+p.price || 0) - (+p.cost || 0))}</b></div>
         </div>
-        <div class="row wrap noprint"><button class="btn sm" data-pedit="${esc(p.id)}">${T('Edit', 'تعديل')}</button><button class="btn sm danger" data-pdel="${esc(p.id)}">${T('Delete', 'امسح')}</button></div></div>`;
+        <div class="row wrap noprint"><button class="btn sm" data-pedit="${esc(p.id)}">${T('Edit', 'تعديل')}</button><button class="btn sm" style="opacity:.7" data-pdel="${esc(p.id)}">${T('Delete', 'امسح')}</button></div></div>`;
     }).join('');
     root.innerHTML = `<div class="row between wrap"><h1>${T('Parts book', 'دفتر القطع')}</h1><button class="btn sm" id="pb-back">${T('Back', 'رجوع')}</button></div>
       <section class="card"><p>${T('The prices here are the workshop\'s own. The app has no price of its own and never fills one in for you.', 'الأسعار اللي هنا بتاعة الورشة. التطبيق مالوش سعر من عنده ومش بيحط سعر بدالك.')}</p>
         <div class="row wrap noprint"><button class="btn primary" id="pb-new">${T('Add a part', 'ضيف قطعة')}</button></div></section>
       <section class="card"><h3>${T('Parts', 'القطع')} (${num(list.length)})</h3>
-        ${rows || `<p class="muted">${T('The book is empty. Add the first part you buy.', 'الدفتر فاضي. ضيف أول قطعة بتشتريها.')}</p>`}</section>`;
+        ${rows || `<p class="muted">${T('The book is empty. Add the first part you buy.', 'الدفتر فاضي. ضيف أول قطعة بتشتريها.')}</p>`}
+        ${rows ? `<p class="muted small">${T('Tap a price to change it where it sits. Prices move, and the old cost stays in the part\'s history.', 'دوس على أي سعر تغيّره في مكانه. الأسعار بتتغير، والتكلفة القديمة بتفضل في تاريخ القطعة.')}</p>` : ''}</section>`;
     $('#pb-back', root).addEventListener('click', () => { showBook = false; SAD.render(); });
     $('#pb-new', root).addEventListener('click', () => editPart(null));
     SAD.$$('[data-pedit]', root).forEach((b) => b.addEventListener('click', () => editPart(book().find((x) => x.id === b.dataset.pedit))));
+    /* the price is the control: tap the number, type the new one, and it is saved where it sits.
+       A changed cost keeps the old one in the part's history, exactly as «تعديل» does. */
+    const editInPlace = (btn, field, id) => {
+      const p = book().find((x) => x.id === id); if (!p) return;
+      const holder = btn.parentElement; if (!holder) return;
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.setAttribute('inputmode', 'decimal'); inp.className = 'pb-in';
+      inp.value = String(p[field] == null ? '' : p[field]);
+      holder.replaceChild(inp, btn);
+      inp.focus(); try { inp.select(); } catch (e) {}
+      let done = false;
+      const commit = (keep) => {
+        if (done) return; done = true;
+        if (!keep) { SAD.render(); return; }
+        const n = readNum(inp.value);
+        if (field === 'cost' && Number(p.cost) !== n) { p.hist = p.hist || []; p.hist.push({ ts: Date.now(), cost: Number(p.cost) || 0, price: Number(p.price) || 0 }); }
+        p[field] = n; p.updatedAt = Date.now();
+        SAD.save();
+        if (SAD.toast) SAD.toast(T('Price saved', 'السعر اتحفظ'));
+        SAD.render();
+      };
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commit(true); } else if (e.key === 'Escape') { e.preventDefault(); commit(false); } });
+      inp.addEventListener('blur', () => commit(true));
+    };
+    SAD.$$('[data-pcost]', root).forEach((b) => b.addEventListener('click', () => editInPlace(b, 'cost', b.dataset.pcost)));
+    SAD.$$('[data-psell]', root).forEach((b) => b.addEventListener('click', () => editInPlace(b, 'price', b.dataset.psell)));
     SAD.$$('[data-pdel]', root).forEach((b) => b.addEventListener('click', async () => {
       const p = book().find((x) => x.id === b.dataset.pdel); if (!p) return;
       if (!(await SAD.modal({ title: T('Delete this part?', 'تمسح القطعة دي؟'), html: `<p>${esc(p.name)}</p><p class="muted small">${T('Jobs that already used it keep the price they were given.', 'الشغل اللي استخدمها بيحتفظ بالسعر اللي اتكتب فيه.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Delete', 'امسح'), value: true, danger: true }] }))) return;

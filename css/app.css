@@ -1469,3 +1469,10 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 .sc-sum{margin-top:.6rem}
 .sl.add b,.pr-l .addn{color:var(--good)}
 .sc-c small span{display:block}
+
+/* إنذار مبكر: one line per reason, red when the record says act now, amber when it says soon */
+.warncard .wl{display:grid;grid-template-columns:auto 1fr;gap:.5rem;align-items:start;margin:.35rem 0;line-height:1.5;direction:rtl}
+.warncard .dot{flex:0 0 auto;width:.6rem;height:.6rem;border-radius:50%;margin-top:.45rem;background:var(--muted,#8a8a8a)}
+.warncard .dot.bad{background:#c0392b}
+.warncard .dot.warn{background:#c9820a}
+.warncard .wl.bad span:last-child{font-weight:600}

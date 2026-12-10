@@ -272,7 +272,16 @@
     const live = SAD.currentRoute() === 'live' && fresh ? Object.keys(SAD.live.alerts) : [];
     clearTimeout(SAD._abTimer);
     if (SAD.live.alertsAt && fresh) SAD._abTimer = setTimeout(() => { SAD.live.alertsAt = 0; SAD.renderAlerts(); }, 8000 - (Date.now() - SAD.live.alertsAt));
-    if (!SAD.session || (!all.length && !live.length)) { host.className = 'alertbar' + (SAD.session ? ' ok' : ' hidden'); host.innerHTML = SAD.session ? '✔ ' + T('No fault codes in the modules we reached. That does not mean the car is completely healthy.', 'مفيش أكواد أعطال في الوحدات المتاحة. وده مش معناه إن العربية سليمة تماماً.') : ''; SAD.reserveAlertBar(); return; }
+    if (!SAD.session || (!all.length && !live.length)) {
+      host.className = 'alertbar' + (SAD.session ? ' ok' : ' hidden');
+      /* On the after-the-clear screen the strip is the reading right now and the cards below are
+         the history of the clear. Saying only «no codes» above a card that lists the codes that
+         came back reads as the app contradicting itself, so here the strip names itself. */
+      host.innerHTML = SAD.session ? '✔ ' + (SAD.currentRoute() === 'postclear'
+        ? T('Reading now: no fault codes in the modules we reached. What is below is the history of the clear, not this reading.', 'القراءة الحالية: مفيش أكواد أعطال في الوحدات المتاحة. اللي تحت تاريخ المسح، مش القراءة دي.')
+        : T('No fault codes in the modules we reached. That does not mean the car is completely healthy.', 'مفيش أكواد أعطال في الوحدات المتاحة. وده مش معناه إن العربية سليمة تماماً.')) : '';
+      SAD.reserveAlertBar(); return;
+    }
     host.className = 'alertbar ' + (crit.length || live.length ? 'bad' : 'warn');
     const arNum = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
     /* Egyptian plural, not a counted noun bolted onto a number: كود واحد، كودين، ٣ أكواد، ١١ كود */

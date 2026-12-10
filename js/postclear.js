@@ -49,6 +49,9 @@
     const nowCodes = SAD.allDtcs ? SAD.allDtcs().map((d) => d.code) : [];
     const notReadyAtClear = (last.readiness && last.readiness.notReady) || [];
     const notReadyNow = (rd && rd.available && rd.notReady) ? rd.notReady : [];
+    /* the same arithmetic the readiness box uses, said out loud: every monitor that was not
+       ready at the clear is in the list below, so the two numbers reconcile on screen */
+    const unfinishedAtClear = (last.readiness && last.readiness.total) ? last.readiness.total - last.readiness.ready : null;
     const rdy = (r) => (r ? T(r.ready + ' of ' + r.total + ' ready', num(r.ready) + ' من ' + num(r.total) + ' جاهزين') : T('not read', 'ما اتقريتش'));
 
     root.innerHTML = `<h1>${T('After the clear', 'بعد مسح الأكواد')}</h1>
@@ -72,7 +75,7 @@
       <section class="card">
         <h3>${T('Still waiting on a self-check', 'لسه مستني فحص')}</h3>
         ${(notReadyAtClear.length || notReadyNow.length)
-          ? `<p class="muted small">${T('A code cannot show until the check that carries it has finished. These were not finished when the codes were cleared:', 'الكود مش بيظهر غير لما الفحص اللي شايله يخلص. الفحوصات دي ما كانتش خلصت وقت المسح:')}</p>
+          ? `<p class="muted small">${T('A code cannot show until the check that carries it has finished. These were not finished when the codes were cleared' + (unfinishedAtClear != null ? ' (' + unfinishedAtClear + ' of ' + last.readiness.total + ')' : '') + ':', 'الكود مش بيظهر غير لما الفحص اللي شايله يخلص. الفحوصات دي ما كانتش خلصت وقت المسح' + (unfinishedAtClear != null ? ' (' + num(unfinishedAtClear) + ' من ' + num(last.readiness.total) + ')' : '') + ':')}</p>
              <div class="row wrap">${(notReadyAtClear.length ? notReadyAtClear : notReadyNow).map((m) => `<span class="chip">${esc(monName(m))}</span>`).join('')}</div>
              ${notReadyNow.length ? `<p class="muted small">${T('Not finished now either: ', 'ولسه ما خلصوش دلوقتي كمان: ')}${esc(notReadyNow.map(monName).join('، '))}</p>` : ''}`
           : `<p>${T('The readiness read at the clear did not name an unfinished check, or the car did not report one.', 'قراءة الجاهزية وقت المسح ما ذكرتش فحص ناقص، أو العربية ما بلغتش عن واحد.')}</p>`}

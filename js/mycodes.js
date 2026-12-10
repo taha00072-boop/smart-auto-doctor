@@ -12,6 +12,12 @@
   const find = (code) => list().filter((x) => x.code === norm(code))[0] || null;
   const inLib = (code) => !!(SAD.DTC && SAD.DTC[norm(code)]);
 
+  /* One activity event when he opens the panel and one when he saves, so the record shows the
+     feature was used. Counts only: never the code he typed and never his note. A new visit to
+     the screen starts the pair again. */
+  let opened = false;
+  if (window.addEventListener) window.addEventListener('hashchange', function () { opened = false; });
+
   function save(rec) {
     const code = norm(rec.code);
     if (!code) return { ok: false, why: 'code' };
@@ -110,6 +116,7 @@
   function bindForm(root) {
     const box = root.querySelector('#myc');
     if (!box) return;
+    if (!opened) { opened = true; if (SAD.track) SAD.track.action('mycodes_open', { n: list().length }); }
     const msg = (t, ok) => { const m = box.querySelector('#myc-msg'); if (m) { m.textContent = t; m.className = 'lg-msg' + (ok ? ' ok' : ' bad'); } };
     const val = (id) => { const e = box.querySelector('#' + id); return e ? e.value : ''; };
     const sv = box.querySelector('#myc-save');
@@ -122,6 +129,7 @@
               : T('Write the code first.', 'اكتب الكود الأول.'), false);
         return;
       }
+      if (SAD.track) SAD.track.action('mycodes_save', { n: list().length });
       if (SAD.toast) SAD.toast(T('Saved on this phone', 'اتحفظ على الموبايل ده'), 'ok');
       if (SAD.render) SAD.render();
     });

@@ -84,6 +84,7 @@ canvas.chart{width:100%;height:170px;display:block}.lg{display:inline-flex;align
 .legend{display:flex;flex-direction:column;gap:.3rem}
 .st.tested{border-color:var(--good);color:var(--good)}.st.documented{border-color:var(--info);color:var(--info)}.st.unverified{border-color:var(--warn);color:var(--warn)}.compat.byd{border-inline-start:4px solid var(--gold)}
 .mini{background:var(--card2);border-radius:10px;padding:.5rem .7rem;margin:.4rem 0}
+.loggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:.4rem}.loggrid>.mini{margin:0;min-width:0}.loggrid .loghead{grid-template-columns:1fr}.loggrid .log-when{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}@media(max-width:360px){.loggrid{grid-template-columns:1fr}}
 .logitem p{margin:.25rem 0}.logitem .chips{margin:.15rem 0 .3rem}.logitem .btn.sm{min-height:28px;padding:.05rem .45rem}
 /* the log is the second thing in the file: the red warning above it reads first */
 .log-h{color:var(--text);font-weight:700}

@@ -330,7 +330,10 @@
     enable: (pin) => gate.enable(pin),
     disable: () => gate.disable(),
     bioAvailable,
-    canWebAuthn
+    canWebAuthn,
+    /* the same card the «المزيد» screen shows, so the «قفل التطبيق» screen is not a second copy */
+    card,
+    bind
   };
 
   /* hook the all-tools screen, which is where settings live */

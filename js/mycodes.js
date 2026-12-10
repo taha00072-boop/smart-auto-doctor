@@ -223,6 +223,9 @@
 
   SAD.myCodes = {
     list, find, save, remove, card,
+    /* the form and the saved list are also the body of the «أكوادك المضافة» screen, so the screen
+       draws the same markup and binds the same handlers instead of a second copy */
+    formCard, listCard, bindForm, bindList,
     inLibrary: inLib
   };
 })();

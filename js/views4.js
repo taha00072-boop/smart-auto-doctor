@@ -58,6 +58,26 @@
       <div class="row wrap noprint"><button class="btn" id="ecupf">${T('Print this check', 'اطبع الفحص ده')}</button></div>
       <p class="muted small">${T('This reads answers and codes. It cannot see inside a computer and it never programs or flashes one.', 'الفحص ده بيقرا ردود وأكواد. مش بيشوف جوه الكمبيوتر، ومش بيبرمج ولا بيعمل فلاش لأي كمبيوتر.')}</p></section>`;
   }
+  /* the check on paper: what was asked, what answered, what was found. The advice lists stay on the screen. */
+  function sheet(r) {
+    const stg = STAGE[r.stage], st = r.stability, v = SAD.vehicle();
+    const qn = (x) => (SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(String(x)) : String(x));
+    const asked = r.expected.filter((x) => x.ok || x.std);
+    const codes = r.internal.concat(r.uCodes, r.supply);
+    const box = document.createElement('section'); box.className = 'card report'; box.id = 'ecu-sheet';
+    box.innerHTML = `<h1>${T('Car computer health check', 'فحص صحة كمبيوتر العربية')}</h1>${SAD.paperHead()}
+      <p>${SAD.fmtDatePaper ? SAD.fmtDatePaper(r.at) : esc(SAD.fmtDate(r.at))}</p>
+      ${v ? `<p><b>${T('Car', 'العربية')}:</b> ${esc(SAD.vehicleLabel(v))}${v.plate ? ' · <bdi>' + esc(v.plate) + '</bdi>' : ''}</p>` : ''}
+      ${r.simulated ? `<p class="note warn">${T('Demo mode: these answers are pretend, not from a real car.', 'وضع التجربة: الردود دي وهمية، مش من عربية حقيقية.')}</p>` : ''}
+      <h2>${T('Result', 'النتيجة')}</h2><p><b>${esc(T(stg.en, stg.ar))}</b></p>
+      <p class="muted small">${T('An indicator from readings, not a verdict.', 'مؤشر من القراءات، مش حكم نهائي.')}</p>
+      ${st ? SAD.paperKv([[T('Answers received', 'الردود اللي وصلت'), qn(st.answered) + (SAD.lang === 'ar' ? ' من ' : ' of ') + qn(st.asked)], [T('Average answer time', 'متوسط زمن الرد'), st.avgMs == null ? '' : qn(st.avgMs) + ' ' + T('ms', 'مللي ثانية')]]) : ''}
+      ${asked.length ? `<h2>${T('Computer by computer', 'كمبيوتر كمبيوتر')}</h2><table class="rtab"><colgroup><col style="width:70%"><col style="width:30%"></colgroup><thead><tr><th>${T('Computer', 'الكمبيوتر')}</th><th>${T('Answer', 'الرد')}</th></tr></thead><tbody>${asked.map((x) => `<tr><td>${esc(T(x.en, x.ar))}</td><td>${x.ok ? T('answered', 'رد') : T('no answer', 'ما ردش')}</td></tr>`).join('')}</tbody></table>` : ''}
+      ${codes.length ? `<h2>${T('Codes that point at a computer or its supply', 'أكواد بتشاور على كمبيوتر أو تغذيته')}</h2><p>${codes.map((c) => `<bdi dir="ltr" class="code">${esc(c)}</bdi>`).join(' · ')}</p>` : ''}
+      ${SAD.sign ? SAD.sign.reportHTML(v ? v.id : 'none', 'ecu', { cust: false }) : ''}
+      <p class="muted small">${T('This reads answers and codes. It cannot see inside a computer and it never programs or flashes one.', 'الفحص ده بيقرا ردود وأكواد. مش بيشوف جوه الكمبيوتر، ومش بيبرمج ولا بيعمل فلاش لأي كمبيوتر.')}</p>`;
+    return box;
+  }
   V.ecu = function (root) {
     const head = `<h1>${T('Car computer health check', 'فحص صحة كمبيوتر العربية')}</h1>${SAD.paperHead()}`;
     if (!SAD.session) { root.innerHTML = head + `<div class="card empty"><p>${T('Connect to a car or start the demo first.', 'اتصل بعربية أو ابدأ التجربة الأول.')}</p><a class="btn primary" href="#/connect">${T('Go to Connect', 'روح للاتصال')}</a></div>`; return; }
@@ -68,7 +88,7 @@
     const b = $('#ecurun', root);
     b.addEventListener('click', async () => { b.disabled = true; b.textContent = T('Working…', 'بيشتغل…'); try { SAD.ecuResult = await run(); } catch (e) { SAD.toast(e.message, 'bad'); } SAD.render(); });
     SAD.$$('[data-link]', root).forEach((x) => x.addEventListener('click', () => { SAD.session.setLink(x.dataset.link); SAD.toast(T('Demo link changed', 'اتغيّرت حالة اتصال التجربة')); }));
-    const pf = $('#ecupf', root); if (pf) pf.addEventListener('click', () => window.print());
+    const pf = $('#ecupf', root); if (pf) pf.addEventListener('click', () => { if (SAD.ecuResult) SAD.printSheet(sheet(SAD.ecuResult)); });
   };
   SAD.addTile('ecu', 'cpu', 'ECU health', 'فحص الكمبيوتر', 'Does the car answer?', 'هل العربية بترد؟', 3);
 })();

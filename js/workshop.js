@@ -38,27 +38,35 @@
     const cur = v || cars[cars.length - 1]; const sc = SAD.lastScan(cur.id);
     const codes = sc ? sc.dtcs : []; const reps = SAD.db.repairs.filter((r) => r.vehicleId === cur.id).slice(-8);
     const total = reps.reduce((a, r) => a + (+r.cost || 0), 0); const cur3 = SAD.lang === 'ar' ? 'ج.م' : (s.currency || 'EGP');
+    const when = (ts) => { const o = SAD.fmtReportDate(ts); return o.day + ' · ' + o.time; };
+    const st = (k) => (SAD.dtcStatus ? SAD.dtcStatus(k) : k);
+    const head = [s.technician, SAD.latinDigits(s.phone), s.address].filter(Boolean).map(esc).join(' · ');
+    const codesSec = sc ? `<h2>${T('Fault codes found', 'الأعطال اللي اتلاقت')}</h2>${codes.length ? `<table class="rtab"><colgroup><col style="width:20%"><col style="width:56%"><col style="width:24%"></colgroup><thead><tr><th>${T('Code', 'الكود')}</th><th>${T('Meaning', 'المعنى')}</th><th>${T('Status', 'الحالة')}</th></tr></thead><tbody>${codes.map((d) => `<tr><td class="code" dir="ltr">${esc(d.code)}</td><td>${esc(SAD.L(SAD.dtcInfo(d.code)))}</td><td>${esc(st(d.status))}</td></tr>`).join('')}</tbody></table>` : `<p>${T('No fault codes in the last scan.', 'مفيش أكواد في آخر فحص.')}</p>`}
+      ${sc.simulated ? `<p class="note warn">${T('The last scan was in demo mode: the codes are not from a real car.', 'آخر فحص كان في وضع التجربة: الأكواد مش من عربية حقيقية.')}</p>` : ''}` : '';
+    const repSec = reps.length ? `<h2>${T('Work done and costs', 'الشغل اللي اتعمل والتكاليف')}</h2><table class="rtab"><colgroup><col style="width:56%"><col style="width:22%"><col style="width:22%"></colgroup><thead><tr><th>${T('Work', 'الشغل')}</th><th>${T('Part', 'القطعة')}</th><th class="amt">${T('Cost', 'التكلفة')}</th></tr></thead><tbody>${reps.map((r) => `<tr><td>${r.desc ? esc(r.desc) + '<br>' : ''}<small class="rdate">${esc(when(r.ts))}</small></td><td>${esc(r.part || '')}</td><td class="amt">${(+r.cost || 0) > 0 ? '<bdi>' + SAD.paperNum(+r.cost, 0) + ' ' + esc(cur3) + '</bdi>' : ''}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><th colspan="2">${T('Total', 'الإجمالي')}</th><th class="amt"><bdi>${SAD.paperNum(total, 0)} ${esc(cur3)}</bdi></th></tr></tfoot></table>` : '';
     root.innerHTML = `<div class="noprint row between wrap"><h1>${T('Workshop report', 'تقرير الورشة')}</h1><div class="row"><a class="btn" href="#/workshop">${T('Workshop profile', 'بيانات الورشة')}</a><button class="btn primary" id="wprint">${T('Print / Save as PDF', 'طباعة / حفظ PDF')}</button></div></div>
-    <article class="report card">
-      <header class="whead">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : ''}<div><h1>${esc(s.workshop || T('Workshop', 'الورشة'))}</h1>
-        <p class="rep-internal"><b>${T('Internal sheet', 'ورقة داخلية')}</b> · ${T('This sheet carries cost and must not be handed to the customer.', 'الورقة دي فيها تكلفة ومينفعش تتسلم للعميل.')}</p>
-        <p>${[s.technician, SAD.latinDigits(s.phone), s.address].filter(Boolean).map(esc).join(' · ') || T('Fill your workshop details to print them here.', 'املا بيانات الورشة عشان تتطبع هنا.')}</p></div></header>
-      <h2>${T('Car details', 'بيانات العربية')}</h2>${SAD.paperKv([
-      [T('Car', 'العربية'), esc(SAD.lang === 'ar' && SAD.arNum ? SAD.vehicleLabel(cur) : SAD.vehicleLabel(cur))],
-      [T('VIN', 'الشاسيه'), cur.vin ? esc(cur.vin) : ''],
-      [T('Odometer', 'العداد'), cur.odo ? esc(SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(cur.odo) : cur.odo) : ''],
-      [T('Report date', 'تاريخ التقرير'), SAD.fmtReportDate(Date.now()).day + ' · ' + SAD.fmtReportDate(Date.now()).time]
+    ${!s.workshop ? `<p class="note warn noprint">${T('Fill your workshop details so they print at the top of this sheet.', 'املا بيانات الورشة عشان تتطبع فوق الورقة دي.')}</p>` : ''}
+    <article class="report card" id="wr-body">
+      <header class="whead">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : ''}<div>${s.workshop ? `<h1>${esc(s.workshop)}</h1>` : ''}
+        ${head ? `<p>${head}</p>` : ''}</div></header>
+      <h2>${T('Workshop report', 'تقرير الورشة')}</h2>
+      <p class="rep-internal"><b>${T('Internal sheet', 'ورقة داخلية')}</b> · ${T('This sheet carries cost and must not be handed to the customer.', 'الورقة دي فيها تكلفة ومينفعش تتسلم للعميل.')}</p>
+      ${SAD.paperKv([
+      [T('Car', 'العربية'), esc(SAD.vehicleLabel(cur))],
+      [T('VIN', 'الشاسيه'), cur.vin ? '<bdi>' + esc(cur.vin) + '</bdi>' : ''],
+      [T('Odometer', 'العداد'), cur.odo ? SAD.paperNum(+cur.odo || 0, 0) + ' ' + T('km', 'كم') : ''],
+      [T('Report date', 'تاريخ التقرير'), SAD.fmtDatePaper ? SAD.fmtDatePaper(Date.now()) : esc(when(Date.now()))]
     ])}
-      <h2>${T('Fault codes found', 'الأعطال اللي اتلاقت')}</h2>${codes.length ? `<table><thead><tr><th>${T('Code', 'الكود')}</th><th>${T('Meaning', 'المعنى')}</th><th>${T('Status', 'الحالة')}</th></tr></thead><tbody>${codes.map((d) => `<tr><td class="code">${esc(d.code)}</td><td>${esc(SAD.L(SAD.dtcInfo(d.code)))}</td><td>${esc(T({ stored: 'stored', pending: 'pending', permanent: 'permanent' }[d.status] || d.status, { stored: 'مخزّن', pending: 'معلّق', permanent: 'دائم' }[d.status] || d.status))}</td></tr>`).join('')}</tbody></table>` : `<p>${sc ? T('No fault codes in the last scan.', 'مفيش أكواد في آخر فحص.') : T('No scan saved for this car yet.', 'مفيش فحص محفوظ للعربية دي.')}</p>`}
-      ${sc && sc.simulated ? `<p class="note warn">${T('The last scan was in demo mode: the codes are not from a real car.', 'آخر فحص كان في وضع التجربة: الأكواد مش من عربية حقيقية.')}</p>` : ''}
-      <h2>${T('Work done and costs', 'الشغل اللي اتعمل والتكاليف')}</h2>${reps.length ? `<table><thead><tr><th>${T('Work', 'الشغل')}</th><th>${T('Part', 'القطعة')}</th><th>${T('Cost', 'التكلفة')}</th></tr></thead><tbody>${reps.map((r) => `<tr><td>${esc(r.desc || '-')}<br><small class="rdate">${SAD.fmtReportDate(r.ts).day} · ${SAD.fmtReportDate(r.ts).time}</small></td><td>${esc(r.part || '')}</td><td class="amt"><bdi>${SAD.lang === 'ar' ? SAD.arNum(SAD.n(+r.cost || 0, 0)) : SAD.n(+r.cost || 0, 0)} ${esc(cur3)}</bdi></td></tr>`).join('')}</tbody>
-        <tfoot><tr><th colspan="2">${T('Total', 'الإجمالي')}</th><th class="amt"><bdi>${SAD.lang === 'ar' ? SAD.arNum(SAD.n(total, 0)) : SAD.n(total, 0)} ${esc(cur3)}</bdi></th></tr></tfoot></table>` : `<p>${T('No repairs recorded for this car yet.', 'مفيش إصلاحات مسجلة للعربية دي.')}</p>`}
+      ${codesSec}
+      ${repSec}
+      ${(!sc && !reps.length) ? `<p class="muted">${T('Nothing is recorded for this car yet: no scan and no repair.', 'مفيش حاجة متسجلة للعربية دي لسه: لا فحص ولا إصلاح.')}</p>` : ''}
       <p class="disc">${T('Codes are read from the car. The work and costs above are what the workshop recorded in the app, not an estimate by the app.', 'الأكواد مقروءة من العربية. الشغل والتكاليف اللي فوق هي اللي الورشة سجلتها في التطبيق، مش تقدير من التطبيق.')}</p>
-      ${SAD.sign.reportHTML(cur.id, 'workshop')}
+      ${SAD.sign.reportHTML(cur.id, 'workshop', { cust: false })}
     </article>
     ${SAD.sign.padHTML(cur.id, 'workshop')}`;
     SAD.sign.mount(root, cur.id, 'workshop');
-    $('#wprint', root).addEventListener('click', () => window.print());
+    $('#wprint', root).addEventListener('click', () => { const b = $('#wr-body', root); if (b) SAD.printSheet(b.cloneNode(true)); });
   };
   SAD.addTile('workshop', 'printer', 'Workshop report', 'تقرير الورشة', 'Your name, logo and costs', 'اسمك وشعارك والتكاليف', 12);
 })();

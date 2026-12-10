@@ -127,3 +127,11 @@ html[data-printsize="lg"]{--psz:1.22}
  html.paperizing body{padding:0!important}
  html.paperizing body::after{display:none!important}
 }
+
+/* ink on paper: a coloured rule is a screen thing. The workshop header rule prints black like every
+   other line on the sheet. */
+.paperwrap .report .whead{border-bottom-color:#111!important}
+.paperwrap .report .whead img{filter:grayscale(1)}
+
+/* a rule on paper is ink: no coloured line survives the print root */
+.paperwrap .report *{border-color:#111!important}

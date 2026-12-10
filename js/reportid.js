@@ -104,7 +104,9 @@ td.dcode{white-space:nowrap}
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       return 'downloaded';
     } catch (e) {}
-    window.print(); return 'printed';
+    const sheet = document.querySelector('.report');
+    if (sheet && SAD.printSheet) { SAD.printSheet(sheet.cloneNode(true)); return 'printed'; }
+    return 'failed';
   }
 
   SAD.reportid = { numberFor, identity, documentHtml, deliver, slug, initials };

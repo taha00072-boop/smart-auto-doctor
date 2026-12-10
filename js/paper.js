@@ -163,13 +163,32 @@
         const cells = Array.from(head.children);
         const at = cells.findIndex((th) => th.classList.contains('amt') || /^(التكلفة|Cost)$/i.test((th.textContent || '').trim()));
         if (at < 0) return;
-        const cg = t.querySelector('colgroup');
-        if (cg && cg.children[at]) cg.children[at].remove();
         cells[at].remove();
-        t.querySelectorAll('tbody tr').forEach((tr) => { if (tr.children[at]) tr.children[at].remove(); });
+        t.querySelectorAll('tbody tr,tfoot tr').forEach((tr) => { if (tr.children[at]) tr.children[at].remove(); });
+        /* a total is a cost: with the costs gone the row has nothing left to say */
+        t.querySelectorAll('tfoot tr,tbody tr').forEach((tr) => {
+          const first = tr.children[0];
+          if (first && /^(الإجمالي|Total)/i.test((first.textContent || '').trim())) tr.remove();
+        });
+        /* the columns that are left share the width the removed one held, so the table still
+           runs from the reading edge to the other one */
+        /* the fixed widths were set for the column that left: with it gone the table lays its
+           two columns out itself, so it still runs from one reading edge to the other */
+        const cg = t.querySelector('colgroup');
+        if (cg) cg.remove();
       });
-      /* the line that warns the sheet carries cost has nothing to warn about once it does not */
+      /* the line that warns the sheet carries cost has nothing to warn about once it does not,
+         and the note under the table no longer names a cost that is not there */
       sheet.querySelectorAll('.rep-internal').forEach((n) => n.remove());
+      const fix = (node) => {
+        node.querySelectorAll('*').forEach((el) => {
+          if (el.children.length) return;
+          const t = el.textContent || '';
+          if (t.indexOf('والتكاليف') >= 0) el.textContent = t.replace(/الشغل والتكاليف/g, 'الشغل').replace(/التكاليف اللي فوق/g, 'الشغل اللي فوق').replace(/ والتكاليف/g, '');
+          else if (t.indexOf('and costs') >= 0) el.textContent = t.replace(/work and costs/gi, 'work').replace(/The work and costs above/gi, 'The work above');
+        });
+      };
+      fix(sheet);
     }
     if (!cfg.notes) sheet.querySelectorAll('.disc,[data-notes]').forEach((n) => n.remove());
     if (!cfg.sig) sheet.querySelectorAll('.sign,[data-sig]').forEach((n) => n.remove());

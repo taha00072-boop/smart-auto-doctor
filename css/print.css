@@ -43,8 +43,45 @@
  html.printing body>*:not(#print-root){display:none!important}
  html.printing #print-root{display:block!important}
 }
-/* the workshop's own type size on paper: three steps, applied to the sheet only */
+/* the workshop's own type size on paper: three steps, applied to the sheet only. The table cells
+   carry their own size, so the scale is a variable both of them read; otherwise the biggest step
+   would leave the five-column fault table exactly as it was. */
 @media print{
- html[data-printsize="sm"] .report{font-size:.86em}
- html[data-printsize="lg"] .report{font-size:1.22em}
+ html{--psz:1}
+ html[data-printsize="sm"]{--psz:.86}
+ html[data-printsize="lg"]{--psz:1.22}
+ .report{font-size:calc(11pt * var(--psz))}
+ .report th,.report td{font-size:calc(9.5pt * var(--psz))}
+}
+
+/* a narrow screen turns the five-column table into stacked cards. Paper is never narrow: on the sheet
+   the table comes back as a table, with its header repeated on every page it spans, and no data-label
+   text is prefixed into the cells. */
+@media print{
+ .report .ftab,.report .rtab{display:table!important;table-layout:fixed!important;width:100%!important}
+ .report .ftab thead,.report .rtab thead{display:table-header-group!important}
+ .report .ftab tbody,.report .rtab tbody{display:table-row-group!important}
+ .report .ftab tr,.report .rtab tr{display:table-row!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;background:none!important;gap:0!important}
+ .report .ftab td,.report .rtab td{display:table-cell!important;border:1px solid #111!important;padding:3px 5px!important;text-align:start!important}
+ .report .ftab th,.report .rtab th{border:1px solid #111!important;padding:3px 5px!important}
+ .report .ftab td[data-label]::before,.report .rtab td[data-label]::before{content:none!important}
+ .report .ftab td.dmeaning{grid-column:auto!important}
+ .report .dsev,.report .dstatus,.report .tag,.report .chip{background:#fff!important;color:#111!important;border:1px solid #111!important;box-shadow:none!important}
+}
+
+/* a horizontally scrolling wrapper is a scroll container, and a scroll container cannot break across
+   pages: on paper its table lands on top of the section above it. Paper never scrolls sideways. */
+@media print{
+ .tablewrap{overflow:visible!important;display:block!important;height:auto!important;max-height:none!important}
+ .report .tablewrap table{width:100%!important}
+}
+
+/* ink on paper: the sheet prints black on white. No colour carries meaning on a sheet that may come
+   out of a cheap black-and-white printer, and a dark screen chip turns into a black blob there. */
+@media print{
+ .report,.report *{color:#111!important;background-color:transparent!important;box-shadow:none!important;text-shadow:none!important}
+ .report th{background:#f2f3f5!important}
+ .report .sav{background:#fff!important;border:1px solid #111!important}
+ .report .sav i{color:#111!important}
+ .report .sav img{filter:grayscale(1)}
 }

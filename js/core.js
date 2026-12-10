@@ -123,6 +123,16 @@
     const done = () => { document.documentElement.classList.remove('printing'); if (root.parentNode) root.remove(); };
     try { window.print(); } finally { setTimeout(done, 900); }
   };
+  /* a sheet carries only what actually happened: a label with no value is dropped, never printed as a dash */
+  SAD.paperKv = function (pairs) {
+    const rows = (pairs || []).filter((x) => x && x[1] != null && String(x[1]).trim() !== '' && String(x[1]).trim() !== '-');
+    if (!rows.length) return '';
+    return '<dl class="kv">' + rows.map((x) => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('') + '</dl>';
+  };
+  SAD.paperLine = function (label, value) {
+    const v = value == null ? '' : String(value).trim();
+    return v && v !== '-' ? `<p><b>${label}:</b> ${value}</p>` : '';
+  };
   SAD.paperHead = function () {
     const s = SAD.shop();
     if (!s.name) return '';

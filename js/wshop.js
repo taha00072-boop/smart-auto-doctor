@@ -335,15 +335,15 @@
       <p>${esc(day(j.ts))}</p>
       <p class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<span><b>${T('Workshop', 'الورشة')}:</b> ${esc(set.workshop || '-')}${set.phone ? ' · <bdi>' + esc(SAD.latinDigits(set.phone)) + '</bdi>' : ''}${set.address ? '<br>' + esc(set.address) : ''}</span></p>
       <p><b>${T('Customer', 'العميل')}:</b> ${esc(c.name)}${c.phone ? ' · <bdi>' + esc(c.phone) + '</bdi>' : ''}</p>
-      <p><b>${T('Car', 'العربية')}:</b> ${esc(c.car || '-')}${c.plate ? ' · <bdi>' + esc(c.plate) + '</bdi>' : ''}${j.km ? ' · <bdi>' + esc(num(j.km)) + '</bdi> ' + T('km', 'كم') : ''}</p>
-      <p><b>${T('Work', 'الشغل')}:</b> ${esc(j.work || '-')}</p>
+      ${(c.car || c.plate || j.km) ? `<p><b>${T('Car', 'العربية')}:</b> ${esc(c.car || '')}${c.plate ? (c.car ? ' · ' : '') + '<bdi>' + esc(c.plate) + '</bdi>' : ''}${j.km ? ' · <bdi>' + esc(num(j.km)) + '</bdi> ' + T('km', 'كم') : ''}</p>` : ''}
+      ${j.work ? `<p><b>${T('Work', 'الشغل')}:</b> ${esc(j.work)}</p>` : ''}
       ${parts.length ? `<table class="rtab"><thead><tr><th>${T('Part', 'القطعة')}</th><th class="amt">${T('Qty and price', 'العدد والسعر')}</th></tr></thead><tbody>${parts.map((p) => {
         const q = +p.qty || 1, cost = +p.cost || 0, line = q * cost;
         /* quantity then price in one phrase, so a single part never reads as a stray «1» */
         const phrase = q > 1 ? `${num(q)} × ${money(cost)} = ${money(line)}` : `${num(q)} × ${money(line)}`;
         return `<tr><td>${esc(p.name)}</td><td class="amt">${phrase}</td></tr>`;
       }).join('')}</tbody></table>` : ''}
-      <p>${T('Labour', 'مصنعية')}: ${money(+j.labour || 0)}</p>
+      ${+j.labour ? `<p>${T('Labour', 'مصنعية')}: ${money(+j.labour || 0)}</p>` : ''}
       <p><b>${T('Total', 'الإجمالي')}: ${money(total)}</b></p>
       <p class="muted small">${T('The numbers on this sheet are the workshop\'s own: the app adds them up and keeps no price of its own.', 'الأرقام اللي في الورقة دي بتاعة الورشة. التطبيق بيجمعها وبس، ومالوش سعر من عنده.')}</p>`;
     SAD.printSheet(box);

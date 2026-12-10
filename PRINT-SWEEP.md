@@ -36,3 +36,17 @@
 - workshop settings carry `printSize` (صغير/عادي/كبير), saved with the workshop, applied as `data-printsize` on <html>.
 - print.css scales `.report` only: عادي 14.67px, كبير 17.89px, صغير 12.61px on the workshop report; 0 clipped cells, report width 749/749 at all three.
 - price check verified earlier: part bought 100, sold 150 → invoice printed 150, 100 nowhere.
+
+## Standing rule (owner, 2:09pm 10 Dec): nothing that did not happen prints
+«ميتطبعش غير امر الشغل اللى اتعمل فعلا مالو هوا ببينات الورشة وخلافة اعمل الصح»
+- A sheet carries only what happened: work lines, parts used, labour, total, and above them the workshop, the car and the customer.
+- No labour line when labour is zero. No parts table when there are no parts. No empty field, no dash standing in for a value, no rule or gap where a dropped section was.
+- A whole section with no content is dropped with its heading.
+- Built so far: invoice (car line, work line, labour line), fault report vehicle block, workshop report car block, live-data table, module cell. Remaining sheets still to sweep: قايمة قبل التسليم, handover, dashboard lamps, trip cost, دفتر القطع, payslip, customer card, car report, emissions, repair sheet.
+
+## 1.6.220-1.6.223 fault report on paper (five-column table)
+- The size control now reaches the table cells: عادي 12.67px, كبير 15.45px, صغير 10.89px; five equal columns 144px each, 0 cells wider than their column, report 720/720 at all three steps. كبير adds a page (5 vs 4), which is expected.
+- A narrow screen turns the fault table into stacked cards; on paper it now comes back as a real table with a header row that repeats on every page, cell borders and no data-label prefixes.
+- The live-data table used to sit in a sideways scroll wrapper, which is a scroll container and cannot break across pages; on paper it now flows as a normal table.
+- Ink on paper: the sheet prints black on white everywhere. The workshop avatar was a solid dark disc with a dark letter inside (an empty black blob on paper); it now prints as a white disc with a black outline and a black letter.
+- Page numbers inside the frame: NOT built yet.

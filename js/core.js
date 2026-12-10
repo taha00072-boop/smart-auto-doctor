@@ -49,6 +49,15 @@
   };
 
 
+  /* Paper form of a timestamp: the date and the clock are two isolated pieces with a comma between
+     them, so «م» can only ever read as part of the clock and never as part of the year. */
+  SAD.fmtDatePaper = (ts) => {
+    const o = SAD.fmtDate(ts);
+    const m = /^(.*?)[،,]\s*([0-9\u0660-\u0669]{1,2}[:.][0-9\u0660-\u0669]{2}\s*[صمAPMapm]{1,2})$/.exec(o);
+    const sep = SAD.lang === 'ar' ? '، الساعة ' : ', at ';
+    return m ? '<bdi>' + SAD.esc(m[1]) + '</bdi>' + sep + '<bdi class="nw">' + SAD.esc(m[2]) + '</bdi>' : SAD.esc(o);
+  };
+
   /* HTML form of a timestamp: the clock and its ص/م stay on one line. */
   SAD.fmtDateHTML = (ts) => {
     const o = SAD.fmtDate(ts); const m = /^(.*?)([0-9\u0660-\u0669]{1,2}[:.][0-9\u0660-\u0669]{2}\s*[\u0635\u0645AP]{1,2})$/.exec(o);

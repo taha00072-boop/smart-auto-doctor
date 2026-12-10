@@ -28,7 +28,7 @@
       men: 'The engine computer found something out of range in the engine or emissions and stored it. A steady lamp does not mean the car is about to stop.',
       car: ['حساس مش مبين قراءة مظبوطة', 'خلل في الاشتعال أو البنزين', 'تهوية أو خرطوم مفكوك'],
       cen: ['A sensor reading out of range', 'An ignition or fuelling fault', 'A loose hose or a small air leak'],
-      kar: 'اقرا الأكواد من شاشة التشخيص في التطبيق. الكود هو اللي بيقول الحكاية، واللمبة لوحدها لأ.',
+      kar: 'اقرأ الأكواد من شاشة التشخيص في التطبيق. الكود هو اللي بيقول الحكاية، واللمبة لوحدها لأ.',
       ken: 'Read the codes on the app\'s diagnose screen. The code tells the story; the lamp on its own does not.' },
     { id: 'oil', g: 'oil', sev: 'stop', ar: 'ضغط الزيت', en: 'Oil pressure',
       mar: 'ضغط زيت الموتور واطي. ده أخطر لمبة في الطابلوه: الزيت هو اللي بيمنع الموتور إنه يلحم على بعضه.',
@@ -448,9 +448,9 @@
     const rows = picked.map((m, i) => { const l = byId(m.id), s = SEV[l.sev]; return `<tr><td><b>${SAD.arNum(i + 1)}</b></td><td><b>${esc(name(l))}</b></td><td>${esc(T(s.en, s.ar))}</td><td>${esc(meaning(l))}</td><td>${esc(check(l))}</td></tr>`; }).join('');
     const d = new Date();
     const box = el(`<section class="card report dc-print"><h1>${T('Dashboard lamps', 'لمبات الطابلوه')}</h1>
-      <p>${esc(SAD.fmtDate ? SAD.fmtDate(d.getTime()) : d.toLocaleString())}</p>
+      <p>${SAD.fmtDatePaper ? SAD.fmtDatePaper(d.getTime()) : esc(d.toLocaleString())}</p>
       <p class="muted small">${esc(T('The numbers are the lamps the owner marked on his own photo in the app. These are their meanings, not a diagnosis of the car.', 'الأرقام دي هي اللمبات اللي صاحب العربية علّمها على صورته في التطبيق. دي معانيها، مش تشخيص للعربية.'))}</p>
-      <table class="rtab"><thead><tr><th>${T('No.', 'م')}</th><th>${T('Lamp', 'اللمبة')}</th><th>${T('What to do', 'القرار')}</th><th>${T('Meaning', 'المعنى')}</th><th>${T('How to check', 'إزاي تتأكد')}</th></tr></thead><tbody>${rows}</tbody></table>${SAD.sign ? SAD.sign.reportHTML('lamps', 'lamps', { cust: false }) : ''}</section>`);
+      <table class="rtab"><colgroup><col style="width:5%"><col style="width:17%"><col style="width:16%"><col style="width:36%"><col style="width:26%"></colgroup><thead><tr><th>${T('No.', 'م')}</th><th>${T('Lamp', 'اللمبة')}</th><th>${T('What to do', 'القرار')}</th><th>${T('Meaning', 'المعنى')}</th><th>${T('How to check', 'إزاي تتأكد')}</th></tr></thead><tbody>${rows}</tbody></table>${SAD.sign ? SAD.sign.reportHTML('lamps', 'lamps', { cust: false }) : ''}</section>`);
     box.id = 'dc-printbox';
     SAD.printSheet(box);
   }

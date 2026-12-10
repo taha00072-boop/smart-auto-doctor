@@ -105,3 +105,13 @@ Now one chain, computed once from the source values, rounded only at display and
 ## 1.6.237 - dashboard lamps proved as a page
 
 Printed from the real screen: the photo goes in through the app's own file input, three lamps marked on it by tapping the tile then the photo, then the print button. Result: one A4 page, frame, «صفحة ١ من ١» inside it, title, date, the disclosure line, three complete rows (lamp, decision, meaning, how to check), technician signature line only. Zero form controls in the printed page. Row numbers and their header are Arabic now («م», ١ ٢ ٣) instead of a Latin «#» column.
+
+## 1.6.239-1.6.240 - the lamps sheet after his proofread
+
+- «اقرأ» got its hamza on the check column. The two other words he flagged were already right on the sheet: the printed text reads «أو الانبعاثات وسجّلها», checked at 4x on the page itself, not in the source.
+- Column widths: the table is fixed-layout, so with no colgroup every column was equal and «المعنى» was the narrowest thing on the page. Every sheet now carries an explicit colgroup: the meaning column widest (36%), then «إزاي تتأكد» (26%), and «اللمبة» narrow (17%).
+- The date line: the comma was on the sheet, but at print size the «م» still read as belonging to the year. `SAD.fmtDatePaper()` puts the date and the clock in two isolated pieces with «، الساعة» between them, so the clock can only be read as a clock.
+
+## 1.6.238 - دفتر القطع prints
+
+A workshop sheet, never a customer's: buying price, selling price and the margin, with a line on its face saying it stays in the workshop. Part with no price prints no money rather than a zero; an empty book does not print at all. Built; not yet proved as a page.

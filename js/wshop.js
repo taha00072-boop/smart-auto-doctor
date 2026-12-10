@@ -235,13 +235,14 @@
         </div>
         <div class="row wrap noprint"><button class="btn sm" data-pedit="${esc(p.id)}">${T('Edit', 'تعديل')}</button><button class="btn sm" style="opacity:.7" data-pdel="${esc(p.id)}">${T('Delete', 'امسح')}</button></div></div>`;
     }).join('');
-    root.innerHTML = `<div class="row between wrap"><h1>${T('Parts book', 'دفتر القطع')}</h1><button class="btn sm" id="pb-back">${T('Back', 'رجوع')}</button></div>
+    root.innerHTML = `<div class="row between wrap"><h1>${T('Parts book', 'دفتر القطع')}</h1><div class="row wrap noprint"><button class="btn sm primary" id="pb-print">${T('Print', 'طباعة')}</button><button class="btn sm" id="pb-back">${T('Back', 'رجوع')}</button></div></div>
       <section class="card"><p>${T('The prices here are the workshop\'s own. The app has no price of its own and never fills one in for you.', 'الأسعار اللي هنا بتاعة الورشة. التطبيق مالوش سعر من عنده ومش بيحط سعر بدالك.')}</p>
         <div class="row wrap noprint"><button class="btn primary" id="pb-new">${T('Add a part', 'ضيف قطعة')}</button></div></section>
       <section class="card"><h3>${T('Parts', 'القطع')} (${num(list.length)})</h3>
         ${rows || `<p class="muted">${T('The book is empty. Add the first part you buy.', 'الدفتر فاضي. ضيف أول قطعة بتشتريها.')}</p>`}
         ${rows ? `<p class="muted small">${T('Tap a price to change it where it sits. Prices move, and the old cost stays in the part\'s history.', 'دوس على أي سعر تغيّره في مكانه. الأسعار بتتغير، والتكلفة القديمة بتفضل في تاريخ القطعة.')}</p>` : ''}</section>`;
     $('#pb-back', root).addEventListener('click', () => { showBook = false; SAD.render(); });
+    $('#pb-print', root).addEventListener('click', printBook);
     $('#pb-new', root).addEventListener('click', () => editPart(null));
     SAD.$$('[data-pedit]', root).forEach((b) => b.addEventListener('click', () => editPart(book().find((x) => x.id === b.dataset.pedit))));
     /* the price is the control: tap the number, type the new one, and it is saved where it sits.
@@ -275,6 +276,29 @@
       if (!(await SAD.modal({ title: T('Delete this part?', 'تمسح القطعة دي؟'), html: `<p>${esc(p.name)}</p><p class="muted small">${T('Jobs that already used it keep the price they were given.', 'الشغل اللي استخدمها بيحتفظ بالسعر اللي اتكتب فيه.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Delete', 'امسح'), value: true, danger: true }] }))) return;
       SAD.db.shop.parts = book().filter((x) => x.id !== p.id); SAD.save(); SAD.render();
     }));
+  }
+
+  /* دفتر القطع on paper: a workshop sheet, never a customer's. It carries the buying price and the
+     margin, so the sheet says on its face that it stays in the workshop. A part with no price yet
+     prints no money at all rather than a zero, and an empty book does not print. */
+  function printBook() {
+    const list = book().slice().sort((a, b) => a.name.localeCompare(b.name)).filter((p) => p && String(p.name || '').trim());
+    if (!list.length) { if (SAD.toast) SAD.toast(T('The book is empty. There is nothing to print.', 'الدفتر فاضي. مفيش حاجة تتطبع.'), 'warn'); return; }
+    const set = SAD.db.settings || {};
+    const cell = (v, fn) => { const n = Number(v); return v == null || String(v).trim() === '' || isNaN(n) || n <= 0 ? '' : fn(n); };
+    const rows = list.map((p, i) => `<tr><td><b>${num(i + 1)}</b></td><td><b>${esc(p.name)}</b></td><td>${esc(p.supplier || '')}</td><td>${esc(p.unit || '')}</td><td class="amt">${cell(p.cost, bookMoney)}</td><td class="amt">${cell(p.price, bookMoney)}</td><td class="amt">${cell((Number(p.price) || 0) - (Number(p.cost) || 0), bookMoney)}</td></tr>`).join('');
+    const d = new Date();
+    const box = document.createElement('section');
+    box.className = 'card report'; box.id = 'pb-sheet';
+    box.innerHTML = `<h1>${T('Parts book', 'دفتر القطع')}</h1>
+      <p>${SAD.fmtDatePaper ? SAD.fmtDatePaper(d.getTime()) : esc(d.toLocaleString())}</p>
+      <p class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<span><b>${T('Workshop', 'الورشة')}:</b> ${esc(set.workshop || '-')}${set.phone ? ' · <bdi>' + esc(SAD.latinDigits(set.phone)) + '</bdi>' : ''}${set.address ? '<br>' + esc(set.address) : ''}</span></p>
+      <p><b>${T('Parts', 'القطع')}:</b> ${num(list.length)}</p>
+      <p class="muted small">${T('Workshop sheet: it carries the buying price and the margin, so it stays inside the workshop and is never handed to a customer.', 'ورقة ورشة: فيها سعر الشراء والفرق، فبتفضل جوه الورشة وعمرها ما تتسلم لعميل.')}</p>
+      <table class="rtab"><colgroup><col style="width:5%"><col style="width:22%"><col style="width:13%"><col style="width:8%"><col style="width:17%"><col style="width:17%"><col style="width:18%"></colgroup><thead><tr><th>${T('No.', 'م')}</th><th>${T('Part', 'القطعة')}</th><th>${T('Supplier', 'المورد')}</th><th>${T('Unit', 'الوحدة')}</th><th class="amt">${T('You buy it at', 'بتشتريها')}</th><th class="amt">${T('You sell it at', 'بتبيعها')}</th><th class="amt">${T('Margin', 'الفرق')}</th></tr></thead><tbody>${rows}</tbody></table>
+      ${SAD.sign ? SAD.sign.reportHTML('book', 'book', { cust: false }) : ''}
+      <p class="muted small">${T('The prices here are the workshop\'s own. The app has no price of its own and never fills one in for you.', 'الأسعار اللي هنا بتاعة الورشة. التطبيق مالوش سعر من عنده ومش بيحط سعر بدالك.')}</p>`;
+    SAD.printSheet(box);
   }
 
   async function editPart(p) {

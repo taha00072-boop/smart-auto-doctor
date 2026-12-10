@@ -126,3 +126,11 @@ Found on the way and fixed: `shop()` returned whatever object was saved, so a sh
 
 - `SAD.localNum()`: digits are localised only when the whole token is a number. A grade, a plate, a VIN, a part number or a phone number keeps the digits and the order the workshop typed. Applied where the app was localising a mixed token: the car label (make, model, year) on the invoice, the fault report, handover, delivery and the workshop sheet. Printed proof: «زيت موتور 5W-30» on the parts book, Latin, in order.
 - Payslip prints (1.6.242): «طباعة» in the payslip dialog builds a staff sheet with the wage, the days, the deductions and the net, a line on its face that it never leaves the workshop, the rating when there is one, and the workshop's signature line, never a customer's. Built; not yet proved as a page.
+
+## 1.6.244 - the payslip proved as a page, and a door defect caught by the harness
+
+Payslip: «طباعة» in the payslip dialog builds a staff sheet and it prints as one A4 page: frame, «صفحة ١ من ١», date, workshop block, employee and month, the face line «ورقة موظفين: فيها الراتب والخصومات...», a two-column table (البيان 64% / المبلغ 36%), the workshop signature line, closing line, 0 form controls. Where it lives: الورشة والتقارير → الموظفين → تبويب «الرواتب» → «قسيمة الراتب» → «طباعة».
+
+Two faults on that page, not fixed yet: a month with no attendance prints «أيام الحضور: ٠ أيام», and a month with no deductions prints «إجمالي الخصم: ٠ ج.م». Both are zero lines that did not happen. Next pass drops them and prints only lines that carry something.
+
+Door defect found by the harness and fixed in the same push: a hash change fires popstate, and the guard was reading every popstate as a door press, so an internal navigation could raise «تحب تقفل التطبيق؟» out of nowhere. The guard entry now always sits on top (every navigation replaces the entry under it and re-arms), and the press is read from the entry the app lands on: landing on the guard re-arms, landing on the app's own entry is the door. Re-measured after the fix: one press asks, stay keeps him and asks again next time, exit leaves to a blank page with the app gone.

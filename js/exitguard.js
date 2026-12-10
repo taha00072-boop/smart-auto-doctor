@@ -28,6 +28,8 @@
      to the door and the app answers it, never the browser. */
   function guard() { try { history.pushState(GUARD, '', location.href); } catch (e) {} }
   function own() { try { history.replaceState(ROUTE, '', location.href); } catch (e) {} }
+  /* after every navigation the guard goes back on top, so it is always exactly one press away */
+  SAD.rearmGuard = function () { guard(); };
 
   async function ask() {
     if (asking) return;
@@ -48,11 +50,21 @@
     guard();
   }
 
-  /* Nothing in the app pushes an entry except the one guard entry at the bottom, so any popstate
-     means that entry was just consumed: the press belongs to the app. Inside the app it undoes one
-     screen; at the top it asks the exit question. */
-  window.addEventListener('popstate', function () {
+  /* The guard entry always sits on top: every navigation replaces the entry under it and then puts
+     the guard back. So a popstate can only mean one of two things, and both are read from the entry
+     we land on, never guessed: landing on the guard means the press came from an entry pushed above
+     it (a raw hash change), and we simply re-arm; landing on our own route entry means the guard was
+     consumed, which is the press that belongs to the app. Events that carry neither state are hash
+     changes and are not door presses. */
+  window.addEventListener('popstate', function (e) {
     if (leaving) return;
+    const st = e.state;
+    if (!st || !st.sad) { if (SAD.render) SAD.render(); return; }
+    if (st.sad === 'guard') {
+      if (SAD.render) SAD.render();
+      guard();
+      return;
+    }
     if (stack.length > 1) {
       stack.pop();
       const to = stack[stack.length - 1];

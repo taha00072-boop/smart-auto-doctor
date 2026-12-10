@@ -24,7 +24,8 @@
     const to = String(h || '').charAt(0) === '#' ? String(h) : '#/' + String(h || '');
     if (location.hash === to) { SAD.render(); return; }
     if (SAD.stackPush) SAD.stackPush(to);
-    try { history.replaceState(null, '', to); } catch (e) { try { location.replace(to); } catch (e2) {} }
+    try { history.replaceState({ sad: 'route' }, '', to); } catch (e) { try { location.replace(to); } catch (e2) {} }
+    if (SAD.rearmGuard) SAD.rearmGuard();
     SAD.render();
   };
   SAD.goTab = function (k) { SAD.nav(k); };

@@ -36,6 +36,11 @@
   /* Arabic-Indic digits for anything the app narrates about itself; a value read
      from the car stays Latin so it matches the scan tool. */
   SAD.arNum = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  /* Digits are localised only when the whole token is a number. A grade like 5W-30, a plate, a VIN,
+     a part number or a phone number keeps the digits and the order the workshop typed: localising
+     inside a mixed token and then letting the bidi algorithm reorder it turns 5W-30 into 30-5W. */
+  SAD.isNumberToken = (s) => /^[0-9][0-9.,٬٫]*$/.test(String(s == null ? '' : s).trim());
+  SAD.localNum = (s) => (SAD.lang === 'ar' && SAD.isNumberToken(s) ? SAD.arNum(s) : String(s == null ? '' : s));
   /* Egyptian counted noun: ١ كود واحد، ٢ كودين، ٣-١٠ ٣ أكواد، ١١+ ١١ كود */
   SAD.arCount = (n, f) => { n = Number(n) || 0; return n === 1 ? f.one : n === 2 ? f.two : n <= 10 ? SAD.arNum(n) + ' ' + f.few : SAD.arNum(n) + ' ' + f.many; };
   SAD.fmtDate = (ts) => {

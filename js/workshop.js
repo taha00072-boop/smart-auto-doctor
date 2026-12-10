@@ -44,7 +44,7 @@
         <p class="rep-internal"><b>${T('Internal sheet', 'ورقة داخلية')}</b> · ${T('This sheet carries cost and must not be handed to the customer.', 'الورقة دي فيها تكلفة ومينفعش تتسلم للعميل.')}</p>
         <p>${[s.technician, SAD.latinDigits(s.phone), s.address].filter(Boolean).map(esc).join(' · ') || T('Fill your workshop details to print them here.', 'املا بيانات الورشة عشان تتطبع هنا.')}</p></div></header>
       <h2>${T('Car details', 'بيانات العربية')}</h2>${SAD.paperKv([
-      [T('Car', 'العربية'), esc(SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(SAD.vehicleLabel(cur)) : SAD.vehicleLabel(cur))],
+      [T('Car', 'العربية'), esc(SAD.lang === 'ar' && SAD.arNum ? SAD.vehicleLabel(cur) : SAD.vehicleLabel(cur))],
       [T('VIN', 'الشاسيه'), cur.vin ? esc(cur.vin) : ''],
       [T('Odometer', 'العداد'), cur.odo ? esc(SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(cur.odo) : cur.odo) : ''],
       [T('Report date', 'تاريخ التقرير'), SAD.fmtReportDate(Date.now()).day + ' · ' + SAD.fmtReportDate(Date.now()).time]

@@ -233,9 +233,31 @@
         <div class="sl-rate">${T('Customer rating', 'تقييم العملاء')}: <b class="strs" dir="ltr">${esc(S.starsTxt(r.avg))}</b> ${esc(S.rateLine(id))}</div>
         <p class="muted small">${T('The rating is shown next to the pay for the incentive. It does not change the numbers by itself.', 'التقييم بيتعرض جنب الراتب للحافز. مش بيغيّر الأرقام لوحده.')}</p>
       </div>`,
-      buttons: [{ label: T('Close', 'اقفل'), value: false }, { label: T('Share on WhatsApp', 'شير على واتساب'), value: 'wa', primary: true }]
+      buttons: [{ label: T('Close', 'اقفل'), value: false }, { label: T('Print', 'طباعة'), value: 'print' }, { label: T('Share on WhatsApp', 'شير على واتساب'), value: 'wa', primary: true }]
     });
     if (val === 'wa') shareText(slipText(e, mk, built));
+    if (val === 'print') printSlip(e, mk, built, r);
+  }
+
+  /* the payslip on paper: a staff sheet. It carries the wage and the deductions, so it says on its
+     face that it stays in the workshop, and it carries the workshop's signature line, never a
+     customer's. A line with no amount prints nothing. */
+  function printSlip(e, mk, built, r) {
+    const set = SAD.db.settings || {};
+    const rows = built.lines.map((l) => `<tr><td>${esc(l.k)}</td><td class="amt">${l.v}</td></tr>`).join('');
+    const box = document.createElement('section');
+    box.className = 'card report'; box.id = 'slip-sheet';
+    box.innerHTML = `<h1>${T('Payslip', 'قسيمة راتب')}</h1>
+      <p>${SAD.fmtDatePaper ? SAD.fmtDatePaper(Date.now()) : esc(new Date().toLocaleString())}</p>
+      <p class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<span><b>${T('Workshop', 'الورشة')}:</b> ${esc(set.workshop || '-')}${set.phone ? ' · <bdi>' + esc(SAD.latinDigits(set.phone)) + '</bdi>' : ''}${set.address ? '<br>' + esc(set.address) : ''}</span></p>
+      <p><b>${T('Employee', 'الموظف')}:</b> ${esc(e.name)} · ${esc(S.roleName(e.role))}</p>
+      <p><b>${T('Month', 'الشهر')}:</b> ${esc(monthLabel(mk))}</p>
+      <p class="muted small">${T('Staff sheet: it carries the wage and the deductions. It stays inside the workshop and is never handed to a customer.', 'ورقة موظفين: فيها الراتب والخصومات. فبتفضل جوه الورشة وعمرها ما تتسلم لعميل.')}</p>
+      <table class="rtab"><colgroup><col style="width:64%"><col style="width:36%"></colgroup><thead><tr><th>${T('Item', 'البيان')}</th><th class="amt">${T('Amount', 'المبلغ')}</th></tr></thead><tbody>${rows}</tbody></table>
+      ${r && r.n ? `<p>${T('Customer rating', 'تقييم العملاء')}: <bdi dir="ltr">${esc(S.starsTxt(r.avg))}</bdi> ${esc(S.rateLine(e.id))}</p>` : ''}
+      ${SAD.sign ? SAD.sign.reportHTML('slip-' + e.id, 'slip', { cust: false }) : ''}
+      <p class="muted small">${T('The numbers on this sheet are the workshop\'s own: the app adds them up and keeps no wage of its own.', 'الأرقام اللي في الورقة دي بتاعة الورشة. التطبيق بيجمعها وبس، ومالوش رقم من عنده.')}</p>`;
+    SAD.printSheet(box);
   }
 
   function slipText(e, mk, built) {

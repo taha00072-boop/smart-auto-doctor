@@ -141,7 +141,7 @@
       box.className = 'card report'; box.id = 'cost-printbox';
       box.innerHTML = `<h1>${T('Cost of a trip and of a kilometre', 'تكلفة المشوار والكيلو')}</h1>
         ${SAD.paperHead()}
-        <p><b>${T('Car', 'العربية')}:</b> ${esc(SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(SAD.vehicleLabel(v)) : SAD.vehicleLabel(v))} · <b>${T('Sheet date', 'تاريخ الورقة')}:</b> ${esc(SAD.fmtDate(Date.now()))}</p>
+        <p><b>${T('Car', 'العربية')}:</b> ${esc(SAD.lang === 'ar' && SAD.arNum ? SAD.vehicleLabel(v) : SAD.vehicleLabel(v))} · <b>${T('Sheet date', 'تاريخ الورقة')}:</b> ${esc(SAD.fmtDate(Date.now()))}</p>
         <dl class="kv">
           <dt>${T('Consumption used', 'الاستهلاك المستخدم')}</dt><dd>${q(consP, 2)} ${T('L/100 km', 'لتر لكل ١٠٠ كم')}</dd>
           <dt>${T('Measured from', 'محسوب من')}</dt><dd>${q(lit2, 1)} ${T('litres over', 'لتر على')} ${q(km2, 0)} ${T('km between two full tanks', 'كم بين تفويلتين بخزان ممتلئ')}</dd>
@@ -267,7 +267,7 @@
     ${SAD.reportid ? `<p class="rep-no"><b>${T('Report number', 'رقم التقرير')}:</b> <bdi dir="ltr">${esc(SAD.reportid.numberFor(sc, set))}</bdi></p>` : ''}<div class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<div><p><b>${esc(set.workshop || 'Smart Auto Doctor')}</b>${[set.technician, set.phone].filter(Boolean).length ? `<span class="rep-sep"> · </span><span class="rep-meta">${[set.technician, set.phone].filter(Boolean).map(esc).join(' · ')}</span>` : ''}</p>${set.address ? `<p class="rep-addr">${esc(set.address)}</p>` : ''}<p>${SAD.fmtReportDate ? SAD.fmtReportDate(sc.ts).day + ' · ' + SAD.fmtReportDate(sc.ts).time : SAD.fmtDate(sc.ts)}</p></div></div></header>
     ${sc.simulated ? `<p class="note warn"><b>${SAD.SIM_NOTE()}</b></p>` : ''}
     <h2>${T('Vehicle', 'العربية')}</h2>${SAD.paperKv([
-      [T('Make / model / year', 'الماركة / الموديل / السنة'), esc(SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(SAD.vehicleLabel(v)) : SAD.vehicleLabel(v))],
+      [T('Make / model / year', 'الماركة / الموديل / السنة'), esc(SAD.lang === 'ar' && SAD.arNum ? SAD.vehicleLabel(v) : SAD.vehicleLabel(v))],
       [T('Engine / transmission', 'المحرك / الفتيس'), (v.engine || v.trans) ? `<span dir="ltr">${esc([v.engine, v.trans].filter(Boolean).join(' / '))}</span>` : ''],
       ['VIN', (sc.vin || v.vin) ? `<span dir="ltr">${esc(sc.vin || v.vin)}</span>` : ''],
       [T('Plate / owner', 'اللوحة / المالك'), (v.plate || v.owner) ? `<span dir="ltr">${esc([v.plate, v.owner].filter(Boolean).join(' / '))}</span>` : ''],

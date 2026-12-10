@@ -121,3 +121,8 @@ A workshop sheet, never a customer's: buying price, selling price and the margin
 Proved: one A4 page from the real screen (workshop home → «افتح دفتر القطع» → «طباعة»). Frame, «صفحة ١ من ١», the date with «الساعة», the workshop block, «القطع: ٤», the staff-only line on its face, four rows with the buying price, the selling price and the margin, the technician signature line only, and the closing line. Zero form controls. A part with no price (بوجيهات in the test) prints no money at all: no zero, no dash.
 
 Found on the way and fixed: `shop()` returned whatever object was saved, so a shop object written before a list existed (or by hand) took the whole workshop screen down with `Cannot read properties of undefined (reading 'forEach')`. It now guarantees `custs`, `jobs` and `parts` are arrays before anything reads them.
+
+## 1.6.242-1.6.243 - mixed tokens, and the payslip build
+
+- `SAD.localNum()`: digits are localised only when the whole token is a number. A grade, a plate, a VIN, a part number or a phone number keeps the digits and the order the workshop typed. Applied where the app was localising a mixed token: the car label (make, model, year) on the invoice, the fault report, handover, delivery and the workshop sheet. Printed proof: «زيت موتور 5W-30» on the parts book, Latin, in order.
+- Payslip prints (1.6.242): «طباعة» in the payslip dialog builds a staff sheet with the wage, the days, the deductions and the net, a line on its face that it never leaves the workshop, the rating when there is one, and the workshop's signature line, never a customer's. Built; not yet proved as a page.

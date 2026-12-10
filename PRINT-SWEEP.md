@@ -63,3 +63,14 @@
 - The report number line is now «رقم التقرير: SAD-261210-02SE», label and number, number one LTR run. The workshop-initials prefix is used only when it is Latin: Arabic initials glued to Latin digits reverse in an RTL line, so an Arabic workshop gets the product prefix.
 - Fault-code status prints Arabic whatever the scan carries: مخزّن / معلّق / دائم / مؤكد / نشط / موجود / قديم / اتمسح, and غير معروف for anything else. The raw value stays in the data. Applied to the fault table and to the code pills.
 - The car year on the fault report prints Arabic-Indic like the workshop report; engine and gearbox stay Latin because they are datasheet codes (1.6, CVT), not quantities.
+
+## 1.6.226-1.6.227 identifiers, empty sections, page fill, one car reading
+- Identifiers print on their own isolated LTR run: document numbers, VIN, plate, fault codes, invoice number, job number. CSS: `[dir="ltr"],bdi{unicode-bidi:isolate}` plus a rule on `.code`, `.dcode`, `.rep-no bdi`, `.pid`.
+- A section with no readings drops with its heading; the collapsed «القراءات اللي التقرير اتبنى عليها» no longer prints a heading over nothing.
+- Pages are filled at row and item level: a table breaks between rows with the header repeated, a list between items, and a block is only kept whole when it is shorter than 40% of a page. Fault report now 4 pages at 90 / 93 / 92 / 83 percent fill, 0px overflow on every box.
+- The car reads one way on every sheet: Arabic-Indic year, Latin identifiers.
+
+## Numeral rule, field by field (decide a new sheet from this list, not from scratch)
+Arabic-Indic on an Arabic sheet: car year, odometer reading, quantities, prices the owner typed, dates, page numbers, counts.
+Latin always: VIN, plate, phone, job number, invoice number, report number, fault codes (P0300), PIDs, engine and gearbox spec (1.6, CVT), units (km, V), EGP on English screens.
+Free text the owner typed (customer name, car name as he wrote it) prints exactly as typed, except the year inside it, which follows the car rule.

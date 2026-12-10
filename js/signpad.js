@@ -10,12 +10,21 @@
 
   const store = function () { if (!SAD.db.sigs) SAD.db.sigs = {}; return SAD.db.sigs; };
   const keyOf = function (vid, kind, who) { return [vid || 'no-car', kind, who].join('|'); };
+  const settings = function () { if (!SAD.db.settings) SAD.db.settings = {}; return SAD.db.settings; };
 
+  /* the technician signs once for the workshop and that signature prints on every sheet the workshop
+     prints. The customer signs the sheet in front of them, so their signature belongs to that sheet. */
   function get(vid, kind, who) {
+    if (who === 'tech') { const t = settings().sigTech; return t && t.png ? t : null; }
     const r = store()[keyOf(vid, kind, who)];
     return r && r.png ? r : null;
   }
   function put(vid, kind, who, png) {
+    if (who === 'tech') {
+      if (!png) delete settings().sigTech;
+      else settings().sigTech = { png: png, at: Date.now() };
+      return SAD.save();
+    }
     const s = store(); const k = keyOf(vid, kind, who);
     if (!png) delete s[k]; else s[k] = { png: png, at: Date.now() };
     return SAD.save();
@@ -48,13 +57,18 @@
     </section>`;
   }
 
-  /* the two lines inside the printed report */
-  function reportHTML(vid, kind) {
-    const t = get(vid, kind, 'tech'); const c = get(vid, kind, 'cust');
-    const line = function (who, src, label) {
-      return `<div class="sig"><img class="sigimg" data-sigimg="${who}" alt="" src="${src ? esc(src) : ''}"${src ? '' : ' hidden'}><span>${label}</span></div>`;
+  /* the lines inside the printed sheet. opt.cust puts the customer line on a customer-facing sheet and
+     carries the name and the date that print under it; an internal sheet is signed by the technician
+     only. No stored signature means the ruled line prints empty, never a filled-in box. */
+  function reportHTML(vid, kind, opt) {
+    opt = opt || {};
+    const showCust = opt.cust !== false;
+    const t = get(vid, kind, 'tech'); const c = showCust ? get(vid, kind, 'cust') : null;
+    const line = function (who, src, label, under) {
+      return `<div class="sig"><img class="sigimg" data-sigimg="${who}" alt="" src="${src ? esc(src) : ''}"${src ? '' : ' hidden'}><span>${label}</span>${under ? `<small class="sigunder">${under}</small>` : ''}</div>`;
     };
-    return `<div class="sign">${line('tech', t && t.png, T('Technician signature', 'توقيع الفني'))}${line('cust', c && c.png, T('Customer signature', 'توقيع العميل'))}</div>`;
+    const under = [opt.custName ? esc(opt.custName) : '', opt.custDate ? esc(opt.custDate) : ''].filter(Boolean).join(' · ');
+    return `<div class="sign">${line('tech', t && t.png, T('Technician signature', 'توقيع الفني'))}${showCust ? line('cust', c && c.png, T('Customer signature', 'توقيع العميل'), under) : ''}</div>`;
   }
 
   function refresh(root, vid, kind) {

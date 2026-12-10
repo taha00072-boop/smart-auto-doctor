@@ -93,22 +93,27 @@
     sheet.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
 
     const state = { wrap, cls: src.className, cur: newPage(wrap, src.className) };
+    /* a page that is mostly white reads as a broken document, so a block is split at its rows or its
+       items to fill the page it started on. A short block is moved whole instead, because splitting
+       something that would have fitted on the next page reads worse than a small gap. */
     const put = (node) => {
       state.cur.b.appendChild(node);
       if (fits(state.cur.holder)) return;
       state.cur.b.removeChild(node);
-      if (node.nodeType === 1 && node.tagName === 'TABLE') {
-        if (!state.cur.b.childNodes.length) { splitTable(node, state); return; }
-        state.cur = newPage(wrap, state.cls);
-        state.cur.b.appendChild(node);
-        if (!fits(state.cur.holder)) { state.cur.b.removeChild(node); splitTable(node, state); }
-        return;
+      const h = node.getBoundingClientRect ? node.getBoundingClientRect().height : 0;
+      const pageH = state.cur.holder.clientHeight || 1;
+      const splittable = !(h > 0 && h < pageH * 0.4);
+      if (splittable && node.nodeType === 1 && node.tagName === 'TABLE' && node.querySelectorAll('tbody tr').length > 1) {
+        splitTable(node, state); return;
+      }
+      if (splittable && node.nodeType === 1 && node.children.length > 1) {
+        splitBlock(node, state); return;
       }
       state.cur = newPage(wrap, state.cls);
       state.cur.b.appendChild(node);
       if (!fits(state.cur.holder) && node.nodeType === 1 && node.children.length) {
         state.cur.b.removeChild(node);
-        splitBlock(node, state);
+        if (node.tagName === 'TABLE') splitTable(node, state); else splitBlock(node, state);
       }
     };
 

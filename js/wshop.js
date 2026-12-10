@@ -331,11 +331,11 @@
     const box = document.createElement('section');
     box.className = 'card report'; box.id = 'ws-inv';
     box.innerHTML = `<h1>${T('Invoice', 'فاتورة')}</h1>
-      ${j.no ? `<p class="rep-no"><b>${T('Invoice number', 'رقم الفاتورة')}:</b> <bdi>${esc(j.no)}</bdi></p>` : ''}
+      ${j.no ? `<p class="rep-no"><b>${T('Invoice number', 'رقم الفاتورة')}:</b> <bdi dir="ltr">${esc(j.no)}</bdi></p>` : ''}
       <p>${esc(day(j.ts))}</p>
       <p class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<span><b>${T('Workshop', 'الورشة')}:</b> ${esc(set.workshop || '-')}${set.phone ? ' · <bdi>' + esc(SAD.latinDigits(set.phone)) + '</bdi>' : ''}${set.address ? '<br>' + esc(set.address) : ''}</span></p>
-      <p><b>${T('Customer', 'العميل')}:</b> ${esc(c.name)}${c.phone ? ' · <bdi>' + esc(c.phone) + '</bdi>' : ''}</p>
-      ${(c.car || c.plate || j.km) ? `<p><b>${T('Car', 'العربية')}:</b> ${esc(c.car || '')}${c.plate ? (c.car ? ' · ' : '') + '<bdi>' + esc(c.plate) + '</bdi>' : ''}${j.km ? ' · <bdi>' + esc(num(j.km)) + '</bdi> ' + T('km', 'كم') : ''}</p>` : ''}
+      <p><b>${T('Customer', 'العميل')}:</b> ${esc(c.name)}${c.phone ? ' · <bdi dir="ltr">' + esc(c.phone) + '</bdi>' : ''}</p>
+      ${(c.car || c.plate || j.km) ? `<p><b>${T('Car', 'العربية')}:</b> ${esc(SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(c.car || '') : (c.car || ''))}${c.plate ? (c.car ? ' · ' : '') + '<bdi dir="ltr">' + esc(c.plate) + '</bdi>' : ''}${j.km ? ' · <bdi>' + esc(num(j.km)) + '</bdi> ' + T('km', 'كم') : ''}</p>` : ''}
       ${j.work ? `<p><b>${T('Work', 'الشغل')}:</b> ${esc(j.work)}</p>` : ''}
       ${parts.length ? `<table class="rtab"><thead><tr><th>${T('Part', 'القطعة')}</th><th class="amt">${T('Qty and price', 'العدد والسعر')}</th></tr></thead><tbody>${parts.map((p) => {
         const q = +p.qty || 1, cost = +p.cost || 0, line = q * cost;
@@ -345,6 +345,7 @@
       }).join('')}</tbody></table>` : ''}
       ${+j.labour ? `<p>${T('Labour', 'مصنعية')}: ${money(+j.labour || 0)}</p>` : ''}
       <p><b>${T('Total', 'الإجمالي')}: ${money(total)}</b></p>
+      ${SAD.sign ? SAD.sign.reportHTML(j.id, 'invoice', { cust: true, custName: c.name, custDate: day(j.ts) }) : ''}
       <p class="muted small">${T('The numbers on this sheet are the workshop\'s own: the app adds them up and keeps no price of its own.', 'الأرقام اللي في الورقة دي بتاعة الورشة. التطبيق بيجمعها وبس، ومالوش سعر من عنده.')}</p>`;
     SAD.printSheet(box);
   }

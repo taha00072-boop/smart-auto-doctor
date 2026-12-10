@@ -162,6 +162,7 @@ ol.steps{padding-inline-start:1.1rem;margin:.3rem 0}ol.steps li{margin:.4rem 0}
 .report .sign .sig{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:40%}
 .report .sign .sig img{display:block;height:54px;width:auto;max-width:100%;object-fit:contain;margin-bottom:1px}
 .report .sign span{display:block;width:100%;text-align:center;border-top:1px solid #444;padding-top:.3rem;color:#444;font-size:.9rem}
+.report .sign .sigunder{display:block;width:100%;text-align:center;color:#111;font-size:.78rem;margin-top:.15rem}
 
 .report .dcol{white-space:nowrap}.report .dcol small{font-size:.8em;color:#555}
 .report .rdate{font-size:.8em;color:#555;white-space:nowrap}
@@ -1437,3 +1438,8 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 /* the internal sheet says so on the paper, at the top, in words and not by colour alone */
 .report .rep-internal{margin:.15rem 0 .2rem;font-size:.95rem}
 .report .rep-internal b{letter-spacing:.02em}
+
+/* an identifier is read left to right whatever the line around it does: a document number, a VIN, a
+   plate, a fault code. Each one prints as its own isolated run so no part of it can be reordered. */
+[dir="ltr"],bdi{unicode-bidi:isolate}
+.report .code,.report .dcode,.report .rep-no bdi,.report .pid{unicode-bidi:isolate;direction:ltr;display:inline-block}

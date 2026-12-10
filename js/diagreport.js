@@ -80,10 +80,10 @@
       ${s1.codes.length ? `<ul class="plain">${s1.codes.map((c) => `<li><b class="code" dir="ltr">${esc(c.code)}</b> ${esc(c.text)} <span class="chip">${esc(SAD.dtcStatus ? SAD.dtcStatus(c.status) : c.status)}</span></li>`).join('')}</ul>` : `<p class="muted">${T('The car reported no stored, pending or permanent codes in the modules we reached. That is not the same as a healthy car: see what was not checked below.', 'العربية ما بلّغتش عن أي كود مخزّن أو معلّق أو دائم في الوحدات اللي وصلنالها. وده مش معناه إنها سليمة: شوف «اللي ما اتفحصش» تحت.')}</p>`}
       ${s1.freeze ? `<p class="small">${T('Freeze frame', 'إطار التجميد')}: <b class="code" dir="ltr">${esc(s1.freeze.dtc || '-')}</b></p>` : ''}
       ${calHtml(scan)}
-      <details><summary>${T('The readings behind this report', 'القراءات اللي التقرير اتبنى عليها')} (${loc(s1.readings.length)})</summary>
+      ${s1.readings.length ? `<details><summary>${T('The readings behind this report', 'القراءات اللي التقرير اتبنى عليها')} (${loc(s1.readings.length)})</summary>
         <div class="tablewrap"><table class="rtab"><thead><tr><th>${T('Reading', 'القراءة')}</th><th>PID</th><th>${T('Average', 'المتوسط')}</th><th>${T('Lowest', 'الأدنى')}</th><th>${T('Highest', 'الأعلى')}</th><th>${T('Samples', 'القراءات')}</th></tr></thead><tbody>
         ${s1.readings.map((r) => `<tr><td>${esc(r.label)}</td><td class="pid" data-label="PID"><bdi>${esc(r.pid)}</bdi></td><td data-label="${T('Average', 'المتوسط')}"><bdi>${n(r.value)} ${esc(r.unit)}</bdi></td><td data-label="${T('Lowest', 'الأدنى')}"><bdi>${n(r.min)}</bdi></td><td data-label="${T('Highest', 'الأعلى')}"><bdi>${n(r.max)}</bdi></td><td data-label="${T('Samples', 'القراءات')}">${r.count}</td></tr>`).join('')}
-        </tbody></table></div></details></section>
+        </tbody></table></div></details>` : ''}</section>
     <section class="card" id="rep-cmp"><h3>${T('Comparisons', 'مقارنات بين قراءاتها')}</h3>
       <p class="muted small">${T('Each line compares two readings the car gave. None of them names a part: a comparison says the numbers do not agree, and which test would settle it.', 'كل سطر بيقارن قراءتين العربية قالتهما. مفيش سطر بيقول القطعة الفلانية بايظة: السطر بيقول إن الرقمين مش متفقين، وإنهي اختبار يحسم الموضوع.')}</p>
       ${fired.length ? fired.map((r) => `<article class="cmp ${r.status}"><h4>${esc(SAD.L(r.title))}</h4>

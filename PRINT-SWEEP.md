@@ -147,3 +147,11 @@ Door defect found by the harness and fixed in the same push: a hash change fires
 - The door, measured on the deployed build 1.6.250, seven cases: cold open on home + one press asks; home → المزيد → home + one press asks; home → المزيد + one press goes home with no question; home → المزيد → a screen + one press goes back to المزيد with no question; a car file opened inside a tab + one press goes to the tab with the file closed; stay keeps him and the next press asks; exit leaves to a blank page with the app gone.
 - The model, after two wrong attempts caught by measurement: navigation the app does by itself while it is opening is not a step; a step is a place he went to; returning to a screen already in the stack cuts back to it. 1.6.248 kept the opening screen as a step, and 1.6.249 swallowed a real step (home → المزيد asked instead of going back); both were measured, not reasoned.
 - Still open for the owner: a payslip for a month with nothing worked prints a full month today.
+
+## 1.6.251-1.6.252 - car report, repair sheet and emissions print through the print root
+
+- Those three were calling `window.print()` on the whole screen. They now hand their own report element to `SAD.printSheet()`, so the print root rule covers them like every other sheet: only the sheet prints, the screen and its buttons never do.
+- Car report proved as a page: one A4 page, frame with «صفحة ١ من ١», car and plate, the car block, the service log table, the fuel log with the consumption, the closing line and the workshop block, 0 form controls.
+- The first print of it broke the empty rule and that is why it was rebuilt: rows with a dash for engine, transmission, VIN, and a «دفتر العربية» table of three papers that were never recorded. Now a field with nothing behind it is not printed, and a table with no rows is not printed. The report went from two pages to one.
+- Two things on that sheet still to do: the fuel log prints Latin digits (40.00, 100000, 3.5 L/100 km) where the rest of the app prints Arabic-Indic, and the sheet carries no signature line yet.
+- Repair sheet and emissions: the same print-root change is in, not yet proved as pages.

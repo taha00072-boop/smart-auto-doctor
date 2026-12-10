@@ -31,7 +31,11 @@
     </article>
     ${SAD.sign.padHTML(v.id, 'emit')}
     <section class="card noprint"><h4>${T('Notes for this report', 'ملاحظات على التقرير')}</h4><textarea id="enotes" rows="3" placeholder="${T('What you saw, what you told the owner', 'اللي شفته واللي قلته لصاحب العربية')}">${esc(notes)}</textarea><div class="row wrap"><button class="btn" id="esave">${T('Save', 'احفظ')}</button></div></section>`;
-    const p = $('#eprint', root); if (p) p.addEventListener('click', () => window.print());
+    const p = $('#eprint', root);
+    if (p) p.addEventListener('click', () => {
+      const b = root.querySelector('.report');
+      if (b && SAD.printSheet) SAD.printSheet(b.cloneNode(true)); else window.print();
+    });
     SAD.sign.mount(root, v.id, 'emit');
     $('#esave', root).addEventListener('click', () => { SAD.db.emitNotes = SAD.db.emitNotes || {}; SAD.db.emitNotes[v.id] = $('#enotes', root).value; SAD.save(); SAD.toast(T('Saved on this device.', 'اتحفظ على الجهاز ده.'), 'good'); SAD.render(); });
   };

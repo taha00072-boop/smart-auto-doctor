@@ -99,7 +99,10 @@
         ${cur.after.freeze ? `<p class="muted small">${T('Freeze frame code', 'كود إطار التجميد')}: <b class="code" dir="ltr">${esc(cur.after.freeze)}</b></p>` : ''}
         <p class="muted small">${T('Made with Smart Auto Doctor. Every number here was read from the car computer. It is not a mechanical inspection and it does not replace a technician.', 'اتعمل بـ <bdi>Smart Auto Doctor</bdi>. كل رقم هنا مقروء من كمبيوتر العربية. ده مش فحص ميكانيكي ومش بديل عن فني.')}</p></section>`;
       $('#rsback', root).addEventListener('click', () => { printMode = false; SAD.render(); });
-      $('#rsprint', root).addEventListener('click', () => window.print());
+      $('#rsprint', root).addEventListener('click', () => {
+        const b = root.querySelector('.report');
+        if (b && SAD.printSheet) SAD.printSheet(b.cloneNode(true)); else window.print();
+      });
       const rsh = $('#rsshare', root);
       if (rsh) rsh.addEventListener('click', async () => {
         rsh.disabled = true;

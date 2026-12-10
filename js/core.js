@@ -41,6 +41,16 @@
      inside a mixed token and then letting the bidi algorithm reorder it turns 5W-30 into 30-5W. */
   SAD.isNumberToken = (s) => /^[0-9][0-9.,٬٫]*$/.test(String(s == null ? '' : s).trim());
   SAD.localNum = (s) => (SAD.lang === 'ar' && SAD.isNumberToken(s) ? SAD.arNum(s) : String(s == null ? '' : s));
+  /* a number on paper: Arabic-Indic with the Arabic thousands mark and decimal separator when the
+     app speaks Arabic, Latin otherwise. Empty when there is no number, so a sheet never prints a dash. */
+  SAD.paperNum = (v, d = 0) => {
+    const num = Number(v);
+    if (v == null || v === '' || isNaN(num)) return '';
+    const parts = num.toFixed(d).split('.');
+    const grouped = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
+    if (SAD.lang !== 'ar') return num.toFixed(d);
+    return SAD.arNum(grouped) + (parts[1] ? '٫' + SAD.arNum(parts[1]) : '');
+  };
   /* Egyptian counted noun: ١ كود واحد، ٢ كودين، ٣-١٠ ٣ أكواد، ١١+ ١١ كود */
   SAD.arCount = (n, f) => { n = Number(n) || 0; return n === 1 ? f.one : n === 2 ? f.two : n <= 10 ? SAD.arNum(n) + ' ' + f.few : SAD.arNum(n) + ' ' + f.many; };
   SAD.fmtDate = (ts) => {

@@ -11,7 +11,9 @@
   let printMode = false;
 
   const needConn = (t) => `<h1>${t}</h1><div class="card empty"><p>${T('Connect to a car or start the demo first.', 'اتصل بعربية أو ابدأ التجربة الأول.')}</p><a class="btn primary" href="#/connect">${T('Go to Connect', 'روح للاتصال')}</a></div>`;
-  const valText = (x) => (x == null ? '-' : (Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(1)));
+  /* a reading on paper: Arabic-Indic when the app speaks Arabic, and nothing at all when there is no
+     reading, so a sheet never prints a dash in place of a number */
+  const valText = (x) => (x == null ? '' : (SAD.paperNum ? SAD.paperNum(x, Math.abs(x) >= 100 ? 0 : 1) : (Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(1))));
 
   function capture(extra) {
     const v = SAD.vehicle();
@@ -44,9 +46,9 @@
     const c = cmp(before, after);
     const chip = (x, cls) => `<span class="chip code ${cls}">${esc(x)}</span>`;
     return `<dl class="kv">
-      <dt>${T('Gone', 'اختفت')}</dt><dd>${c.gone.length ? c.gone.map((x) => chip(x, 'good')).join(' ') : '<span class="muted">-</span>'}</dd>
-      <dt>${T('Still stored', 'لسه مخزّن')}</dt><dd>${c.still.length ? c.still.map((x) => chip(x, 'bad')).join(' ') : '<span class="muted">-</span>'}</dd>
-      <dt>${T('New', 'جديد')}</dt><dd>${c.added.length ? c.added.map((x) => chip(x, 'warn')).join(' ') : '<span class="muted">-</span>'}</dd>
+      <dt>${T('Gone', 'اختفت')}</dt><dd>${c.gone.length ? c.gone.map((x) => chip(x, 'good')).join(' ') : ''}</dd>
+      <dt>${T('Still stored', 'لسه مخزّن')}</dt><dd>${c.still.length ? c.still.map((x) => chip(x, 'bad')).join(' ') : ''}</dd>
+      <dt>${T('New', 'جديد')}</dt><dd>${c.added.length ? c.added.map((x) => chip(x, 'warn')).join(' ') : ''}</dd>
     </dl>`;
   }
 
@@ -57,7 +59,7 @@
       const p = SAD.pidById(id), a = before.live[id], b = after.live[id];
       const d = (a != null && b != null) ? b - a : null;
       const out = (b != null && p.warn && ((p.warn[0] != null && b < p.warn[0]) || (p.warn[1] != null && b > p.warn[1])));
-      return `<tr><td>${esc(SAD.L(p))}${out ? ' <span class="chip warn">' + T('out of range', 'خارج المدى') + '</span>' : ''}</td><td><bdi>${valText(a)}</bdi></td><td><bdi>${valText(b)}</bdi> ${esc(p.unit || '')}</td><td><bdi>${d == null ? '-' : (d > 0 ? '+' : '') + valText(d)}</bdi></td></tr>`;
+      return `<tr><td>${esc(SAD.L(p))}${out ? ' <span class="chip warn">' + T('out of range', 'خارج المدى') + '</span>' : ''}</td><td><bdi>${valText(a)}</bdi></td><td><bdi>${valText(b)}</bdi> ${esc(p.unit || '')}</td><td><bdi>${d == null ? '' : (d > 0 ? '+' : '') + valText(d)}</bdi></td></tr>`;
     }).join('')}</tbody></table></div>`;
   }
 
@@ -97,6 +99,7 @@
         <h2>${T('Readiness monitors', 'فحوصات الجاهزية')}</h2><p>${esc(readyLine(cur.before))} → ${esc(readyLine(cur.after))}</p>
         <h2>${T('Readings', 'القراءات')}</h2>${readTable(cur.before, cur.after)}
         ${cur.after.freeze ? `<p class="muted small">${T('Freeze frame code', 'كود إطار التجميد')}: <b class="code" dir="ltr">${esc(cur.after.freeze)}</b></p>` : ''}
+        ${SAD.sign ? SAD.sign.reportHTML((SAD.vehicle() ? SAD.vehicle().id : 'none'), 'repair', { cust: false }) : ''}
         <p class="muted small">${T('Made with Smart Auto Doctor. Every number here was read from the car computer. It is not a mechanical inspection and it does not replace a technician.', 'اتعمل بـ <bdi>Smart Auto Doctor</bdi>. كل رقم هنا مقروء من كمبيوتر العربية. ده مش فحص ميكانيكي ومش بديل عن فني.')}</p></section>`;
       $('#rsback', root).addEventListener('click', () => { printMode = false; SAD.render(); });
       $('#rsprint', root).addEventListener('click', () => {

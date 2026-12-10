@@ -1,5 +1,5 @@
 /* Service worker: precache every asset, cache-first for same-origin GETs. Bump VERSION to refresh caches. */
-const VERSION = 'sad-v1.6.200';
+const VERSION = 'sad-v1.6.201';
 /* the speech model lives in its own permanent cache: an app update must never delete it */
 const ASR_CACHE = 'sad-asr-v1';
 const ASSETS = [

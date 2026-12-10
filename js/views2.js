@@ -47,6 +47,35 @@
     const kmSpan = odos.length > 1 ? Math.max.apply(null, odos) - Math.min.apply(null, odos) : 0;
     const mNow = new Date(); const mSpent = priced.filter((f) => { const d = new Date(f.ts); return d.getFullYear() === mNow.getFullYear() && d.getMonth() === mNow.getMonth(); }).reduce((s2, f) => s2 + costOf(f), 0);
     const money = (n, d) => `<bdi>${SAD.n(n, d == null ? 0 : d)} ${esc(cur)}</bdi>`;
+
+    /* ---- cost of a trip and of a kilometre: his own price per litre against the car's own
+       consumption. Nothing here is a price the app knows; every number is arithmetic on what he
+       typed and on trips or fill-ups already recorded for this car. ---- */
+    const allTrips = SAD.db.trips.filter((t) => t.vehicleId === v.id);
+    const tFuel = allTrips.reduce((a, t) => a + (+t.fuel || 0), 0);
+    const tDist = allTrips.reduce((a, t) => a + (+t.dist || 0), 0);
+    const basis = fillRes != null ? { v: fillRes, src: 'fill' }
+      : (tDist > 0.5 && tFuel > 0 ? { v: (tFuel / tDist) * 100, src: 'trips', n: allTrips.length } : null);
+    const priceSet = (SAD.db.settings && +SAD.db.settings.fuelPrice > 0) ? +SAD.db.settings.fuelPrice : null;
+    const priceAt = (SAD.db.settings && SAD.db.settings.fuelPriceAt) || null;
+    const perKm = (basis && priceSet) ? (priceSet * basis.v) / 100 : null;
+    const tripKm = (SAD.db.settings && SAD.db.settings.costKm != null) ? +SAD.db.settings.costKm : (allTrips.length ? Math.round((+allTrips[allTrips.length - 1].dist || 0) * 10) / 10 : 0);
+    const costCard = `<section class="card"><h3>${T('Cost of a trip and of a kilometre', 'تكلفة المشوار والكيلو')}</h3>
+      ${basis ? `<p class="muted small">${basis.src === 'fill'
+        ? T('Consumption used: ' + SAD.n(basis.v, 1) + ' L/100 km, measured from your full-tank fill-ups.', 'الاستهلاك المستخدم: ' + SAD.n(basis.v, 1) + ' لتر لكل ١٠٠ كم، محسوب من تفويلات الخزان الممتلئ بتاعتك.')
+        : T('Consumption used: ' + SAD.n(basis.v, 1) + ' L/100 km, averaged over ' + basis.n + ' recorded trip(s).', 'الاستهلاك المستخدم: ' + SAD.n(basis.v, 1) + ' لتر لكل ١٠٠ كم، متوسط على ' + basis.n + ' رحلة مسجلة.')}</p>`
+        : `<p class="muted">${T('This needs a consumption figure first: two full-tank fill-ups, or a recorded trip with a distance.', 'الكلام ده محتاج رقم استهلاك الأول: تفويلتين بخزان ممتلئ، أو رحلة مسجلة بمسافة.')}</p>`}
+      <form id="costf" class="row wrap">
+        <label>${T('Price per litre you pay', 'سعر اللتر اللي انت بتدفعه')}<input name="price" type="number" step="0.01" min="0" inputmode="decimal" value="${priceSet != null ? esc(String(priceSet)) : ''}" placeholder="${T('you type it', 'انت بتكتبه')}"></label>
+        <label>${T('Trip distance km', 'مسافة المشوار كم')}<input name="km" type="number" step="0.1" min="0" inputmode="decimal" value="${tripKm ? esc(String(tripKm)) : ''}"></label>
+        <button class="btn primary">${T('Work it out', 'احسب')}</button></form>
+      ${perKm != null ? `<div class="stat-row">
+          <div class="stat"><b>${money(perKm, 2)}</b><span>${T('per km', 'لكل كيلو')}</span></div>
+          ${tripKm > 0 ? `<div class="stat"><b>${money(perKm * tripKm, 2)}</b><span>${T('for ' + SAD.n(tripKm, 1) + ' km', 'لمشوار ' + SAD.n(tripKm, 1) + ' كم')}</span></div>` : ''}
+        </div>`
+        : `<p class="muted small">${T('Write the price you pay per litre and the cost per kilometre appears.', 'اكتب سعر اللتر اللي بتدفعه وتكلفة الكيلو تظهر.')}</p>`}
+      ${priceSet != null && priceAt ? `<p class="muted small">${T('The price you wrote on ', 'السعر اللي كتبته في ') + esc(SAD.fmtDate(priceAt))}</p>` : ''}
+      <p class="muted small">${T('Multiplication on your own price and this car\'s own consumption. The app has no prices of its own and no market averages, and the car\'s official reports stay in litres.', 'ضرب وقسمة على سعرك انت واستهلاك العربية دي. التطبيق ماعندوش أسعار من عنده ولا متوسطات سوق، وتقارير العربية الرسمية بتفضل باللترات.')}</p></section>`;
     const stt = SAD.stats(['06', '07', '10', '0C', '05'], 60); const lt = stt['07'] ? stt['07'].avg : null, st = stt['06'] ? stt['06'].avg : null;
     const tips = [];
     if (!ev) {
@@ -73,11 +102,20 @@
         ${kmSpan > 0 ? `<div class="stat"><b>${money(spent / kmSpan, 2)}</b><span>${T('per km', 'لكل كم')}</span></div>` : `<div class="stat"><b>-</b><span>${T('per km', 'لكل كم')}</span></div>`}
       </div>` : `<p class="muted">${T('Write the price per litre on a fill-up and the totals appear here.', 'اكتب سعر اللتر في تفويلة والإجماليات تظهر هنا.')}</p>`}
       ${spent > 0 && !kmSpan ? `<p class="muted small">${T('Cost per km needs two fill-ups with the odometer reading written on them.', 'تكلفة الكيلومتر محتاجة تفويلتين مكتوب فيهم قراءة العداد.')}</p>` : ''}
-      <p class="muted small">${T('Every number here is arithmetic on what you typed: your own price per litre and your own readings. The app has no prices of its own and no market averages.', 'كل رقم هنا حساب على اللي انت كتبته: سعرك انت للتر وقراءاتك انت. التطبيق ماعندوش أسعار من عنده ولا متوسطات سوق.')}</p></section>`}`;
+      <p class="muted small">${T('Every number here is arithmetic on what you typed: your own price per litre and your own readings. The app has no prices of its own and no market averages.', 'كل رقم هنا حساب على اللي انت كتبته: سعرك انت للتر وقراءاتك انت. التطبيق ماعندوش أسعار من عنده ولا متوسطات سوق.')}</p></section>${costCard}`}`;
     const tb = $('#trip', root); if (tb) tb.addEventListener('click', () => { if (SAD.live.trip) { const r = SAD.stopTrip(); SAD.toast(r ? T('Trip saved: ', 'تم حفظ الرحلة: ') + SAD.n(r.l100, 1) + ' ' + unit : T('Trip too short', 'الرحلة قصيرة جداً')); } else SAD.startTrip(); SAD.render(); });
     SAD.$$('[data-tdel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.trips = SAD.db.trips.filter((t) => t.id !== b.dataset.tdel); SAD.save(); SAD.render(); }));
     SAD.$$('[data-fdel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.fills = SAD.db.fills.filter((t) => t.id !== b.dataset.fdel); SAD.save(); SAD.render(); }));
     const ff = $('#fillf', root); if (ff) ff.addEventListener('submit', (e) => { e.preventDefault(); const f = new FormData(ff); SAD.db.fills.push({ id: SAD.uid(), vehicleId: v.id, odo: +f.get('odo'), liters: +f.get('liters'), price: +f.get('price') || 0, full: !!f.get('full'), ts: Date.now() }); SAD.save(); SAD.render(); });
+    const cf = $('#costf', root); if (cf) cf.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = new FormData(cf);
+      SAD.db.settings = SAD.db.settings || {};
+      const p = +f.get('price'), km = +f.get('km');
+      if (p > 0) { SAD.db.settings.fuelPrice = p; SAD.db.settings.fuelPriceAt = Date.now(); }
+      SAD.db.settings.costKm = km > 0 ? km : 0;
+      SAD.save(); SAD.render();
+    });
   };
 
   /* ---------------- RECORDS ---------------- */

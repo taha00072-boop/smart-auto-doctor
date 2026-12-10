@@ -26,7 +26,18 @@
       return SAD.save();
     }
     const s = store(); const k = keyOf(vid, kind, who);
-    if (!png) delete s[k]; else s[k] = { png: png, at: Date.now() };
+    if (!png) delete s[k]; else s[k] = Object.assign({}, s[k] || {}, { png: png, at: Date.now() });
+    return SAD.save();
+  }
+  /* the person who signs is standing there with the phone, so the name is taken at that moment and
+     kept with the signature. It prints under the line, and no one has to remember it later. */
+  function nameOf(vid, kind, who) {
+    const r = store()[keyOf(vid, kind, who)];
+    return r && r.name ? r.name : '';
+  }
+  function putName(vid, kind, who, name) {
+    const s = store(); const k = keyOf(vid, kind, who);
+    s[k] = Object.assign({}, s[k] || {}, { name: String(name || '').trim() });
     return SAD.save();
   }
   function clockOf(ts) {
@@ -37,8 +48,13 @@
 
   function box(vid, kind, who, label) {
     const r = get(vid, kind, who);
+    const nm = nameOf(vid, kind, who);
+    const nameInput = who === 'cust'
+      ? `<label class="signameline">${T('Name of the person signing', 'اسم اللي بيوقّع')}<input class="signame" data-signame="${who}" value="${esc(nm)}" autocomplete="off"></label>`
+      : '';
     return `<div class="sigbox" data-who="${who}">
       <div class="sigbox-h"><b>${label}</b><button type="button" class="btn sm" data-sigclear="${who}">${T('Clear', 'امسح')}</button></div>
+      ${nameInput}
       <canvas class="sigcanvas" data-who="${who}" aria-label="${label}"></canvas>
       <span class="sigstate muted small" data-sigstate="${who}">${r ? SAVED(r.at) : EMPTY()}</span>
     </div>`;
@@ -68,7 +84,8 @@
     const line = function (who, src, label, under) {
       return `<div class="sig"><img class="sigimg" data-sigimg="${who}" alt="" src="${src ? esc(src) : ''}"${src ? '' : ' hidden'}><span>${label}</span>${under ? `<small class="sigunder">${under}</small>` : ''}</div>`;
     };
-    const under = [opt.custName ? esc(opt.custName) : '', opt.custDate ? esc(opt.custDate) : ''].filter(Boolean).join(' · ');
+    const nm = (nameOf(vid, kind, 'cust') || opt.custName || '').trim();
+    const under = [nm ? esc(nm) : '', opt.custDate ? esc(opt.custDate) : ''].filter(Boolean).join(' · ');
     return `<div class="sign">${line('tech', t && t.png, T('Technician signature', 'توقيع الفني'))}${showCust ? line('cust', c && c.png, T('Customer signature', 'توقيع العميل'), under) : ''}</div>`;
   }
 
@@ -142,6 +159,9 @@
       cv.addEventListener('pointerup', end);
       cv.addEventListener('pointercancel', end);
 
+      const nameEl = bx.querySelector('[data-signame]');
+      if (nameEl) nameEl.addEventListener('input', function () { putName(vid, kind, who, nameEl.value); });
+
       const clr = bx.querySelector('[data-sigclear]');
       if (clr) clr.addEventListener('click', function () {
         const r = cv.getBoundingClientRect();
@@ -153,7 +173,7 @@
     });
   }
 
-  SAD.sign = { get: get, put: put, padHTML: padHTML, reportHTML: reportHTML, refresh: refresh, mount: mount };
+  SAD.sign = { get: get, put: put, nameOf: nameOf, putName: putName, padHTML: padHTML, reportHTML: reportHTML, refresh: refresh, mount: mount };
 
   /* the boxes keep their drawing when the phone turns or the keyboard closes */
   let t = null;

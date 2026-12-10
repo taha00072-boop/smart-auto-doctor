@@ -1443,3 +1443,6 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
    plate, a fault code. Each one prints as its own isolated run so no part of it can be reordered. */
 [dir="ltr"],bdi{unicode-bidi:isolate}
 .report .code,.report .dcode,.report .rep-no bdi,.report .pid{unicode-bidi:isolate;direction:ltr;display:inline-block}
+
+.sigbox .signameline{display:block;margin:.3rem 0 .2rem}
+.sigbox .signame{width:100%;font:inherit;padding:.45rem .6rem;border-radius:10px}

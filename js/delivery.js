@@ -95,7 +95,7 @@
       ${flagged.length ? `<p><b>${T('Needs work: ', 'محتاج شغل: ')}</b>${esc(flagged.map((i) => (SAD.lang === 'ar' ? i.ar : i.en)).join('، '))}</p>` : ''}
       ${d.note ? `<p><b>${T('Note', 'ملاحظة')}:</b> ${esc(d.note)}</p>` : ''}
       <p><b>${T('Received by', 'المستلم')}:</b> ${esc(d.who)}</p>
-      <p>${T('Signature: ______________________', 'التوقيع: ______________________')}</p>
+      ${SAD.sign ? SAD.sign.reportHTML(d.id, 'delivery', { cust: true, custDate: when(d.ts) }) : ''}
       <p class="muted small">${T('This sheet records what the workshop looked at before the car left. It is not a full technical inspection and it is not a guarantee.', 'الورقة دي بتسجل اللي الورشة بصت عليه قبل ما العربية تخرج. مش فحص فني شامل ومش ضمان.')}</p>`;
     SAD.printSheet(box);
   }

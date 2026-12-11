@@ -35,8 +35,8 @@ android {
         applicationId "com.smartautodoctor.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 106314
-        versionName "1.6.314"
+        versionCode 106315
+        versionName "1.6.315"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

@@ -50,7 +50,7 @@
       return 'desktop-' + (chrome ? 'chrome' : firefox ? 'firefox' : /Safari/.test(ua) ? 'safari' : 'browser');
     } catch (e) { return 'unknown'; }
   }
-  const build = () => String((SAD.config && SAD.config.build) || '');
+  const build = () => String(SAD.build || (SAD.config && SAD.config.build) || '');
 
   function read(key, dflt) {
     try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : dflt; } catch (e) { return dflt; }

@@ -111,8 +111,8 @@
       'وملخص استخدام: التطبيق بيسجل إنه اتفتح، وأنهي شاشة اتفتحت، وأنهي زرار اشتغل، وأنهي خطأ حصل، وكل ميزة اتستخدمت كام مرة. دي أسماء ثابتة وأرقام بس: مفيش اسم، مفيش نمرة، مفيش رقم شاسيه، ومفيش أي كلام حد كتبه. بيتبعت للسيرفر اللي بيشغّل الترخيص، ومعاه كود الترخيص، وطول ما الكود شغال بس.'
     ],
     leaves: [
-      'The license check. When you activate a key, and about once a day while the app is open and online, the app sends the license key and a device number (a code like dev-xxxxxxxx that is created on your phone, not your phone model or its serial) to the license service. The answer is one of: valid, cancelled, expired, or too many devices.',
-      'التأكد من الترخيص. لما تفعّل كود، وتقريباً مرة كل يوم والتطبيق مفتوح والنت شغال، التطبيق بيبعت كود الترخيص ورقم جهاز (كود زي dev-xxxxxxxx بيتولد على موبايلك، مش نوع الموبايل ولا رقمه) لخدمة التراخيص. الرد بيكون واحد من: سليم، ملغي، منتهي، أو الأجهزة زادت عن الحد.'
+      'The license check. When you activate a key, and about once a day while the app is open and online, the app sends the license key and a device number to the license service. In the installed Android app that number comes from Android\'s own device id (ANDROID_ID) and is hashed on the phone before it is sent, so it stays the same even after you clear the app data or reinstall. In a browser it is a random code created on your phone. It is not your phone model, your phone number or your IMEI, and it is used only to tie the key to the device and to attach the usage summary above. The answer is one of: valid, cancelled, expired, or too many devices.',
+      'التأكد من الترخيص. لما تفعّل كود، وتقريباً مرة كل يوم والتطبيق مفتوح والنت شغال، التطبيق بيبعت كود الترخيص ورقم جهاز لخدمة التراخيص. في تطبيق أندرويد المثبَّت الرقم ده مأخوذ من رقم الجهاز بتاع أندرويد نفسه (<bdi dir="ltr">ANDROID_ID</bdi>) وبيتشفر على الموبايل قبل ما يطلع، وعشان كده بيفضل هو هو حتى لو مسحت بيانات التطبيق أو ثبتّه تاني. في المتصفح هو كود عشوائي بيتولد على موبايلك. مش نوع موبايلك ولا رقم تليفونك ولا الـ<bdi dir="ltr">IMEI</bdi>، وبيستخدم بس لربط الكود بالجهاز ولوصل ملخص الاستخدام اللي فوق. الرد بيكون واحد من: سليم، ملغي، منتهي، أو الأجهزة زادت عن الحد.'
     ],
     leavesSearch: [
       'Searching a code online. If you tap the search button on a fault code, the code itself (for example P0171) and the words you typed go to the search engine or site you chose, outside this app. Nothing else is sent, and nothing is sent unless you tap it. If you are offline, the app tells you the search needs a connection and the rest of the app keeps working.',
@@ -189,8 +189,8 @@
 
     h10: ['Third parties', 'أطراف تانية'],
     third: [
-      'One service is used: the license database (hosted on Supabase), and only for the key check and the usage summary described above. The search engine you choose receives only the text of the fault code you tapped. There is no advertising, no profile built about you, no crash reporting, and nothing is sold or shared with anyone else.',
-      'خدمة واحدة بس بتستخدم: قاعدة بيانات التراخيص (مستضافة على Supabase)، وبس للتأكد من الكود وملخص الاستخدام اللي فوق. ومحرك البحث اللي إنت تختاره بيوصله بس نص كود العطل اللي ضغطت عليه. مفيش إعلانات، ومفيش بروفايل بيتعمل عنك، ومفيش تتبع للأعطال ولا تقارير كراش، ومفيش حاجة بتتباع ولا بتتشارك مع حد.'
+      'One service is used: the license database (hosted on Supabase), and only for the key check and the usage summary described above. The search engine you choose receives only the text of the fault code you tapped. There is no advertising, no profile built about you, no crash-reporting service and no stack traces. What is recorded about a failure is a fixed name such as «the connection failed» and which kind of connection it was, inside the usage summary above, and nothing is sold or shared with anyone else.',
+      'خدمة واحدة بس بتستخدم: قاعدة بيانات التراخيص (مستضافة على Supabase)، وبس للتأكد من الكود وملخص الاستخدام اللي فوق. ومحرك البحث اللي إنت تختاره بيوصله بس نص كود العطل اللي ضغطت عليه. مفيش إعلانات، ومفيش بروفايل بيتعمل عنك، ومفيش خدمة تقارير كراش ولا تفاصيل أخطاء (<bdi dir="ltr">stack traces</bdi>). اللي بيتسجل عن أي فشل هو اسم ثابت زي «الاتصال فشل» ونوع الاتصال، جوه ملخص الاستخدام اللي فوق، ومفيش حاجة بتتباع ولا بتتشارك مع حد.'
     ],
 
     h11: ['Children', 'الأطفال'],

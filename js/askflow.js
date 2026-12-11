@@ -651,9 +651,61 @@
     return noteAnswer(b, o);
   }
 
-  /* ---- the session: the last few turns, and which branches have already been narrowed ---- */
+  /* ---- the session: the last few turns, and which branches have already been narrowed ----
+     The thread itself lives in SAD.askDlg so it outlives one call; the variables here mirror it
+     so the rest of this file reads the same way it always did. ---- */
   let pending = null, turns = [], used = {};
   let lastTopic = null, lastCtx = null;
+  const DLG = () => SAD.askDlg || null;
+  function setPending(id) {
+    pending = id || null;
+    const d = DLG(); if (!d) return;
+    if (id) d.ask(id); else d.clearAsked();
+  }
+  function setTopic(id) {
+    lastTopic = id || null;
+    const d = DLG(); if (d && id) d.setTopic(id);
+  }
+  function setCtx(topic, causes, note) {
+    lastCtx = { topic: topic || lastTopic, causes: (causes || []).slice(), note: note || null };
+    const d = DLG(); if (!d) return;
+    if (topic) d.setTopic(topic);
+    d.setCauses((causes || []).slice(), note || null);
+  }
+
+  /* One sentence can carry two things. «مساء الفل، العربية بتسخن» is a greeting and a question,
+     and dropping either half is what made a greeting look ignored and a question look answered
+     twice. Split on punctuation and on the conjunctions that join clauses, then read each part. */
+  function splitClauses(q) {
+    return String(q || '')
+      .split(/[،,؛;؟?!.]+|\s+(?:و|ثم|بس|لكن)\s+/)
+      .map((x) => x.trim())
+      .filter(Boolean);
+  }
+
+  /* a follow-up with no subject of its own: it belongs to the topic that is already open */
+  const FOLLOW = {
+    meaning: ['يعني ايه', 'يعنى ايه', 'ايه معنى', 'معنى', 'معناها', 'ايه يعنى'],
+    when: ['امتى', 'امتي', 'بيحصل امتى', 'بتحصل امتى', 'وقت ايه', 'فى اى وقت', 'في أي وقت'],
+    why: ['ليه', 'ليه كده', 'السبب', 'اسباب', 'أسباب', 'ليه بيحصل'],
+    test: ['اعمل ايه', 'أعمل إيه', 'افحص ايه', 'أفحص إيه', 'اختبار ايه', 'الاختبار', 'ابدأ بايه', 'أبدأ بإيه', 'اطمن ازاي'],
+    more: ['تاني', 'حاجة تانية', 'وبعدين', 'بعد كده', 'بعدين', 'ايه تاني', 'إيه تاني', 'وبعد']
+  };
+  function followKind(nq) {
+    /* «وامتى؟» is the same question as «امتى»: the conjunction and the question mark are not
+       part of it, and reading them as part of the word is why a follow-up used to miss. */
+    const strip = (x) => norm(x).replace(/[؟?!.،,؛;]/g, '').replace(/^و/, '');
+    const toks = String(nq).split(' ').map(strip).filter(Boolean);
+    if (!toks.length || toks.length > 5) return null;
+    const flat = ' ' + toks.join(' ') + ' ';
+    const has = (arr) => arr.some((x) => flat.indexOf(' ' + strip(x) + ' ') >= 0);
+    if (has(FOLLOW.meaning)) return 'meaning';
+    if (has(FOLLOW.when)) return 'when';
+    if (has(FOLLOW.why)) return 'why';
+    if (has(FOLLOW.test)) return 'test';
+    if (has(FOLLOW.more)) return 'more';
+    return null;
+  }
 
   function followOf(b, again) {
     const head = again
@@ -691,9 +743,23 @@
        leave a way back into the car. Never "I do not know" for one of these. */
     const soc = socialMatch(nq);
     if (soc) {
-      pending = null;
+      setPending(null);
       const line = pick('soc:' + soc.id, soc.lines, nq);
       return { id: 'social:' + soc.id, state: 'talk', text: T(line.en, line.ar), chips: ['start', 'sev'] };
+    }
+
+    /* 0.5 one sentence, two jobs: a greeting and a question. Both are answered, in that order,
+       and the greeting is never dropped just because the sentence also asks something. */
+    const parts = splitClauses(q);
+    if (parts.length > 1) {
+      const socPart = parts.find((x) => socialMatch(norm(x)));
+      const rest = parts.filter((x) => x !== socPart);
+      if (socPart && rest.length) {
+        const sc = socialMatch(norm(socPart));
+        const r = ask(rest.join(' '), opts);
+        const lead = sc.ack ? T(sc.ack.en, sc.ack.ar) : T(pick('soc:' + sc.id, sc.lines, norm(q)).en, pick('soc:' + sc.id, sc.lines, norm(q)).ar);
+        return Object.assign({}, r, { id: r.id, text: lead + ' ' + r.text });
+      }
     }
 
     /* 1. is this the answer to the narrowing question I just asked? */
@@ -701,9 +767,9 @@
       const b = byId(pending);
       const o = b && b.opts.find((x) => optMatch(x, nq));
       if (o) {
-        pending = null;
+        setPending(null);
         const r = answerFor(b, o);
-        lastCtx = { topic: b.id, causes: (o.causes || []).slice(), note: o.note || null };
+        setCtx(b.id, o.causes, o.note);
         remember(nq, r.id);
         if (r.id === 'unknown') {
           const line = pick('out:car', OUT_CAR, nq);
@@ -712,7 +778,64 @@
         return Object.assign({}, r, { text: decorate(r.text) });
       }
       if (b && branchScore(b, nq) >= 2) return followOf(b, true);
-      pending = null;
+      setPending(null);
+    }
+
+    /* 1.4 a follow-up with no subject of its own stays on the open topic: «وامتى؟», «ليه؟»,
+       «أعمل إيه؟», «وبعدين؟». Without this it fell back to the opening line, which reads as the
+       machine forgetting what was just said. */
+    const fk = followKind(nq);
+    const dlg = DLG();
+    const openTopic = (dlg && dlg.topic()) || lastTopic;
+    if (fk && openTopic) {
+      const ob = byId(openTopic);
+      const openCauses = (dlg && dlg.causes().length ? dlg.causes() : (lastCtx && lastCtx.causes) || []);
+      const optCauses = ob && ob.opts && ob.opts[0] ? (ob.opts[0].causes || []) : [];
+      const ids = openCauses.length ? openCauses : optCauses;
+      if (fk === 'when' && ob) {
+        const f = followOf(ob, false);
+        f.id = 'follow:when';
+        f.text = T('The timing is what separates the causes. ' + f.text, 'الوقت هو اللي بيفرق بين الأسباب. ' + f.text);
+        return f;
+      }
+      if (fk === 'why') {
+        const cs = ids.map(cause).filter(Boolean).slice(0, 3);
+        if (cs.length) {
+          return { id: 'follow:why', state: 'talk', chips: ['test', 'sev'],
+            text: T('The causes the library holds for this: ' + cs.map((c) => c.en).join(' · ') + '.',
+              'الأسباب المرجحة في المكتبة للحالة دي: ' + cs.map((c) => c.ar).join(' · ') + '.') };
+        }
+      }
+      if (fk === 'test') {
+        const c = cause(ids[0]);
+        if (c) {
+          return { id: 'follow:test', state: 'talk', chips: ['sev', 'causes'],
+            text: T('The first test: ' + c.test.en + ' If it passes: ' + c.fix.en,
+              'أول اختبار: ' + c.test.ar + ' ولو عدّى: ' + c.fix.ar) };
+        }
+      }
+      if (fk === 'more') {
+        /* nothing answered yet (the topic is still a question): start from the branch's own
+           first cause instead of claiming the library has nothing to add */
+        if (dlg && !dlg.causes().length && ids.length) dlg.setCauses(ids, null), dlg.seedCauses(ids);
+        const nextId = dlg ? dlg.nextCause() : null;
+        const c2 = cause(nextId);
+        if (c2) {
+          return { id: 'follow:more', state: 'talk', chips: ['test', 'sev'],
+            text: T('The next cause in the library: ' + c2.en + '. Test: ' + c2.test.en,
+              'السبب اللي بعده في المكتبة: ' + c2.ar + '. الاختبار: ' + c2.test.ar) };
+        }
+        return { id: 'follow:more', state: 'talk', chips: ['start', 'sev'],
+          text: T('That is every cause the library holds for this one. The next step is the test above.',
+            'دي كل الأسباب اللي المكتبة شايلاها للحالة دي. الخطوة اللي بعدها هي الاختبار اللي فوق.') };
+      }
+      if (fk === 'meaning') {
+        const term = nq.replace(/^(يعني ايه|يعنى ايه|ايه معنى|ايه يعنى|معنى|معناها)\s*/, '');
+        if (term) {
+          const r = SAD.askMech.ask(term, opts);
+          if (r && r.id !== 'unknown') return Object.assign({}, r, { id: 'follow:meaning' });
+        }
+      }
     }
 
     /* 1.5 «أيوه» / «لأ» / «وبعدين» / «ده خطر؟» about the last thing we said, not a new question */
@@ -738,7 +861,7 @@
       const lt = byId(lastTopic);
       if (lt) {
         used[lt.id] = true;
-        pending = lt.id;
+        setPending(lt.id);
         const f = followOf(lt, false);
         f.text = T((sr === 'yes' ? 'Right. ' : 'OK, not that. ') + f.text, (sr === 'yes' ? 'تمام. ' : 'طيب مش كده. ') + f.text);
         return f;
@@ -751,10 +874,10 @@
       if (m.mode === 'topic') {
         const b = byId(m.top.id);
         if (b) {
-          lastTopic = b.id;
+          setTopic(b.id);
           if (!used[b.id]) {
             used[b.id] = true;
-            pending = b.id;
+            setPending(b.id);
             const f = followOf(b, false);
             const ack0 = greetAck(nq);
             if (ack0) f.text = T(ack0.ack.en, ack0.ack.ar) + ' ' + f.text;
@@ -764,7 +887,7 @@
       } else if (m.mode === 'two') {
         const A = byId(m.top.id), B2 = byId(m.second.id);
         if (A && B2) {
-          lastTopic = A.id;
+          setTopic(A.id);
           return { id: 'which', state: 'talk', chips: [ENGINE.PICK[A.id], ENGINE.PICK[B2.id]],
             text: T('Do you mean: ' + A.q.en + ' Or: ' + B2.q.en + ' Tap one and I take it from there.',
               'تقصد إيه بالظبط: ' + ENGINE.PICK[A.id] + ' ولا ' + ENGINE.PICK[B2.id] + '؟ دوس على واحدة وأنا أكمّل.') };
@@ -772,9 +895,9 @@
       }
       const b2 = matchBranch(nq);
       if (b2 && !used[b2.id]) {
-        lastTopic = b2.id;
+        setTopic(b2.id);
         used[b2.id] = true;
-        pending = b2.id;
+        setPending(b2.id);
         const f2 = followOf(b2, false);
         const ack1 = greetAck(nq);
         if (ack1) f2.text = T(ack1.ack.en, ack1.ack.ar) + ' ' + f2.text;
@@ -806,7 +929,7 @@
 
   SAD.askFlow = {
     ask: ask,
-    reset() { pending = null; turns = []; used = {}; lastTopic = null; lastCtx = null; },
+    reset() { pending = null; turns = []; used = {}; lastTopic = null; lastCtx = null; const d = DLG(); if (d) d.reset(); },
     classify: (t) => ENGINE.classify(t),
     pending: () => pending,
     branches: () => BR.map((b) => b.id),

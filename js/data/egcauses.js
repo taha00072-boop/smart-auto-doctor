@@ -63,7 +63,7 @@
   /* fuel */
   e('inj_dirty',
     'Fuel that carries water or grit leaves a film on the injector nozzle, and a partly blocked injector shows as a misfire that moves between cylinders.',
-    'البنزين اللي فيه مياه أو شوائب بيسيب طبقة على فونية البخاخ، والبخاخ المسدود جزئياً بيبان كـ missfire بيتنقل بين السلندرات.');
+    'البنزين اللي فيه مياه أو شوائب بيسيب طبقة على فونية البخاخ، والبخاخ المسدود جزئياً بيبان كـ ميسفاير بيتنقل بين السلندرات.');
   e('fuel_press',
     'A pump and filter that have drunk years of fuel with sediment deliver less pressure at load, and the car feels fine at idle and flat on the road.',
     'طلمبة وفلتر شربوا سنين بنزين فيه رواسب بيوصّلوا ضغط أقل مع الحمل، فالعربية تبقى تمام على السلانسيه وضعيفة على الطريق.');

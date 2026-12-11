@@ -42,9 +42,9 @@
   c('egr', 'EGR valve or passages clogged / stuck', 'صمام EGR مسدود أو عالق أو مجاريه مسدودة',
     'Command or vacuum-apply the EGR valve at idle: the engine should stumble. Inspect carbon build-up.', 'شغّل صمام EGR أو وصّله فاكيوم على السلانسيه: المفروض المحرك يتأثر. وافحص الكربون اللي متراكم.',
     'Clean passages / replace the valve.', 'نضّف المجاري أو غيّر الصمام.');
-  c('thermo', 'Thermostat stuck open', 'ثرموستات عالق مفتوح',
-    'Watch coolant temperature on live data: after 10 minutes of driving it should reach about 85-95 °C. If it stays low and the upper hose is warm early, the thermostat is open.', 'راقب حرارة المياه في البيانات الحية: بعد ١٠ دقايق مشي المفروض توصل لحوالي ٨٥-٩٥ °م. لو فضلت واطية والخرطوم العلوي دافي بدري يبقى الثرموستات مفتوح.',
-    'Replace thermostat and bleed the cooling system.', 'غيّر الثرموستات وطلّع هوا دايرة التبريد.');
+  c('thermo', 'Thermostat stuck open', 'ترموستات عالق مفتوح',
+    'Watch coolant temperature on live data: after 10 minutes of driving it should reach about 85-95 °C. If it stays low and the upper hose is warm early, the thermostat is open.', 'راقب حرارة المياه في البيانات الحية: بعد ١٠ دقايق مشي المفروض توصل لحوالي ٨٥-٩٥ °م. لو فضلت واطية والخرطوم العلوي دافي بدري يبقى الترموستات مفتوح.',
+    'Replace thermostat and bleed the cooling system.', 'غيّر الترموستات وطلّع هوا دايرة التبريد.');
   c('ect', 'Coolant temperature sensor faulty or wiring issue', 'حساس حرارة المياه أو توصيلاته تعبانة',
     'Compare the sensor reading with a scan-tool value on a cold engine (should equal ambient) and with an infrared thermometer when warm.', 'قارن القراية بحرارة الجو والمحرك بارد، وبترمومتر ليزر والمحرك سخن.',
     'Replace the sensor or repair the connector.', 'غيّر الحساس أو صلّح الفيشة.');
@@ -174,7 +174,7 @@
   d('P0118', 2, ['engine'], 'generic', 'Engine coolant temperature circuit high', 'إشارة حرارة المياه عالية (دائرة مفتوحة)', 'ECT reads extremely cold (open circuit).', 'الحساس يقرأ برودة شديدة (دائرة مفتوحة).', [['wiring', 50], ['ect', 45]]);
   d('P0121', 2, ['engine'], 'generic', 'Throttle position sensor A range / performance', 'أداء حساس الخانق A غير منطقي', 'Throttle position does not agree with MAF/MAP.', 'وضع الخانق لا يتفق مع MAF/MAP.', [['tps', 55], ['wiring', 30], ['vacuum', 10]]);
   d('P0125', 2, ['engine'], 'generic', 'Insufficient coolant temperature for closed-loop fuel control', 'حرارة المحرك لا تكفي للتحكم المغلق بالوقود', 'The engine takes too long to warm up.', 'المحرك يتأخر في الوصول لحرارة التشغيل.', [['thermo', 55], ['ect', 30], ['coolant', 15]]);
-  d('P0128', 2, ['engine'], 'generic', 'Coolant thermostat below regulating temperature', 'الثرموستات: حرارة المحرك أقل من المنظم', 'Coolant does not reach regulating temperature in the expected time.', 'المياه لا تصل لحرارة التنظيم في الوقت المتوقع.', [['thermo', 60], ['ect', 25], ['coolant', 10], ['fan', 5]]);
+  d('P0128', 2, ['engine'], 'generic', 'Coolant thermostat below regulating temperature', 'الترموستات: حرارة المحرك أقل من المنظم', 'Coolant does not reach regulating temperature in the expected time.', 'المياه لا تصل لحرارة التنظيم في الوقت المتوقع.', [['thermo', 60], ['ect', 25], ['coolant', 10], ['fan', 5]]);
   d('P0130', 2, ['engine'], 'generic', 'O2 sensor circuit (Bank 1 Sensor 1)', 'دائرة حساس الأكسجين (B1S1)', 'Upstream O2 signal is erratic or out of range.', 'إشارة الأكسجين الأمامي غير مستقرة أو خارج المدى.', [['o2_up', 50], ['wiring', 30], ['exh_leak', 20]]);
   d('P0133', 2, ['engine'], 'generic', 'O2 sensor slow response (Bank 1 Sensor 1)', 'استجابة بطيئة لحساس الأكسجين B1S1', 'The upstream sensor switches too slowly.', 'الحساس الأمامي يتبدل ببطء.', [['o2_up', 60], ['exh_leak', 20], ['wiring', 20]]);
   d('P0135', 2, ['engine'], 'generic', 'O2 sensor heater circuit (Bank 1 Sensor 1)', 'دائرة سخان حساس الأكسجين B1S1', 'Sensor heater current out of range.', 'تيار سخان الحساس خارج المدى.', [['o2_up', 55], ['wiring', 40]]);

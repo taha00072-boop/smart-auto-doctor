@@ -84,7 +84,12 @@ canvas.chart{width:100%;height:170px;display:block}.lg{display:inline-flex;align
 .legend{display:flex;flex-direction:column;gap:.3rem}
 .st.tested{border-color:var(--good);color:var(--good)}.st.documented{border-color:var(--info);color:var(--info)}.st.unverified{border-color:var(--warn);color:var(--warn)}.compat.byd{border-inline-start:4px solid var(--gold)}
 .mini{background:var(--card2);border-radius:10px;padding:.5rem .7rem;margin:.4rem 0}
-.photogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.5rem 0}.ph{margin:0;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:.45rem;display:flex;flex-direction:column;gap:.3rem;min-width:0}.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;display:block;cursor:pointer}.ph-empty{aspect-ratio:4/3;border-radius:9px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted)}.ph figcaption{font-size:.85rem;font-weight:600}.ph-btns{gap:.3rem}.ph-btns .btn{min-height:32px;padding:.1rem .5rem}.ph-full{margin:0}.ph-full img{width:100%;border-radius:10px;display:block}.ph-full figcaption{font-size:.85rem;color:var(--muted);margin-top:.3rem}@media(max-width:360px){.photogrid{grid-template-columns:1fr}}
+.photogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.5rem 0}.ph{margin:0;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:.45rem;display:flex;flex-direction:column;gap:.3rem;min-width:0}.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;display:block;cursor:pointer}.ph-empty{aspect-ratio:4/3;border-radius:9px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted)}.ph figcaption{font-size:.85rem;font-weight:600}
+/* a tile with a photo carries a date and a delete button, a tile without carries neither: the date
+   line reserves its height either way, so the seven part tiles stay the same size */
+.ph{min-height:15rem}
+.ph small{display:block;min-height:1.15em}
+.ph-btns{flex-wrap:nowrap}.ph-btns{gap:.3rem}.ph-btns .btn{min-height:32px;padding:.1rem .5rem}.ph-full{margin:0}.ph-full img{width:100%;border-radius:10px;display:block}.ph-full figcaption{font-size:.85rem;color:var(--muted);margin-top:.3rem}@media(max-width:360px){.photogrid{grid-template-columns:1fr}}
 .loggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:.4rem}.loggrid>.mini{margin:0;min-width:0}.loggrid .loghead{grid-template-columns:1fr}.loggrid .log-when{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}@media(max-width:360px){.loggrid{grid-template-columns:1fr}}
 .logitem p{margin:.25rem 0}.logitem .chips{margin:.15rem 0 .3rem}.logitem .btn.sm{min-height:28px;padding:.05rem .45rem}
 /* the log is the second thing in the file: the red warning above it reads first */
@@ -376,8 +381,11 @@ box-shadow:0 16px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45)}
 .tc.tc-full .wt small{margin-top:0}
 /* the home grid: one size for every tile, so the screen reads as a grid and not a collage */
 .g2.tiles-uni>.tc{min-height:112px;justify-content:center;gap:10px}
+/* A caption that fits one line reserves the space of two, so a one-line tile and a two-line tile
+   land at the same height: the grid he asked for, not a ragged one. (grid-auto-rows:1fr cannot do
+   it here, because the grid has no fixed height and a 1fr row falls back to max-content.) */
 .g2.tiles-uni>.tc .ti{margin-bottom:0}
-.g2.tiles-uni>.tc small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.g2.tiles-uni>.tc small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
 @media(max-width:380px){.g2.tiles-uni>.tc{min-height:108px}}
 .tbdg{align-self:flex-start;margin-top:7px;font-size:10px;font-weight:700;color:var(--g1);background:rgba(216,180,90,.12);border:1px solid rgba(216,180,90,.28);border-radius:7px;padding:2px 7px}
 .r3{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}

@@ -279,20 +279,27 @@
   /* an answer that tells someone to stop driving, or not to do something, is never reworded */
   const SAFETY_RE = /متسوقش|متكملش|اقف فورا|اقف في امان|اقف في مكان|عربية انقاذ|متعملش|متشغّلش|متشغلش|متزودش|متفتحش|متحاولش|خطر/;
 
-  const lastPick = {};
-  function pick(key, arr) {
+  /* One answer per question, always. The old pick() rolled a die, so the same sentence came
+     back worded differently, or the same line twice, and on screen that reads as a machine
+     guessing at him. Every choice below is now a function of the text it answers: send the
+     same words again and the same answer comes back, every time. */
+  function hashOf(s) {
+    const t = String(s == null ? '' : s);
+    let h = 0;
+    for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
+    return h;
+  }
+  function pick(key, arr, seed) {
     if (!arr || !arr.length) return null;
     if (arr.length === 1) return arr[0];
-    let i = Math.floor(Math.random() * arr.length);
-    if (lastPick[key] === i) i = (i + 1) % arr.length;
-    lastPick[key] = i;
-    return arr[i];
+    return arr[hashOf(seed == null ? key : seed) % arr.length];
   }
   function decorate(text) {
     if (!text || SAFETY_RE.test(text)) return text;
+    const h = hashOf(text);
     let out = text;
-    if (Math.random() < 0.7) { const o = pick('opener', OPENERS); out = T(o.en, o.ar) + ' ' + out; }
-    if (Math.random() < 0.34) { const a = pick('aside', ASIDES); out = out + ' ' + T(a.en, a.ar); }
+    if (h % 10 < 7) { const o = pick('opener', OPENERS, text); out = T(o.en, o.ar) + ' ' + out; }
+    if ((h >>> 4) % 100 < 34) { const a = pick('aside', ASIDES, text); out = out + ' ' + T(a.en, a.ar); }
     return out;
   }
   /* two words are the same word when one letter slips, either in typing or in the transcript */
@@ -685,7 +692,7 @@
     const soc = socialMatch(nq);
     if (soc) {
       pending = null;
-      const line = pick('soc:' + soc.id, soc.lines);
+      const line = pick('soc:' + soc.id, soc.lines, nq);
       return { id: 'social:' + soc.id, state: 'talk', text: T(line.en, line.ar), chips: ['start', 'sev'] };
     }
 
@@ -699,7 +706,7 @@
         lastCtx = { topic: b.id, causes: (o.causes || []).slice(), note: o.note || null };
         remember(nq, r.id);
         if (r.id === 'unknown') {
-          const line = pick('out:car', OUT_CAR);
+          const line = pick('out:car', OUT_CAR, nq);
           return { id: r.id, state: 'talk', text: T(line.en, line.ar), chips: (r.chips && r.chips.length) ? r.chips : ['start', 'sev'] };
         }
         return Object.assign({}, r, { text: decorate(r.text) });
@@ -780,7 +787,7 @@
     /* 3. nothing in the library: say it softly and keep the way in, instead of a wall */
     if (r && r.id === 'unknown') {
       const car = hasCar(nq);
-      const line = pick('out:' + (car ? 'car' : 'other'), car ? OUT_CAR : OUT_OTHER);
+      const line = pick('out:' + (car ? 'car' : 'other'), car ? OUT_CAR : OUT_OTHER, nq);
       return { id: r.id, state: 'talk', text: T(line.en, line.ar), chips: (r.chips && r.chips.length) ? r.chips : ['start', 'sev'] };
     }
 
@@ -799,7 +806,7 @@
 
   SAD.askFlow = {
     ask: ask,
-    reset() { pending = null; turns = []; used = {}; lastTopic = null; lastCtx = null; for (const k in lastPick) delete lastPick[k]; },
+    reset() { pending = null; turns = []; used = {}; lastTopic = null; lastCtx = null; },
     classify: (t) => ENGINE.classify(t),
     pending: () => pending,
     branches: () => BR.map((b) => b.id),

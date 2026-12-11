@@ -1,0 +1,6 @@
+# Never published: developer-only files that were reachable on the sales domain.
+# admin.html makes local keys with a public salt; docs/supabase.sql is the schema;
+# dist/single-file.html is a dead 1.17 MB preview build. All three stay in git.
+/admin.html
+/docs/
+/dist/

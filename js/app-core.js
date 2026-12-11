@@ -355,8 +355,13 @@
       }
     }
     const unknown = !Object.prototype.hasOwnProperty.call(SAD.views, route);
-    /* which screen was opened, for the owner's panel. The call never blocks the screen. */
-    if (SAD.track) { SAD.track.screen(route); if (!SAD.track._on) SAD.track.init(); }
+    /* which screen was opened, for the owner's panel. One event per navigation, not one per
+       render: a screen that redraws itself (a timer, a toast, a new scan) is the same visit, and
+       counting each redraw inflated the numbers. The call never blocks the screen. */
+    if (SAD.track) {
+      if (SAD._trackedRoute !== route) { SAD._trackedRoute = route; SAD.track.screen(route); }
+      if (!SAD.track._on) SAD.track.init();
+    }
     const nav = $('#nav');
     SAD.renderNav(route);
     $('#lang-btn').textContent = SAD.lang === 'ar' ? 'EN' : 'AR';

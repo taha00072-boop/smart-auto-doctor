@@ -119,7 +119,7 @@
     el.innerHTML = `<div class="lg-card" role="dialog" aria-modal="true" aria-label="${T('App lock', 'قفل التطبيق')}">
       <div class="lg-mk">${SAD.mascot ? SAD.mascot(54, { state: 'idle' }) : ''}</div>
       <h2>${T('App lock', 'قفل التطبيق')}</h2>
-      <p class="lg-sub" id="lg-sub">${T('Unlock to continue', 'افتح القفل عشان تكمّل')}</p>
+      <p class="lg-sub" id="lg-sub">${T('Unlock to continue', 'افتح القفل عشان تكمل')}</p>
       <button type="button" class="lg-bio" id="lg-bio">${T('Unlock with fingerprint or face', 'افتح بالبصمة أو الوش')}</button>
       <div class="lg-pin" id="lg-pin">
         <div class="lg-dots" id="lg-dots"><i></i><i></i><i></i><i></i></div>
@@ -165,8 +165,8 @@
     el.querySelector('#lg-pin').hidden = !st.pin;
     el.querySelector('#lg-forgot').hidden = false;
     el.querySelector('#lg-sub').textContent = bio
-      ? T('Unlock to continue', 'افتح القفل عشان تكمّل')
-      : (st.pin ? T('Enter your four-digit PIN', 'اكتب الـPIN بتاعك (٤ أرقام)') : T('Unlock to continue', 'افتح القفل عشان تكمّل'));
+      ? T('Unlock to continue', 'افتح القفل عشان تكمل')
+      : (st.pin ? T('Enter your four-digit PIN', 'اكتب الـPIN بتاعك (٤ أرقام)') : T('Unlock to continue', 'افتح القفل عشان تكمل'));
     el.hidden = false;
     document.body.classList.add('lg-on');
     if (bio) setTimeout(() => { try { bioBtn.focus(); } catch (e) {} }, 60);
@@ -251,7 +251,7 @@
         <small class="lg-sub">${T('Fingerprint or face, asked for when the app opens after five minutes away.', 'البصمة أو الوش، بيطلبه بعد خمس دقايق بره التطبيق.')}</small>
         <p class="lg-truth">${T('Protection from a curious bystander - not from whoever is holding the unlocked phone.', 'حماية من الفضولي — مش من اللي ماسك الموبايل مفتوح.')}</p>
         ${on
-          ? `<div class="row wrap"><button type="button" class="btn" id="lg-now">${T('Lock now', 'اقفل دلوقتي')}</button><button type="button" class="btn" id="lg-off">${T('Turn the lock off', 'اقفل القفل')}</button>${bio ? '' : `<button type="button" class="btn" id="lg-addbio">${T('Add fingerprint', 'ضيف البصمة')}</button>`}</div>`
+          ? `<div class="row wrap"><button type="button" class="btn" id="lg-now">${T('Lock now', 'اقفل دلوقتي')}</button><button type="button" class="btn" id="lg-off">${T('Turn the lock off', 'شيل القفل')}</button>${bio ? '' : `<button type="button" class="btn" id="lg-addbio">${T('Add fingerprint', 'ضيف البصمة')}</button>`}</div>`
           : `<div class="lg-setup" id="lg-setup">
                <p class="lg-why">${T('The four digits are the backup for the fingerprint: you choose them, and none come from us.', 'الأربع أرقام بديل للبصمة: انت اللي بتختارهم، ومفيش أرقام جاهزة مننا.')}</p>
                <div class="lg-pinbox">
@@ -307,7 +307,7 @@
     });
     const offBtn = host.querySelector('#lg-off');
     if (offBtn) offBtn.addEventListener('click', () => {
-      if (!window.confirm(T('Turn the app lock off?', 'نقفل قفل التطبيق؟'))) return;
+      if (!window.confirm(T('Turn the app lock off?', 'نشيل قفل التطبيق؟'))) return;
       gate.disable(); SAD.render();
     });
     const nowBtn = host.querySelector('#lg-now');

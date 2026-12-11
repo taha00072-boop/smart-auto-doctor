@@ -8,7 +8,7 @@
   const SEV = [['', ''], ['Info', 'معلومة'], ['Caution', 'تنبيه'], ['Warning', 'تحذير'], ['Critical', 'حرج']];
   const sevT = (n) => T(SEV[n] ? SEV[n][0] : '', SEV[n] ? SEV[n][1] : '');
   const DST = { stored: ['stored', 'مخزّن'], pending: ['pending', 'معلّق'], permanent: ['permanent', 'دائم'] };
-  const dstT = (s) => { const d = DST[s]; return d ? T(d[0], d[1]) : s; };
+  const dstT = (s) => (SAD.dtcStatus ? SAD.dtcStatus(s) : (DST[s] ? T(DST[s][0], DST[s][1]) : s));
   const SYSN = { engine: ['Engine (ECM)', 'المحرك (ECM)'], tcm: ['Transmission (TCM)', 'ناقل الحركة (TCM)'], abs: ['ABS / ESP', 'ABS / ESP'], srs: ['Airbag (SRS)', 'الوسادة الهوائية (SRS)'], bcm: ['Body (BCM)', 'الجسم (BCM)'], eps: ['Steering (EPS)', 'التوجيه (EPS)'], hvac: ['A/C (HVAC)', 'التكييف (HVAC)'], tpms: ['Tyres (TPMS)', 'الإطارات (TPMS)'], ev: ['Battery / EV', 'البطارية / EV'], network: ['Network (CAN)', 'الشبكة (CAN)'] };
   const sysName = (k) => T(SYSN[k][0], SYSN[k][1]);
   const needConn = (t) => `<h1>${t}</h1><div class="card empty"><p>${T('Connect to a car or start the demo first.', 'اتصل بسيارة أو ابدأ التجربة أولاً.')}</p><a class="btn primary" href="#/connect">${T('Go to Connect', 'اذهب للاتصال')}</a></div>`;
@@ -39,14 +39,54 @@
     const ev = v.fuel === 'ev'; const trips = SAD.db.trips.filter((t) => t.vehicleId === v.id).slice(-12); const fills = SAD.db.fills.filter((f) => f.vehicleId === v.id).sort((a, b) => a.odo - b.odo);
     const unit = ev ? 'kWh/100 km' : 'L/100 km';
     let fillRes = null; const fulls = fills.filter((f) => f.full); if (fulls.length >= 2) { const a = fulls[0], b = fulls[fulls.length - 1]; const lit = fills.filter((f) => f.odo > a.odo && f.odo <= b.odo).reduce((s, f) => s + f.liters, 0); const km = b.odo - a.odo; if (km > 0) fillRes = (lit / km) * 100; }
-    const cur = (SAD.db.settings && SAD.db.settings.currency) || 'EGP';
+    /* one app, one currency name per language: an Arabic screen says ج.م, an English one says EGP */
+    const cur = SAD.lang === 'ar' ? 'ج.م' : ((SAD.db.settings && SAD.db.settings.currency) || 'EGP');
+    /* a quantity a person reads prints in the sheet's own numerals; a price he typed stays as he typed it */
+    /* Arabic-Indic digits and the Arabic decimal separator, the same money the invoice prints */
+    const arF = (t) => (SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(String(t)).replace('.', '\u066B') : String(t));
+    const q = (x, d) => arF(SAD.n(x, d));
     const costOf = (f) => (f.price > 0 && f.liters > 0 ? f.price * f.liters : null);
     const priced = fills.filter((f) => costOf(f) != null);
     const spent = priced.reduce((s2, f) => s2 + costOf(f), 0);
     const odos = fills.map((f) => +f.odo || 0).filter((x) => x > 0);
     const kmSpan = odos.length > 1 ? Math.max.apply(null, odos) - Math.min.apply(null, odos) : 0;
     const mNow = new Date(); const mSpent = priced.filter((f) => { const d = new Date(f.ts); return d.getFullYear() === mNow.getFullYear() && d.getMonth() === mNow.getMonth(); }).reduce((s2, f) => s2 + costOf(f), 0);
-    const money = (n, d) => `<bdi>${SAD.n(n, d == null ? 0 : d)} ${esc(cur)}</bdi>`;
+    const money = (n, d) => `<bdi>${arF(SAD.n(n, d == null ? 0 : d))} ${esc(cur)}</bdi>`;
+
+    /* ---- cost of a trip and of a kilometre: his own price per litre against the car's own
+       consumption. Nothing here is a price the app knows; every number is arithmetic on what he
+       typed and on trips or fill-ups already recorded for this car. ---- */
+    const allTrips = SAD.db.trips.filter((t) => t.vehicleId === v.id);
+    const tFuel = allTrips.reduce((a, t) => a + (+t.fuel || 0), 0);
+    const tDist = allTrips.reduce((a, t) => a + (+t.dist || 0), 0);
+    const basis = fillRes != null ? { v: fillRes, src: 'fill' }
+      : (tDist > 0.5 && tFuel > 0 ? { v: (tFuel / tDist) * 100, src: 'trips', n: allTrips.length } : null);
+    const priceSet = (SAD.db.settings && +SAD.db.settings.fuelPrice > 0) ? +SAD.db.settings.fuelPrice : null;
+    const priceAt = (SAD.db.settings && SAD.db.settings.fuelPriceAt) || null;
+    /* one chain, each figure derived from the one printed above it, so the page can be checked by
+       hand with a calculator and come out the same: consumption to 2 places, cost per km from that
+       printed consumption to 3 places, the trip from that printed cost per km. */
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const r3 = (x) => Math.round(x * 1000) / 1000;
+    const consP = basis ? r2(basis.v) : null;
+    const perKm = (consP != null && priceSet) ? r3((priceSet * consP) / 100) : null;
+    const tripKm = (SAD.db.settings && SAD.db.settings.costKm != null) ? +SAD.db.settings.costKm : (allTrips.length ? Math.round((+allTrips[allTrips.length - 1].dist || 0) * 10) / 10 : 0);
+    const costCard = `<section class="card"><h3>${T('Cost of a trip and of a kilometre', 'تكلفة المشوار والكيلو')}</h3>
+      ${basis ? `<p class="muted small">${basis.src === 'fill'
+        ? T('Consumption used: ' + SAD.n(basis.v, 1) + ' L/100 km, measured from your full-tank fill-ups.', 'الاستهلاك المستخدم: ' + q(basis.v, 1) + ' لتر لكل ١٠٠ كم، محسوب من تفويلات الخزان الممتلئ بتاعتك.')
+        : T('Consumption used: ' + SAD.n(basis.v, 1) + ' L/100 km, averaged over ' + basis.n + ' recorded trip(s).', 'الاستهلاك المستخدم: ' + SAD.n(basis.v, 1) + ' لتر لكل ١٠٠ كم، متوسط على ' + basis.n + ' رحلة مسجلة.')}</p>`
+        : `<p class="muted">${T('This needs a consumption figure first: two full-tank fill-ups, or a recorded trip with a distance.', 'الكلام ده محتاج رقم استهلاك الأول: تفويلتين بخزان ممتلئ، أو رحلة مسجلة بمسافة.')}</p>`}
+      <form id="costf" class="row wrap">
+        <label>${T('Price per litre you pay', 'سعر اللتر اللي انت بتدفعه')}<input name="price" type="number" step="0.01" min="0" inputmode="decimal" value="${priceSet != null ? esc(String(priceSet)) : ''}" placeholder="${T('you type it', 'انت بتكتبه')}"></label>
+        <label>${T('Trip distance km', 'مسافة المشوار كم')}<input name="km" type="number" step="0.1" min="0" inputmode="decimal" value="${tripKm ? esc(String(tripKm)) : ''}"></label>
+        <button class="btn primary">${T('Work it out', 'احسب')}</button>${perKm != null ? `<button type="button" class="btn noprint" id="costprint">${T('Print', 'اطبع')}</button>` : ''}</form>
+      ${perKm != null ? `<div class="stat-row">
+          <div class="stat"><b>${money(perKm, 3)}</b><span>${T('per km', 'لكل كيلو')}</span></div>
+          ${tripKm > 0 ? `<div class="stat"><b>${money(r2(perKm * tripKm), 2)}</b><span>${T('for ' + SAD.n(tripKm, 1) + ' km', 'لمشوار ' + q(tripKm, 1) + ' كم')}</span></div>` : ''}
+        </div>`
+        : `<p class="muted small">${T('Write the price you pay per litre and the cost per kilometre appears.', 'اكتب سعر اللتر اللي بتدفعه وتكلفة الكيلو تظهر.')}</p>`}
+      ${priceSet != null && priceAt ? `<p class="muted small">${T('The price you wrote on ', 'السعر اللي كتبته في ') + esc(SAD.fmtDate(priceAt))}</p>` : ''}
+      <p class="muted small">${T('Multiplication on your own price and this car\'s own consumption. The app has no prices of its own and no market averages, and the car\'s official reports stay in litres.', 'ضرب وقسمة على سعرك انت واستهلاك العربية دي. التطبيق ماعندوش أسعار من عنده ولا متوسطات سوق، وتقارير العربية الرسمية بتفضل باللترات.')}</p></section>`;
     const stt = SAD.stats(['06', '07', '10', '0C', '05'], 60); const lt = stt['07'] ? stt['07'].avg : null, st = stt['06'] ? stt['06'].avg : null;
     const tips = [];
     if (!ev) {
@@ -73,11 +113,48 @@
         ${kmSpan > 0 ? `<div class="stat"><b>${money(spent / kmSpan, 2)}</b><span>${T('per km', 'لكل كم')}</span></div>` : `<div class="stat"><b>-</b><span>${T('per km', 'لكل كم')}</span></div>`}
       </div>` : `<p class="muted">${T('Write the price per litre on a fill-up and the totals appear here.', 'اكتب سعر اللتر في تفويلة والإجماليات تظهر هنا.')}</p>`}
       ${spent > 0 && !kmSpan ? `<p class="muted small">${T('Cost per km needs two fill-ups with the odometer reading written on them.', 'تكلفة الكيلومتر محتاجة تفويلتين مكتوب فيهم قراءة العداد.')}</p>` : ''}
-      <p class="muted small">${T('Every number here is arithmetic on what you typed: your own price per litre and your own readings. The app has no prices of its own and no market averages.', 'كل رقم هنا حساب على اللي انت كتبته: سعرك انت للتر وقراءاتك انت. التطبيق ماعندوش أسعار من عنده ولا متوسطات سوق.')}</p></section>`}`;
+      <p class="muted small">${T('Every number here is arithmetic on what you typed: your own price per litre and your own readings. The app has no prices of its own and no market averages.', 'كل رقم هنا حساب على اللي انت كتبته: سعرك انت للتر وقراءاتك انت. التطبيق ماعندوش أسعار من عنده ولا متوسطات سوق.')}</p></section>${costCard}`}`;
     const tb = $('#trip', root); if (tb) tb.addEventListener('click', () => { if (SAD.live.trip) { const r = SAD.stopTrip(); SAD.toast(r ? T('Trip saved: ', 'تم حفظ الرحلة: ') + SAD.n(r.l100, 1) + ' ' + unit : T('Trip too short', 'الرحلة قصيرة جداً')); } else SAD.startTrip(); SAD.render(); });
     SAD.$$('[data-tdel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.trips = SAD.db.trips.filter((t) => t.id !== b.dataset.tdel); SAD.save(); SAD.render(); }));
     SAD.$$('[data-fdel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.fills = SAD.db.fills.filter((t) => t.id !== b.dataset.fdel); SAD.save(); SAD.render(); }));
     const ff = $('#fillf', root); if (ff) ff.addEventListener('submit', (e) => { e.preventDefault(); const f = new FormData(ff); SAD.db.fills.push({ id: SAD.uid(), vehicleId: v.id, odo: +f.get('odo'), liters: +f.get('liters'), price: +f.get('price') || 0, full: !!f.get('full'), ts: Date.now() }); SAD.save(); SAD.render(); });
+    const cf = $('#costf', root); if (cf) cf.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = new FormData(cf);
+      SAD.db.settings = SAD.db.settings || {};
+      const p = +f.get('price'), km = +f.get('km');
+      if (p > 0) { SAD.db.settings.fuelPrice = p; SAD.db.settings.fuelPriceAt = Date.now(); }
+      SAD.db.settings.costKm = km > 0 ? km : 0;
+      SAD.save(); SAD.render();
+    });
+    /* the sheet keeps what the figure was made from: the litres and the distance behind the
+       consumption, and the price he typed with the day he typed it, so the number can be defended */
+    const cp = $('#costprint', root);
+    if (cp) cp.addEventListener('click', () => {
+      if (perKm == null) return;
+      const set2 = SAD.db.settings || {};
+      const fulls2 = fills.filter((f) => f.full);
+      const a2 = fulls2[0], b2 = fulls2[fulls2.length - 1];
+      const lit2 = fills.filter((f) => f.odo > a2.odo && f.odo <= b2.odo).reduce((t, f) => t + (+f.liters || 0), 0);
+      const km2 = b2.odo - a2.odo;
+      const box = document.createElement('section');
+      box.className = 'card report'; box.id = 'cost-printbox';
+      box.innerHTML = `<h1>${T('Cost of a trip and of a kilometre', 'تكلفة المشوار والكيلو')}</h1>
+        ${SAD.paperHead()}
+        <p><b>${T('Car', 'العربية')}:</b> ${esc(SAD.lang === 'ar' && SAD.arNum ? SAD.vehicleLabel(v) : SAD.vehicleLabel(v))} · <b>${T('Sheet date', 'تاريخ الورقة')}:</b> ${esc(SAD.fmtDate(Date.now()))}</p>
+        <dl class="kv">
+          <dt>${T('Consumption used', 'الاستهلاك المستخدم')}</dt><dd>${q(consP, 2)} ${T('L/100 km', 'لتر لكل ١٠٠ كم')}</dd>
+          <dt>${T('Measured from', 'محسوب من')}</dt><dd>${q(lit2, 1)} ${T('litres over', 'لتر على')} ${q(km2, 0)} ${T('km between two full tanks', 'كم بين تفويلتين بخزان ممتلئ')}</dd>
+          <dt>${T('Price per litre you typed', 'سعر اللتر اللي كتبته')}</dt><dd><bdi>${esc(arF(set2.fuelPrice))}</bdi> ${esc(cur)}</dd>
+          ${set2.fuelPriceAt ? `<dt>${T('That price was written on', 'السعر ده اتكتب في')}</dt><dd>${esc(SAD.fmtDate(set2.fuelPriceAt))}</dd>` : ''}
+          <dt>${T('Cost of one kilometre', 'تكلفة الكيلو')}</dt><dd>${money(perKm, 3)}</dd>
+          ${tripKm > 0 ? `<dt>${T('Trip distance', 'مسافة المشوار')}</dt><dd>${q(tripKm, 1)} ${T('km', 'كم')}</dd><dt>${T('Cost of the trip', 'تكلفة المشوار')}</dt><dd>${money(r2(perKm * tripKm), 2)}</dd>` : ''}
+          ${tripKm > 0 ? `<dt>${T('The sum on this sheet', 'الحساب اللي في الورقة')}</dt><dd><bdi>${q(perKm, 3)} × ${q(tripKm, 1)} = ${q(r2(perKm * tripKm), 2)}</bdi> ${T('and per km', 'وللكيلو')} <bdi>${q(consP, 2)} × ${esc(arF(set2.fuelPrice))} ÷ ١٠٠</bdi></dd>` : ''}
+        </dl>
+        ${SAD.sign ? SAD.sign.reportHTML('tripcost', 'tripcost', { cust: false }) : ''}
+        <p class="muted small">${T('Multiplication on your own price and this car own consumption. The app has no prices of its own and no market averages, and the official car reports stay in litres. This sheet is for the driver, not for the customer.', 'ضرب وقسمة على سعرك انت واستهلاك العربية دي. التطبيق ماعندوش أسعار من عنده ولا متوسطات سوق، وتقارير العربية الرسمية بتفضل باللترات. الورقة دي للسواق مش للعميل.')}</p>`;
+      SAD.printSheet(box);
+    });
   };
 
   /* ---------------- RECORDS ---------------- */
@@ -106,6 +183,32 @@
     const clrs = SAD.clearsOf ? SAD.clearsOf(id) : [];
     const sc2 = scans.length >= 2 ? SAD.engine.compare(scans[1], scans[0]) : null;
     return `<section class="card"><h2>${esc(SAD.vehicleLabel(v))}</h2><dl class="kv"><dt>${T('Engine', 'المحرك')}</dt><dd>${esc(v.engine || '-')}</dd><dt>${T('Transmission', 'ناقل الحركة')}</dt><dd>${esc(v.trans || '-')}</dd><dt>VIN</dt><dd>${esc(v.vin || '-')}</dd><dt>${T('Plate / Owner', 'اللوحة / المالك')}</dt><dd>${esc(v.plate || '-')} / ${esc(v.owner || '-')}</dd><dt>${T('Odometer', 'العداد')}</dt><dd>${esc(v.odo || '-')} km</dd></dl>
+    ${(() => {
+      /* the car log: one entry per visit, and the codes that keep coming back across visits and scans.
+         It lives on this phone only; nothing here is uploaded. */
+      const logs = (SAD.db.logs || []).filter((l) => l.vehicleId === id).sort((a, b) => b.ts - a.ts);
+      const seen = {};
+      const note = (code, ts) => { if (!code) return; const h = (seen[code] = seen[code] || { n: 0, last: 0 }); h.n++; h.last = Math.max(h.last, ts); };
+      scans.forEach((sc) => (sc.dtcs || []).forEach((d) => note(d.code, sc.ts)));
+      logs.forEach((l) => (l.codes || []).forEach((c) => note(c, l.ts)));
+      const thrice = Object.keys(seen).filter((c) => seen[c].n >= 3).sort((a, b) => seen[b].n - seen[a].n);
+      const warn = thrice.length ? `<div class="card bad"><h3>${T('Codes that came back three times', 'أكواد رجعت ٣ مرات أو أكتر')}</h3><ul class="plain">${thrice.map((c) => `<li><b class="code">${esc(c)}</b> · ${T('came back', 'رجع')} ${esc(SAD.lang === 'ar' ? SAD.arNum(seen[c].n) : seen[c].n)} ${T('times', 'مرات')} · ${T('last seen', 'آخر ظهور')} ${esc(SAD.fmtDate(seen[c].last))}</li>`).join('')}</ul><p class="muted small">${T('A code that comes back after a repair usually means the repair did not reach the cause. Read the freeze frame and test the cause before replacing the same part again.', 'الكود اللي بيرجع بعد الإصلاح معناه عادةً إن الإصلاح ما وصلش للسبب. اقرا إطار التجميد واختبر السبب قبل ما تبدّل نفس القطعة تاني.')}</p></div>` : '';
+      const codes0 = ((scans[0] && scans[0].dtcs) || []).map((d) => d.code).join(' ');
+      const dayOnly = (ts) => { const r = SAD.fmtReportDate ? SAD.fmtReportDate(ts) : null; return r && r.day ? r.day : SAD.fmtDate(ts); };
+      /* the confirmation lives in the flow, under the heading: nothing floats over the page */
+      const flash = SAD.logFlash ? `<p class="lg-msg ok">${T('Added to the log.', 'اتضاف للسجل.')}</p>` : '';
+      SAD.logFlash = null;
+      return `${warn}<h3 class="log-h">${T('Car log', 'سجل العربية')} (${SAD.lang === 'ar' ? SAD.arNum(logs.length) : logs.length})</h3>${flash}
+        <p class="muted small">${T('Plate, the codes that were read, what the owner reported and what was done. This log stays on this phone: it is never uploaded and never sent anywhere.', 'اللوحة، والأكواد اللي اتقرت، والأعراض اللي صاحب العربية بيقولها، واللي اتعمل. السجل ده على الموبايل بس: مش بيطلع لأي سيرفر ولا بيتبعت لأي حد.')}</p>
+        ${logs.length ? `<div class="loglist">${logs.map((l) => `<div class="mini logitem"><div class="loghead"><span class="log-when"><b>${esc(dayOnly(l.ts))}</b>${l.plate ? ` · <bdi>${esc(l.plate)}</bdi>` : ''}</span><button class="btn sm" data-ldel="${l.id}" aria-label="${T('Delete this entry', 'احذف الزيارة دي')}">×</button></div>${(l.codes || []).length ? `<div class="chips">${l.codes.map((c) => `<span class="chip code">${esc(c)}</span>`).join('')}</div>` : ''}${l.symptoms ? `<p>${esc(l.symptoms)}</p>` : ''}${l.work ? `<p class="muted small">${T('Done', 'اتعمل')}: ${esc(l.work)}</p>` : ''}</div>`).join('')}</div>` : `<p class="muted">${T('No visits logged yet.', 'مفيش زيارات متسجلة لسه.')}</p>`}
+        <div class="row wrap" style="margin:.5rem 0 .2rem"><button class="btn primary sm" id="ccbtn">${T('Customer card', 'كارت العميل')}</button><span class="muted small">${T('A short card you can send the owner on WhatsApp. It is built here from this file only.', 'كارت قصير تبعته لصاحب العربية على واتساب. بيتكتب هنا من الملف ده بس.')}</span></div><details><summary>${T('Log a visit', 'سجّل زيارة')}</summary><form id="logf" class="row wrap">
+          <label>${T('Plate', 'اللوحة')}<input name="plate" value="${esc(v.plate || '')}"></label>
+          <label>${T('Codes read', 'الأكواد اللي اتقرت')}<input name="codes" dir="ltr" value="${esc(codes0)}" placeholder="P0300 P0171"></label>
+          <label style="flex:1 1 100%">${T('What the owner reported', 'الأعراض اللي صاحب العربية بيقولها')}<textarea name="symptoms" rows="2"></textarea></label>
+          <label style="flex:1 1 100%">${T('What was done', 'اللي اتعمل')}<textarea name="work" rows="2"></textarea></label>
+          <button class="btn primary">${T('Add to the log', 'ضيف للسجل')}</button>
+        </form></details>`;
+    })()}
     <h3>${T('Scans and reports', 'الفحوصات والتقارير')} (${scans.length})</h3>${scans.length ? `<ul class="plain">${scans.map((s) => `<li>${SAD.fmtDate(s.ts)} · ${s.dtcs.length} ${T('codes', 'أكواد')} ${s.simulated ? SAD.tagSim() : ''} <a class="btn sm" href="#/report/${s.id}">${T('Report', 'تقرير')}</a> <button class="btn sm" data-sdel="${s.id}">×</button></li>`).join('')}</ul>` : `<p class="muted">${T('No scans yet.', 'لا توجد فحوصات.')}</p>`}
     ${sc2 ? `<h3>${T('Latest vs previous scan', 'آخر فحص مقابل السابق')}</h3><p>${T('Fixed', 'اختفت')}: ${sc2.fixed.join(', ') || '-'} · ${T('still', 'باقية')}: ${sc2.still.join(', ') || '-'} · ${T('new', 'جديدة')}: ${sc2.added.join(', ') || '-'}</p>` : ''}
     <h3>${T('Code history', 'تاريخ الأكواد')}</h3>${Object.keys(hist).length ? `<div class="tablewrap"><table><thead><tr><th>${T('Code', 'الكود')}</th><th>${T('First seen', 'أول ظهور')}</th><th>${T('Last seen', 'آخر ظهور')}</th><th>${T('Scans', 'فحوصات')}</th></tr></thead><tbody>${Object.keys(hist).map((c) => `<tr><td><b class="code">${c}</b></td><td>${dcell(hist[c].first)}</td><td>${dcell(hist[c].last)}</td><td>${hist[c].n}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">-</p>'}
@@ -118,12 +221,25 @@
   }
   function bindFile(root) {
     const id = SAD.recordsOpen; if (!id) return;
+    const cc = $('#ccbtn', root); if (cc) cc.addEventListener('click', () => SAD.custcard && SAD.custcard.open(id));
     SAD.$$('[data-sdel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.scans = SAD.db.scans.filter((s) => s.id !== b.dataset.sdel); SAD.save(); SAD.render(); }));
     SAD.$$('[data-rdel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.repairs = SAD.db.repairs.filter((s) => s.id !== b.dataset.rdel); SAD.save(); SAD.render(); }));
     SAD.$$('[data-cdel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.clears = (SAD.db.clears || []).filter((s) => s.id !== b.dataset.cdel); SAD.save(); SAD.render(); }));
     SAD.$$('[data-clearcopy]', root).forEach((b) => b.addEventListener('click', async () => { const s = (SAD.db.clears || []).find((x) => x.id === b.dataset.clearcopy); if (!s) return; await SAD.copyText(SAD.clearSummaryText(s)); SAD.toast(T('Copied', 'اتنسخ')); }));
+    const lf = $('#logf', root);
+    if (lf) lf.addEventListener('submit', (e) => {
+      e.preventDefault(); const f = new FormData(lf);
+      const raw = String(f.get('codes') || '').toUpperCase();
+      const codes = raw.split(/[^A-Z0-9]+/).filter((c) => /^[PBCU][0-9A-Z]{4}$/.test(c));
+      const symptoms = String(f.get('symptoms') || '').trim(), work = String(f.get('work') || '').trim();
+      if (!codes.length && !symptoms && !work) { SAD.toast(T('Write a code, a symptom, or what was done.', 'اكتب كود أو عرض أو اللي اتعمل.'), 'bad'); return; }
+      SAD.db.logs = SAD.db.logs || [];
+      SAD.db.logs.push({ id: SAD.uid(), vehicleId: id, plate: String(f.get('plate') || '').trim(), ts: Date.now(), codes, symptoms, work });
+      SAD.logFlash = true; SAD.save(); SAD.render();
+    });
+    SAD.$$('[data-ldel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.logs = (SAD.db.logs || []).filter((l) => l.id !== b.dataset.ldel); SAD.save(); SAD.render(); }));
     const rf = $('#repf', root); if (rf) rf.addEventListener('submit', (e) => { e.preventDefault(); const f = new FormData(rf); SAD.db.repairs.push({ id: SAD.uid(), vehicleId: id, ts: Date.now(), desc: f.get('desc'), part: f.get('part'), cost: +f.get('cost') || 0, odo: f.get('odo'), code: '' }); SAD.save(); SAD.render(); });
-    const dv = $('#delv', root); if (dv) dv.addEventListener('click', async () => { if (await SAD.modal({ title: T('Delete vehicle?', 'حذف السيارة؟'), html: `<p>${T('All its scans, repairs, recordings and trips will be deleted from this device.', 'كل فحوصاتها وإصلاحاتها وتسجيلاتها ورحلاتها ستُحذف من هذا الجهاز.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Delete', 'حذف'), value: true, danger: true }] })) { ['vehicles'].forEach((k) => (SAD.db[k] = SAD.db[k].filter((x) => x.id !== id))); ['scans', 'repairs', 'recordings', 'trips', 'fills'].forEach((k) => (SAD.db[k] = SAD.db[k].filter((x) => x.vehicleId !== id))); if (SAD.db.activeVehicleId === id) SAD.db.activeVehicleId = null; SAD.recordsOpen = null; SAD.audit({ action: 'Vehicle deleted', module: '-', vehicle: null, newValue: id }); SAD.save(); SAD.render(); } });
+    const dv = $('#delv', root); if (dv) dv.addEventListener('click', async () => { if (await SAD.modal({ title: T('Delete vehicle?', 'حذف السيارة؟'), html: `<p>${T('All its scans, repairs, recordings and trips will be deleted from this device.', 'كل فحوصاتها وإصلاحاتها وتسجيلاتها ورحلاتها ستُحذف من هذا الجهاز.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Delete', 'حذف'), value: true, danger: true }] })) { ['vehicles'].forEach((k) => (SAD.db[k] = SAD.db[k].filter((x) => x.id !== id))); ['scans', 'repairs', 'recordings', 'trips', 'fills', 'logs'].forEach((k) => (SAD.db[k] = (SAD.db[k] || []).filter((x) => x.vehicleId !== id))); if (SAD.db.activeVehicleId === id) SAD.db.activeVehicleId = null; SAD.recordsOpen = null; SAD.audit({ action: 'Vehicle deleted', module: '-', vehicle: null, newValue: id }); SAD.save(); SAD.render(); } });
   }
   async function editVehicle(id) {
     const v = id ? SAD.db.vehicles.find((x) => x.id === id) : { fuel: 'petrol' }; const makes = SAD.compatMakes();
@@ -148,17 +264,27 @@
     <p class="noprint muted small">${T('Sharing sends a self-contained file to WhatsApp or any app you pick. If the print preview comes up blank in the installed app, open the app in Chrome instead, or use Share.', 'المشاركة بتبعت ملف مستقل على واتساب أو أي تطبيق تختاره. لو معاينة الطباعة طلعت فاضية في التطبيق المثبّت، افتح التطبيق من كروم، أو استخدم المشاركة.')}</p>
     <article class="report card">${lic.active ? '' : `<div class="wm">${T('UNLICENSED DEMO', 'نسخة تجريبية غير مرخصة')}</div>`}
     <header><h1>${T('Vehicle diagnostic report', 'تقرير فحص العربية')}</h1>
-    ${SAD.reportid ? `<p class="rep-no">${T('Report', 'تقرير')} <bdi><b>${esc(SAD.reportid.numberFor(sc, set))}</b></bdi></p>` : ''}<p><b>${esc(set.workshop || 'Smart Auto Doctor')}</b> ${set.technician ? '· ' + esc(set.technician) : ''} ${set.phone ? '· ' + esc(set.phone) : ''}</p><p>${SAD.fmtReportDate ? SAD.fmtReportDate(sc.ts).day + ' · ' + SAD.fmtReportDate(sc.ts).time : SAD.fmtDate(sc.ts)}</p></header>
+    ${SAD.reportid ? `<p class="rep-no"><b>${T('Report number', 'رقم التقرير')}:</b> <bdi dir="ltr">${esc(SAD.reportid.numberFor(sc, set))}</bdi></p>` : ''}<div class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<div><p><b>${esc(set.workshop || 'Smart Auto Doctor')}</b>${[set.technician, set.phone].filter(Boolean).length ? `<span class="rep-sep"> · </span><span class="rep-meta">${[set.technician, set.phone].filter(Boolean).map(esc).join(' · ')}</span>` : ''}</p>${set.address ? `<p class="rep-addr">${esc(set.address)}</p>` : ''}<p>${SAD.fmtDatePaper ? SAD.fmtDatePaper(sc.ts) : SAD.fmtDate(sc.ts)}</p></div></div></header>
     ${sc.simulated ? `<p class="note warn"><b>${SAD.SIM_NOTE()}</b></p>` : ''}
-    <h2>${T('Vehicle', 'العربية')}</h2><dl class="kv"><dt>${T('Make / model / year', 'الماركة / الموديل / السنة')}</dt><dd>${esc(SAD.vehicleLabel(v))}</dd><dt>${T('Engine / transmission', 'المحرك / الفتيس')}</dt><dd><span dir="ltr">${esc(v.engine || '-')} / ${esc(v.trans || '-')}</span></dd><dt>VIN</dt><dd><span dir="ltr">${esc(sc.vin || v.vin || '-')}</span></dd><dt>${T('Plate / owner', 'اللوحة / المالك')}</dt><dd><span dir="ltr">${esc(v.plate || '-')} / ${esc(v.owner || '-')}</span></dd><dt>${T('Connection', 'الاتصال')}</dt><dd><span dir="ltr">${esc(sc.transport)}${sc.protocol ? ' · ' + esc(sc.protocol) : ''}</span></dd></dl>
+    <h2>${T('Vehicle', 'العربية')}</h2>${SAD.paperKv([
+      [T('Make / model / year', 'الماركة / الموديل / السنة'), esc(SAD.lang === 'ar' && SAD.arNum ? SAD.vehicleLabel(v) : SAD.vehicleLabel(v))],
+      [T('Engine / transmission', 'المحرك / الفتيس'), (v.engine || v.trans) ? `<span dir="ltr">${esc([v.engine, v.trans].filter(Boolean).join(' / '))}</span>` : ''],
+      ['VIN', (sc.vin || v.vin) ? `<span dir="ltr">${esc(sc.vin || v.vin)}</span>` : ''],
+      [T('Plate / owner', 'اللوحة / المالك'), (v.plate || v.owner) ? `<span dir="ltr">${esc([v.plate, v.owner].filter(Boolean).join(' / '))}</span>` : ''],
+      [T('Connection', 'الاتصال'), sc.transport ? `<span dir="ltr">${esc(sc.transport)}${sc.protocol ? ' · ' + esc(sc.protocol) : ''}</span>` : '']
+    ])}
     ${SAD.diag ? SAD.diag.html(sc, SAD.scansOf(sc.vehicleId), v) : ''}
-    <h2>${T('Fault codes (read from the vehicle)', 'أكواد الأعطال (مقروءة من العربية)')}</h2>${sc.dtcs.length ? `<table class="ftab"><thead><tr><th>${T('Code', 'الكود')}</th><th>${T('Severity', 'الخطورة')}</th><th>${T('Module', 'الوحدة')}</th><th>${T('Status', 'الحالة')}</th><th>${T('Meaning', 'المعنى')}</th></tr></thead><tbody>${sc.dtcs.map((d) => { const i = SAD.dtcInfo(d.code); const LBL = { code: T('Code', 'الكود'), sev: T('Severity', 'الخطورة'), mod: T('Module', 'الوحدة'), st: T('Status', 'الحالة'), mn: T('Meaning', 'المعنى') }; return `<tr><td class="dcode" data-label="${LBL.code}"><b>${esc(d.code)}</b></td><td class="dsev" data-label="${LBL.sev}">${esc(sevT(i.sev))}</td><td class="dmod" data-label="${LBL.mod}">${esc(d.module || '-')}</td><td class="dstatus" data-label="${LBL.st}">${esc(dstT(d.status))}</td><td class="dmeaning" data-label="${LBL.mn}">${esc(SAD.L(i))}</td></tr>`; }).join('')}</tbody></table>` : `<p>${T('No fault codes reported by the reachable modules.', 'لا توجد أكواد من الوحدات المتاحة.')}</p>`}
-    <h2>${T('Probable diagnosis (rule-based analysis, not a confirmed fault)', 'التشخيص المحتمل (تحليل بالقواعد، وليس تشخيصاً مؤكداً)')}</h2>${an.causes.length ? `<ol>${an.causes.map((c) => `<li><b>${esc(SAD.L(c.cause))}</b> · ${c.status === 'confirmed' ? T('CONFIRMED by verification test', 'مؤكد باختبار تحقق') : T('PROBABLE', 'احتمال') + ' ' + {high: T('high', 'عالي'), medium: T('medium', 'متوسط'), low: T('low', 'منخفض')}[c.level] + ' ' + (SAD.lang === 'ar' ? String(c.score).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : c.score) + '٪'}<br><small>${T('Test', 'اختبار')}: ${esc(SAD.L(c.cause.test))}</small><br><small>${T('Repair', 'إصلاح')}: ${esc(SAD.L(c.cause.fix))}</small>${c.evidence.map((e) => `<br><small>• ${esc(SAD.L(e))}</small>`).join('')}</li>`).join('')}</ol>` : '<p>-</p>'}
-    <h2>${T('Live data summary', 'ملخص البيانات الحية')}</h2><table class="rtab"><thead><tr><th>${T('Reading', 'القراءة')}</th><th>${T('Average', 'المتوسط')}</th><th>${T('Lowest', 'الأدنى')}</th><th>${T('Highest', 'الأعلى')}</th></tr></thead><tbody>${Object.keys(sc.stats || {}).map((k) => { const p = SAD.pidById(k), s = sc.stats[k]; return p ? `<tr><td>${esc(SAD.L(p))} (<bdi dir="ltr">${esc(p.unit)}</bdi>)</td><td data-label="${T('Average', 'المتوسط')}">${SAD.n(s.avg, 1)}</td><td data-label="${T('Lowest', 'الأدنى')}">${SAD.n(s.min, 1)}</td><td data-label="${T('Highest', 'الأعلى')}">${SAD.n(s.max, 1)}</td></tr>` : ''; }).join('')}</tbody></table>
-    ${cmp ? `<h2>${T('Before / after (vs previous scan)', 'قبل / بعد (مقارنة بالفحص السابق)')}</h2><p>${T('Fixed', 'اختفت')}: ${cmp.fixed.join(', ') || '-'} · ${T('still present', 'باقية')}: ${cmp.still.join(', ') || '-'} · ${T('new', 'جديدة')}: ${cmp.added.join(', ') || '-'}</p>` : ''}
+    <h2>${T('Fault codes (read from the vehicle)', 'أكواد الأعطال (مقروءة من العربية)')}</h2>${sc.dtcs.length ? `<table class="ftab"><thead><tr><th>${T('Code', 'الكود')}</th><th>${T('Severity', 'الخطورة')}</th><th>${T('Module', 'الوحدة')}</th><th>${T('Status', 'الحالة')}</th><th>${T('Meaning', 'المعنى')}</th></tr></thead><tbody>${sc.dtcs.map((d) => { const i = SAD.dtcInfo(d.code); const LBL = { code: T('Code', 'الكود'), sev: T('Severity', 'الخطورة'), mod: T('Module', 'الوحدة'), st: T('Status', 'الحالة'), mn: T('Meaning', 'المعنى') }; return `<tr><td class="dcode" data-label="${LBL.code}"><b>${esc(d.code)}</b></td><td class="dsev" data-label="${LBL.sev}">${esc(sevT(i.sev))}</td><td class="dmod" data-label="${LBL.mod}">${esc(d.module || '')}</td><td class="dstatus" data-label="${LBL.st}">${esc(dstT(d.status))}</td><td class="dmeaning" data-label="${LBL.mn}">${esc(SAD.L(i))}</td></tr>`; }).join('')}</tbody></table>` : `<p>${T('No fault codes reported by the reachable modules.', 'لا توجد أكواد من الوحدات المتاحة.')}</p>`}
+    ${an.causes.length ? `<h2>${T('Probable diagnosis (rule-based analysis, not a confirmed fault)', 'التشخيص المحتمل (تحليل بالقواعد، وليس تشخيصاً مؤكداً)')}</h2><ol>${an.causes.map((c) => `<li><b>${esc(SAD.L(c.cause))}</b> · ${c.status === 'confirmed' ? T('CONFIRMED by verification test', 'مؤكد باختبار تحقق') : T('PROBABLE', 'احتمال') + ' ' + {high: T('high', 'عالي'), medium: T('medium', 'متوسط'), low: T('low', 'منخفض')}[c.level] + ' ' + (SAD.lang === 'ar' ? String(c.score).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : c.score) + '٪'}<br><small>${T('Test', 'اختبار')}: ${esc(SAD.L(c.cause.test))}</small><br><small>${T('Repair', 'إصلاح')}: ${esc(SAD.L(c.cause.fix))}</small>${c.evidence.map((e) => `<br><small>• ${esc(SAD.L(e))}</small>`).join('')}</li>`).join('')}</ol>` : ''}
+    ${Object.keys(sc.stats || {}).length ? `<h2>${T('Live data summary', 'ملخص البيانات الحية')}</h2><table class="rtab"><thead><tr><th>${T('Reading', 'القراءة')}</th><th>${T('Average', 'المتوسط')}</th><th>${T('Lowest', 'الأدنى')}</th><th>${T('Highest', 'الأعلى')}</th></tr></thead><tbody>${Object.keys(sc.stats || {}).map((k) => { const p = SAD.pidById(k), s = sc.stats[k]; const u = { 'km': T('km', 'كم'), 'km/h': T('km/h', 'كم/س'), 'L/h': T('L/h', 'لتر/س') }[p.unit] || p.unit; return p ? `<tr><td>${esc(SAD.L(p))} (<bdi dir="ltr">${esc(u)}</bdi>)</td><td data-label="${T('Average', 'المتوسط')}">${esc(SAD.paperNum(s.avg, 1))}</td><td data-label="${T('Lowest', 'الأدنى')}">${esc(SAD.paperNum(s.min, 1))}</td><td data-label="${T('Highest', 'الأعلى')}">${esc(SAD.paperNum(s.max, 1))}</td></tr>` : ''; }).join('')}</tbody></table>` : ''}
+    ${cmp ? `<h2>${T('Before / after (vs previous scan)', 'قبل / بعد (مقارنة بالفحص السابق)')}</h2><p>${[[T('Fixed', 'اختفت'), cmp.fixed], [T('still present', 'باقية'), cmp.still], [T('new', 'جديدة'), cmp.added]].filter((x) => x[1] && x[1].length).map((x) => x[0] + ': ' + x[1].join(', ')).join(' · ')}</p>` : ''}
     ${reps.length ? `<h2>${T('Recent repairs', 'إصلاحات حديثة')}</h2><ul>${reps.map((r) => `<li>${SAD.fmtDate(r.ts)}: ${esc(r.desc)} ${esc(r.part || '')}</li>`).join('')}</ul>` : ''}
+    ${SAD.sign ? SAD.sign.reportHTML(v.id, 'report', { cust: false }) : ''}
     <p class="disc">${T('This report supports a technician. Fault codes are facts read from the vehicle; causes are probable diagnoses from fixed rules and must be verified by testing. Not a substitute for professional inspection.', 'هذا التقرير يدعم الفني. الأكواد حقائق مقروءة من العربية؛ والأسباب احتمالات من قواعد ثابتة ويجب التأكد منها بالاختبار. لا يغني عن فحص مهني.')}</p></article>`);
-    $('#print', root).addEventListener('click', () => window.print());
+    $('#print', root).addEventListener('click', () => {
+      const sheet = root.querySelector('.report');
+      if (sheet && SAD.printSheet) SAD.printSheet(sheet.cloneNode(true)); else window.print();
+    });
     const sh = $('#share', root);
     if (sh) sh.addEventListener('click', async () => {
       sh.disabled = true;
@@ -225,7 +351,10 @@
     <section class="card"><p><b>${lic0.active ? T('License: activated', 'الترخيص: مفعّل') : T('Not activated', 'مش مفعّل')}</b>${lic0.active ? (lic0.expires ? ' · ' + T('expires ', 'ينتهي ') + SAD.fmtDate(lic0.expires) : ' · ' + T('no expiry', 'بلا انتهاء')) : ''}</p>
       ${lic0.active ? `<p class="muted small"><a href="#/license">${T('Remove the license from this device', 'إزالة الترخيص من الجهاز')}</a></p>` : `<a class="btn sm primary" href="#/start">${T('Activate', 'فعّل')}</a>`}
       <p class="muted small" id="buildver">${T('Version', 'الإصدار')} <bdi dir="ltr">${esc(SAD.build || '-')}</bdi></p></section>
-    <section class="card"><h3>${T('Workshop details (printed on reports)', 'بيانات الورشة (تُطبع في التقارير)')}</h3><form id="setf" class="row wrap"><label>${T('Workshop', 'الورشة')}<input name="workshop" value="${esc(set.workshop)}"></label><label>${T('Technician (used in the audit log)', 'الفني (يظهر في سجل العمليات)')}<input name="technician" value="${esc(set.technician)}"></label><label>${T('Phone', 'الهاتف')}<input name="phone" value="${esc(set.phone)}"></label><button class="btn primary">${T('Save', 'حفظ')}</button></form></section>
+    <section class="card"><h3>${T('Workshop details (printed on reports)', 'بيانات الورشة (تُطبع في التقارير)')}</h3>
+      <div class="wsav">${SAD.shopAvatar('sav')}<label class="btn sm">${T('Pick a logo', 'اختار لوجو')}<input type="file" id="setlogo" accept="image/*" hidden></label><button type="button" class="btn sm danger" id="setlogo-clr">${T('Remove the logo', 'امسح اللوجو')}</button></div>
+      <form id="setf" class="row wrap"><label>${T('Workshop', 'الورشة')}<input name="workshop" value="${esc(set.workshop)}"></label><label>${T('Technician (used in the audit log)', 'الفني (يظهر في سجل العمليات)')}<input name="technician" value="${esc(set.technician)}"></label><label>${T('Phone', 'الهاتف')}<input name="phone" value="${esc(set.phone)}"></label><label>${T('Address (printed on reports)', 'العنوان (يُطبع في التقارير)')}<input name="address" value="${esc(set.address || '')}"></label><button class="btn primary">${T('Save', 'حفظ')}</button></form>
+      <p class="muted small">${T('The logo is shrunk to a small avatar and kept on this phone only.', 'اللوجو بيتصغّر عشان يبقى صغير، وبيتحفظ على الموبايل ده بس.')}</p></section>
     <section class="card ${set.writeEnabled ? 'warn' : ''}"><h3>${T('Safety: allowing changes', 'الأمان: السماح بالتغيير')}</h3><p>${T('The app only reads by default. To clear codes or run tests, turn this switch on: each action is confirmed on its own, the car must be stationary, and everything is recorded.', 'التطبيق بيقرأ بس في الأصل. لو عايز تمسح أكواد أو تشغّل اختبارات، فعّل المفتاح ده: كل عملية بتتأكد لوحدها، والسيارة لازم تكون واقفة، وكل حاجة بتتسجل.')}</p>
       <label class="check"><input type="checkbox" id="wr" ${set.writeEnabled ? 'checked' : ''}> ${T('Allow clearing codes and running tests', 'السماح بمسح الأكواد وتشغيل الاختبارات')}</label></section>
     ${SAD.session ? `<section class="card"><h3>${T('Bidirectional tests', 'الاختبارات ثنائية الاتجاه')}</h3>${demoTests ? `<p class="muted">${T('These tests are demo only, and do not work with a real adapter.', 'الاختبارات دي تجريبية، ومش شغالة مع وصلة حقيقية.')}</p>${SAD.SIM_TESTS.map((t) => `<div class="mini row between wrap"><span><b>${esc(t.module)}</b> ${esc(SAD.L(t))}<br><small class="muted">${T('Conditions', 'الشروط')}: ${esc(SAD.L(t.cond))}</small></span><button class="btn sm" data-test="${t.id}">${T('Run…', 'تشغيل…')}</button></div>`).join('')}` : `<p class="note">${T('Not available with a real adapter. The app only reads and clears codes.', 'مش متاح مع وصلة حقيقية. التطبيق بيقرأ ويمسح الأكواد بس.')}</p>`}</section>` : ''}
@@ -244,7 +373,8 @@
       <label class="check"><input type="radio" name="asrmodel" value="base" ${(SAD.db.settings.asrModel === 'base') ? 'checked' : ''}> ${T('Base: a bit more accurate, a bigger download', 'بيز: أدق شوية وتحميل أكبر')}</label>
       <p class="muted small" id="asrstate"></p>
       <div class="row wrap"><button class="btn" id="asrdl" type="button"></button><button class="btn danger" id="asrclr" type="button">${T('Delete the speech files', 'امسح ملفات الصوت')}</button></div></section>
-    <section class="card"><h3>${T('Your data', 'بياناتك')}</h3><p class="muted">${T('Everything is stored on this phone. Save a backup from time to time.', 'كل حاجة متخزنة على الموبايل ده. اعمل نسخة احتياطية كل فترة.')}</p><div class="row wrap"><button class="btn" id="exp">${T('Save a backup', 'حفظ نسخة احتياطية')}</button><label class="btn">${T('Restore a backup', 'رجّع نسخة احتياطية')}<input type="file" id="imp" accept=".json" hidden></label><button class="btn danger" id="wipe">${T('Erase all data', 'مسح كل البيانات')}</button></div><p class="muted"><a href="privacy.html">${T('Privacy policy', 'سياسة الخصوصية')}</a></p></section>`;
+    <section class="card"><h3>${T('Your data', 'بياناتك')}</h3><p class="muted">${T('Everything is stored on this phone. Save a backup from time to time.', 'كل حاجة متخزنة على الموبايل ده. اعمل نسخة احتياطية كل فترة.')}</p><div class="row wrap"><button class="btn" id="exp">${T('Save a backup', 'حفظ نسخة احتياطية')}</button><label class="btn">${T('Restore a backup', 'رجّع نسخة احتياطية')}<input type="file" id="imp" accept=".json" hidden></label><button class="btn danger" id="wipe">${T('Erase all data', 'مسح كل البيانات')}</button></div>
+      <p><a class="btn" href="#/backup" id="bk-link">${T('Backup and transfer', 'النسخ الاحتياطي ونقل البيانات')}</a></p><p class="muted"><a href="privacy.html">${T('Privacy policy', 'سياسة الخصوصية')}</a></p></section>`;
     if (SAD.isNativeApp && SAD.isNativeApp()) {
       const only = root.querySelectorAll('[data-browser-only]');
       for (let i = 0; i < only.length; i++) only[i].remove();
@@ -255,7 +385,17 @@
           'موديل الصوت الأوفلاين مش مضمّن في التطبيق المثبت؛ بييجي مع نسخة المتصفح. الأسئلة المكتوبة شغالة هنا زي ما هي.') + '</p>';
       root.appendChild(note);
     }
-    $('#setf', root).addEventListener('submit', (e) => { e.preventDefault(); if (!SAD.requireActive()) return; const f = new FormData(e.target); ['workshop', 'technician', 'phone'].forEach((k) => (set[k] = f.get(k))); SAD.save(); SAD.toast(T('Saved', 'تم الحفظ')); });
+    $('#setf', root).addEventListener('submit', (e) => { e.preventDefault(); if (!SAD.requireActive()) return; const f = new FormData(e.target); ['workshop', 'technician', 'phone', 'address'].forEach((k) => (set[k] = f.get(k))); SAD.save(); SAD.toast(T('Saved', 'تم الحفظ')); });
+    const lg = $('#setlogo', root);
+    if (lg) lg.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      SAD.readLogo(f, (data) => {
+        if (!data) { SAD.toast(T('That image could not be used.', 'الصورة دي مش عارف أستخدمها.'), 'bad'); return; }
+        set.logo = data; SAD.save(); SAD.toast(T('Saved', 'تم الحفظ')); SAD.render();
+      });
+    });
+    const lgc = $('#setlogo-clr', root);
+    if (lgc) lgc.addEventListener('click', () => { delete set.logo; SAD.save(); SAD.toast(T('Saved', 'تم الحفظ')); SAD.render(); });
     const msw = $('#mascotsw', root); if (msw) msw.addEventListener('change', (e) => { set.mascot = e.target.checked ? 'on' : 'off'; SAD.save(); SAD.render(); });
     const qsw = $('#quietsw', root); if (qsw) qsw.addEventListener('change', (e) => { SAD.setQuiet(e.target.checked); if (!e.target.checked) SAD.beep('ok'); SAD.render(); });
     const hsw = $('#hapticsw', root); if (hsw) hsw.addEventListener('change', (e) => { SAD.setHaptic(e.target.checked); if (e.target.checked) SAD.haptic('ok'); });

@@ -79,14 +79,26 @@
     SAD.$$('[data-pb]', root).forEach((x) => x.addEventListener('change', save));
     $('#pbsave', root).addEventListener('click', () => { save(); SAD.toast(T('Saved', 'اتحفظ')); });
     $('#pbprint', root).addEventListener('click', () => {
-      save(); const s = SAD.db.prebuy[key]; const done = CHECKS.filter(([k]) => s.checks[k]).length;
-      $('#pbout', root).innerHTML = `<section class="card report"><h1>${T('Pre-purchase check', 'فحص قبل الشراء')}</h1><p>${esc(v ? SAD.vehicleLabel(v) : T('No car selected', 'مفيش عربية مختارة'))} · ${esc(SAD.fmtDate(Date.now()))}</p>
-        <dl class="kv"><dt>${T('Odometer', 'العداد')}</dt><dd>${esc(s.odo || '-')}</dd><dt>${T('Checks done', 'فحوصات اتعملت')}</dt><dd>${done}/${CHECKS.length}</dd></dl>
-        <h2>${T('Readings', 'القراءات')}</h2><ul>${auto.map(([n, val]) => `<li>${esc(n)}: ${esc(val)}</li>`).join('')}</ul>
-        <h2>${T('Manual checks', 'الفحوصات اليدوية')}</h2><ul>${CHECKS.map(([k, en, ar]) => `<li>${s.checks[k] ? '✔' : '☐'} ${esc(T(en, ar))}</li>`).join('')}</ul>
-        ${s.notes ? `<h2>${T('Notes', 'ملاحظات')}</h2><p>${esc(s.notes)}</p>` : ''}
-        <p class="muted small">${T('Made with Smart Auto Doctor. A scan of the engine and gearbox computers only; it is not a full mechanical inspection.', 'اتعمل بـ <bdi>Smart Auto Doctor</bdi>. فحص لكمبيوتر المحرك والفتيس بس؛ مش فحص ميكانيكي كامل.')}</p></section>`;
-      window.print();
+      if (!v) { SAD.toast(T('Pick a car first.', 'اختار عربية الأول.'), 'bad'); return; }
+      save(); const s = SAD.db.prebuy[key];
+      const qn = (x) => (SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(String(x)) : String(x));
+      const digits = (t) => (SAD.lang === 'ar' && SAD.arNum ? String(t).replace(/[0-9]+/g, (m) => SAD.arNum(m)) : String(t));
+      const done = CHECKS.filter(([k]) => s.checks[k]);
+      /* readings that were really read; the freeze frame code is an identifier and stays Latin */
+      const read = auto.map(([n, val], i) => ({ n: n, val: val, code: i === 3 && fr && fr.dtc ? fr.dtc : null }))
+        .filter((x, i) => (i === 0 ? !!sc : i === 1 ? !!sc : i === 2 ? !!(rd && rd.available) : !!fr));
+      const odoTxt = String(s.odo || '').trim() ? SAD.paperNum(Number(SAD.latinDigits(s.odo).replace(/[^0-9.]/g, '')) || 0, 0) + ' ' + T('km', 'كم') : '';
+      const box = document.createElement('section'); box.className = 'card report'; box.id = 'pb-sheet';
+      box.innerHTML = `<h1>${T('Pre-purchase check', 'فحص قبل الشراء')}</h1>${SAD.paperHead()}
+        <p>${SAD.fmtDatePaper ? SAD.fmtDatePaper(Date.now()) : esc(SAD.fmtDate(Date.now()))}</p>
+        ${SAD.paperKv([[T('Car', 'العربية'), esc(SAD.vehicleLabel(v))], [T('Plate', 'اللوحة'), v.plate ? '<bdi>' + esc(v.plate) + '</bdi>' : ''], [T('VIN', 'الشاسيه'), v.vin ? '<bdi>' + esc(v.vin) + '</bdi>' : ''], [T('Odometer', 'العداد'), odoTxt]])}
+        ${read.length ? `<h2>${T('From the readings', 'من القراءات')}</h2>${read.map((x) => `<p><b>${esc(x.n)}:</b> ${x.code ? '<bdi dir="ltr">' + esc(x.code) + '</bdi>' : esc(digits(x.val))}</p>`).join('')}` : ''}
+        ${done.length ? `<h2>${T('The checks by eye', 'الفحوصات بالعين')} (${qn(done.length)})</h2><ul class="plain">${done.map(([k, en, ar]) => `<li>${esc(T(en, ar))}</li>`).join('')}</ul>` : ''}
+        ${CHECKS.length - done.length ? `<p><b>${T('Not looked at', 'ما اتفحصش')} (${qn(CHECKS.length - done.length)}):</b> ${CHECKS.filter(([k]) => !s.checks[k]).map(([k, en, ar]) => esc(T(en, ar))).join('، ')}</p>` : ''}
+        ${s.notes && s.notes.trim() ? `<p><b>${T('Notes', 'ملاحظات')}:</b> ${esc(s.notes.trim())}</p>` : ''}
+        <div class="rep-foot">${SAD.sign ? SAD.sign.reportHTML(v.id, 'prebuy', { cust: false }) : ''}
+        <p class="muted small">${T('Made with <bdi>Smart Auto Doctor</bdi>. A scan of the engine and gearbox computers only; it is not a full mechanical inspection.', 'اتعمل بـ <bdi>Smart Auto Doctor</bdi>. فحص لكمبيوتر المحرك والفتيس بس؛ مش فحص ميكانيكي كامل.')}</p></div>`;
+      SAD.printSheet(box);
     });
   };
   SAD.addTile('ready', 'leaf', 'Readiness', 'جاهزية الفحوصات', 'Emissions self-tests', 'فحوصات الانبعاثات', 7);

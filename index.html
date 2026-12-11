@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e1015">
+<meta name="color-scheme" content="dark light">
 <script>/* the theme is on the <html> element before the first paint, so the app never flashes the wrong one */
 try{document.documentElement.setAttribute("data-theme",localStorage.getItem("sad.theme")==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <meta name="description" content="Smart Auto Doctor: offline car diagnostics, Arabic and English">
@@ -25,7 +26,7 @@ try{document.documentElement.setAttribute("data-theme",localStorage.getItem("sad
    <circle cx="250" cy="104" r="24" fill="none" stroke="url(#sadg)" stroke-width="5.4"/>
  </g><path d="M82 46 L184 46 L196 22 L210 64 L220 46 L280 46" fill="none" stroke="url(#sadg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bt"><b dir="ltr">Smart Auto Doctor</b></span></a>
   <span id="veh-chip" class="chip"></span><span class="grow"></span>
-  <span id="net-chip" hidden></span><a href="#/start" id="act-btn" class="btn sm" hidden></a><span id="lic-chip" class="chip"></span><span id="status-pill" class="pill off">-</span>
+  <span id="net-chip" hidden></span><span id="status-pill" class="pill off">-</span>
   <button class="btn sm ico" id="theme-btn" aria-label="Theme / المظهر"></button>
   <button class="btn sm" id="lang-btn" aria-label="Language / اللغة">EN</button>
   <i class="tg"><span class="ar">خبير سيارتك... في جيبك</span><span class="en">Your car expert... in your pocket</span></i>
@@ -48,18 +49,22 @@ try{document.documentElement.setAttribute("data-theme",localStorage.getItem("sad
 })();
 </script>
 <script src="js/core.js"></script>
+<script src="js/odoread.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/sound.js"></script>
+<script src="js/say.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/theme.js"></script>
 <script src="js/data/pids.js"></script>
 <script src="js/readplan.js"></script>
 <script src="js/data/dtc.js"></script>
 <script src="js/data/dtc2.js"></script>
+<script src="js/data/egcauses.js"></script>
 <script src="js/data/mfr.js"></script>
 <script src="js/data/cars.js"></script>
 <script src="js/data/cars2.js"></script>
 <script src="js/data/cars3.js"></script>
+<script src="js/data/cars4.js"></script>
 <script src="js/data/readiness.js"></script>
 <script src="js/data/evdtc.js"></script>
 <script src="js/config.js"></script>
@@ -67,11 +72,13 @@ try{document.documentElement.setAttribute("data-theme",localStorage.getItem("sad
 <script src="js/license-core.js"></script>
 <script src="js/license-client.js"></script>
 <script src="js/license.js"></script>
+<script src="js/track.js"></script>
 <script src="js/notice.js"></script>
 <script src="js/transports/port.js"></script>
 <script src="js/transports/elm.js"></script>
 <script src="js/transports/ble.js"></script>
 <script src="js/transports/serial.js"></script>
+<script src="js/transports/sim.js"></script>
 <script src="js/transports/session.js"></script>
 <script src="js/transports/native.js"></script>
 <script src="js/engine.js"></script>
@@ -81,14 +88,20 @@ try{document.documentElement.setAttribute("data-theme",localStorage.getItem("sad
 <script src="js/ui-kit.js"></script>
 <script src="js/lock.js"></script>
 <script src="js/app-core.js"></script>
+<script src="js/routes.js"></script>
 <script src="js/signpad.js"></script>
 <script src="js/views1.js"></script>
 <script src="js/views2.js"></script>
+<script src="js/carsdb.js"></script>
 <script src="js/scancar.js"></script>
 <script src="js/mode06view.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/views4.js"></script>
 <script src="js/views5.js"></script>
+<script src="js/views6.js"></script>
+<script src="js/warn.js"></script>
+<script src="js/money.js"></script>
+<script src="js/carphoto.js"></script>
 <script src="js/vib.js"></script>
 <script src="js/gitems.js"></script>
 <script src="js/gitems2.js"></script>
@@ -107,9 +120,14 @@ try{document.documentElement.setAttribute("data-theme",localStorage.getItem("sad
 <script src="js/install.js"></script>
 <script src="js/dashcam.js"></script>
 <script src="js/handover.js"></script>
+<script src="js/delivery.js"></script>
+<script src="js/baseline.js"></script>
 <script src="js/emergency.js"></script>
 <script src="js/wshop.js"></script>
+<script src="js/carfile.js"></script>
+<script src="js/carfileview.js"></script>
 <script src="js/carreport.js"></script>
+<script src="js/custcard.js"></script>
 <script src="js/carnet.js"></script>
 <script src="js/clearsnap.js"></script>
 <script src="js/reset.js"></script>
@@ -120,6 +138,7 @@ try{document.documentElement.setAttribute("data-theme",localStorage.getItem("sad
 <script src="js/quick.js"></script>
 <script src="js/guide.js"></script>
 <script src="js/askmech.js"></script>
+<script src="js/askflow.js"></script>
 <script src="js/asr.js"></script>
 <script src="js/voice-local.js"></script>
 <script src="js/voice.js"></script>
@@ -127,6 +146,20 @@ try{document.documentElement.setAttribute("data-theme",localStorage.getItem("sad
 <script src="js/mascot.js"></script>
 <script src="js/ev.js"></script>
 <script src="js/entry.js"></script>
+<script src="js/pretrip.js"></script>
+<script src="js/egcauses.js"></script>
+<script src="js/postclear.js"></script>
+<script src="js/lockgate.js"></script>
+<script src="js/mycodes.js"></script>
+<script src="js/unheard.js"></script>
+<script src="js/rev.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/backupui.js"></script>
+<script src="js/bio.js"></script>
+<script src="js/staff.js"></script>
+<script src="js/staffcal.js"></script>
+<script src="js/payroll.js"></script>
+<script src="js/paper.js"></script>
 <script>SAD.boot();</script>
 </body>
 </html>

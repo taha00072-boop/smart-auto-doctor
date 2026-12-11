@@ -9,4 +9,9 @@ window.SAD.config = { supabase: { url: 'https://jvthqihadfvjsovtqffv.supabase.co
 /* The build number this copy is. It is shown in Settings so the owner can always say which build
    he is on. Keep it equal to VERSION in sw.js and versionName in android/app/build.gradle.
    1.6.90 is web only on purpose: no new APK was built for the notice levels. */
-window.SAD.build = '1.6.90';
+
+/* Google Drive backup (optional). Paste the OAuth 2.0 "Web application" client ID from Google Cloud
+   Console between the quotes. While it is empty the cloud path stays off and the screen says so in
+   one line; the local export and import never depend on it. Steps: README, section "Google Drive". */
+window.SAD.config.googleClientId = '330828488356-p8o9qrm1nujd64q9nmg1tk76obji1m0k.apps.googleusercontent.com';
+window.SAD.build = '1.6.307';

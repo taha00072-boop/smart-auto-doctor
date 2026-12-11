@@ -67,7 +67,7 @@
         <dt>${T('Protocol', 'البروتوكول')}</dt><dd>${esc(c.protocol)}</dd></dl>
         <div class="chips">${SAD.COMPAT.FUNCS.filter((k) => k !== 'oemModules').map((k) => (f[k] === 'n/a' ? '' : `<span class="chip">${FN[k]}: ${st(f[k])}</span>`)).join('')}</div>
       <p class="muted small">${T('ABS / airbag / body computer: needs the maker\'s protocol and a workshop tool. A standard adapter, and this app, cannot reach them on this car or any car.', 'الفرامل / الوسادة الهوائية / كمبيوتر الجسم: محتاجين بروتوكول الشركة وأداة ورشة. الوصلة العادية، والتطبيق ده، مش بيوصلوهم على العربية دي ولا على أي عربية.')}</p>
-        ${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</details>`;
+        ${c.note ? `<p class="note">${esc(SAD.carsNote ? SAD.carsNote(c) : c.note)}</p>` : ''}</details>`;
     };
 
     const codeCard = (d) => {
@@ -126,7 +126,7 @@
         <div class="row wrap"><button class="btn primary" id="ev-add">${T('Add my car', 'ضيّف عربيتي')}</button></div></section>`;
     if (SAD.isolateLatin) SAD.isolateLatin(root);
     const add = $('#ev-add', root);
-    if (add) add.addEventListener('click', () => { if (SAD.addVehicleDialog) SAD.addVehicleDialog(); else location.hash = '#/records'; });
+    if (add) add.addEventListener('click', () => { if (SAD.addVehicleDialog) SAD.addVehicleDialog(); else if (SAD.nav) SAD.nav('#/records'); else location.hash = '#/records'; });
   };
 
   if (SAD.addTile) SAD.addTile('ev', 'battery', 'Electric cars', 'قسم الكهربا', 'EV models, EV faults, 12 V battery', 'موديلات الكهربا وأعطالها وبطارية ١٢ فولت', 2);

@@ -153,6 +153,8 @@
       const known = !!(SAD.DTC && SAD.DTC[d.code]);
       const i = SAD.dtcInfo(d.code) || { sev: 1, en: d.code, ar: d.code, desc: {}, causes: [] };
       const cs = causesOf(i);
+      /* a code the mechanic added himself answers here, before the library is asked */
+      if (!known && SAD.myCodes && SAD.myCodes.find(d.code)) return SAD.myCodes.card(d);
       const vm = (!known && SAD.mfrMeaning) ? SAD.mfrMeaning(d.code, v && v.make) : null;
       if (vm) return verifiedCard(d.code, v, d.module, vm);
       if (!known) return unknownCard(d.code, v, d.module);
@@ -162,7 +164,8 @@
         <h4>${T('Check this first', 'ابدأ بإيه')}</h4>
         ${cs.length ? cs.map((x, n) => `<div class="acard"><p style="margin:0 0 .2rem"><b>${n + 1}. ${esc(SAD.L(x.c))}</b></p>
           <p class="muted small" style="margin:0"><b>${T('How to check:', 'إزاي تتأكد:')}</b> ${esc(SAD.L(x.c.test))}</p>
-          <p class="muted small" style="margin:.2rem 0 0"><b>${T('If it is the cause:', 'لو ده السبب:')}</b> ${esc(SAD.L(x.c.fix))}</p></div>`).join('')
+          <p class="muted small" style="margin:.2rem 0 0"><b>${T('If it is the cause:', 'لو ده السبب:')}</b> ${esc(SAD.L(x.c.fix))}</p>
+          ${SAD.egHTML ? SAD.egHTML(x.id) : ''}</div>`).join('')
           : `<p class="muted small">${T('The library has no causes for this code yet. Use the search below, or read the workshop manual.', 'المكتبة لسه مفيهاش أسباب للكود ده. استخدم البحث تحت، أو ارجع لكتيب الورشة.')}</p>`}
         <p class="muted small">${T('The order is by how often each cause produces this code. Start with the check that costs nothing before the one that costs a part.', 'الترتيب على حسب تكرار كل سبب للكود ده. ابدأ بالفحص اللي مش بيكلف حاجة قبل اللي بيحتاج قطعة.')}</p>
         <div class="row wrap noprint"><a class="btn sm" href="${searchURL(d.code, v)}" target="_blank" rel="noopener">${T('Search this code online', 'دوّر على الكود على النت')}</a></div>

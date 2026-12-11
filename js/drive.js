@@ -4,18 +4,10 @@
   if (!SAD.db.drive) SAD.db.drive = { limit: 100, cool: 105, voice: true, idle: 180 };
   const D = () => SAD.db.drive;
 
-  function speak(text) {
-    try {
-      if (!D().voice || !window.speechSynthesis) return false;
-      const u = new SpeechSynthesisUtterance(text);
-      const vs = window.speechSynthesis.getVoices() || [];
-      const ar = vs.find((v) => /^ar/i.test(v.lang));
-      u.lang = ar ? ar.lang : 'ar-EG'; if (ar) u.voice = ar;
-      u.rate = 1; u.pitch = 1;
-      window.speechSynthesis.speak(u);
-      return true;
-    } catch (e) { return false; }
-  }
+  /* the alert voice: the same engine the mechanic panel uses, gated by this screen's own
+     switch, and it still speaks on a phone that has no Arabic voice (short alert, and the
+     line is on the screen as well). Quiet mode silences it like everything else. */
+  const speak = (text) => !!(D().voice && SAD.say && SAD.say.speak(text, { force: true, anyVoice: true }) === 'spoken');
 
   V.drive = function (root) {
     const st = D();

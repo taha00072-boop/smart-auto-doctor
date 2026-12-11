@@ -55,6 +55,12 @@
 
   /* the header button: activation is one tap away from every screen */
   SAD.syncActBtn = function () {
+    /* the activation prompt left the header on 8 Dec 11:50pm (Taha): it crowded the row and
+       the activation still has its own door (#/start, the «التفعيل» tile, and the lock
+       screen). With the button gone the status pill is the header's only status, so it must
+       never be hidden here. */
+    const pillAlways = document.getElementById('status-pill');
+    if (pillAlways) pillAlways.style.display = '';
     const a = document.getElementById('act-btn'); if (!a) return;
     const on = !SAD.isActive();
     /* a stopped phone must not be told to ask for a code: it has one, the workshop stopped it */
@@ -88,7 +94,7 @@
     e.preventDefault();
     document.body.classList.remove('route-locked');
     document.body.classList.remove('route-empty');
-    if (location.hash === '#/home') { SAD.render(); } else { location.hash = '#/home'; }
+    if (location.hash === '#/home') { SAD.render(); } else if (SAD.nav) { SAD.nav('#/home'); } else { location.hash = '#/home'; }
   });
 
   /* «Check now» on the stopped card: one check, no waiting for the timer. */

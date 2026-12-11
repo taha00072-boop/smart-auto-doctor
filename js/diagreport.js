@@ -10,6 +10,8 @@
   const n = (x, d) => (x == null || !isFinite(x) ? '-' : SAD.n(x, d == null ? 1 : d));
   /* a count in prose is Arabic-Indic; a measured value stays Latin so it matches the scan tool */
   const loc = (x) => (SAD.lang === 'ar' ? String(x).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : String(x));
+  /* a measured value on paper: Arabic-Indic like the rest of the sheet, and empty rather than a dash */
+  const pn = (x, d) => (x == null || !isFinite(x) ? '' : (SAD.paperNum ? SAD.paperNum(x, d == null ? 1 : d) : SAD.n(x, d == null ? 1 : d)));
 
   function codesOf(scan) { return (scan && scan.dtcs) || []; }
   function readinessOf(scan) { return (scan && scan.readiness) || (SAD.readyResult && SAD.readyResult.available ? SAD.readyResult : null); }
@@ -65,30 +67,30 @@
   function calHtml(scan) {
     const cal = scan && scan.cal;
     if (!cal || !cal.answered) return `<p class="small muted">${T('The car did not answer the calibration request (mode 09). Whether this ECU has been reflashed is therefore unknown.', 'العربية ما ردّتش على طلب بيانات المعايرة (مود ٩). فمش معروف إذا كانت الوحدة دي اتعملها إعادة برمجة ولا لأ.')}</p>`;
-    return `<p class="small">${T('Module that answered', 'الوحدة اللي ردّت')}: <bdi>${esc((cal.ecuName || []).join(', ') || (cal.ecus || []).join(', ') || '-')}</bdi>${cal.simulated ? ' <span class="chip">' + T('simulated', 'محاكاة') + '</span>' : ''}</p>
-      <p class="small">${T('Calibration ID', 'رقم المعايرة CALID')}: <bdi>${esc((cal.calid || []).join(', ') || '-')}</bdi> · ${T('verification number', 'رقم التحقق CVN')}: <bdi>${esc((cal.cvn || []).join(', ') || '-')}</bdi></p>
+    return `<p class="small">${T('Module that answered', 'الوحدة اللي ردّت')}: <bdi>${esc((cal.ecuName || []).join(', ') || (cal.ecus || []).join(', ') || T('not reported', 'ما اتبلغش'))}</bdi>${cal.simulated ? ' <span class="chip">' + T('simulated', 'محاكاة') + '</span>' : ''}</p>
+      <p class="small">${T('Calibration ID', 'رقم المعايرة CALID')}: <bdi>${esc((cal.calid || []).join(', ') || T('not reported', 'ما اتبلغش'))}</bdi> · ${T('verification number', 'رقم التحقق CVN')}: <bdi>${esc((cal.cvn || []).join(', ') || T('not reported', 'ما اتبلغش'))}</bdi></p>
       <p class="small muted">${T('Both numbers change when a dealer reflashes the module. If they match the ones on the car\u2019s service record, the module has not been reflashed.', 'الرقمين بيتغيروا لو حد أعاد برمجة الوحدة. لو مطابقين اللي في سجل صيانة العربية، يبقى الوحدة ما اتعملهاش إعادة برمجة.')}</p>`;
   }
 
   function html(scan, prevScans, vehicle) {
     const s1 = readSection(scan), s2 = comparisons(scan, prevScans, vehicle), s3 = notChecked(scan);
     const rd = readinessOf(scan);
-    const readyLine = rd ? T((rd.available.length - rd.notReady.length) + ' of ' + rd.available.length + ' self-checks finished', (rd.available.length - rd.notReady.length) + ' من ' + rd.available.length + ' فحوصات ذاتية اتعملت') : T('not read', 'ما اتقريتش');
+    const readyLine = rd ? T(loc(rd.available.length - rd.notReady.length) + ' of ' + loc(rd.available.length) + ' self-checks finished', loc(rd.available.length - rd.notReady.length) + ' من ' + loc(rd.available.length) + ' فحوصات ذاتية اتعملت') : T('not read', 'ما اتقريتش');
     const fired = s2.filter((r) => r.status === 'suspect' || r.status === 'watch');
     return `<section class="card" id="rep-read"><h3>${T('Read from the car', 'اللي العربية قالته')}</h3>
       <p class="muted small">${T('Facts. Each one is a reading the car gave, not an opinion.', 'وقائع. كل سطر قراءة العربية قالته، مش رأي حد.')} · ${T('self-checks', 'الفحوصات الذاتية')}: ${esc(readyLine)}</p>
-      ${s1.codes.length ? `<ul class="plain">${s1.codes.map((c) => `<li><b class="code" dir="ltr">${esc(c.code)}</b> ${esc(c.text)} <span class="chip">${esc(c.status === 'stored' ? T('stored', 'مخزّن') : c.status === 'pending' ? T('pending', 'معلّق') : c.status === 'permanent' ? T('permanent', 'دائم') : c.status)}</span></li>`).join('')}</ul>` : `<p class="muted">${T('The car reported no stored, pending or permanent codes in the modules we reached. That is not the same as a healthy car: see what was not checked below.', 'العربية ما بلّغتش عن أي كود مخزّن أو معلّق أو دائم في الوحدات اللي وصلنالها. وده مش معناه إنها سليمة: شوف «اللي ما اتفحصش» تحت.')}</p>`}
-      ${s1.freeze ? `<p class="small">${T('Freeze frame', 'إطار التجميد')}: <b class="code" dir="ltr">${esc(s1.freeze.dtc || '-')}</b></p>` : ''}
+      ${s1.codes.length ? `<ul class="plain">${s1.codes.map((c) => `<li><b class="code" dir="ltr">${esc(c.code)}</b> ${esc(c.text)} <span class="chip">${esc(SAD.dtcStatus ? SAD.dtcStatus(c.status) : c.status)}</span></li>`).join('')}</ul>` : `<p class="muted">${T('The car reported no stored, pending or permanent codes in the modules we reached. That is not the same as a healthy car: see what was not checked below.', 'العربية ما بلّغتش عن أي كود مخزّن أو معلّق أو دائم في الوحدات اللي وصلنالها. وده مش معناه إنها سليمة: شوف «اللي ما اتفحصش» تحت.')}</p>`}
+      ${s1.freeze && s1.freeze.dtc ? `<p class="small">${T('Freeze frame', 'إطار التجميد')}: <b class="code" dir="ltr">${esc(s1.freeze.dtc)}</b></p>` : ''}
       ${calHtml(scan)}
-      <details><summary>${T('The readings behind this report', 'القراءات اللي التقرير اتبنى عليها')} (${loc(s1.readings.length)})</summary>
+      ${s1.readings.length ? `<details><summary>${T('The readings behind this report', 'القراءات اللي التقرير اتبنى عليها')} (${loc(s1.readings.length)})</summary>
         <div class="tablewrap"><table class="rtab"><thead><tr><th>${T('Reading', 'القراءة')}</th><th>PID</th><th>${T('Average', 'المتوسط')}</th><th>${T('Lowest', 'الأدنى')}</th><th>${T('Highest', 'الأعلى')}</th><th>${T('Samples', 'القراءات')}</th></tr></thead><tbody>
         ${s1.readings.map((r) => `<tr><td>${esc(r.label)}</td><td class="pid" data-label="PID"><bdi>${esc(r.pid)}</bdi></td><td data-label="${T('Average', 'المتوسط')}"><bdi>${n(r.value)} ${esc(r.unit)}</bdi></td><td data-label="${T('Lowest', 'الأدنى')}"><bdi>${n(r.min)}</bdi></td><td data-label="${T('Highest', 'الأعلى')}"><bdi>${n(r.max)}</bdi></td><td data-label="${T('Samples', 'القراءات')}">${r.count}</td></tr>`).join('')}
-        </tbody></table></div></details></section>
+        </tbody></table></div></details>` : ''}</section>
     <section class="card" id="rep-cmp"><h3>${T('Comparisons', 'مقارنات بين قراءاتها')}</h3>
       <p class="muted small">${T('Each line compares two readings the car gave. None of them names a part: a comparison says the numbers do not agree, and which test would settle it.', 'كل سطر بيقارن قراءتين العربية قالتهما. مفيش سطر بيقول القطعة الفلانية بايظة: السطر بيقول إن الرقمين مش متفقين، وإنهي اختبار يحسم الموضوع.')}</p>
       ${fired.length ? fired.map((r) => `<article class="cmp ${r.status}"><h4>${esc(SAD.L(r.title))}</h4>
         <p><b>${esc(SAD.L(STATUS[r.status]))}</b> · ${T('confidence', 'الثقة')}: ${esc(SAD.L(CONF[r.confidence] || CONF.low))}</p>
-        ${r.evidence.map((e) => `<p class="small">${esc(SAD.L(e.label))}: ${e.valueB == null ? `<bdi><b>${n(e.valueA)}</b></bdi>` : `<bdi><b>${n(e.valueA)}</b></bdi> ${T('against', 'مقابل')} <bdi><b>${n(e.valueB)}</b></bdi>`}</p>`).join('')}
+        ${r.evidence.filter((e) => e.valueA != null || e.valueB != null).map((e) => `<p class="small">${esc(SAD.L(e.label))}: ${e.valueB == null ? `<bdi><b>${pn(e.valueA)}</b></bdi>` : `<bdi><b>${pn(e.valueA)}</b></bdi> ${T('against', 'مقابل')} <bdi><b>${pn(e.valueB)}</b></bdi>`}</p>`).join('')}
         <p class="small">${T('Why it matters', 'ليه الكلام ده مهم')}: ${esc(SAD.L(r.whyMatters))}</p>
         <p class="small">${T('The test that settles it', 'الاختبار اللي يحسم الموضوع')}: ${esc(SAD.L(r.test))}</p>
         <p class="small muted">${T('What can look like this without a fault', 'إيه تاني بيبان كده ومش عطل')}: ${esc(SAD.L(r.falsePositiveNote))}</p></article>`).join('')
@@ -108,7 +110,7 @@
     out.push('', T('Comparisons', 'مقارنات'));
     s2.forEach((r) => {
       const line = SAD.L(r.title) + ': ' + SAD.L(STATUS[r.status]);
-      out.push('- ' + line + (r.evidence.length ? ' — ' + r.evidence.map((e) => SAD.L(e.label) + ' ' + n(e.valueA) + ' / ' + n(e.valueB)).join('; ') : ''));
+      out.push('- ' + line + (r.evidence.length ? ' — ' + r.evidence.map((e) => SAD.L(e.label) + ' ' + pn(e.valueA) + ' / ' + pn(e.valueB)).join('; ') : ''));
       if (r.status === 'suspect' || r.status === 'watch') out.push('  ' + T('test', 'الاختبار') + ': ' + SAD.L(r.test));
     });
     out.push('', T('Not checked', 'اللي ما اتفحصش'));

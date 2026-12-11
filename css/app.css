@@ -1,3 +1,7 @@
+/* COLOUR INVENTORY, 9 Dec: 139 hex values in this file, 9 of them (2 distinct colours) had a
+   token with exactly the same value in both themes and were converted. The other 130 (68 colours)
+   are independent of the palette and are listed in the 9 Dec report. No bulk conversion without a
+   design decision: a near colour is a change, not a conversion. */
 :root{
 /* the palette lives in css/tokens.css; these names stay so nothing else has to change today */
 --bg:var(--c-bg);--card:var(--c-card);--card2:var(--c-card2);--line:var(--c-line);
@@ -8,6 +12,10 @@
 --font:system-ui,-apple-system,"Segoe UI","Noto Sans Arabic","Noto Naskh Arabic","Geeza Pro","Tahoma","Arial",sans-serif}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--font);min-height:100vh}
+/* Arabic sits taller than Latin: its letters carry dots above and tails below, so a line height that
+   suits Latin lets the second line touch the first. The Arabic document gets room to breathe. */
+html[lang="ar"] body{line-height:1.75}
+html[lang="ar"] .msub2{line-height:1.9}
 a{color:var(--gold2)}h1{font-size:1.45rem;margin:.3em 0 .5em}h2{font-size:1.2rem;margin:.2em 0}h3{font-size:1.05rem;margin:.2em 0 .5em;color:var(--gold2)}h4{margin:1em 0 .3em;font-size:.95rem}
 .muted{color:var(--muted)}.hidden{display:none!important}[hidden]{display:none!important}
 header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;background:var(--c-header);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -26,6 +34,10 @@ nav#nav a{flex:0 0 auto;min-width:74px;display:flex;flex-direction:column;align-
 nav#nav a .ic{font-size:1.25rem;line-height:1.2}nav#nav a.on{color:var(--gold2);box-shadow:inset 0 2px 0 var(--gold)}
 .badge{position:absolute;top:2px;inset-inline-end:14px;background:var(--bad);color:#fff;border-radius:9px;min-width:18px;height:18px;font-size:.7rem;text-align:center;line-height:18px;padding:0 4px}
 main#view{padding:1rem .9rem calc(150px + env(safe-area-inset-bottom));max-width:1100px;width:100%;margin:0 auto;outline:0}
+/* a long screen title wraps instead of running past the edge; at the narrowest phones it steps
+   down a size rather than overflow. Same for the title that shares a row with a button. */
+main#view>h1,.row.between>h1{max-width:100%;overflow-wrap:break-word;hyphens:auto}
+@media(max-width:340px){main#view>h1{font-size:1.32rem}}
 @media(min-width:900px){#app{grid-template-columns:230px 1fr}nav#nav{position:sticky;top:56px;height:calc(100vh - 56px);flex-direction:column;border-top:0;border-inline-end:1px solid var(--line);inset-inline:auto;overflow-y:auto;padding:.5rem}
 nav#nav a{flex-direction:row;gap:.7rem;font-size:.95rem;padding:.6rem .8rem;border-radius:10px}nav#nav a.on{background:var(--card2);box-shadow:none}.badge{position:static;margin-inline-start:auto}main#view{padding-bottom:40px}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin:.7rem 0}.card.inner{background:var(--card2);margin:0}
@@ -54,7 +66,7 @@ label{display:flex;flex-direction:column;gap:.2rem;font-size:.85rem;color:var(--
 input,select,textarea{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:.45rem .6rem;min-height:40px;max-width:100%}input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:var(--gold)}
 .modal-bg{position:fixed;inset:0;background:var(--c-scrim);z-index:60;display:flex;align-items:center;justify-content:center;padding:1rem}.modal{background:var(--card);border:1px solid var(--gold);border-radius:var(--r);padding:1.1rem;max-width:480px;width:100%;max-height:90vh;overflow:auto}.modal .modal-body{display:flex;flex-direction:column;gap:.6rem;margin:.6rem 0}.modal-actions{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}
 /* long dialogs: the buttons stay reachable while the body scrolls */
-.modal{display:flex;flex-direction:column}.modal .modal-body{flex:1 1 auto;min-height:0;overflow:auto}.modal .modal-actions{position:sticky;bottom:0;background:var(--card);padding:.5rem 0 .1rem;border-top:1px solid var(--line)}
+.modal{display:flex;flex-direction:column}.modal .modal-body{flex:1 1 auto;min-height:0;overflow:auto}.modal .modal-actions{position:static;background:none;border-top:0;padding:.2rem 0 0}
 .dcol{white-space:nowrap}
 /* the confirmation boxes and buttons stay in view while a long warning scrolls */
 .modal .modal-foot{flex:0 0 auto;border-top:1px solid var(--line);padding-top:.5rem;display:flex;flex-direction:column;gap:.35rem}
@@ -71,7 +83,25 @@ canvas.chart{width:100%;height:170px;display:block}.lg{display:inline-flex;align
 .demo-panel{border:1px dashed var(--info);border-radius:12px;padding:.7rem;margin-top:.8rem}
 .legend{display:flex;flex-direction:column;gap:.3rem}
 .st.tested{border-color:var(--good);color:var(--good)}.st.documented{border-color:var(--info);color:var(--info)}.st.unverified{border-color:var(--warn);color:var(--warn)}.compat.byd{border-inline-start:4px solid var(--gold)}
-.mini{background:var(--card2);border-radius:10px;padding:.5rem .7rem;margin:.4rem 0}.dotbad,.dotok{display:inline-block;width:10px;height:10px;border-radius:50%}.dotbad{background:var(--bad)}.dotok{background:#3a4150}
+.mini{background:var(--card2);border-radius:10px;padding:.5rem .7rem;margin:.4rem 0}
+.photogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.5rem 0}.ph{margin:0;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:.45rem;display:flex;flex-direction:column;gap:.3rem;min-width:0}.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;display:block;cursor:pointer}.ph-empty{aspect-ratio:4/3;border-radius:9px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted)}.ph figcaption{font-size:.85rem;font-weight:600}
+/* a tile with a photo carries a date and a delete button, a tile without carries neither: the date
+   line reserves its height either way, so the seven part tiles stay the same size */
+.ph{min-height:15rem}
+.ph small{display:block;min-height:1.15em}
+.ph-btns{flex-wrap:nowrap}.ph-btns{gap:.3rem}.ph-btns .btn{min-height:32px;padding:.1rem .5rem}.ph-full{margin:0}.ph-full img{width:100%;border-radius:10px;display:block}.ph-full figcaption{font-size:.85rem;color:var(--muted);margin-top:.3rem}@media(max-width:360px){.photogrid{grid-template-columns:1fr}}
+.loggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:.4rem}.loggrid>.mini{margin:0;min-width:0}.loggrid .loghead{grid-template-columns:1fr}.loggrid .log-when{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}@media(max-width:360px){.loggrid{grid-template-columns:1fr}}
+.logitem p{margin:.25rem 0}.logitem .chips{margin:.15rem 0 .3rem}.logitem .btn.sm{min-height:28px;padding:.05rem .45rem}
+/* the log is the second thing in the file: the red warning above it reads first */
+.log-h{color:var(--text);font-weight:700}
+.log-when{white-space:nowrap}
+.log-when bdi{unicode-bidi:isolate}
+/* the entry header is a fixed two-column grid: the date takes the line, the delete sits at the card edge,
+   the same at 320 as at 390 and it cannot drift when the date string or the phone font grows */
+.loghead{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:.5rem}
+.loghead .log-when{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* the customer card reads in the flow of the dialog, so the whole text scrolls with it instead of hiding in a box */
+.cc-card{white-space:pre-wrap;overflow-wrap:break-word;margin:.3rem 0 0;padding:.6rem .7rem;border-radius:10px;background:var(--card2);font:inherit;font-size:.9rem;line-height:1.6;max-height:none}.dotbad,.dotok{display:inline-block;width:10px;height:10px;border-radius:50%}.dotbad{background:var(--bad)}.dotok{background:#3a4150}
 /* car schematic */
 .carwrap{display:grid;grid-template-columns:1fr;gap:.8rem}@media(min-width:800px){.carwrap{grid-template-columns:1.4fr 1fr}}
 .stage{perspective:900px;display:flex;justify-content:center;touch-action:pan-y;padding:.5rem 0;min-height:340px;cursor:grab}
@@ -85,7 +115,7 @@ canvas.chart{width:100%;height:170px;display:block}.lg{display:inline-flex;align
 .mk .pulse{fill:none;stroke:var(--bad);stroke-width:2;animation:pulse 1.4s infinite;transform-box:fill-box;transform-origin:center}@keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.4);opacity:0}}
 .rot-ctl{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;align-items:center}.spin{flex-direction:row;display:flex;align-items:center;color:var(--text);gap:.3rem}
 /* report */
-.report{background:#fff;color:#111;max-width:820px;margin:1rem auto;position:relative}.report h1,.report h2,.report h3{color:#111}.report h2{border-bottom:2px solid #d4af37;margin-top:1.1rem}.report th,.report td{border-color:#ccc;color:#111}.report .muted,.report small{color:#444}.report .note{color:#222}.report dl.kv dt{color:#555}
+.report{background:#fff;color:#111;max-width:820px;margin:1rem auto;position:relative}.report h1,.report h2,.report h3{color:#111}.report h2{border-bottom:2px solid var(--c-btn2);margin-top:1.1rem}.report th,.report td{border-color:#ccc;color:#111}.report .muted,.report small{color:#444}.report .note{color:#222}.report dl.kv dt{color:#555}
 .wm{position:absolute;top:42%;inset-inline:0;text-align:center;font-size:clamp(16px,5.6vw,26px);font-weight:800;letter-spacing:.04em;color:rgba(0,0,0,.12);white-space:nowrap;transform:rotate(-18deg);pointer-events:none}.disc{font-size:.8rem;color:#444;border-top:1px solid #ccc;padding-top:.6rem;margin-top:1rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* layout fixes from verification */
@@ -136,13 +166,14 @@ ol.steps{padding-inline-start:1.1rem;margin:.3rem 0}ol.steps li{margin:.4rem 0}
 .ign{margin:0 0 .5rem;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;background:var(--glass);border:1px solid var(--line2);border-radius:12px;padding:6px 10px;line-height:1.45;-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1)}.ign .muted{color:var(--ink2);font-size:10.5px;white-space:nowrap}
 
 /* workshop report */
-.report .whead{display:flex;gap:1rem;align-items:center;border-bottom:2px solid #d4af37;padding-bottom:.6rem;margin-bottom:.6rem}
+.report .whead{display:flex;gap:1rem;align-items:center;border-bottom:2px solid var(--c-btn2);padding-bottom:.6rem;margin-bottom:.6rem}
 .report .whead img{max-height:64px;max-width:120px;object-fit:contain}
 .report .whead h1{margin:0;border:0}
 .report .sign{display:flex;gap:2rem;justify-content:space-between;align-items:flex-end;margin-top:2rem}
 .report .sign .sig{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:40%}
 .report .sign .sig img{display:block;height:54px;width:auto;max-width:100%;object-fit:contain;margin-bottom:1px}
 .report .sign span{display:block;width:100%;text-align:center;border-top:1px solid #444;padding-top:.3rem;color:#444;font-size:.9rem}
+.report .sign .sigunder{display:block;width:100%;text-align:center;color:#111;font-size:.78rem;margin-top:.15rem}
 
 .report .dcol{white-space:nowrap}.report .dcol small{font-size:.8em;color:#555}
 .report .rdate{font-size:.8em;color:#555;white-space:nowrap}
@@ -263,11 +294,13 @@ select:focus,input:focus,textarea:focus{outline:2px solid var(--gold2);outline-o
 @font-face{font-family:"Cairo SAD";src:url("../fonts/cairo-ar.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Cairo SAD";src:url("../fonts/cairo-lat.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 :root{--font:"Cairo SAD",system-ui,-apple-system,"Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,Arial,sans-serif;
---ink:#f7f2e6;--ink2:#b6ab97;--g1:#d8b45a;--g2c:#c9a227;--glass:rgba(18,14,10,.74);--line2:rgba(216,180,90,.20);
---navH:calc(70px + env(safe-area-inset-bottom))}
+--ink:#f7f2e6;--ink2:#b6ab97;--g1:var(--c-gold-soft);--g2c:var(--c-gold);--glass:rgba(18,14,10,.74);--line2:rgba(227,191,69,.22);
+--navH:calc(70px + env(safe-area-inset-bottom));
+/* the browser's own parts follow the theme the user picked, not just the page colours */
+color-scheme:dark}
 
 /* header: identity lockup, keeps every chip it had */
-.brand{display:flex;align-items:center;gap:9px;text-decoration:none;min-width:0;white-space:normal}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0;white-space:normal}
 .brand svg.mk{width:64px;height:auto;flex:0 0 auto;display:block}
 .brand .bt{display:flex;flex-direction:column;min-width:0}
 .brand .bt b{font-size:15px;font-weight:800;color:var(--ink);line-height:1.15;white-space:nowrap}
@@ -281,13 +314,14 @@ body.route-home{position:relative;background-color:#08090b;display:flex;flex-dir
 /* The photo is a real box now, not a background. Its own 780x1688 ratio sets its height, so
    neither edge of the picture is ever cut, and the name can sit at a share of that height
    instead of a share of the screen width. The box begins where the header ends. */
-body.route-home .hphoto{position:absolute;top:0;left:calc(50% - 50vw);width:100vw;z-index:0;pointer-events:none;background:#08090b}
+/* the hero is a card of its own at the top of the column: it ends where it ends, and the
+   tools below it sit on one flat page colour instead of on the picture */
+body.route-home .hphoto{position:relative;top:auto;left:auto;width:auto;height:var(--hero-h);z-index:1;pointer-events:none;background:#08090b;border-radius:20px;overflow:hidden;border:1px solid var(--c-hairline-gold)}
 /* everything in the column sits above the picture, so the gold card and the section heading
    are never painted behind it */
 body.route-home .hx>*{position:relative;z-index:1}
-body.route-home .hx>.hphoto{position:absolute;top:0;left:calc(50% - 50vw);width:100vw;z-index:0}
 body.route-home .hphoto picture{display:block}
-body.route-home .hphoto img{display:block;width:100%;height:auto}
+body.route-home .hphoto img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%}
 /* the app name on the hero: a text layer, not baked into the photo, so the photo can move
    under it without the words moving with it. Same size, tracking, colour and centre as the
    version that used to be printed on the image. */
@@ -296,9 +330,8 @@ body.route-home .hphoto img{display:block;width:100%;height:auto}
 body.route-home .hx{position:relative}
 /* the app name sits on the dark floor under the car, inside the home column, so it moves
    with the page on every browser (iOS ignores background-attachment:fixed) */
-body.route-home .hx .hname{position:absolute;left:0;right:0;top:16.825%;z-index:1;text-align:center;font-family:"Quicksand SAD",system-ui,sans-serif;font-weight:300;font-size:4.359vw;line-height:4.359vw;letter-spacing:1.41vw;color:#D8B24A;pointer-events:none;user-select:none;direction:ltr;unicode-bidi:isolate}
+body.route-home .hx .hname{position:absolute;left:0;right:0;top:auto;bottom:52px;z-index:1;text-align:center;font-family:"Quicksand SAD",system-ui,sans-serif;font-weight:300;font-size:4.359vw;line-height:4.359vw;letter-spacing:1.41vw;color:var(--c-gold);pointer-events:none;user-select:none;direction:ltr;unicode-bidi:isolate}
 body.route-home .hx .g2{position:relative}
-body.route-home .hx .g2::before{content:"SMART AUTO DOCTOR";position:absolute;inset:0 -20px;z-index:0;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;font-family:"Quicksand SAD",system-ui,sans-serif;font-weight:300;font-size:30vw;line-height:1;letter-spacing:.02em;color:#D8B24A;opacity:.09;pointer-events:none;user-select:none}
 body.route-home .hx .g2>*{position:relative;z-index:1}
 
 body.route-home header.top{position:relative;top:auto;flex:0 0 auto;min-height:58px;padding:0 16px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;gap:8px}
@@ -319,7 +352,7 @@ nav#nav a.on::after{content:"";position:absolute;bottom:5px;width:4px;height:4px
 .hx{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 /* the column starts a fixed share of the photo's height below its top, so the car, the name
    and the gold card keep the same distance from each other at every width */
-body.route-home .hx{flex:0 0 auto;padding-top:calc(40.77vw + 22px);padding-bottom:28px}
+body.route-home .hx{flex:0 0 auto;padding-top:10px;padding-bottom:28px}
 body.route-home .gcard{margin-top:0}
 body.route-home .hx>.g2{flex:0 0 auto}
 .hx .floor{flex:0 0 48px}
@@ -340,6 +373,20 @@ box-shadow:0 16px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45)}
 .tc .ti{width:26px;height:26px;color:var(--g2c);flex:0 0 auto;margin-bottom:auto}
 .tc b{font-size:13.5px;font-weight:800;line-height:1.28}
 .tc small{font-size:11px;font-weight:600;color:var(--ink2);line-height:1.35;margin-top:3px;display:block}
+/* a lone tile in the tools grid spans the row instead of leaving a hole beside it */
+.tc.tc-full{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;text-align:start;min-height:70px}
+.tc.tc-full .ti{margin-bottom:0}
+.tc.tc-full .wt{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.tc.tc-full .wt b{font-size:14px}
+.tc.tc-full .wt small{margin-top:0}
+/* the home grid: one size for every tile, so the screen reads as a grid and not a collage */
+.g2.tiles-uni>.tc{min-height:112px;justify-content:center;gap:10px}
+/* A caption that fits one line reserves the space of two, so a one-line tile and a two-line tile
+   land at the same height: the grid he asked for, not a ragged one. (grid-auto-rows:1fr cannot do
+   it here, because the grid has no fixed height and a 1fr row falls back to max-content.) */
+.g2.tiles-uni>.tc .ti{margin-bottom:0}
+.g2.tiles-uni>.tc small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+@media(max-width:380px){.g2.tiles-uni>.tc{min-height:108px}}
 .tbdg{align-self:flex-start;margin-top:7px;font-size:10px;font-weight:700;color:var(--g1);background:rgba(216,180,90,.12);border:1px solid rgba(216,180,90,.28);border-radius:7px;padding:2px 7px}
 .r3{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
 .r2{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
@@ -392,12 +439,12 @@ box-shadow:0 16px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45)}
 
 /* header fit + quiet status pill */
 .brand svg.mk{width:48px}
-.brand .bt b{font-size:13.5px}
+.brand .bt b{font-size:15px;font-weight:800}
 .brand .tg{font-size:9px}
 body.route-home .pill,body.route-home .chip{background:rgba(216,180,90,.08);border:1px solid rgba(216,180,90,.22);color:var(--ink2);font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:8px}
 body.route-home .pill.ok{color:var(--g1);border-color:rgba(216,180,90,.45)}
 body.route-home .pill.demo{color:var(--g1);border-color:rgba(216,180,90,.45)}
-@media (max-width:374px){.brand svg.mk{width:42px}.brand .bt b{font-size:12.5px}}
+@media (max-width:374px){.brand{gap:9px}.brand svg.mk{width:42px}.brand .bt b{font-size:13.5px}}
 
 /* header text must hold over the brighter hero */
 .brand .bt b{text-shadow:0 1px 8px rgba(0,0,0,.72),0 0 2px rgba(0,0,0,.5)}
@@ -441,6 +488,11 @@ header.top{flex-wrap:wrap;align-content:center;row-gap:0}
 /* narrow phones: the header keeps one row, so the language button never drops under the logo */
 @media (max-width:430px){header.top{gap:6px}header.top .brand .bt b{font-size:12px}header.top #status-pill{font-size:10px;padding:1px 5px;margin:0}header.top .btn.sm{padding:.4rem .5rem;min-height:30px;font-size:11px}}
 @media (max-width:374px){header.top .brand .bt b{font-size:11px}header.top #status-pill{font-size:10px;padding:1px 5px}}
+/* at the narrowest phones the header was pushing the language button off the left edge: tighten the padding
+   and the gaps there rather than hide a control */
+/* 320px phones: the header used to push the language button off the left edge (349px of content in a 320px
+   viewport). The slogan goes first, then the wordmark, leaving the gold mark. No control is removed. */
+@media (max-width:340px){header.top{padding:.5rem .4rem;gap:3px}header.top .brand{gap:0;min-width:0}header.top .brand .bt small{display:none}header.top .brand .tg{display:none}header.top .brand .bt b{display:none}header.top .btn.sm{padding:.3rem .35rem}header.top #net-chip{padding:.05rem .35rem}}
 header.top>.tg{flex:0 0 100%;order:99;display:block;font-size:9.5px;font-weight:700;color:var(--g2c);margin-top:2px;padding-inline-start:57px;white-space:nowrap;font-style:normal;text-shadow:0 1px 6px rgba(0,0,0,.85);overflow:visible;max-width:none}
 /* the dark glow behind the gold tagline is for the dark theme; on the light one it reads as a grey double */
 html[data-theme="light"] header.top>.tg,html[data-theme="light"] .brand .tg{text-shadow:none}
@@ -516,6 +568,11 @@ html[lang="ar"] ol{list-style-type:arabic-indic}html[lang="ar"] ol.plain{list-st
 .am-hd b{display:block;font-size:14px;font-weight:800;color:var(--gold2)}
 .am-hd small{display:block;font-size:10.5px;color:var(--ink2);line-height:1.35}
 .am-x{margin-inline-start:auto;width:30px;height:30px;border-radius:9px;background:var(--c-bubble);border:1px solid var(--line);color:var(--ink2);font-size:13px;cursor:pointer}
+.am-vox{margin-inline-start:auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;border-radius:9px;background:rgba(216,180,90,.12);border:1px solid rgba(216,180,90,.45);color:var(--gold2);cursor:pointer;padding:0}
+.am-ws{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 11px;border-radius:9px;background:rgba(216,180,90,.10);border:1px solid rgba(216,180,90,.45);color:var(--gold2);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.am-ws.on{background:linear-gradient(135deg,#f0d68d,#d3ab4e);border-color:var(--c-btn1);color:#14100a;box-shadow:0 0 0 2px rgba(240,210,122,.35)}
+.am-vox .avx{width:17px;height:17px}
+.am-vox[aria-pressed="false"]{background:var(--c-bubble);border-color:var(--line);color:var(--ink2)}
 .am-body{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
 .am-m{max-width:90%;font-size:12.5px;line-height:1.75;padding:9px 11px;border-radius:14px;white-space:pre-wrap}
 .am-m.bot{align-self:flex-start;background:var(--c-bubble);border:1px solid var(--line);color:var(--ink)}
@@ -526,6 +583,9 @@ html[lang="ar"] ol{list-style-type:arabic-indic}html[lang="ar"] ol.plain{list-st
 .am-typing i:nth-child(3){animation-delay:.32s}
 .am-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
 .am-chips:empty{display:none}
+.am-chips.opt{flex-direction:column;align-items:stretch;gap:7px;padding-bottom:12px}
+.am-chip.am-opt{display:flex;align-items:center;gap:9px;min-height:44px;font-size:12.5px;line-height:1.4;padding:10px 12px;border-radius:12px;text-align:start;background:rgba(216,180,90,.14);border-color:rgba(216,180,90,.46)}
+.am-chip.am-opt::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto;opacity:.85}
 .am-chip{font:inherit;font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:10px;background:rgba(216,180,90,.10);border:1px solid rgba(216,180,90,.30);color:var(--gold2);cursor:pointer}
 .am-in{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(216,180,90,.18);background:var(--c-sheet-in)}
 .am-in input{flex:1;min-width:0;font:inherit;font-size:12.5px;padding:10px 12px;border-radius:12px;background:var(--c-sheet-in);border:1px solid var(--line);color:var(--ink)}
@@ -534,6 +594,13 @@ html[lang="ar"] ol{list-style-type:arabic-indic}html[lang="ar"] ol.plain{list-st
 .am-mic{padding:0 10px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;min-width:44px}
 .am-mic .ami{width:17px;height:17px}
 .am-note{margin:0;padding:0 12px 10px;font-size:10.5px;line-height:1.5;color:var(--ink2)}
+/* workshop mode: what was heard, and the one tap that throws it away */
+.am-heard{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 2px;font-size:10.5px;line-height:1.5;color:var(--ink2)}
+.am-heard span{min-width:0;flex:1 1 auto}
+.am-heard b{font-weight:700;color:var(--ink)}
+.am-notme{flex:0 0 auto;height:26px;padding:0 11px;border-radius:9px;background:transparent;border:1px solid var(--line2);color:var(--ink2);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.am-notme:active{background:rgba(216,180,90,.14);border-color:rgba(216,180,90,.5)}
+.am-wsnote{margin:0;padding:8px 14px 0;font-size:11.5px;line-height:1.5;color:var(--ink2);font-weight:600}
 .am-note[hidden]{display:none}
 .am-note-b{font:inherit;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:8px;border:1px solid rgba(216,180,90,.45);background:rgba(216,180,90,.14);color:var(--gold2);cursor:pointer}
 .am-mic.on{border-color:var(--bad);background:rgba(239,83,80,.20);color:var(--c-bad-ink);animation:am-pulse 1.1s ease-in-out infinite}
@@ -548,7 +615,7 @@ html[lang="ar"] ol{list-style-type:arabic-indic}html[lang="ar"] ol.plain{list-st
 /* quiet mode (Settings): no tone, no shake, and nothing moves on the screen */
 html.sad-quiet *,html.sad-quiet *::before,html.sad-quiet *::after{animation:none!important;transition:none!important}
 .am-note b{display:block;font-weight:700;margin-bottom:.15rem}
-.sw-new{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--c-toast);border:1px solid var(--gold);border-radius:12px;padding:8px 10px;color:#f0d27a;font-size:.85rem;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.sw-new{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--c-toast);border:1px solid var(--gold);border-radius:12px;padding:8px 10px;color:var(--c-btn1);font-size:.85rem;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 
 /* the workshop form: three fields stacked, the save button on its own line - it used to sit
    beside the phone field and read as part of it */
@@ -585,8 +652,9 @@ body.route-home.more-below main#view{-webkit-mask-image:linear-gradient(to botto
 .wide-inst.ok{background:linear-gradient(135deg,#c9e3b0,#8fbf6a);}
 
 /* the camera slot next to the mic in the ask panel, and the dashboard-light sheet it opens */
-.am-cam{font:inherit;display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:0 10px;border-radius:12px;border:1px solid rgba(216,180,90,.5);background:rgba(216,180,90,.16);color:var(--gold2);cursor:pointer}
-.am-cam svg{width:18px;height:18px}
+.am-cam{font:inherit;display:inline-flex;align-items:center;justify-content:center;min-width:46px;padding:0 11px;border-radius:12px;border:1.5px solid var(--gold2);background:rgba(216,180,90,.30);color:var(--gold2);cursor:pointer;box-shadow:0 0 0 1px rgba(216,180,90,.14) inset}
+.am-cam svg{width:21px;height:21px}
+.am-cam:active{background:rgba(216,180,90,.46)}
 .dc-bg{position:fixed;inset:0;z-index:9100;background:rgba(4,5,7,.72);display:flex;align-items:flex-end}
 .dc{width:100%;max-width:520px;margin:0 auto;max-height:92vh;display:flex;flex-direction:column;background:var(--c-sheet);border:1px solid rgba(216,180,90,.22);border-radius:20px 20px 0 0;box-shadow:0 -18px 40px #000a;overflow:hidden}
 .dc-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid rgba(216,180,90,.18);background:linear-gradient(180deg,rgba(216,180,90,.10),transparent)}
@@ -598,21 +666,70 @@ body.route-home.more-below main#view{-webkit-mask-image:linear-gradient(to botto
 .dc-shot .dc-ic svg{width:34px;height:34px}
 .dc-shot b{font-size:14px;font-weight:800;color:var(--gold2)}
 .dc-shot small{font-size:11.5px;color:var(--ink2);font-weight:600}
-.dc-priv{margin:0;font-size:10.5px;line-height:1.5;color:var(--ink2);font-weight:600;text-align:center}
-.dc-prev{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--c-deep)}
-.dc-prev img{display:block;width:100%;max-height:190px;object-fit:cover}
-.dc-lead{margin:0;font-size:11.5px;line-height:1.55;color:var(--ink2);font-weight:600}
-.dc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.dc-l{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px;border-radius:12px;border:1px solid var(--line);background:var(--c-tint-w);color:var(--ink2);font:inherit;font-size:9.5px;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;min-height:74px}
-.dc-l svg{width:24px;height:24px;flex:0 0 auto}
-.dc-l.on{border-color:rgba(216,180,90,.75);background:rgba(216,180,90,.16);color:var(--gold2);box-shadow:0 0 0 1px rgba(216,180,90,.35) inset}
-.dc-l .q{font-size:20px;font-weight:800;color:var(--gold2);line-height:24px}
-.dc-acts{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.dc-priv{flex:0 0 auto;margin:0;font-size:10.5px;line-height:1.5;color:var(--ink2);font-weight:600;text-align:center}
+/* his own photo: whole picture on open, never cropped; zoom and pan are his */
+.dc-stage{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#05070a;height:min(42vh,330px);min-height:150px;flex:0 0 auto;touch-action:none;overscroll-behavior:contain;user-select:none}
+.dc-frame{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.dc-frame img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;-webkit-user-drag:none}
+.dc-mks{position:absolute;inset:0}
+.dc-mk{position:absolute;width:46px;height:46px;padding:0;border:0;background:transparent;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dc-mk .dc-mki{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(6,8,12,.86);border:2px solid var(--c-btn1);color:var(--c-btn1);box-shadow:0 2px 10px rgba(0,0,0,.65)}
+.dc-mk .dc-mki svg{width:19px;height:19px}
+.dc-mk.bad .dc-mki{border-color:#ff6b66;color:#ff8b88}
+.dc-mk.warn .dc-mki{border-color:#f0a93a;color:#ffc46b}
+.dc-mk.ok .dc-mki{border-color:#6fbf73;color:#8fd394}
+.dc-mk .dc-mkn{position:absolute;top:0;right:0;min-width:18px;height:18px;padding:0 3px;border-radius:9px;background:var(--c-btn1);color:#14100a;font-size:11px;font-weight:900;font-style:normal;line-height:18px;text-align:center}
+.dc-zrow{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.dc-zsp{flex:1 1 auto;min-width:4px}
+.dc-zb{flex:0 0 auto;min-width:44px;height:36px;max-height:36px;border-radius:10px;border:1px solid rgba(216,180,90,.42);background:rgba(216,180,90,.12);color:var(--gold2);font:inherit;font-size:17px;font-weight:800;line-height:1;cursor:pointer;align-self:center}
+.dc-zb.dc-zfull{font-size:11.5px;padding:0 10px;min-width:0;margin:0}
+.dc-zb.dc-zre{border-style:dashed}
+.dc-zlbl{flex:0 0 auto;min-width:34px;text-align:center;font-size:11.5px;font-weight:800;color:var(--ink2)}
+.dc-hint{margin:0;font-size:12px;line-height:1.45;font-weight:700;color:var(--gold2)}
+/* the lamps as tiles: three across, readable at arm's length, and the grid scrolls
+   downwards inside the sheet, never sideways */
+.dc-stagewrap{position:sticky;top:0;z-index:3;flex:0 0 auto;box-shadow:0 -16px 0 0 var(--c-sheet),0 10px 18px rgba(0,0,0,.42)}
+.dc-stagewrap::after{content:'';position:absolute;left:0;right:0;bottom:-16px;height:16px;background:linear-gradient(var(--c-sheet),transparent);pointer-events:none}
+.dc-stage-sm{height:min(24vh,200px)}
+.dc-gridwrap{flex:0 0 auto;padding:2px 2px 4px;margin:0 -2px}
+.dc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dc-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:88px;padding:11px 6px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--c-tint-w);color:var(--ink2);font:inherit;cursor:pointer}
+.dc-tile-ic{display:grid;place-items:center;width:30px;height:30px;color:var(--gold2)}
+.dc-tile-ic svg{width:28px;height:28px}
+.dc-tile-nm{font-size:12.5px;line-height:1.35;font-weight:800;text-align:center;color:var(--ink)}
+.dc-tile.on{border-color:var(--gold2);background:linear-gradient(180deg,rgba(216,180,90,.34),rgba(216,180,90,.16));box-shadow:0 0 0 2px rgba(216,180,90,.30) inset}
+.dc-tile.on .dc-tile-ic,.dc-tile.on .dc-tile-nm{color:var(--gold2)}
+.dc-tile.pl{border-color:rgba(216,180,90,.70);background:rgba(216,180,90,.13)}
+.dc-tile-n{position:absolute;top:5px;inset-inline-end:5px;min-width:21px;height:21px;padding:0 4px;border-radius:11px;background:var(--c-btn1);color:#14100a;font-size:12px;font-weight:900;font-style:normal;line-height:21px;text-align:center}
+.dc-tile-other{grid-column:1/-1;min-height:60px;flex-direction:row;gap:10px;padding:10px 12px}
+.dc-tile-other .dc-tile-nm{font-size:12.5px;text-align:start}
+.dc-tile-other .q{font-size:19px;font-weight:800;color:var(--gold2);line-height:20px}
+
+/* the disclosure as one quiet line, and the way into the full list */
+.dc-quiet{flex:0 0 auto;margin:0;font-size:11px;line-height:1.5;font-weight:600;color:var(--ink2);text-align:center}
+.dc-all{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(216,180,90,.45);background:rgba(216,180,90,.10);color:var(--gold2);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.dc-all b{font-size:19px;line-height:1;font-weight:800}
+.dc-allh{flex:0 0 auto;margin:2px 0 0;font-size:15px;font-weight:800;color:var(--ink);text-align:center}
+.dc-li{flex:0 0 auto;border-radius:14px;border:1px solid var(--line);background:var(--c-tint-w);padding:11px 12px;display:flex;flex-direction:column;gap:7px}
+.dc-li.bad{border-color:rgba(239,83,80,.5)}
+.dc-li.warn{border-color:rgba(224,166,60,.5)}
+.dc-li.ok{border-color:rgba(111,191,115,.4)}
+.dc-lit{display:flex;align-items:center;gap:10px}
+.dc-lig{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;color:var(--gold2)}
+.dc-lig svg{width:26px;height:26px}
+.dc-lit b{display:block;font-size:14px;font-weight:800;color:var(--ink)}
+/* the honest line, in its own block instead of a muted whisper */
+.dc-honest{flex:0 0 auto;margin:0;padding:8px 10px;border-radius:12px;border:1px solid rgba(216,180,90,.42);background:rgba(216,180,90,.10);color:var(--ink);font-size:11.5px;font-weight:700;line-height:1.55}
+.dc-num{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--c-btn1);color:#14100a;font-size:13px;font-weight:900;display:grid;place-items:center}
+.dc-thumb{flex:0 0 auto;position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#05070a;line-height:0}
+.dc-thumb img{display:block;width:100%;height:auto}
+.dc-thumb .dc-mk{transform:translate(-50%,-50%) scale(.85)}
+.dc-acts{display:flex;flex:0 0 auto;flex-direction:column;gap:8px;margin-top:2px}
 .dc-go{min-height:44px;border-radius:12px;border:0;background:linear-gradient(135deg,#f0d68d,#d3ab4e 45%,#a8822c);color:#14100a;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
 .dc-go:disabled{opacity:.45;cursor:default}
 .dc-alt{min-height:38px;border-radius:12px;border:1px solid rgba(216,180,90,.34);background:transparent;color:var(--gold2);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .dc-fixed{margin:0;padding:9px 11px;border-radius:12px;background:rgba(216,180,90,.10);border:1px solid rgba(216,180,90,.30);color:#f0e3c2;font-size:11.5px;font-weight:700;line-height:1.5}
-.dc-card{border-radius:14px;border:1px solid var(--line);background:var(--c-tint-w);padding:11px 12px;display:flex;flex-direction:column;gap:8px}
+.dc-card{flex:0 0 auto;border-radius:14px;border:1px solid var(--line);background:var(--c-tint-w);padding:11px 12px;display:flex;flex-direction:column;gap:8px}
 .dc-card.bad{border-color:rgba(239,83,80,.55)}
 .dc-card.warn{border-color:rgba(224,166,60,.55)}
 .dc-card.ok{border-color:rgba(111,191,115,.45)}
@@ -720,6 +837,7 @@ body.route-empty main#view{min-height:calc(100dvh - var(--hdrH,58px) - var(--nav
 .sigstate{display:block;margin-top:.35rem}
 
 /* ================= light theme: the last word on the few places a variable cannot reach ================= */
+html[data-theme="light"]{color-scheme:light}
 html[data-theme="light"] body.route-home{background-color:var(--c-bg)}
 html[data-theme="light"] body.route-home header.top{background:var(--c-header)}
 html[data-theme="light"] body.route-home header.top::before{display:none}
@@ -747,3 +865,631 @@ html[data-theme="light"] .modal-bg,html[data-theme="light"] .am-bg,html[data-the
 /* the alarm bar blinks twice when a dangerous code lands; the blink keeps the theme's own red */
 @keyframes sadflashLight{50%{background:#f4c9c3}}
 html[data-theme="light"] .alertbar.bad{animation-name:sadflashLight}
+
+/* ============ bigger than a phone: the same app, balanced ============
+   One column width for the whole app. The header content, the page column, the
+   home hero and the tools grid all line up on it instead of stretching to the
+   edges of a tablet or a desktop window. Nothing changes below 600px. */
+:root{--wrap:1100px}
+@media (min-width:600px){
+  /* header: its content sits on the column, the bar keeps its full-width background */
+  header.top,body.route-home header.top{padding-inline:max(16px,calc((100% - var(--wrap)) / 2))}
+  /* the page column */
+  main#view{max-width:var(--wrap);margin-inline:auto;padding-bottom:110px}
+  /* home: hero and tiles share the column, and the last row clears the floating bar */
+  body.route-home main#view{max-width:var(--wrap);margin-inline:auto;padding:0 20px 96px}
+  body.route-home .hphoto{height:var(--hero-h-mid)}
+  /* the name is printed on the hero, so it grows with the column and then stops */
+  body.route-home .hx .hname{font-size:min(4.359vw,34px);line-height:1.15;letter-spacing:min(1.41vw,11px);bottom:48px}
+  /* the tools grid: three across, taller cells, and a subtitle is never cut */
+  .g2.tiles-uni{gap:12px}
+  .g2.tiles-uni>.tc{flex-basis:calc((100% - 24px) / 3);width:calc((100% - 24px) / 3);min-height:126px}
+  .g2.tiles-uni>.tc small{display:block;-webkit-line-clamp:none;overflow:visible}
+
+  /* the bottom bar: the same five items, floating in the middle as one rounded pill
+     instead of a phone bar glued to the full width of the screen */
+  nav#nav,body.route-home nav#nav{
+    position:fixed;top:auto;bottom:max(14px,env(safe-area-inset-bottom));inset-inline:0;
+    width:min(560px,calc(100% - 32px));margin-inline:auto;height:auto;min-height:0;
+    flex-direction:row;flex-wrap:nowrap;justify-content:space-around;align-items:center;
+    padding:6px;border:1px solid var(--line2);border-inline-end:1px solid var(--line2);
+    border-radius:18px;overflow:visible;box-shadow:0 12px 32px rgba(0,0,0,.55),0 2px 0 rgba(216,180,90,.06) inset;
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  nav#nav a{flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;padding:.4rem .3rem;font-size:10.5px}
+  body.route-home nav#nav a{border-radius:12px}
+  /* the phone-bar height no longer sits under the page, so the strips that avoid it move too */
+  body.route-home #alertbar{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .sw-new{left:auto;right:auto;width:min(560px,calc(100% - 32px));margin-inline:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
+
+  /* dialogs: a window in the middle of the screen, never a sheet on its edge */
+  .am-bg,.dc-bg,.inst-bg{align-items:center;justify-content:center;padding:24px}
+  .am,.dc{max-width:600px;max-height:85vh;border-radius:20px;margin:0 auto;animation:am-fade .18s ease both}
+  .am-in{padding-bottom:10px}
+  .dc-stagewrap{box-shadow:0 -16px 0 0 var(--c-sheet),0 8px 18px rgba(0,0,0,.35)}
+  .inst-sheet{max-width:600px;margin:0 auto;border-radius:20px;border:1px solid rgba(216,180,90,.32);max-height:85vh;overflow:auto;padding-bottom:16px}
+  .modal-bg{padding:24px}
+  .modal{max-width:600px;max-height:85vh}
+}
+@media (min-width:900px){
+  /* no side rail and no top bar: one navigation, the same floating bar on every size */
+  #app{grid-template-columns:minmax(0,1fr)}
+  main#view{padding-bottom:110px}
+}
+@media (min-width:1200px){
+  :root{--wrap:1160px}
+  .g2.tiles-uni>.tc{flex-basis:calc((100% - 36px) / 4);width:calc((100% - 36px) / 4);min-height:134px}
+  body.route-home .hphoto{height:var(--hero-h-wide)}
+}
+
+/* ---- the tools grid holds any number of tiles ----
+   A grid leaves the empty cells at the end of a short last row, which reads as missing tiles.
+   As a wrapping row the last line centres itself, so the leftover space splits evenly on both
+   sides and the row looks placed, not short. Same columns, same tile size, same order. */
+.g2.tiles-uni{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:10px}
+.g2.tiles-uni>.tc{flex:0 0 calc((100% - 10px) / 2);width:calc((100% - 10px) / 2);min-width:0}
+.g2.tiles-uni>.tc.tc-full{flex-basis:100%;width:100%}
+@media (max-height:700px) and (max-width:899px){
+  .g2.tiles-uni{gap:8px}
+  .g2.tiles-uni>.tc{flex-basis:calc((100% - 8px) / 2);width:calc((100% - 8px) / 2)}
+}
+/* the wrapping row above is the base (two across); these keep the same three and four columns
+   the grid had, and must come after it so they win */
+@media (min-width:600px){
+  .g2.tiles-uni{gap:12px}
+  .g2.tiles-uni>.tc{flex-basis:calc((100% - 24px) / 3);width:calc((100% - 24px) / 3);min-height:126px}
+}
+@media (min-width:1200px){
+  .g2.tiles-uni>.tc{flex-basis:calc((100% - 36px) / 4);width:calc((100% - 36px) / 4);min-height:134px}
+}
+
+/* the first four tools are the daily loop. Same surface as every other tile in both themes;
+   they are told apart by order, a gold hairline and a title one step brighter. */
+.g2.tiles-uni>.tc:nth-child(-n+4){border-color:var(--c-hairline-gold)}
+.g2.tiles-uni>.tc:nth-child(-n+4) b{color:var(--c-tile-title-lead)}
+
+/* gold marks: a 1.8px hairline of a mid gold reads olive on a cream page, so the
+   icons take a heavier stroke (the text keeps its own weight). */
+.tc .ti,.ct .ci,.wide .wi{stroke-width:2.2}
+
+/* THE HEADER LOCKUP (Taha, 8 Dec 11:44pm): the name is the strongest thing in the header,
+   the tagline is only its helper, and the car mark sits 6px from the name so the two read
+   as one lockup instead of an icon parked at the edge. This block comes last on purpose:
+   it replaces the pile of width-by-width overrides above it. */
+header.top .brand{gap:6px;align-items:center}
+header.top .brand svg.mk{width:38px}
+header.top .brand .bt b{font-size:15px;font-weight:800;letter-spacing:normal;line-height:1.15}
+header.top>.tg{font-size:11px;font-weight:400;color:var(--c-gold-text);opacity:.75;padding-inline-start:44px}
+@media (max-width:374px){
+  header.top .brand svg.mk{width:32px}
+  header.top .brand .bt b{font-size:13.5px}
+  header.top>.tg{font-size:10px;padding-inline-start:38px}
+}
+
+/* THE HEADER IS ONE ROW, ALWAYS (Taha, 8 Dec 11:47pm). The controls never wrap at any width
+   or in any state; the status pill gives up its width first (ellipsis), and the tagline sits
+   in a line reserved inside the same 58px, so the header height is identical everywhere. */
+header.top{flex-wrap:nowrap;position:relative;align-items:center;height:58px;padding-bottom:16px}
+html:not([data-theme="light"]) header.top>i.tg{opacity:.75}
+header.top>i.tg{position:absolute;left:0;right:0;bottom:2px;margin:0;order:0;flex:0 0 auto;
+  font-size:11px;font-weight:400;color:var(--c-gold-text);opacity:1;
+  padding-inline-start:44px;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.top .brand{flex:0 0 auto}
+header.top #status-pill,header.top #lic-chip,header.top #veh-chip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.top #lang-btn,header.top #theme-btn{flex:0 0 auto}
+/* the activation prompt is a status too: it ellipses before anything else gives way */
+header.top #act-btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:340px){
+  header.top #act-btn,header.top #veh-chip{display:none}
+  /* the pill cannot hold «غير متصل» at 320 without cutting the word in half, so it becomes
+     the same pill as a dot: the state keeps its colour, the header keeps one row. */
+  header.top #status-pill{width:9px;height:9px;min-width:9px;padding:0;border-radius:50%;
+    font-size:0;line-height:0;text-indent:-9999px;overflow:hidden;background:var(--ink2);opacity:.55;border-color:transparent}
+  header.top #status-pill.ok,header.top #status-pill.demo{background:var(--c-gold-mark);opacity:1}
+  header.top>i.tg{padding-inline-start:38px;font-size:10px}
+}
+
+/* ---------- app lock: the gate, and its card on the all-tools screen ---------- */
+.lg-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;
+  background:rgba(6,8,12,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.lg-gate[hidden]{display:none}
+.lg-card{width:100%;max-width:360px;background:var(--glass);border:1px solid var(--c-hairline-gold);border-radius:22px;
+  padding:20px 18px 14px;text-align:center;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.lg-card h2{margin:6px 0 2px;font-size:1.15rem}
+.lg-sub{margin:0 0 14px;color:var(--ink2);font-size:.85rem}
+.lg-mk{display:flex;justify-content:center}
+.lg-bio{width:100%;padding:13px;border-radius:14px;border:1px solid var(--c-hairline-gold);
+  background:linear-gradient(135deg,#f0d68d,#d3ab4e);color:#14100a;font-weight:800;font-size:.95rem;cursor:pointer}
+.lg-bio[hidden]{display:none}
+.lg-dots{display:flex;gap:10px;justify-content:center;margin:14px 0 12px}
+.lg-dots i{width:12px;height:12px;border-radius:50%;border:1px solid var(--c-gold-mark);opacity:.45}
+.lg-dots i.on{background:var(--c-gold-mark);opacity:1}
+.lg-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 auto 10px;max-width:250px}
+.lg-pad button{height:48px;border-radius:14px;border:1px solid var(--line2);background:var(--c-gold-tint);
+  color:var(--ink);font-size:1.05rem;font-weight:700;cursor:pointer}
+.lg-pad button:active{transform:scale(.97)}
+.lg-pad .lg-ok{color:var(--c-gold-mark)}
+.lg-err{color:var(--bad,#ff8b88);font-size:.82rem;margin:2px 0 6px}
+.lg-forgot{background:none;border:0;color:var(--ink2);font-size:.8rem;text-decoration:underline;cursor:pointer;padding:6px}
+.lg-note{margin:8px 0 0;color:var(--ink2);font-size:.72rem;line-height:1.45}
+.lg-set .lg-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.lg-set .lg-row small{display:block;color:var(--ink2);font-size:.78rem;margin-top:3px;line-height:1.4}
+.lg-state{flex:0 0 auto;font-size:.72rem;font-weight:700;color:var(--ink2);border:1px solid var(--line2);
+  border-radius:9px;padding:3px 8px;white-space:nowrap}
+.lg-state.on{color:var(--c-gold-text);border-color:var(--c-hairline-gold)}
+.lg-setup{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lg-lbl{flex:0 0 100%;font-size:.8rem;color:var(--ink2)}
+.lg-in{width:96px;padding:10px;border-radius:12px;border:1px solid var(--line2);background:var(--c-gold-tint);
+  color:var(--ink);font-size:1rem;text-align:center;letter-spacing:.25em}
+.lg-msg{flex:0 0 100%;margin:0;font-size:.8rem;min-height:1em}
+.lg-msg.bad{color:var(--bad,#ff8b88)}
+.lg-msg.ok{color:var(--good,#8fd394)}
+.lg-set .row{margin-top:10px;gap:8px}
+
+/* codes the mechanic adds himself: the form on the fault-codes screen and the list in settings */
+.myc-f .myc-r{gap:8px;margin:.4rem 0}
+.myc-f .myc-l{display:block;margin:.35rem 0;flex:1 1 140px}
+.myc-f .myc-l input{width:100%}
+.myc-f #myc-logbox .acard,.myc-f .myc-mine .acard{margin-top:6px}
+
+/* words the app did not understand: the list in the settings screen */
+.uh-list{margin-top:8px;max-height:300px;overflow:auto;border-top:1px solid var(--hairline,#2a2f3a);padding-top:6px}
+.uh-row{padding:6px 0;border-bottom:1px solid var(--hairline,#2a2f3a)}
+.uh-row:last-child{border-bottom:0}
+.uh-t{font-size:11px;opacity:.6;font-variant-numeric:tabular-nums}
+.uh-x{margin:2px 0 0;font-size:14px}
+
+/* the rev on the home hero: a needle on the golden badge and a glow that follows it.
+   Both sit on the badge by two numbers measured on the live photo, recomputed on resize. */
+.rev-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
+/* FROZEN 2026-12-09: Taha approved the rev light ("الاضاءة بقت روعة" / "اثبت على كدة").
+   These are the settled 1.6.146 values: xenon white core 5.6r, gradient rgba(255,255,255,1) 0% /
+   rgba(250,253,255,.97) 14% / rgba(214,234,255,.60) 33% / rgba(150,190,255,.48) 50% / rgba(96,146,244,0) 76%;
+   bonnet spill 29r x 12.5r, rotate 14deg, blur .72r, gradient rgba(255,255,255,.95) 0% / rgba(230,242,255,.72) 26% /
+   rgba(168,204,255,.44) 50% / rgba(110,150,232,0) 78%; core opacity .26 -> 1.00, spill .20 -> 1.00,
+   tail 1900ms, blend screen. Do not change without a new word from him. */
+.rev-glow{position:absolute;left:var(--rev-x,50%);top:var(--rev-y,50%);width:calc(var(--rev-r,10px)*5.6);height:calc(var(--rev-r,10px)*5.6);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,1) 0%,rgba(250,253,255,.97) 14%,rgba(214,234,255,.60) 33%,rgba(150,190,255,.48) 50%,rgba(96,146,244,0) 76%);
+  mix-blend-mode:screen;filter:blur(calc(var(--rev-r,10px)*.10));
+  transform:translate(-50%,-50%);opacity:.26;will-change:transform,opacity;pointer-events:none}
+/* the light that lands on the bonnet in front of the badge: wider, warmer, softer, and shaped
+   along the hood instead of a ring around the badge */
+.rev-spill{position:absolute;left:calc(var(--rev-x,50%) - var(--rev-r,10px)*1.35);top:calc(var(--rev-y,50%) - var(--rev-r,10px)*.55);
+  width:calc(var(--rev-r,10px)*29);height:calc(var(--rev-r,10px)*12.5);border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.95) 0%,rgba(230,242,255,.72) 26%,rgba(168,204,255,.44) 50%,rgba(110,150,232,0) 78%);
+  mix-blend-mode:screen;filter:blur(calc(var(--rev-r,10px)*.72));
+  transform:translate(-50%,-50%);opacity:.15;will-change:transform,opacity;pointer-events:none}
+.rev-needle{position:absolute;left:var(--rev-x,50%);top:var(--rev-y,50%);width:calc(var(--rev-r,10px)*2);height:calc(var(--rev-r,10px)*2);
+  transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
+.rev-needle line{stroke:#ffeaa9;stroke-width:7;stroke-linecap:round}
+.rev-needle circle{fill:#f0d27a;stroke:rgba(50,32,0,.65);stroke-width:2}
+.rev-tap{position:absolute;inset:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;background:transparent}
+@media(prefers-reduced-motion:reduce){.rev-glow{opacity:.30!important;transform:translate(-50%,-50%) scale(1)!important}.rev-spill{opacity:.16!important;transform:translate(-50%,-50%) scale(1)!important}}
+
+/* the app-lock card: the fingerprint is the lock, the four digits are its named backup */
+.lg-eyebrow{display:block;font-size:.72rem;letter-spacing:.02em;color:var(--c-gold,#d4af37);font-weight:700;margin-bottom:.15rem}
+.lg-why{margin:.55rem 0 .6rem;font-size:.86rem;line-height:1.6;opacity:.92}
+.lg-pinbox{margin-top:.7rem;padding:.6rem .7rem;border:1px dashed var(--line,#333);border-radius:10px;opacity:.94}
+.lg-pinbox .row{gap:.5rem;margin:.35rem 0}
+.lg-pinbox .lg-in{flex:1;min-width:0}
+.lg-opt{font-size:.72rem;font-weight:600;opacity:.75;margin-inline-start:.35rem}
+.lg-hint{display:block;font-size:.75rem;line-height:1.5;opacity:.75;margin-top:.2rem}
+.lg-why2{margin:.1rem 0 .6rem;font-size:.86rem;line-height:1.6;font-weight:600}
+.lg-warn{display:block;font-size:.75rem;line-height:1.55;margin-top:.35rem;color:#e0a33a}
+.lg-in-full{width:100%;display:block;margin:.25rem 0 .55rem}
+.lg-pinbox .lg-lbl{display:block;margin-top:.15rem}
+.lg-full{display:block;width:100%;margin-top:.7rem}
+.lg-forgot-note{font-size:.92rem;line-height:1.55;opacity:1;margin:.45rem auto 0;max-width:20rem}
+
+/* the app-lock card, collapsed by default: one big gold control, the rest opens under it */
+.lg-toggle{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;
+  padding:1.05rem 1.15rem;border:0;border-radius:14px;cursor:pointer;font:inherit;font-weight:800;font-size:1.06rem;
+  background:linear-gradient(180deg,#f3d572,#d4af37);color:#241a00;box-shadow:0 6px 18px rgba(0,0,0,.28);
+  -webkit-tap-highlight-color:transparent}
+.lg-toggle.is-on{background:transparent;color:var(--c-gold-text,#e6c76a);border:1px solid var(--c-gold,#d4af37);box-shadow:none;font-weight:700}
+html[data-theme="light"] .lg-toggle.is-on{color:#5d4708;border-color:#a8871f}
+.lg-toggle-txt{text-wrap:balance}
+.lg-caret{width:.62rem;height:.62rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(45deg) translateY(-2px);transition:transform .25s ease;opacity:.8}
+.lg-set.open .lg-caret{transform:rotate(-135deg) translateY(-2px)}
+.lg-panel{max-height:0;opacity:0;overflow:hidden;transition:max-height .3s ease,opacity .22s ease,margin-top .25s ease;margin-top:0}
+.lg-set.open .lg-panel{max-height:1200px;opacity:1;margin-top:.85rem}
+.lg-title{display:block;font-size:1rem;margin-top:.1rem}
+.lg-sub{display:block;font-size:.8rem;line-height:1.5;opacity:.85;margin-top:.2rem}
+.lg-truth{margin:.45rem 0 .1rem;font-size:.8rem;line-height:1.5;opacity:.85}
+
+/* 320px phones: the five tab labels are the owner's own words and must never be cut with an
+   ellipsis, so the bar gives them a slightly smaller size and less side padding instead. The tab
+   itself keeps its full height, so the thumb target does not shrink. */
+@media(max-width:380px){
+  nav#nav a{padding:.42rem .04rem;gap:0}
+  nav#nav a .lb{font-size:.62rem;letter-spacing:-.01em}
+}
+
+/* ---- the backup mark: a cloud with an up arrow, the app's own line weight ----------------------
+   The owner's correction on 2026-12-09: «بس انا قصدى ايقونة النسخ نفسها يبقى على نسخ جوجل ورسمت سحابة
+   عليها» — so the cloud lives on the backup icon itself, not in the header. Same 24 box, round
+   caps, one stroke, brand gold, as every other icon in the family. */
+h1 .h1mk{display:inline-flex;align-items:center;vertical-align:-.16em;margin-inline-end:.45rem;color:var(--gold)}
+h1 .h1mk .ico{width:1.5rem;height:1.5rem}
+
+/* ---- the status pill at the narrowest widths: a coloured dot that says its words on a tap ------
+   A bare grey dot with no label told the owner nothing. At 380 and below the pill becomes a round
+   dot whose colour carries the state (green connected, gold demo, amber connecting, grey off), the
+   words stay in the DOM for a screen reader, and a tap or Enter shows the same sentence as a toast.
+   The hit area grows through a pseudo-element, so the thumb gets 40px without the header paying a
+   single pixel of width for it. */
+@media(max-width:380px){
+  header.top #status-pill{width:12px;height:12px;min-width:12px;min-height:12px;padding:0;border:0;
+    border-radius:50%;color:transparent;font-size:0;line-height:0;background:var(--muted);position:relative;
+    flex:0 0 auto;cursor:pointer;margin:0}
+  header.top #status-pill.ok{background:var(--good)}
+  header.top #status-pill.demo{background:var(--gold)}
+  header.top #status-pill.warn{background:var(--warn)}
+  header.top #status-pill::after{content:'';position:absolute;inset:-14px}
+  header.top #status-pill:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+}
+
+/* ---- staff and attendance, faults on jobs (workshop work) ------------------------------------- */
+.st-row{border-top:1px solid var(--line);padding:.7rem 0}
+.st-row:first-of-type{border-top:0}
+.st-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.st-h b{font-size:1.02rem}
+.st-row p{margin:.25rem 0 .45rem}
+.st-line{padding:.45rem 0;border-top:1px solid var(--line)}
+.st-line:first-of-type{border-top:0}
+.jb{border-top:1px solid var(--line);padding:.7rem 0}
+.jb:first-of-type{border-top:0}
+.jb-f{margin:.3rem 0 .5rem;line-height:1.6;white-space:pre-wrap}
+label.full{display:block;margin:.4rem 0}
+/* a field that owns its line: the label above, the control full width below it */
+.ws-field{display:flex;flex-direction:column;gap:4px;margin:.45rem 0}
+.ws-field>label{font-size:.82rem;color:var(--muted)}
+.ws-field>select,.ws-field>input{width:100%;box-sizing:border-box}
+/* the parts book: three short numbers on one line, the margin standing out */
+.pb-nums{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:.35rem 0}
+.pb-nums>div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:.3rem .5rem;display:flex;flex-direction:column;min-width:0}
+.pb-nums small{font-size:.66rem;color:var(--muted);line-height:1.2}
+/* a workshop buys a gearbox at five figures: the money gets the width, and it never breaks mid-number */
+.pb-nums b{font-size:.9rem;line-height:1.3;white-space:nowrap;overflow-wrap:normal}
+.pb-nums .pb-m{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:.45rem;background:none;border:0;padding:.15rem .1rem 0}
+.pb-nums .pb-m b{color:var(--gold2)}
+/* the price is a control, not printed text: a dashed underline says it can be touched */
+.pb-nums .pb-num{background:none;border:0;border-bottom:1px dashed rgba(212,175,55,.55);padding:0;color:inherit;font:inherit;cursor:pointer;text-align:inherit}
+.pb-nums .pb-num:active{opacity:.65}
+.pb-nums .pb-in{width:100%;min-width:0;font:inherit;font-size:.9rem;padding:.1rem .2rem;border:1px solid var(--gold);border-radius:6px;background:var(--card);color:var(--text)}
+/* the part lines of one job: name, qty, price, remove */
+.pl{display:grid;grid-template-columns:1fr 52px 78px 34px;gap:6px;align-items:center;margin:.35rem 0}
+.pl input{width:100%;box-sizing:border-box;font:inherit;font-size:.86rem;padding:.45rem .5rem;border-radius:9px;background:var(--c-sheet-in,var(--card2));border:1px solid var(--line);color:var(--text)}
+.pl .pl-x{padding:.35rem 0;min-width:0}
+@media (max-width:340px){.pl{grid-template-columns:1fr 44px 66px 30px;gap:4px}}
+label.full textarea{width:100%}
+
+/* ---------- the staff section: team, attendance, pay, deductions ---------- */
+.stt{display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px;margin:.2rem 0 .8rem}
+.stt-b{flex:1 1 0;min-width:0;border:0;background:none;color:var(--muted);font:inherit;font-size:.8rem;font-weight:800;padding:.45rem .15rem;border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stt-b.on{background:linear-gradient(180deg,var(--c-btn1),var(--c-btn2));color:#1b1500;border:1px solid var(--gold)}
+@media (max-width:430px){.stt-b{font-size:.74rem;padding:.45rem .1rem}}
+@media (max-width:340px){html[lang="en"] .stt{flex-wrap:wrap}html[lang="en"] .stt-b{flex:1 1 44%;font-size:.74rem}}
+.st-sum{margin:.2rem 0 .4rem}
+.emp{border-top:1px solid var(--line);padding:.7rem 0}
+.emp:first-of-type{border-top:0}
+.emp-m{display:flex;gap:10px;width:100%;background:none;border:0;padding:0;text-align:start;color:inherit;font:inherit;cursor:pointer;align-items:flex-start}
+.av{width:38px;height:38px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;background:var(--c-gold-tint);color:var(--gold2);border:1px solid var(--line);font-weight:800;font-size:1rem}
+.emp-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.emp-t b{font-size:.95rem}
+.emp-t small{font-size:.75rem;color:var(--muted);line-height:1.35}
+.emp-r{color:var(--muted)}
+.emp-b{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
+.strs{color:var(--gold);letter-spacing:1px;font-size:.85rem}
+.chip.wg{border-color:var(--gold);color:var(--gold2);font-weight:700}
+.chip.wg.warn{border-color:var(--warn);color:var(--warn)}
+.st-mc{margin:.6rem 0 0}
+.st-log{list-style:none;margin:.4rem 0 0;padding:0;font-size:.8rem}
+.st-log li{display:flex;gap:8px;justify-content:space-between;padding:.3rem 0;border-top:1px dashed var(--line)}
+.st-log li:first-child{border-top:0}
+.st-log .d{color:var(--muted);flex:0 0 auto}
+.st-log .t{flex:1 1 auto;text-align:center}
+.st-log .h{color:var(--gold2);font-weight:700;flex:0 0 auto}
+.rt-pick{display:flex;gap:6px;justify-content:center;margin:.3rem 0 .9rem}
+.rt-b{background:none;border:0;color:var(--line);font-size:2.1rem;line-height:1;padding:0 .15rem;cursor:pointer}
+.rt-b.on{color:var(--gold)}
+.rt-list{list-style:none;padding:0;margin:.3rem 0;font-size:.85rem}
+.rt-list li{padding:.25rem 0;border-top:1px dashed var(--line)}
+.rt-list li:first-child{border-top:0}
+.jb-r{margin:.2rem 0 .45rem;font-size:.85rem}
+.pm-bar{display:flex;align-items:center;gap:8px;margin:0 0 .7rem;flex-wrap:nowrap}
+.pm-t .chip{align-self:flex-start;margin-top:.25rem}
+.pm-nav{width:36px;height:36px;flex:0 0 auto;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:1.15rem;line-height:1;cursor:pointer}
+.pm-nav[disabled]{opacity:.4}
+.pm-t{flex:1 1 40%;min-width:0;display:flex;flex-direction:column}
+.pm-t b{font-size:1rem;color:var(--gold2)}
+.pm-t small{font-size:.68rem;line-height:1.3}
+.pm-sum{display:flex;gap:10px;margin:.3rem 0 .9rem}
+.pm-sum>div{flex:1 1 0;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:.5rem .7rem;display:flex;flex-direction:column}
+.pm-sum small{font-size:.7rem;color:var(--muted)}
+.pm-sum b{font-size:1.05rem;color:var(--gold2)}
+.pm-sum b.ded{color:var(--bad)}
+.pr{border-top:1px solid var(--line);padding:.7rem 0}
+.pr:first-of-type{border-top:0}
+.pr-h{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.pr-t{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+.pr-t b{font-size:.95rem}
+.pr-t small{font-size:.75rem;color:var(--muted);line-height:1.35}
+.pr-net{flex:0 0 auto;text-align:end}
+.pr-net small{display:block;font-size:.7rem;color:var(--muted)}
+.pr-net b{font-size:1.05rem;color:var(--gold2)}
+.pr-l{display:flex;flex-wrap:wrap;gap:12px;font-size:.75rem;color:var(--muted);margin:.3rem 0 .5rem}
+.ded{color:var(--bad)}
+.slip .sl-h{display:flex;flex-direction:column;border-bottom:1px solid var(--line);padding-bottom:.4rem;margin-bottom:.4rem}
+.slip .sl-h b{font-size:1rem;color:var(--gold2)}
+.sl{display:flex;gap:10px;justify-content:space-between;padding:.3rem 0;border-bottom:1px dashed var(--line);font-size:.85rem}
+.sl span{min-width:0}
+.sl b{flex:0 0 auto;white-space:nowrap}
+.sl.ded b{color:var(--bad)}
+.sl.net{border-top:2px solid var(--gold);border-bottom:0;margin-top:.35rem;padding-top:.5rem;font-size:1rem}
+.sl.net b{color:var(--gold2);font-size:1.1rem}
+.sl-rate{margin:.7rem 0 .2rem;font-size:.85rem}
+.dg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:.55rem 0}
+.dg:first-of-type{border-top:0}
+.dg-t{flex:1 1 55%;min-width:0;display:flex;flex-direction:column}
+.dg-t b{font-size:.9rem}
+.dg-t small{font-size:.75rem;color:var(--muted);line-height:1.3}
+.dg-a{font-weight:800;color:var(--gold2);white-space:nowrap;font-size:.9rem}
+.dg-a.ded{color:var(--bad)}
+.rules{margin:.3rem 0 0;padding-inline-start:1.1rem;font-size:.85rem;color:var(--muted)}
+.rules li{margin:.25rem 0}
+
+/* the bar carries six tabs now: the two long names get a shorter word on a narrow phone */
+nav#nav a .lb2{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(max-width:430px){nav#nav a.shrt .lb{display:none}nav#nav a.shrt .lb2{display:inline}}
+/* the day log: a date, a time range and the hours stay on one line; the weekday goes on a narrow phone */
+.st-log li{flex-wrap:nowrap;gap:2px 6px}
+.st-log .d{white-space:nowrap}
+.st-log .t{white-space:nowrap;font-size:.78rem;text-align:center}
+.st-log .h{white-space:nowrap}
+@media(max-width:359px){.st-log .wd{display:none}}
+/* a chip in the team row keeps its own width: it never gets squeezed under its own text */
+.emp-b .chip{flex:0 0 auto;white-space:nowrap}
+.emp-w{color:var(--gold2);font-weight:700;font-size:.78rem}
+.emp-w.warn{color:var(--warn)}
+/* the pay settings line: the three numbers the owner controls, with the way in */
+.pcfg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--c-gold-tint);border:1px solid var(--line);border-radius:10px;padding:.45rem .6rem;margin:0 0 .8rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pcfg:active{background:var(--c-gold-soft,rgba(212,175,55,.18))}
+.tappable{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tap-hint{margin:.55rem 0 0;color:var(--gold2)}
+.pcfg-t{flex:1 1 55%;min-width:0;font-size:.75rem;line-height:1.4;color:var(--gold2)}
+.modal .cfgf{flex:0 0 auto;width:104px}
+.modal .cfgf input,.modal .cfgf select{width:100%}
+
+/* «المزيد»: his workshop card, then one numbered card per group, two screens a line */
+.msub{margin:-.15rem 0 .8rem}
+.wscard{display:flex;align-items:center;gap:.7rem;background:var(--c-gold-tint);border:1px solid var(--gold);border-radius:14px;padding:.7rem .8rem;margin:0 0 .9rem}
+.wscard .wsi{flex:0 0 34px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--gold);border-radius:50%;color:var(--gold2)}
+.wscard .wsi svg{width:18px;height:18px}
+.wscard .wst{flex:1;min-width:0;display:flex;flex-direction:column}
+.wscard .wst b{font-size:.98rem;line-height:1.3}
+.wscard .wst small{color:var(--muted);font-size:.76rem;line-height:1.35;margin-top:.1rem}
+.wscard .btn{flex:0 0 auto}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.7rem .75rem .75rem;margin:.7rem 0}
+.mhead{display:flex;align-items:center;gap:.55rem;margin:0 0 .55rem}
+.mhead h2{margin:0;font-size:.98rem;color:var(--gold2);font-weight:700;line-height:1.3}
+.mnum{flex:0 0 auto;width:25px;height:25px;border-radius:50%;border:1px solid var(--gold);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.mcell{display:flex;align-items:center;gap:.45rem;min-height:44px;padding:.4rem .55rem;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--text);text-decoration:none;font-size:.85rem;line-height:1.25;-webkit-tap-highlight-color:transparent}
+.mcell .mi{flex:0 0 18px;width:18px;height:18px;color:var(--gold2)}
+.mcell .mi svg{width:18px;height:18px}
+.mcell .mt{flex:1;min-width:0}
+.mcell:active{background:var(--c-gold-tint)}
+@media(max-width:340px){.mcell{font-size:.8rem;padding:.35rem .45rem;gap:.35rem}.mcard{padding:.6rem .6rem .65rem}}
+
+/* --- workshop logo avatar (1.6.168) --- */
+.sav{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;overflow:hidden;border:1px solid var(--gold);background:#151922;color:var(--gold2)}
+.sav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sav i{font-style:normal;font-size:15px;font-weight:700;line-height:1}
+.wscard .wsi{overflow:hidden;background:#151922;position:relative}
+.wsa{opacity:.82}
+.wsav{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.wsav .sav{flex:0 0 56px;width:56px;height:56px}
+.wsav .sav i{font-size:22px}
+.rep-shop{display:flex;align-items:flex-start;gap:10px}
+.rep-av{flex:0 0 40px;width:40px;height:40px}
+.rep-addr{margin:0;font-size:.86em;opacity:.85}
+@media (max-width:359px){.report .rep-sep{display:none}.report .rep-meta{display:block}}
+
+/* --- the two tail cards on «المزيد»: own codes and unheard words (1.6.169) --- */
+.mtail{margin-top:.9rem}
+.mhead2{display:flex;align-items:flex-start;gap:.5rem;margin:0 0 .35rem}
+.mhead2 h2{flex:1 1 auto;min-width:0;margin:0;font-size:.95rem;font-weight:700;line-height:1.3;color:var(--text)}
+.mti{flex:0 0 auto;width:22px;height:22px;color:var(--gold2);display:flex}
+.mti svg{width:22px;height:22px}
+.mcnt{display:inline-flex;vertical-align:middle;margin-inline-start:.45rem;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--c-gold-tint);border:1px solid var(--gold);color:var(--gold2);font-size:.72rem;font-weight:700;align-items:center;justify-content:center;line-height:1}
+.msub2{margin:0 0 .5rem;color:var(--muted);font-size:.78rem;line-height:1.8}
+.mrows{display:flex;flex-direction:column;gap:.3rem;margin:0 0 .45rem}
+.mrow{display:flex;align-items:center;gap:.45rem;min-width:0;padding:.4rem .5rem;border:1px solid var(--line);border-radius:9px;background:var(--card2);font-size:.8rem;line-height:1.3}
+.mrow b{flex:0 0 auto}
+.mrow>span{flex:0 0 auto}
+.mrow .uh-x{flex:1 1 auto;min-width:0;margin:0;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow>span:last-child{flex:1 1 auto;min-width:0;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mact-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:.4rem;padding:.45rem .55rem;border:1px solid var(--line);border-radius:9px;background:var(--card2);color:var(--text);font-size:.82rem;font-family:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:40px}
+.mact-row:active{background:var(--c-gold-tint)}
+.mchev{width:15px;height:15px;flex:0 0 auto;color:var(--gold2);display:block}
+html[lang="ar"] .mchev{transform:scaleX(-1)}
+.mact .btn{flex:1 1 auto;min-width:0;justify-content:center;text-align:center}
+.uh-mrow{display:block}
+.uh-meta{display:flex;align-items:center;gap:.4rem;margin:0 0 .15rem}
+.uh-mrow .uh-x{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.mact{display:flex;gap:.4rem;flex-wrap:wrap;margin:.55rem 0 0}
+.mall{margin:.45rem 0 0}
+
+/* ===== car list (js/carsdb.js) =====
+   One list, one card per car. The status chips are the point of the screen, so they sit in the
+   summary row where they are visible without opening anything. */
+.cdb-lead{color:var(--muted);font-size:.86rem;line-height:1.55;margin:0 0 .8rem}
+.cdb-search{position:relative;display:flex;align-items:center;margin:0 0 .55rem}
+.cdb-si{position:absolute;inset-inline-start:.7rem;width:18px;height:18px;color:var(--muted);pointer-events:none;display:flex}
+.cdb-si svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.cdb-search input{width:100%;min-height:46px;padding:.55rem 2.6rem;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:1rem}
+.cdb-search input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px var(--c-gold-tint)}
+.cdb-search input::-webkit-search-cancel-button{display:none}
+.cdb-x{position:absolute;inset-inline-end:.4rem;width:32px;height:32px;border:0;border-radius:50%;background:var(--card2);color:var(--muted);font-size:1.15rem;line-height:1;cursor:pointer}
+.cdb-filters{display:flex;gap:.45rem;margin:0 0 .5rem}
+.cdb-filters select{flex:1 1 0;min-width:0;min-height:42px;padding:.35rem .5rem;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:.88rem}
+.cdb-chips{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 0 .2rem;margin:0 0 .3rem}
+.cdb-chips::-webkit-scrollbar{display:none}
+.fchip{flex:0 0 auto;min-height:34px;padding:.2rem .75rem;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.fchip.on{background:var(--c-gold-tint);border-color:var(--gold);color:var(--gold2);font-weight:700}
+.fchip.sep{margin-inline-start:.25rem}
+.cdb-count{display:block;color:var(--muted);font-size:.8rem;margin:.1rem 0 .5rem;line-height:1.7}
+.cdb-count .cdb-n{color:var(--text);font-weight:700;font-size:.9rem;white-space:nowrap}
+.cdb-count .linkbtn{color:var(--gold2);font-size:.8rem;margin-inline-start:.55rem}
+.carcard{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 .4rem;overflow:hidden}
+.carcard>summary{display:flex;align-items:center;gap:.5rem;min-height:48px;padding:.5rem .75rem;cursor:pointer;list-style:none;flex-wrap:wrap}
+.carcard>summary::-webkit-details-marker{display:none}
+.carcard[open]{border-color:var(--gold)}
+.carcard[open]>summary{border-bottom:1px solid var(--line);background:var(--card2)}
+.cc-h{display:flex;flex-direction:column;gap:.1rem;flex:1 1 auto;min-width:0}
+.cc-h b{font-size:.95rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-y{color:var(--muted);font-size:.76rem}
+.cc-t{display:flex;align-items:center;gap:.25rem;flex:0 0 auto}
+.cc-t .chip{margin:0;font-size:.68rem;padding:.1rem .5rem}
+.cc-t .st{margin:0;font-size:.68rem}
+.cc-body{padding:.6rem .75rem .75rem}
+.cc-kv{display:flex;gap:.5rem;font-size:.8rem;padding:.18rem 0;align-items:baseline}
+.cc-kv>span{color:var(--muted);flex:0 0 auto}
+.cc-kv>b{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.cc-kv>b.ltr{direction:ltr;unicode-bidi:isolate;text-align:start}
+.cc-fns{display:flex;flex-wrap:wrap;gap:.3rem;margin:.45rem 0}
+.fnchip{display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--line);border-radius:8px;padding:.15rem .45rem;font-size:.72rem;background:var(--card2)}
+.fnchip i{font-style:normal;color:var(--muted)}
+.fnchip b{font-weight:700}
+.fnchip.ok{border-color:var(--good)}.fnchip.ok b{color:var(--good)}
+.fnchip.doc{border-color:var(--info)}.fnchip.doc b{color:var(--info)}
+.fnchip.unk{border-color:var(--warn)}.fnchip.unk b{color:var(--warn)}
+.cc-note{margin:.5rem 0 0;padding:.45rem .6rem;border-inline-start:3px solid var(--gold);background:var(--c-gold-tint);border-radius:8px;font-size:.78rem;line-height:1.5}
+.cc-warn{margin:.4rem 0 0;color:var(--muted);font-size:.74rem;line-height:1.5}
+.cc-test{display:flex;gap:.35rem;flex-wrap:wrap;margin:.55rem 0 0;align-items:center}
+.cc-test select{flex:1 1 100%;min-width:0;min-height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-size:.82rem}
+.cc-test .btn{flex:1 1 0;min-width:0}
+.cc-fine{margin:.35rem 0 0;color:var(--muted);font-size:.7rem;line-height:1.45}
+.cc-own{display:block;margin:.5rem 0 0;font-size:.8rem;color:var(--gold2);text-decoration:none;font-weight:700}
+.cdb-empty{text-align:center;padding:1.6rem .8rem;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:.85rem;display:flex;flex-direction:column;gap:.3rem}
+.cdb-empty b{color:var(--text)}
+#cdb-more{width:100%;margin:.4rem 0 .2rem}
+.cdb-add{margin-top:1rem}
+@media(max-width:340px){.cc-h b{font-size:.9rem}.carcard>summary{padding:.45rem .6rem;gap:.35rem}.cc-t .chip,.cc-t .st{font-size:.64rem;padding:.08rem .42rem}}
+
+/* AT 430 AND BELOW, NOTHING IN THE HEADER IS CUT MID-WORD (Taha, 9 Dec 7:00pm: the 390 English
+   header truncated). The status pill needs 91px for "Not connected" and was being given 60, so it
+   clipped mid-word. The pill is the one thing in the header whose words carry a fact, so the row
+   gives it the room: the wordmark steps down one size and the gaps tighten at this width, and the
+   pill keeps its full label at its own 10px. Nothing is hidden, removed or reordered. */
+@media (max-width:430px){
+  header.top{gap:3px}
+  header.top .brand{gap:4px}
+  header.top .brand svg.mk{width:28px}
+  header.top .brand .bt b{font-size:11px}
+  header.top #status-pill{font-size:10px;padding:1px 5px}
+  header.top #lang-btn,header.top #theme-btn{padding:.35rem .4rem}
+}
+
+/* AT 320 THE NAME OUTRANKS THE SLOGAN (Taha, 9 Dec 7:20pm). An older rule hid the wordmark at
+   340 and below and left the tagline standing, so the header read as a title that failed to
+   load: a gold mark, a dot, and a slogan with no name above it. The name now stays at every
+   width, one size smaller, and the slogan is what gives way. The 16px strip that held the
+   slogan is reclaimed so no empty band is left behind. */
+@media (max-width:340px){
+  header.top{height:52px;padding-bottom:0}
+  header.top .brand{gap:4px}
+  header.top .brand svg.mk{width:26px}
+  header.top .brand .bt b{display:block;font-size:11px}
+  header.top>i.tg{display:none}
+}
+
+/* THE CUSTOMER DIALOG USED HALF ITS WIDTH IN ARABIC (Taha, 9 Dec 6:58pm: the dead band). Its five
+   fields are a .row.wrap, and the labels kept their intrinsic width, so in RTL every field sat in
+   the right half of the card with an empty strip the width of a phone on the left. At phone
+   widths each field now takes the full row, which is also easier to tap. */
+@media (max-width:520px){
+  .modal .modal-body .row.wrap>label{flex:1 1 100%;min-width:0}
+  .modal .modal-body .row.wrap>label input,.modal .modal-body .row.wrap>label select{width:100%}
+}
+
+/* Egyptian conditions sit inside the cause they belong to, as context for the technician: a gold
+   hairline in the text flow, no box, no badge floating over anything. (Taha, 8 Dec: local causes
+   are first-class, not a footnote.) */
+.eg{display:block;margin:.3rem 0 .1rem;padding-inline-start:.5rem;border-inline-start:2px solid var(--c-hairline-gold);
+  color:var(--c-gold-text);font-weight:500;line-height:1.5}
+.eg b{font-weight:800}
+
+/* THE STEP OWNS THE SCREEN (Taha, 9 Dec 8:00pm). The guided check was one card at the top of an
+   empty phone. Now the step card fills the height between the header and the tab bar, the step
+   number and title read as the main thing, and the two answers sit at the bottom where a thumb
+   reaches them without moving the hand. */
+.pt-wrap{display:flex;flex-direction:column;gap:.6rem;min-height:calc(100dvh - 200px)}
+.pt-step{flex:1 1 auto;display:flex;flex-direction:column}
+.pt-count{font-weight:800}
+.pt-ic{display:flex;justify-content:center;margin:1.2rem 0 .2rem;color:var(--c-gold-mark)}
+.pt-svg{width:64px;height:64px}
+.pt-title{font-size:1.5rem;line-height:1.25;margin:.35rem 0 .5rem}
+.pt-look{font-size:1.05rem;line-height:1.65}
+.pt-why{margin-top:auto;padding-top:1rem}
+.pt-actions{flex:0 0 auto;margin-top:auto}
+.pt-actions .row{display:flex;gap:.5rem}
+.pt-actions .btn{flex:1 1 0;min-height:48px;font-size:1rem}
+
+/* the money column of a printed sheet sits against its own header, beside the part it belongs to,
+   and never floats at the far edge with the header over empty paper */
+/* on paper every cell hugs the side its own column starts from, so a value sits against the edge it
+   shares with the label beside it. «start» alone was not enough: a cell whose first strong character
+   is Latin, such as a fault code or a price wrapper, resolved its own direction and drifted to the far
+   edge of the sheet, away from its header. */
+[dir="rtl"] .report table th,[dir="rtl"] .report table td{text-align:right}
+[dir="ltr"] .report table th,[dir="ltr"] .report table td{text-align:left}
+/* the label-and-value block has the same fault as the tables: a value that carries its own direction
+   drifts to the far edge of the sheet, away from its label. Set the side explicitly, on both parts. */
+[dir="rtl"] .report dl.kv dt,[dir="rtl"] .report dl.kv dd,[dir="rtl"] .report .kv dt,[dir="rtl"] .report .kv dd{text-align:right}
+[dir="ltr"] .report dl.kv dt,[dir="ltr"] .report dl.kv dd,[dir="ltr"] .report .kv dt,[dir="ltr"] .report .kv dd{text-align:left}
+/* the internal sheet says so on the paper, at the top, in words and not by colour alone */
+.report .rep-internal{margin:.15rem 0 .2rem;font-size:.95rem}
+.report .rep-internal b{letter-spacing:.02em}
+
+/* an identifier is read left to right whatever the line around it does: a document number, a VIN, a
+   plate, a fault code. Each one prints as its own isolated run so no part of it can be reordered. */
+[dir="ltr"],bdi{unicode-bidi:isolate}
+.report .code,.report .dcode,.report .rep-no bdi,.report .pid{unicode-bidi:isolate;direction:ltr;display:inline-block}
+
+.sigbox .signameline{display:block;margin:.3rem 0 .2rem}
+.sigbox .signame{width:100%;font:inherit;padding:.45rem .6rem;border-radius:10px}
+
+
+/* the staff month: a calendar with one cell per day */
+.sc-wd,.sc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.sc-wd{margin:.2rem 0 4px}.sc-wd span{text-align:center;font-size:.68rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-c{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:0;padding:3px 1px;border:1px solid var(--line);border-radius:9px;background:var(--card2);color:var(--text);font:inherit;cursor:pointer;min-width:0}
+.sc-c.sc-e{visibility:hidden;border:0}
+.sc-c b{font-size:.78rem;line-height:1.2}.sc-c i{font-style:normal;font-size:.95rem;line-height:1;font-weight:800}
+.sc-c small{font-size:.54rem;line-height:1.1;color:var(--muted);max-width:100%;overflow:hidden;white-space:nowrap}
+.sc-c.present{border-color:var(--good)}.sc-c.present i{color:var(--good)}
+.sc-c.absent{border-color:var(--bad)}.sc-c.absent i{color:var(--bad)}
+.sc-c.leave{border-color:var(--warn)}.sc-c.leave i{color:var(--warn)}
+.sc-c.derived{border-style:dashed}.sc-c.derived i{opacity:.5}
+.sc-c.today{box-shadow:0 0 0 2px var(--gold)}
+.sc-sum{margin-top:.6rem}
+.sl.add b,.pr-l .addn{color:var(--good)}
+.sc-c small span{display:block}
+
+/* إنذار مبكر: one line per reason, red when the record says act now, amber when it says soon */
+.warncard .wl{display:grid;grid-template-columns:auto 1fr;gap:.5rem;align-items:start;margin:.35rem 0;line-height:1.5;direction:rtl}
+.warncard .dot{flex:0 0 auto;width:.6rem;height:.6rem;border-radius:50%;margin-top:.45rem;background:var(--muted,#8a8a8a)}
+.warncard .dot.bad{background:#c0392b}
+.warncard .dot.warn{background:#c9820a}
+.warncard .wl.bad span:last-child{font-weight:600}
+
+/* دفتر الفلوس: three numbers on a line, the label above the figure, so the eye reads one column at a time */
+.mb-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.4rem,1fr));gap:.6rem;margin:.5rem 0}
+.mb-nums>div{background:var(--soft,rgba(255,255,255,.04));border-radius:.7rem;padding:.5rem .65rem}
+.mb-nums small{display:block;opacity:.75;font-size:.78rem;line-height:1.3}
+.mb-nums b{display:block;font-size:1.05rem;margin-top:.15rem}
+.mb-nums .mb-note{opacity:.6;margin-top:.2rem}
+.mb-owed{margin:.6rem 0;padding-top:.4rem;border-top:1px solid rgba(255,255,255,.08)}
+.mb-pay{align-items:flex-end}

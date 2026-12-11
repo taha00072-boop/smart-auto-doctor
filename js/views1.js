@@ -96,6 +96,9 @@
         <li>${T('Switch the ignition on. Leaving the engine off is fine for reading codes.', 'افتح الكونتاكت. المحرك مطفأ عادي لقراءة الأكواد.')}</li>
         <li>${T('Press “Connect a Bluetooth adapter” and pick the adapter from the list the browser shows.', 'دوس «اتصال بوصلة بلوتوث» واختار الوصلة من الليستة اللي ' + (SAD.isNativeApp && SAD.isNativeApp() ? 'التطبيق' : 'المتصفح') + ' هيفتحها.')}</li>
       </ol></section>
+    <section class="card" id="cdemo"><h3>${T('No adapter? Try the demo car', 'مفيش وصلة؟ جرّب عربية التجربة')}</h3>
+      <p class="muted small">${T('A simulated car that answers live readings and faults, so you can see every screen without an adapter. Nothing here comes from a real car, and the app marks it as simulated everywhere.', 'عربية محاكاة بترد على القراءات الحية والأعطال، تشوف بيها كل الشاشات من غير وصلة. مفيش حاجة هنا من عربية حقيقية، والتطبيق بيعلّم عليها إنها محاكاة في كل مكان.')}</p>
+      <div class="row wrap"><button class="btn" id="c-sim">${T('Start the demo car', 'شغّل عربية التجربة')}</button></div></section>
     <section class="card"><h3>${T('Real adapter', 'وصلة حقيقية')}</h3>
       <div class="row wrap"><button class="btn primary" id="c-ble" ${capBle ? '' : 'disabled'}>${T('Connect a Bluetooth adapter', 'اتصال بوصلة بلوتوث')}</button>
       <button class="btn" id="c-ser" ${capSer ? '' : 'disabled'}>${T('Connect over a USB cable', 'اتصال بكابل <bdi dir="ltr">USB</bdi>')}</button>
@@ -109,6 +112,7 @@
     const bl = $('#c-ble', root); if (bl) bl.addEventListener('click', async () => { if (await SAD.connect('ble')) SAD.go('diagnose'); else SAD.render(); });
     const se = $('#c-ser', root); if (se) se.addEventListener('click', async () => { if (await SAD.connect('serial', { baud: +$('#baud', root).value })) SAD.go('diagnose'); else SAD.render(); });
     const sp = $('#c-spp', root); if (sp) sp.addEventListener('click', async () => { if (await SAD.connect('spp')) SAD.go('diagnose'); else SAD.render(); });
+    const si = $('#c-sim', root); if (si) si.addEventListener('click', async () => { if (await SAD.connect('sim', { def: { simId: 'demo', make: 'Fiat', model: '128', year: 2019, engine: '1100', trans: 'manual', fuel: 'petrol', odo: 120000 } })) SAD.go('diagnose'); else SAD.render(); });
     bindDemoPanel(root);
   };
   function connectedCard(s) {
@@ -164,7 +168,7 @@
     const scope = { generic: T('Generic (SAE) code', 'كود عام (SAE)'), common: T('Meaning varies by maker: verify in OEM data', 'المعنى يختلف حسب الشركة: راجع بيانات الشركة'), mfr: T('Manufacturer-specific: ', 'خاص بالشركة: ') + (i.mfr || ''), 'mfr-known': T('Maker code, meaning not verified: ', 'كود خاص بالشركة، معناه مش متحقق: ') + (i.mfr || ''), unknown: T('Not a known code', 'الكود ده مش معروف عندنا') }[i.scope];
     return `<details class="card dtc sv${i.sev}" ${i.sev >= 3 ? 'open' : ''}><summary><b class="code">${d.code}</b><span class="dt">${esc(SAD.L(i))}</span>${SAD.sevBadge(i.sev)}<span class="chip">${T({ stored: 'stored', pending: 'pending', permanent: 'permanent' }[d.status], { stored: 'مخزّن', pending: 'معلّق', permanent: 'دائم' }[d.status])}</span>${d.simulated ? SAD.tagSim() : ''}</summary>
       <div class="dbody"><p>${SAD.tagConfirmedCode()} <span class="chip">${T('Module', 'الوحدة')}: ${esc(d.module || '-')}</span> <span class="chip">${esc(scope)}</span></p><p>${esc(SAD.L(i.desc))}</p>
-      ${causes.length ? `<h4>${T('Likely causes (ranked, probable)', 'الأسباب المحتملة (مرتبة، احتمالية)')}</h4><ol class="causes">${causes.map((c) => `<li>${SAD.tagProbable(c.level, c.score)} ${esc(SAD.L(c.cause))}<br><small class="muted">${T('Verify with', 'تحقق بـ')}: ${esc(SAD.L(c.cause.test))}</small></li>`).join('')}</ol>` : `<p class="note">${T('No causes are recorded for this code.', 'مفيش أسباب مسجلة للكود ده.')}</p>`}
+      ${causes.length ? `<h4>${T('Likely causes (ranked, probable)', 'الأسباب المحتملة (مرتبة، احتمالية)')}</h4><ol class="causes">${causes.map((c) => `<li>${SAD.tagProbable(c.level, c.score)} ${esc(SAD.L(c.cause))}${SAD.egHTML ? SAD.egHTML(c.id) : ''}<br><small class="muted">${T('Verify with', 'تحقق بـ')}: ${esc(SAD.L(c.cause.test))}</small></li>`).join('')}</ol>` : `<p class="note">${T('No causes are recorded for this code.', 'مفيش أسباب مسجلة للكود ده.')}</p>`}
       <p class="noprint"><button type="button" class="btn sm" data-ask data-ask-code="${esc(d.code)}">${T('Ask the mechanic about this code', 'اسأل الميكانيكي عن الكود ده')}</button></p>
       <p class="muted">${T('Severity guide: ', 'مستوى الخطورة: ')}${sevName(i.sev)}${i.sev >= 4 ? ' · ' + T('Do not drive or charge until checked by a qualified technician.', 'لا تقد ولا تشحن قبل الفحص بواسطة فني مؤهل.') : ''}</p></div></details>`;
   }
@@ -231,7 +235,7 @@
     <section class="card"><div class="row wrap"><span>${T('Scan', 'الفحص')}: ${SAD.fmtDateHTML(sc.ts)} ${sc.simulated ? SAD.tagSim() : ''}</span><span>${T('Overall confidence', 'الثقة العامة')}: <b>${{ none: T('n/a', 'لا يوجد'), low: T('Low', 'منخفضة'), medium: T('Medium', 'متوسطة'), high: T('High', 'عالية') }[an.overall]}</b></span><span class="muted">${an.hasLive ? T('Live data used', 'استُخدمت البيانات الحية') : T('Codes only: no live data in this scan', 'أكواد فقط: لا بيانات حية في هذا الفحص')}</span></div>
       ${an.warnings.map((w) => `<p class="note bad">⚠ ${esc(SAD.L(w))}</p>`).join('')}</section>
     ${an.causes.length ? an.causes.map((c, idx) => `<article class="card cause ${c.status}"><div class="row between wrap"><h3>${idx + 1}. ${esc(SAD.L(c.cause))}</h3>${c.status === 'confirmed' ? SAD.tagTestConfirmed() : SAD.tagProbable(c.level, c.score)}</div>
-      <div class="meter"><i style="width:${c.score}%"></i></div><p class="muted">${T('Related codes', 'الأكواد المرتبطة')}: ${c.codes.map((x) => `<span class="chip code">${x}</span>`).join(' ') || '-'}</p>
+      <div class="meter"><i style="width:${c.score}%"></i></div>${SAD.egHTML ? SAD.egHTML(c.id) : ''}<p class="muted">${T('Related codes', 'الأكواد المرتبطة')}: ${c.codes.map((x) => `<span class="chip code">${x}</span>`).join(' ') || '-'}</p>
       ${c.evidence.length ? `<h4>${T('Evidence from live data and rules', 'الأدلة من البيانات الحية والقواعد')}</h4><ul>${c.evidence.map((e) => `<li>${e.kind === 'measured' ? '📊' : '📐'} ${esc(SAD.L(e))}</li>`).join('')}</ul>` : `<p class="muted">${T('No live-data evidence: the ranking is from the codes only.', 'مفيش دليل من البيانات الحية: الترتيب على الأكواد بس.')}</p>`}
       <h4>${T('Verification test', 'اختبار التحقق')}</h4><p>${esc(SAD.L(c.cause.test))}</p>
       <div class="row wrap"><span>${T('Test result', 'نتيجة الاختبار')}:</span><button class="btn sm ${c.tested === 'pass' ? 'primary' : ''}" data-t="pass" data-c="${c.id}">${T('Passed (cause confirmed)', 'نجح (السبب مؤكد)')}</button><button class="btn sm ${c.tested === 'fail' ? 'danger' : ''}" data-t="fail" data-c="${c.id}">${T('Failed (ruled out)', 'فشل (مستبعد)')}</button><button class="btn sm" data-t="" data-c="${c.id}">${T('Not tested', 'لم يُختبر')}</button></div>

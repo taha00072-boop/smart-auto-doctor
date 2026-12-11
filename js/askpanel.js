@@ -5,28 +5,155 @@
 (function () {
   const SAD = window.SAD, T = SAD.T, $ = SAD.$;
   let voice = null, open = false, host = null, busy = false, ctx = null, heardNote = false;
+  let saidNoArabic = false, saidSoundOff = false;
 
   const STATE_TEXT = () => T('Offline. Answers come from what the app already knows.', 'أوفلاين. الردود من اللي التطبيق عارفه أصلاً.');
   function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
   function scrollDown() { const b = $('#am-body'); if (b) b.scrollTop = b.scrollHeight; }
   function setState(st) { const s = $('#am-face'); if (s) s.innerHTML = SAD.mascot(56, { state: st, force: true }); }
 
+  /* ---------- the voice: the answer is read out, and the switch in the header turns it off ---------- */
+  const ASK = () => { if (!SAD.db.ask) SAD.db.ask = { voice: true }; return SAD.db.ask; };
+  const voiceOn = () => !!ASK().voice;
+  const VOICE_LABEL = (on) => T(on ? 'Voice answers on' : 'Voice answers off', on ? 'الرد بالصوت شغال' : 'الرد بالصوت مقفول');
+
+  function syncVox() {
+    const b = $('#am-vox'); if (!b) return;
+    const on = voiceOn();
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', VOICE_LABEL(on));
+    b.title = VOICE_LABEL(on);
+    b.innerHTML = SAD.icon(on ? 'speaker' : 'speakerOff', 'avx');
+  }
+  /* the two honest lines: a phone with no Arabic voice, and the app's sound switch off */
+  function noArabic() {
+    if (saidNoArabic) return; saidNoArabic = true;
+    note(T('This phone has no Arabic voice, so the answer stays written. Install an Arabic voice from the phone settings and I read it out.',
+      'التليفون ده مفيهوش صوت عربي، فالرد هيفضل مكتوب. نزّل صوت عربي من إعدادات التليفون وأنا هقراه.'), null);
+  }
+  function soundOffNote(quiet) {
+    if (saidSoundOff) return; saidSoundOff = true;
+    note(quiet
+      ? T('Quiet mode is on, so the answer stays written. Turn quiet mode off in Settings and I read it out.',
+        'وضع الهدوء شغال، فالرد هيفضل مكتوب. اقفل وضع الهدوء من الإعدادات وأنا هقراه.')
+      : T('Sound is off in the app settings, so the answer stays written. Turn the tone switch on in Settings and I read it out.',
+        'الصوت مقفول من إعدادات التطبيق، فالرد هيفضل مكتوب. شغّل مفتاح النغمة من الإعدادات وأنا هقراه.'), null);
+  }
+  function speakAnswer(text) {
+    if (!open || !voiceOn() || !SAD.say) return;
+    const r = SAD.say.speak(text);
+    if (r === 'no-arabic') noArabic();
+    else if (r === 'sound-off') soundOffNote(false);
+    else if (r === 'quiet') soundOffNote(true);
+  }
+  function toggleVoice() {
+    if (!SAD.say || !SAD.say.can()) {
+      note(T('This browser cannot speak. The answers stay on the screen.', 'المتصفح ده مش بيعرف يتكلم. الردود هتفضل على الشاشة.'), null);
+      return;
+    }
+    const on = !voiceOn();
+    ASK().voice = on; SAD.save();
+    if (!on) SAD.say.stop();
+    syncVox();
+    if (!on) { note(T('The voice is off. The answers stay on the screen.', 'الصوت مقفول. الردود هتفضل على الشاشة.'), null); return; }
+    const r = SAD.say.speak(T('The voice is on.', 'الصوت شغال.'));
+    if (r === 'no-arabic') noArabic();
+    else if (r === 'sound-off') soundOffNote(false);
+    else if (r === 'quiet') soundOffNote(true);
+  }
+
   function bubble(text, who) {
-    const b = $('#am-body'); if (!b) return;
-    b.appendChild(el(`<div class="am-m ${who}">${SAD.esc(text)}</div>`));
+    const b = $('#am-body'); if (!b) return null;
+    const d = el(`<div class="am-m ${who}">${SAD.esc(text)}</div>`);
+    b.appendChild(d);
     scrollDown();
+    return d;
+  }
+  /* workshop mode: one quiet line under the answer with what was heard, and the only tap
+     that exists there, which throws the wrong question away and opens the mic again */
+  function heardLine(heard, ansEl, qEl) {
+    const b = $('#am-body'); if (!b) return;
+    const old = b.querySelector('.am-heard'); if (old) old.remove();
+    const d = el(`<div class="am-heard"><span>${SAD.esc(T('I heard you say: ', 'سمعتك بتقول: '))}<b>${SAD.esc(heard)}</b></span><button type="button" class="am-notme">${SAD.esc(T('Not that', 'مش ده'))}</button></div>`);
+    if (ansEl && ansEl.parentNode) ansEl.insertAdjacentElement('afterend', d); else b.appendChild(d);
+    d.querySelector('.am-notme').addEventListener('click', () => notThat(qEl, ansEl, d));
+    scrollDown();
+  }
+  function notThat(qEl, ansEl, heardEl) {
+    if (SAD.beep) SAD.beep('tap');
+    if (SAD.say) { try { SAD.say.stop(); } catch (e) {} }
+    if (heardEl && heardEl.parentNode) heardEl.remove();
+    /* the wrong question and the answer it got go away: the next one replaces them */
+    if (qEl && qEl.parentNode) qEl.remove();
+    if (ansEl && ansEl.parentNode) ansEl.remove();
+    WS.last = []; WS.said = '';
+    wsListen();
   }
   function typing(on) {
     const b = $('#am-body'); if (!b) return;
     const old = $('#am-typing'); if (old) old.remove();
     if (on) { b.appendChild(el(`<div class="am-m bot am-typing" id="am-typing"><i></i><i></i><i></i></div>`)); scrollDown(); }
   }
-  function chips(list) {
+  /* ---- وضع الورشة: no tapping at all. He speaks, the app speaks back, reads the options with
+     their numbers, and listens again. Everything here is the same offline path the mic and the
+     voice already use: no server, no model, nothing to pay for. ---- */
+  const WS = { last: [], said: '', nums: 0 };
+  const wsOn = () => !!(ASK() && ASK().workshop);
+  const WS_NUM = [
+    ['واحد', '١', '1', 'اول', 'أول'],
+    ['اتنين', 'اثنين', 'تنين', '٢', '2'],
+    ['تلاته', 'تلاتة', 'ثلاثه', '٣', '3'],
+    ['اربعه', 'أربعة', '٤', '4'],
+    ['خمسه', 'خمسة', '٥', '5']
+  ];
+  const WS_STOP = ['قف', 'خلاص', 'بس', 'اقفل', 'اطفي', 'انهي', 'كفايه', 'كفاية'];
+  const WS_AGAIN = ['تاني', 'اعيد', 'أعيد', 'كرر', 'قول تاني', 'مسمعتش'];
+  const wsHas = (nq, list) => list.some((w) => (' ' + nq + ' ').indexOf(' ' + SAD.askMech.normalize(w) + ' ') >= 0);
+  function wsNumber(nq) {
+    for (let i = 0; i < WS_NUM.length; i++) if (wsHas(nq, WS_NUM[i])) return i;
+    return -1;
+  }
+  function wsSay(text, then) {
+    if (!SAD.say || !voiceOn()) { if (then) setTimeout(then, 300); return; }
+    const r = SAD.say.speak(text, { onend: () => { if (then) setTimeout(then, 260); } });
+    if (r === 'no-arabic') noArabic();
+    else if (r === 'sound-off') soundOffNote(false);
+    else if (r === 'quiet') soundOffNote(true);
+    if (r !== 'spoken' && then) setTimeout(then, 400);
+  }
+  const wsOrd = (i) => T(['one', 'two', 'three', 'four', 'five'][i], ['واحد', 'اتنين', 'تلاتة', 'أربعة', 'خمسة'][i]);
+  function wsSpeakOptions(labels, then) {
+    if (!labels.length) { if (then) then(); return; }
+    const line = T('Say the number: ', 'قول رقم: ') + labels.map((l, i) => wsOrd(i) + '، ' + l).join('. ') + '.';
+    wsSay(line, then);
+  }
+  function wsListen() {
+    if (!open || !wsOn()) return;
+    note(T('Workshop mode: say the symptom, or say a number.', 'وضع الورشة: قول العرض، أو قول رقم.'));
+    startVoice();
+  }
+  function wsSet(on) {
+    ASK().workshop = !!on; SAD.save();
+    const b = $('#am-ws'); if (b) { b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', String(!!on)); }
+    const wn = $('#am-wsnote'); if (wn) wn.hidden = !on;
+    if (!on) { try { SAD.voice.stop(); } catch (e) {} if (SAD.say) SAD.say.stop(); note(''); return; }
+    if (!SAD.voice || !SAD.voice.available) {
+      ASK().workshop = false; SAD.save();
+      if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }
+      note(T('This browser cannot listen, so hands-free mode is not available here. The typed question works the same way.', 'المتصفح ده مش بيعرف يسمع، فوضع الورشة مش متاح هنا. السؤال المكتوب بيشتغل بنفس الطريقة.'));
+      return;
+    }
+    if (SAD.say) SAD.say.prime();
+    wsSay(T('Workshop mode. Say what the car is doing, and say "stop" when you are done.', 'وضع الورشة. قول العربية فيها إيه، وقول «قف» لما تخلص.'), wsListen);
+  }
+
+  function chips(list, kind) {
     const c = $('#am-chips'); if (!c) return;
     c.innerHTML = '';
+    c.classList.toggle('opt', kind === 'opt');
     (list || []).forEach((label) => {
       const t = String(label || '').trim(); if (!t) return;
-      const btn = el(`<button type="button" class="am-chip">${SAD.esc(t)}</button>`);
+      const btn = el(`<button type="button" class="am-chip${kind === 'opt' ? ' am-opt' : ''}">${SAD.esc(t)}</button>`);
       btn.addEventListener('click', () => submit(t, 'chip'));
       c.appendChild(btn);
     });
@@ -36,22 +163,32 @@
   function submit(text, source) {
     const q = String(text || '').trim();
     if (!q || busy || !SAD.askMech) return;
+    /* iOS allows speech only from inside a tap: unlock here, and stop the last answer */
+    if (SAD.say) { SAD.say.prime(); SAD.say.stop(); }
     busy = true;
     /* the question is on its way: the line that told them to check it has done its job */
     note('');
     const field = $('#am-field'); if (field) field.value = '';
-    bubble(q, 'me');
+    const qEl = bubble(q, 'me');
     chips([]);
     setState('think'); typing(true);
     const wait = source === 'voice' ? 420 : 300;
     setTimeout(() => {
       let r;
-      try { r = SAD.askMech.ask(q, { source: source, code: ctx && ctx.code }); }
+      try { r = (SAD.askFlow || SAD.askMech).ask(q, { source: source, code: ctx && ctx.code }); }
       catch (e) { r = { text: T('Something went wrong in my head. Try the question again.', 'حصلت مشكلة عندي. جرّب السؤال تاني.'), chips: [] }; }
+      /* the engine says so itself when it could not place the question: that phrase is the one worth keeping */
+      if (SAD.unheard && r && r.id === 'unknown') SAD.unheard.log(q, wsOn() ? 'workshop' : 'panel');
       typing(false);
-      bubble(r.text, 'bot');
+      const ansEl = bubble(r.text, 'bot');
+      const labels = (r.chips || []).map((c) => (SAD.askMech.chipLabel ? SAD.askMech.chipLabel(c) : c));
+      WS.last = labels;
+      WS.said = r.text;
+      if (wsOn()) heardLine(q, ansEl, qEl);
+      if (wsOn() && voiceOn()) wsSay(r.text, () => wsSpeakOptions(labels, wsListen));
+      else speakAnswer(r.text);
       setState(r.state || 'talk');
-      chips((r.chips || []).map((c) => (SAD.askMech.chipLabel ? SAD.askMech.chipLabel(c) : c)));
+      chips(labels, r.follow ? 'opt' : '');
       busy = false;
       setTimeout(() => setState('idle'), 1400);
     }, wait);
@@ -82,13 +219,27 @@
      match a question cleanly, the nearest ones are offered as buttons under the field. */
   function onTranscript(t) {
     const txt = String(t || '').trim();
-    if (!txt) { onVoiceError('no-speech'); return; }
+    /* nothing usable: in workshop mode he hears it and says it again, and the engine is never called */
+    if (!txt || !/[\u0621-\u064Aa-zA-Z]/.test(txt)) {
+      if (wsOn()) { wsSay(T('I did not hear you. Say it again.', 'ماسمعتكش، قول تاني.'), wsListen); return; }
+      onVoiceError('no-speech'); return;
+    }
     const f = $('#am-field');
     if (f) {
       f.value = txt;
       try { f.focus(); f.setSelectionRange(txt.length, txt.length); } catch (e) {}
     }
     setState('listen');
+    if (wsOn()) {
+      const nq = SAD.askMech.normalize(txt);
+      if (wsHas(nq, WS_STOP)) { note(T('Workshop mode off.', 'وضع الورشة اتقفل.')); wsSet(false); return; }
+      if (wsHas(nq, WS_AGAIN)) { wsSay(WS.said || '', () => wsSpeakOptions(WS.last, wsListen)); return; }
+      const k = wsNumber(nq);
+      if (k >= 0 && WS.last[k]) { submit(WS.last[k], 'voice'); return; }
+      if (k >= 0 && !WS.last[k]) { wsSay(T('There is no option with that number. Say the symptom again.', 'مفيش اختيار بالرقم ده. قول العرض تاني.'), wsListen); return; }
+      submit(txt, 'voice');
+      return;
+    }
     const p = SAD.asr && SAD.asr.pick ? SAD.asr.pick(txt) : null;
     note(T('That is what I heard. Fix a word if you need to, then tap Send.', 'ده اللي سمعته. عدّل كلمة لو محتاج، وبعدين دوس ابعت.'));
     heardNote = true;
@@ -121,7 +272,8 @@
     else if (code === 'network') line = T('The browser speech service is not answering: it needs internet and it can be off in this browser. Try again, or type your question.', 'خدمة الصوت في المتصفح مش واصلة: محتاجة نت وممكن تكون مقفولة في المتصفح ده. جرّب تاني أو اكتب سؤالك.');
     else if (code === 'aborted') line = T('The mic closed before I heard anything. Try again, or type your question.', 'المايك اتقفل قبل ما أسمع حاجة. جرّب تاني أو اكتب سؤالك.');
     else if (code === 'language-not-supported') { line = T('This browser cannot listen in Arabic. Type your question.', 'المتصفح ده مش بيعرف يسمع بالعربي. اكتب سؤالك.'); retry = false; }
-    else if (code === 'no-speech') line = T('I did not hear anything. Try again, or type it.', 'مسمعتش حاجة. جرّب تاني أو اكتبها.');
+    else if (code === 'no-speech') line = T('I listened twice and heard nothing. Hold the phone nearer and try again, or type it.', 'سمعتك مرتين ومسمعتش حاجة. قرّب التليفون وجرّب تاني، أو اكتبها.');
+    else if (code === 'stuck') line = T('The mic opened but no sound ever reached me. Another app may be holding it, or this browser cannot pass sound to the page. Typing works the same.', 'المايك فتح بس مفيش صوت وصلي. ممكن تطبيق تاني ماسكه، أو المتصفح ده مش بيوصّل الصوت للصفحة. والكتابة بتشتغل بنفس الطريقة.');
     else if (code === 'nosupport') { line = T('This browser cannot record sound. Type your question and I answer the same way.', 'المتصفح ده مش قادر يسجل صوت. اكتب سؤالك وأنا برد بنفس الطريقة.'); retry = false; }
     else if (code === 'none') { line = T('Speech is not available in this browser. Type your question.', 'الصوت مش متاح في المتصفح ده. اكتب سؤالك.'); retry = false; }
     else line = T('The mic stopped. Type your question.', 'المايك وقف. اكتب سؤالك.');
@@ -136,7 +288,13 @@
     else note(T('Listening… speak, and I will answer.', 'بسمعك… اتكلم وأنا برد.'));
     SAD.voice.listen({
       local: mode === 'offline',
-      onState: (st) => { if (mic) mic.classList.toggle('on', st === 'listening'); setState(st === 'listening' ? 'listen' : 'idle'); },
+      tries: 2,
+      onState: (st) => {
+        if (mic) mic.classList.toggle('on', st === 'listening' || st === 'retry');
+        setState(st === 'listening' || st === 'retry' ? 'listen' : 'idle');
+      },
+      /* the second try needs no tap: the mic opens again and one line says so */
+      onRetry: () => note(T('I did not hear anything. The mic is open again, speak now.', 'مسمعتش حاجة. المايك فتح تاني، اتكلم دلوقتي.')),
       onPartial: (t) => { const f = $('#am-field'); if (f && t) f.value = t; },
       onText: onTranscript,
       onError: onVoiceError
@@ -209,6 +367,13 @@
     if (field) { try { field.blur(); } catch (e) {} }
     setState('think');
     note(T('One moment…', 'لحظة واحدة…'));
+    /* the permission first, the listening second: the dialog takes a moment, and a recognizer
+       that is already running gives up with "no speech" while he is still reading it */
+    try {
+      const perm = SAD.voice.permission ? await SAD.voice.permission() : 'unknown';
+      if (perm === 'denied') { micHelp(); return; }
+      if (perm === 'no-device') { onVoiceError('no-device'); return; }
+    } catch (e) { /* the recognizer will report whatever it hits */ }
     try { await decide(); } catch (e) {
       setState('idle');
       note(T('The mic did not start. Type your question for now.', 'المايك مشتغلش. اكتب سؤالك دلوقتي.'),
@@ -243,8 +408,11 @@
         <div class="am-hd">
           <span id="am-face">${SAD.mascot(56, { state: 'idle', force: true })}</span>
           <span><b>${SAD.esc(title)}</b><small>${SAD.esc(sub)}</small></span>
+          <button type="button" class="am-ws" id="am-ws" aria-pressed="false" aria-label="${SAD.esc(T('Workshop mode', 'وضع الورشة'))}" title="${SAD.esc(T('Workshop mode', 'وضع الورشة'))}">${SAD.esc(T('Hands-free', 'ورشة'))}</button>
+          <button type="button" class="am-vox" id="am-vox" aria-pressed="true" aria-label="${SAD.esc(VOICE_LABEL(true))}" title="${SAD.esc(VOICE_LABEL(true))}"></button>
           <button type="button" class="am-x" id="am-x" aria-label="${SAD.esc(T('Close', 'إغلاق'))}">✕</button>
         </div>
+        <p class="am-wsnote" id="am-wsnote"${wsOn() ? '' : ' hidden'}>${SAD.esc(T('Workshop mode listens with the internet, and the numbers are one to five only.', 'وضع الورشة بيسمع كلامك بالنت، والأرقام من واحد لخمسة بس.'))}</p>
         <div class="am-body" id="am-body"></div>
         <div class="am-chips" id="am-chips"></div>
         <div class="am-in">
@@ -258,6 +426,9 @@
     document.body.appendChild(host);
     host.addEventListener('click', (e) => { if (e.target === host) closePanel(); });
     $('#am-x').addEventListener('click', closePanel);
+    syncVox();
+    $('#am-vox').addEventListener('click', toggleVoice);
+    const wsb = $('#am-ws'); if (wsb) { wsb.classList.toggle('on', wsOn()); wsb.setAttribute('aria-pressed', String(wsOn())); wsb.addEventListener('click', () => wsSet(!wsOn())); }
     $('#am-send').addEventListener('click', () => submit($('#am-field').value, 'text'));
     $('#am-field').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(e.target.value, 'text'); } });
     $('#am-field').addEventListener('input', () => {
@@ -289,6 +460,7 @@
   function closePanel() {
     if (!open) return;
     open = false;
+    if (SAD.say) SAD.say.stop();
     document.removeEventListener('keydown', onKey);
     if (host) host.remove();
     host = null;
@@ -299,6 +471,7 @@
     open: openPanel,
     close: closePanel,
     submit: submit,
+    workshop: { on: wsOn, set: wsSet, number: (t) => wsNumber(SAD.askMech.normalize(String(t || ''))), last: () => WS.last.slice() },
     /* a microphone later: setVoice((done) => startRecording().then(done)) */
     setVoice(fn) { voice = fn || null; const b = $('#am-mic'); if (b) b.hidden = !voice; }
   };

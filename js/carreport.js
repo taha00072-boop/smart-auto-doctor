@@ -14,7 +14,21 @@
     ['belt', 'Drive belt', 'سير المجموعة', 60000], ['tyres', 'Tyres (inspect)', 'الكاوتش (فحص)', 10000]
   ];
   const dayStr = (s) => { if (!s) return ''; try { const d = new Date(s); return d.toLocaleDateString(SAD.lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return s; } };
-  const n = (x, d) => (SAD.n ? SAD.n(x, d) : String(x));
+  /* one numeral system on the sheet: Arabic-Indic with the Arabic decimal separator and the Arabic
+     thousands mark when the app speaks Arabic, Latin when it does not. Only a genuinely Latin token,
+     like a model name, keeps Latin digits. */
+  const loc = (v, d = 0) => {
+    const num = Number(v);
+    if (v == null || v === '' || isNaN(num)) return '';
+    const s = num.toFixed(d);
+    const parts = s.split('.');
+    const grouped = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
+    if (SAD.lang !== 'ar') return s;
+    const ar = (x) => (SAD.arNum ? SAD.arNum(x) : x);
+    return ar(grouped) + (parts[1] ? '٫' + ar(parts[1]) : '');
+  };
+  const KM = () => T('km', 'كم');
+  const n = (x, d) => loc(x, d);
 
   function build(v) {
     const set = SAD.db.settings || {};
@@ -31,46 +45,59 @@
       const km = (+b.odo) - (+a.odo);
       if (km > 0 && lit > 0) cons = (lit / km) * 100;
     }
+    /* nothing that did not happen: a paper with no date on file is not a row, and a table with no
+       rows is not a table. No dashes stand in for a value nobody recorded. */
     const docRows = DOCS.map(([k, en, ar]) => {
       const d = (car.docs && car.docs[k]) || {};
-      return `<tr><td>${T(en, ar)}</td><td>${d.date ? esc(dayStr(d.date)) : '-'}</td></tr>`;
-    }).join('');
+      return d.date ? `<tr><td>${T(en, ar)}</td><td>${esc(dayStr(d.date))}</td></tr>` : '';
+    }).filter(Boolean).join('');
+    const anyMaint = ITEMS.some(([k]) => maint[k] != null && maint[k] !== '');
     const maintRows = ITEMS.map(([k, en, ar, def]) => {
       const every = Number(iv[k]) || def; const last = maint[k];
       const next = last != null && last !== '' ? Number(last) + every : null;
       const state = next == null ? T('no record', 'مفيش سجل') : odo >= next ? T('due', 'مستحق') : T('left ' + n(next - odo) + ' km', 'باقي ' + n(next - odo) + ' كم');
-      return `<tr><td>${T(en, ar)}</td><td>${n(every)} km</td><td>${last != null && last !== '' ? n(last) + ' km' : '-'}</td><td>${next != null ? n(next) + ' km' : '-'}</td><td>${esc(state)}</td></tr>`;
+      return `<tr><td>${T(en, ar)}</td><td>${loc(every)} ${KM()}</td><td>${last != null && last !== '' ? loc(last) + ' ' + KM() : ''}</td><td>${next != null ? loc(next) + ' ' + KM() : ''}</td><td>${esc(state)}</td></tr>`;
     }).join('');
-    const fuelRows = fills.length ? fills.map((f) => `<tr><td>${f.ts ? esc(dayStr(new Date(f.ts).toISOString().slice(0, 10))) : '-'}</td><td>${n(f.odo)}</td><td>${n(f.liters, 2)}</td><td>${f.full ? T('full', 'كامل') : T('partial', 'جزئي')}</td></tr>`).join('') : '';
+    const fuelRows = fills.length ? fills.map((f) => `<tr><td>${f.ts ? esc(dayStr(new Date(f.ts).toISOString().slice(0, 10))) : ''}</td><td>${loc(f.odo)}</td><td>${loc(f.liters, 2)}</td><td>${f.full ? T('full', 'كامل') : T('partial', 'جزئي')}</td></tr>`).join('') : '';
     return `<h1>${T('Car report', 'تقرير العربية')}</h1>
       <p>${esc(SAD.fmtDate ? SAD.fmtDate(Date.now()) : new Date().toLocaleString())}</p>
       <p><b>${esc(SAD.vehicleLabel(v))}</b>${v.plate ? ' · <bdi>' + esc(v.plate) + '</bdi>' : ''}</p>
       <h2>${T('The car', 'بيانات العربية')}</h2>
-      <dl class="kv"><dt>${T('Make and model', 'الماركة والموديل')}</dt><dd>${esc([v.make, v.model].filter(Boolean).join(' ') || '-')}</dd>
-        <dt>${T('Year', 'السنة')}</dt><dd>${esc(v.year || (car.year || '-'))}</dd>
-        <dt>${T('Engine', 'المحرك')}</dt><dd><bdi>${esc(v.engine || '-')}</bdi></dd>
-        <dt>${T('Transmission', 'الفتيس')}</dt><dd><bdi>${esc(v.trans || '-')}</bdi></dd>
-        <dt>VIN</dt><dd><bdi>${esc(v.vin || car.vin || '-')}</bdi></dd>
-        <dt>${T('Odometer', 'العداد')}</dt><dd>${odo ? n(odo) + ' km' : '-'}</dd></dl>
-      <h2>${T('The notebook', 'دفتر العربية')}</h2>
-      <table class="rtab"><thead><tr><th>${T('Paper', 'الورقة')}</th><th>${T('Date', 'التاريخ')}</th></tr></thead><tbody>${docRows}</tbody></table>
+      <dl class="kv">${[
+        [T('Make and model', 'الماركة والموديل'), esc([v.make, v.model].filter(Boolean).join(' '))],
+        [T('Year', 'السنة'), esc(v.year || car.year || '')],
+        [T('Engine', 'المحرك'), v.engine ? '<bdi>' + esc(v.engine) + '</bdi>' : ''],
+        [T('Transmission', 'الفتيس'), v.trans ? '<bdi>' + esc(v.trans) + '</bdi>' : ''],
+        ['VIN', (v.vin || car.vin) ? '<bdi>' + esc(v.vin || car.vin) + '</bdi>' : ''],
+        [T('Odometer', 'العداد'), odo ? loc(odo) + ' ' + KM() : '']
+      ].filter((r) => r[1]).map((r) => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>
+      ${docRows ? `<h2>${T('The notebook', 'دفتر العربية')}</h2>
+      <table class="rtab"><colgroup><col style="width:62%"><col style="width:38%"></colgroup><thead><tr><th>${T('Paper', 'الورقة')}</th><th>${T('Date', 'التاريخ')}</th></tr></thead><tbody>${docRows}</tbody></table>` : ''}
       <h2>${T('Service log', 'سجل الصيانة')}</h2>
-      <div class="tablewrap"><table class="rtab"><thead><tr><th>${T('Item', 'البند')}</th><th>${T('Every', 'كل')}</th><th>${T('Last done at', 'اتعمل عند')}</th><th>${T('Next at', 'الجاي عند')}</th><th>${T('State', 'الحالة')}</th></tr></thead><tbody>${maintRows}</tbody></table></div>
+      ${anyMaint ? `<div class="tablewrap"><table class="rtab"><colgroup><col style="width:30%"><col style="width:14%"><col style="width:18%"><col style="width:18%"><col style="width:20%"></colgroup><thead><tr><th>${T('Item', 'البند')}</th><th>${T('Every', 'كل')}</th><th>${T('Last done at', 'اتعمل عند')}</th><th>${T('Next at', 'الجاي عند')}</th><th>${T('State', 'الحالة')}</th></tr></thead><tbody>${maintRows}</tbody></table></div>`
+        : `<p class="muted">${T('No service is recorded for this car yet.', 'مفيش صيانة متسجلة للعربية دي لسه.')}</p>`}
       <h2>${T('Fuel log', 'سجل الوقود')}</h2>
-      ${cons != null ? `<p><b>${T('Actual consumption', 'الاستهلاك الفعلي')}: ${n(cons, 1)} L/100 km</b></p>` : `<p class="muted small">${T('Add two full-tank fill-ups to compute the actual consumption.', 'أضف تعبئتين بخزان ممتلئ لحساب الاستهلاك الفعلي.')}</p>`}
-      ${fuelRows ? `<div class="tablewrap"><table class="rtab"><thead><tr><th>${T('Date', 'التاريخ')}</th><th>${T('Odometer km', 'العداد كم')}</th><th>${T('Litres', 'لترات')}</th><th>${T('Tank', 'الخزان')}</th></tr></thead><tbody>${fuelRows}</tbody></table></div>` : `<p class="muted">${T('No fill-ups recorded.', 'مفيش تعبئات مسجلة.')}</p>`}
+      ${cons != null ? `<p><b>${T('Actual consumption', 'الاستهلاك الفعلي')}: ${loc(cons, 1)} ${T('litres per 100 km', 'لتر لكل ١٠٠ كم')}</b></p>` : `<p class="muted small">${T('Add two full-tank fill-ups to compute the actual consumption.', 'أضف تعبئتين بخزان ممتلئ لحساب الاستهلاك الفعلي.')}</p>`}
+      ${fuelRows ? `<div class="tablewrap"><table class="rtab"><colgroup><col style="width:28%"><col style="width:24%"><col style="width:24%"><col style="width:24%"></colgroup><thead><tr><th>${T('Date', 'التاريخ')}</th><th>${T('Odometer km', 'العداد كم')}</th><th>${T('Litres', 'لترات')}</th><th>${T('Tank', 'الخزان')}</th></tr></thead><tbody>${fuelRows}</tbody></table></div>` : `<p class="muted">${T('No fill-ups recorded.', 'مفيش تعبئات مسجلة.')}</p>`}
+      ${SAD.sign ? SAD.sign.reportHTML(v.id, 'carreport', { cust: false }) : ''}
       <p class="muted small">${T('Everything here was written down by the owner of the car on this phone. This sheet is not an inspection and it is not a valuation, and it holds no prices.', 'كل اللي هنا كتبه صاحب العربية على التليفون ده. الورقة دي مش فحص ومش تقييم، ومفيها أي أسعار.')}</p>
-      <p class="muted small">${esc(set.workshop || '')}${set.phone ? ' · ' + esc(set.phone) : ''}</p>`;
+      <p class="muted small rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<span>${esc(set.workshop || '')}${set.phone ? ' · ' + esc(set.phone) : ''}${set.address ? '<br>' + esc(set.address) : ''}</span></p>`;
   }
 
   V.carreport = function (root) {
     const v = SAD.vehicle();
     if (!v) { root.innerHTML = `<h1>${T('Car report', 'تقرير العربية')}</h1><div class="card empty"><p>${T('Pick a car first.', 'اختار عربية الأول.')}</p><a class="btn primary" href="#/records">${T('Go to the cars', 'روح للعربيات')}</a></div>`; return; }
     root.innerHTML = `<div class="noprint row wrap" style="margin-bottom:8px"><button class="btn primary" id="cr-print">${T('Print or save as PDF', 'اطبع أو احفظ PDF')}</button>
-      <button class="btn" id="cr-wa">${T('Send on WhatsApp', 'ابعت على واتساب')}</button></div>
+      <button class="btn" id="cr-wa">${T('Send the file on WhatsApp', 'ابعت الملف على واتساب')}</button></div>
+      <p class="noprint muted small" style="margin:0 0 8px">${T('The second button sends the sheet as a web page file, not a PDF: it opens on the phone and prints exactly like this sheet. For a PDF, use Print or save as PDF.', 'الزرار التاني بيبعت الورقة كملف صفحة ويب، مش PDF: بيتفتح على الموبايل وبيتطبع زي الورقة دي بالظبط. لو عايز PDF استخدم «اطبع أو احفظ PDF».')}</p>
       <article class="report card" id="cr-body">${build(v)}</article>
       <p class="noprint muted small" id="cr-msg"></p>`;
-    $('#cr-print', root).addEventListener('click', () => window.print());
+    /* the sheet is printed through the print root, like every other sheet: only it reaches the
+       paper, and the screen behind it, with its buttons, never does */
+    $('#cr-print', root).addEventListener('click', () => {
+      const b = $('#cr-body', root);
+      if (b) SAD.printSheet(b.cloneNode(true));
+    });
     $('#cr-wa', root).addEventListener('click', async () => {
       const msg = $('#cr-msg', root);
       const body = build(v);
@@ -80,7 +107,7 @@
         const file = new File([html], name, { type: 'text/html' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], title: T('Car report', 'تقرير العربية') });
-          if (msg) msg.textContent = T('The file went to the share sheet: choose WhatsApp.', 'الملف راح لقائمة المشاركة: اختار واتساب.');
+          if (msg) msg.textContent = T('The page file went to the share sheet: choose WhatsApp.', 'ملف الصفحة راح لقائمة المشاركة: اختار واتساب.');
           return;
         }
       } catch (e) { /* the share sheet was closed or refused: fall through to the file and WhatsApp */ }

@@ -10,14 +10,34 @@
 
   const store = function () { if (!SAD.db.sigs) SAD.db.sigs = {}; return SAD.db.sigs; };
   const keyOf = function (vid, kind, who) { return [vid || 'no-car', kind, who].join('|'); };
+  const settings = function () { if (!SAD.db.settings) SAD.db.settings = {}; return SAD.db.settings; };
 
+  /* the technician signs once for the workshop and that signature prints on every sheet the workshop
+     prints. The customer signs the sheet in front of them, so their signature belongs to that sheet. */
   function get(vid, kind, who) {
+    if (who === 'tech') { const t = settings().sigTech; return t && t.png ? t : null; }
     const r = store()[keyOf(vid, kind, who)];
     return r && r.png ? r : null;
   }
   function put(vid, kind, who, png) {
+    if (who === 'tech') {
+      if (!png) delete settings().sigTech;
+      else settings().sigTech = { png: png, at: Date.now() };
+      return SAD.save();
+    }
     const s = store(); const k = keyOf(vid, kind, who);
-    if (!png) delete s[k]; else s[k] = { png: png, at: Date.now() };
+    if (!png) delete s[k]; else s[k] = Object.assign({}, s[k] || {}, { png: png, at: Date.now() });
+    return SAD.save();
+  }
+  /* the person who signs is standing there with the phone, so the name is taken at that moment and
+     kept with the signature. It prints under the line, and no one has to remember it later. */
+  function nameOf(vid, kind, who) {
+    const r = store()[keyOf(vid, kind, who)];
+    return r && r.name ? r.name : '';
+  }
+  function putName(vid, kind, who, name) {
+    const s = store(); const k = keyOf(vid, kind, who);
+    s[k] = Object.assign({}, s[k] || {}, { name: String(name || '').trim() });
     return SAD.save();
   }
   function clockOf(ts) {
@@ -28,33 +48,54 @@
 
   function box(vid, kind, who, label) {
     const r = get(vid, kind, who);
+    const nm = nameOf(vid, kind, who);
+    const nameInput = who === 'cust'
+      ? `<label class="signameline">${T('Name of the person signing', 'اسم اللي بيوقّع')}<input class="signame" data-signame="${who}" value="${esc(nm)}" autocomplete="off"></label>`
+      : '';
     return `<div class="sigbox" data-who="${who}">
       <div class="sigbox-h"><b>${label}</b><button type="button" class="btn sm" data-sigclear="${who}">${T('Clear', 'امسح')}</button></div>
+      ${nameInput}
       <canvas class="sigcanvas" data-who="${who}" aria-label="${label}"></canvas>
       <span class="sigstate muted small" data-sigstate="${who}">${r ? SAVED(r.at) : EMPTY()}</span>
     </div>`;
   }
 
   /* the signing card that sits above the report; it never prints */
-  function padHTML(vid, kind) {
+  function padHTML(vid, kind, opt) {
+    opt = opt || {};
+    /* compact is for a sheet that sits in a list of many: one short line, no essay */
+    if (opt.compact) {
+      return `<section class="card noprint sigcard sigcard-c">
+        <div class="sigrow">
+          ${box(vid, kind, 'cust', T('Customer signature', 'توقيع العميل'))}
+        </div>
+        <p class="muted small">${T('Sign with a finger. It is kept on this phone with this sheet and prints on its line. It is never uploaded.', 'وقّع بصبعك. التوقيع بيتخزن على الموبايل ده مع الورقة دي، وبيتطبع على خطه. وعمره ما بيترفع.')}</p>
+      </section>`;
+    }
     return `<section class="card noprint sigcard">
       <h4>${T('Signatures on this report', 'التوقيعات على التقرير')}</h4>
       <p class="muted small">${T('Sign inside the box with a finger. The signature is kept on this phone with this car and printed on its line in the report. It is never uploaded or sent anywhere.', 'وقّع بصبعك جوه المربع. التوقيع بيتخزن على الموبايل ده مع العربية، وبيتطبع على خطه في التقرير. وعمره ما بيترفع ولا بيتبعت لأي حتة.')}</p>
       <div class="sigrow">
-        ${box(vid, kind, 'tech', T('Technician signature', 'توقيع الفني'))}
-        ${box(vid, kind, 'cust', T('Customer signature', 'توقيع العميل'))}
+        ${opt.custOnly ? '' : box(vid, kind, 'tech', T('Technician signature', 'توقيع الفني'))}
+        ${opt.techOnly ? '' : box(vid, kind, 'cust', T('Customer signature', 'توقيع العميل'))}
       </div>
       <p class="muted small">${T('A signature lives on the phone that drew it. Open the same report on another phone and the line is empty, not copied.', 'التوقيع مربوط بالموبايل اللي اتوقّع عليه. لو نفس التقرير اتفتح على موبايل تاني، الخط بيطلع فاضي، مش منقول.')}</p>
     </section>`;
   }
 
-  /* the two lines inside the printed report */
-  function reportHTML(vid, kind) {
-    const t = get(vid, kind, 'tech'); const c = get(vid, kind, 'cust');
-    const line = function (who, src, label) {
-      return `<div class="sig"><img class="sigimg" data-sigimg="${who}" alt="" src="${src ? esc(src) : ''}"${src ? '' : ' hidden'}><span>${label}</span></div>`;
+  /* the lines inside the printed sheet. opt.cust puts the customer line on a customer-facing sheet and
+     carries the name and the date that print under it; an internal sheet is signed by the technician
+     only. No stored signature means the ruled line prints empty, never a filled-in box. */
+  function reportHTML(vid, kind, opt) {
+    opt = opt || {};
+    const showCust = opt.cust !== false;
+    const t = get(vid, kind, 'tech'); const c = showCust ? get(vid, kind, 'cust') : null;
+    const line = function (who, src, label, under) {
+      return `<div class="sig"><img class="sigimg" data-sigimg="${who}" alt="" src="${src ? esc(src) : ''}"${src ? '' : ' hidden'}><span>${label}</span>${under ? `<small class="sigunder">${under}</small>` : ''}</div>`;
     };
-    return `<div class="sign">${line('tech', t && t.png, T('Technician signature', 'توقيع الفني'))}${line('cust', c && c.png, T('Customer signature', 'توقيع العميل'))}</div>`;
+    const nm = (nameOf(vid, kind, 'cust') || opt.custName || '').trim();
+    const under = [nm ? esc(nm) : '', opt.custDate ? esc(opt.custDate) : ''].filter(Boolean).join(' · ');
+    return `<div class="sign">${line('tech', t && t.png, T('Technician signature', 'توقيع الفني'))}${showCust ? line('cust', c && c.png, T('Customer signature', 'توقيع العميل'), under) : ''}</div>`;
   }
 
   function refresh(root, vid, kind) {
@@ -127,6 +168,9 @@
       cv.addEventListener('pointerup', end);
       cv.addEventListener('pointercancel', end);
 
+      const nameEl = bx.querySelector('[data-signame]');
+      if (nameEl) nameEl.addEventListener('input', function () { putName(vid, kind, who, nameEl.value); });
+
       const clr = bx.querySelector('[data-sigclear]');
       if (clr) clr.addEventListener('click', function () {
         const r = cv.getBoundingClientRect();
@@ -138,7 +182,7 @@
     });
   }
 
-  SAD.sign = { get: get, put: put, padHTML: padHTML, reportHTML: reportHTML, refresh: refresh, mount: mount };
+  SAD.sign = { get: get, put: put, nameOf: nameOf, putName: putName, padHTML: padHTML, reportHTML: reportHTML, refresh: refresh, mount: mount };
 
   /* the boxes keep their drawing when the phone turns or the keyboard closes */
   let t = null;

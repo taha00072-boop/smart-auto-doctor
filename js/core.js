@@ -25,6 +25,7 @@
     document.title = SAD.t('app.name') + ' - ' + SAD.t('app.tagline');
   };
   SAD.setLang = function (l) {
+    if (SAD.track && SAD.lang !== l) SAD.track.action('lang', { to: l });
     SAD.lang = l;
     try { localStorage.setItem('sad.lang', l); } catch (e) {}
     SAD.applyLang();
@@ -35,17 +36,42 @@
   /* Arabic-Indic digits for anything the app narrates about itself; a value read
      from the car stays Latin so it matches the scan tool. */
   SAD.arNum = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  /* Digits are localised only when the whole token is a number. A grade like 5W-30, a plate, a VIN,
+     a part number or a phone number keeps the digits and the order the workshop typed: localising
+     inside a mixed token and then letting the bidi algorithm reorder it turns 5W-30 into 30-5W. */
+  SAD.isNumberToken = (s) => /^[0-9][0-9.,٬٫]*$/.test(String(s == null ? '' : s).trim());
+  SAD.localNum = (s) => (SAD.lang === 'ar' && SAD.isNumberToken(s) ? SAD.arNum(s) : String(s == null ? '' : s));
+  /* a number on paper: Arabic-Indic with the Arabic thousands mark and decimal separator when the
+     app speaks Arabic, Latin otherwise. Empty when there is no number, so a sheet never prints a dash. */
+  SAD.paperNum = (v, d = 0) => {
+    const num = Number(v);
+    if (v == null || v === '' || isNaN(num)) return '';
+    const parts = num.toFixed(d).split('.');
+    const grouped = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
+    if (SAD.lang !== 'ar') return num.toFixed(d);
+    return SAD.arNum(grouped) + (parts[1] ? '٫' + SAD.arNum(parts[1]) : '');
+  };
   /* Egyptian counted noun: ١ كود واحد، ٢ كودين، ٣-١٠ ٣ أكواد، ١١+ ١١ كود */
   SAD.arCount = (n, f) => { n = Number(n) || 0; return n === 1 ? f.one : n === 2 ? f.two : n <= 10 ? SAD.arNum(n) + ' ' + f.few : SAD.arNum(n) + ' ' + f.many; };
   SAD.fmtDate = (ts) => {
     try {
       const d = new Date(ts), ar = SAD.lang === 'ar'; const loc = ar ? 'ar-EG-u-nu-arab' : 'en-GB';
       const day = d.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
-      const tm = d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' }).replace(/[\s\u202f]+(?=(ص|م|AM|PM|am|pm)$)/, '\u00a0');
+      /* English carries AM or PM: 7:42 alone cannot be told from morning or night */
+      const tm = d.toLocaleTimeString(ar ? loc : 'en-US', { hour: 'numeric', minute: '2-digit' }).replace(/[\s\u202f]+(?=(ص|م|AM|PM|am|pm)$)/, '\u00a0');
       return day + (ar ? '، ' : ', ') + tm;
     } catch (e) { return new Date(ts).toISOString(); }
   };
 
+
+  /* Paper form of a timestamp: the date and the clock are two isolated pieces with a comma between
+     them, so «م» can only ever read as part of the clock and never as part of the year. */
+  SAD.fmtDatePaper = (ts) => {
+    const o = SAD.fmtDate(ts);
+    const m = /^(.*?)[،,]\s*([0-9\u0660-\u0669]{1,2}[:.][0-9\u0660-\u0669]{2}\s*[صمAPMapm]{1,2})$/.exec(o);
+    const sep = SAD.lang === 'ar' ? '، الساعة ' : ', at ';
+    return m ? '<bdi>' + SAD.esc(m[1]) + '</bdi>' + sep + '<bdi class="nw">' + SAD.esc(m[2]) + '</bdi>' : SAD.esc(o);
+  };
 
   /* HTML form of a timestamp: the clock and its ص/م stay on one line. */
   SAD.fmtDateHTML = (ts) => {
@@ -70,8 +96,9 @@
   /* ---------- storage ---------- */
   const KEY = 'sad.db.v1';
   const fresh = () => ({
-    v: 1, vehicles: [], activeVehicleId: null, scans: [], repairs: [], recordings: [], trips: [], fills: [], vibrations: [], clears: [], prebuy: {},
-    audit: [], compatTests: {}, license: null,
+    v: 1, vehicles: [], activeVehicleId: null, scans: [], repairs: [], recordings: [], trips: [], fills: [], vibrations: [], clears: [], prebuy: {}, logs: [],
+    audit: [], compatTests: {}, license: null, staff: [], att: [], jobs: [], ded: [], payroll: {},
+    paySettings: { restDay: 0, hours: 8, monthDays: 26 },
     settings: { workshop: '', technician: '', phone: '', address: '', logo: '', unitsDist: 'km', writeEnabled: false, fuelPrice: 0, currency: 'EGP' }
   });
   function load() {
@@ -87,7 +114,138 @@
   if (!SAD.db.vibrations) SAD.db.vibrations = [];
   if (!SAD.db.prebuy) SAD.db.prebuy = {};
   if (!SAD.db.maint) SAD.db.maint = {};
+  if (!SAD.db.staff) SAD.db.staff = [];
+  if (!SAD.db.att) SAD.db.att = [];
+  if (!SAD.db.jobs) SAD.db.jobs = [];
+  if (!SAD.db.ded) SAD.db.ded = [];
+  if (!SAD.db.payroll) SAD.db.payroll = {};
+  /* ---- the workshop record: the five things his reports carry ---- */
+  /* a phone number is dialled, never converted: on every sheet it prints in Latin digits whatever
+     was typed into the settings, so the same number reads the same on the invoice and on the report */
+  SAD.latinDigits = (x) => String(x == null ? '' : x).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  SAD.shop = function () {
+    const s = (SAD.db && SAD.db.settings) || {};
+    const g = (k) => String(s[k] == null ? '' : s[k]).trim();
+    return { name: g('workshop'), tech: g('technician'), phone: g('phone'), address: g('address'), logo: g('logo') };
+  };
+  /* the logo as an avatar; the first letter of the workshop name shows through when there is no
+     logo, and stays there if the stored image fails to load */
+  /* every printed sheet starts the same way: the workshop that hands it over, then its phone and
+     address. A sheet with no workshop name stored simply prints without this block rather than with
+     an empty line. Same markup as the diagnostic report, so the paper matches the app. */
+  /* Printing isolates the sheet. The sheet is moved into one top-level print root and, in print
+     media, everything else in the document is not rendered: the app shell, the screen behind it,
+     and every form control with it. A rule that says «only this prints» cannot be defeated by
+     forgetting to mark something as screen-only. */
+  SAD.printSheet = function (box) {
+    if (!box) return;
+    const root = document.createElement('div');
+    root.id = 'print-root';
+    root.appendChild(box);
+    document.body.appendChild(root);
+    document.documentElement.classList.add('printing');
+    const done = () => { try { if (SAD.unpaperize) SAD.unpaperize(); } catch (e) {} document.documentElement.classList.remove('printing'); if (root.parentNode) root.remove(); };
+    try { if (SAD.paperize) SAD.paperize(); } catch (e) {}
+    try { window.print(); } finally { setTimeout(done, 900); }
+  };
+  /* a fault-code status reaches paper in Arabic whatever the scan carries: an adapter may hand us
+     'confirmed' or anything else, and Latin text on an Arabic sheet is a defect. Unknown values print
+     as غير معروف rather than passing through raw. The raw value stays in the data. */
+  SAD.dtcStatus = function (v) {
+    const k = String(v == null ? '' : v).trim().toLowerCase();
+    if (!k) return '';
+    const M = {
+      stored: ['stored', 'مخزّن'], pending: ['pending', 'معلّق'], permanent: ['permanent', 'دائم'],
+      confirmed: ['confirmed', 'مؤكد'], active: ['active', 'نشط'], present: ['present', 'موجود'],
+      historic: ['historic', 'قديم'], cleared: ['cleared', 'اتمسح']
+    };
+    return M[k] ? SAD.T(M[k][0], M[k][1]) : SAD.T('unknown', 'غير معروف');
+  };
+  /* a sheet carries only what actually happened: a label with no value is dropped, never printed as a dash */
+  SAD.paperKv = function (pairs) {
+    const rows = (pairs || []).filter((x) => x && x[1] != null && String(x[1]).trim() !== '' && String(x[1]).trim() !== '-');
+    if (!rows.length) return '';
+    return '<dl class="kv">' + rows.map((x) => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('') + '</dl>';
+  };
+  SAD.paperLine = function (label, value) {
+    const v = value == null ? '' : String(value).trim();
+    return v && v !== '-' ? `<p><b>${label}:</b> ${value}</p>` : '';
+  };
+  SAD.paperHead = function () {
+    const s = SAD.shop();
+    if (!s.name) return '';
+    return `<p class="rep-shop">${SAD.shopAvatar('rep-av')}<span><b>${SAD.T('Workshop', 'الورشة')}:</b> ${SAD.esc(s.name)}` +
+      (s.phone ? ' · <bdi>' + SAD.esc(SAD.latinDigits(s.phone)) + '</bdi>' : '') +
+      (s.address ? '<br>' + SAD.esc(s.address) : '') + '</span></p>';
+  };
+  SAD.shopAvatar = function (cls) {
+    const s = SAD.shop();
+    const letter = SAD.esc((s.name || 'S').trim().charAt(0).toUpperCase());
+    const img = s.logo ? `<img src="${SAD.esc(s.logo)}" alt="" onerror="this.remove()">` : '';
+    return `<span class="sav ${cls || ''}">${img}<i>${letter}</i></span>`;
+  };
+  /* a picked image is resized here, before it is stored: one small square-ish avatar, capped in bytes */
+  SAD.readLogo = function (file, done) {
+    if (!file || !/^image\//.test(file.type || '')) { done(null); return; }
+    const fr = new FileReader();
+    fr.onerror = () => done(null);
+    fr.onload = () => {
+      const im = new Image();
+      im.onerror = () => done(null);
+      im.onload = () => {
+        try {
+          const max = 192;
+          const r = Math.min(1, max / Math.max(im.width || 1, im.height || 1));
+          const w = Math.max(1, Math.round((im.width || 1) * r)), h = Math.max(1, Math.round((im.height || 1) * r));
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const g = c.getContext('2d');
+          g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+          g.drawImage(im, 0, 0, w, h);
+          let out = c.toDataURL('image/jpeg', 0.82);
+          if (out.length > 60000) out = c.toDataURL('image/jpeg', 0.55);
+          if (out.length > 90000) { done(null); return; }
+          done(out);
+        } catch (e) { done(null); }
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  };
+  /* the workshop picks the type size its sheets print at: صغير / عادي / كبير, saved once and applied
+     to every sheet it prints. The attribute is read by the print stylesheet, so the size follows the
+     workshop and not the screen. */
+  /* every printed sheet follows the workshop's own paper settings: type size, type weight, frame
+     weight, an Arabic face, how the header band is filled, and what a sheet carries at all. Values
+     are clamped here, so a stored value can never reach the stylesheet out of range. */
+  const PRINT_DEF = { size: 'md', weight: 'normal', frame: 'normal', face: 'cairo', head: 'both', fit: false, sig: true, notes: true, costs: true };
+  SAD.printCfg = function () {
+    const st = (SAD.db && SAD.db.settings) || {};
+    const p = Object.assign({}, PRINT_DEF, st.print || {});
+    /* the old single setting still counts when the new block has never been written */
+    if (st.printSize && !(st.print && st.print.size)) p.size = st.printSize;
+    const one = (v, ok, d) => (ok.indexOf(v) >= 0 ? v : d);
+    return {
+      size: one(p.size, ['sm', 'md', 'lg'], 'md'),
+      weight: one(p.weight, ['normal', 'bold'], 'normal'),
+      frame: one(p.frame, ['thin', 'normal', 'thick'], 'normal'),
+      face: one(p.face, ['cairo', 'naskh', 'kufi'], 'cairo'),
+      head: one(p.head, ['both', 'logo', 'name', 'none'], 'both'),
+      fit: !!p.fit,
+      sig: p.sig !== false,
+      notes: p.notes !== false,
+      costs: p.costs !== false
+    };
+  };
+  SAD.applyPrintSize = function () {
+    const c = SAD.printCfg(), h = document.documentElement;
+    h.setAttribute('data-printsize', c.size);
+    h.setAttribute('data-printweight', c.weight);
+    h.setAttribute('data-printframe', c.frame);
+    h.setAttribute('data-printface', c.face);
+    h.setAttribute('data-printhead', c.head);
+  };
   SAD.save = function () {
+    try { SAD.applyPrintSize(); } catch (e) {}
     try { localStorage.setItem(KEY, JSON.stringify(SAD.db)); return true; }
     catch (e) {
       // quota: drop oldest recordings and retry once
@@ -122,7 +280,7 @@
   const toastQ = []; let toastLive = 0;
   function toastPump() {
     const host = SAD.$('#toasts'); if (!host) return;
-    while (toastLive < 2 && toastQ.length) {
+    while (toastLive < 1 && toastQ.length) {
       const [msg, kind] = toastQ.shift();
       const el = document.createElement('div');
       el.className = 'toast ' + kind;

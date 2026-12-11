@@ -44,8 +44,8 @@
       'The key is tied to your device, works on a limited number of devices, and stops if it is cancelled. The app is a helper, not a replacement for a specialist inspection. Do not use it while driving.',
       'الكود بيتربط بجهازك، وبيشتغل على عدد محدود من الأجهزة، وبيتوقف لو اتلغى. التطبيق أداة مساعدة ومش بديل عن فحص متخصص. متستخدمهوش وإنت سايق.'],
     ['shield', 'Privacy', 'الخصوصية',
-      'Your data (cars, scans, photos) is stored on this phone only. Nothing is uploaded and nothing is tracked. The full privacy page is in Settings.',
-      'بياناتك (العربيات والفحوصات والصور) متخزنة على الموبايل ده بس. مفيش رفع لسيرفر ومفيش تتبع. صفحة الخصوصية كاملة موجودة في الإعدادات.'],
+      'The workshop\'s records stay on this phone. What leaves is the licence check and a usage count with no names in it (which screen opened, which action ran). Nothing anyone types is sent. The full privacy page is in Settings.',
+      'سجلات الورشة بتفضل على الموبايل ده. اللي بيطلع: التأكد من الترخيص، وإحصائية استخدام من غير أسماء (أنهي شاشة اتفتحت، وأنهي زرار اشتغل). مفيش أي كلام حد كتبه بيتبعت. صفحة الخصوصية كاملة في الإعدادات.'],
     ['clock', 'Getting a new key', 'استرجاع الكود',
       'If the key does not work, message us on WhatsApp and we will look at it with you. If you changed the phone or the browser, send your number and a picture of the payment and we will send a new key; the old one stops.',
       'لو الكود مشتغلش، كلّمنا على واتساب وهنراجعه معاك. ولو غيّرت التليفون أو المتصفح، ابعت رقمك وصورة الدفع وهنبعتلك كود جديد والقديم يتوقف.']

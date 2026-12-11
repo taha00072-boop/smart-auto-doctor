@@ -28,6 +28,16 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.85rem 1rem;margin:.8rem 0}
   .ph{background:rgba(212,175,55,.14);border:1px dashed var(--gold);border-radius:6px;padding:0 .35rem;color:#f2e3ae;white-space:nowrap}
   .note{border-inline-start:3px solid var(--gold);padding:.4rem .7rem;background:rgba(212,175,55,.06);border-radius:0 8px 8px 0;font-size:.9rem}
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.05rem 1rem .95rem;text-align:center;margin:.5rem 0 1rem}
+  .hero .lock{width:50px;height:50px;margin:0 auto .5rem;display:flex;align-items:center;justify-content:center;border:1px solid var(--gold);border-radius:50%;color:var(--gold)}
+  .hero h1{margin:.1rem 0 .45rem;font-size:1.12rem;color:var(--text)}
+  .hero .meta{margin:0;line-height:1.75;font-size:.82rem}
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .65rem;margin:.75rem 0}
+  .phead{display:flex;align-items:center;gap:.55rem;margin:0 0 .3rem}
+  .phead h2{margin:0;font-size:.98rem;color:var(--gold);font-weight:700;line-height:1.3}
+  .pnum{flex:0 0 auto;width:25px;height:25px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1}
+  .pcard p{max-width:62ch;margin:.32rem 0}
+  .pcard ul{max-width:62ch}
   .muted{color:var(--muted);font-size:.85rem}
   a{color:var(--gold)}
   @media print{body{background:#fff;color:#111}.top{display:none}.card{border-color:#ccc}h1,h2{color:#000}}
@@ -65,10 +75,10 @@
 
     h1: ['In short', 'الخلاصة في سطرين'],
     short: [
-      'Two things use the internet, and nothing else: the license check (the key and a device number, so the app can confirm the key is valid), and the search button, which only works when you press it yourself. There is no trial, no shop and no account.',
-      'حاجتين بس بتستخدم الإنترنت، ومفيش غيرهم: التأكد من الترخيص (الكود مع رقم جهاز عشان التطبيق يتأكد إن الكود سليم)، وزرار البحث اللي بيشتغل بس لما إنت تضغطه. مفيش تجربة مجانية، ومفيش متجر، ومفيش حساب.',
-      'There is no account and no sign-up. Everything you enter (cars, scans, repairs, recordings, settings) stays on your phone. One thing goes to the internet by itself: the license key with a device number, so the app can confirm the key is valid. No car data, no location, no fault codes, no scans and no repairs are sent anywhere, and the search button only sends what you tap it for (see below).',
-      'مفيش حساب ومفيش تسجيل. كل حاجة بتكتبها (السيارات، الفحوصات، الإصلاحات، التسجيلات، الإعدادات) بتفضل على الموبايل بتاعك. حاجة واحدة بتطلع على الإنترنت لوحدها: كود الترخيص مع رقم جهاز عشان التطبيق يتأكد إن الكود سليم. مفيش بيانات سيارات ولا موقع ولا أكواد أعطال ولا فحوصات ولا إصلاحات بتتبعت لأي مكان، وزرار البحث بيبعت بس اللي إنت بتدوس عليه (تحت).'
+      'Three things use the internet, and nothing else: the license check (the key and a device number, so the app can confirm the key is valid), a short usage summary (which screen was opened, which button was pressed, and how many times each feature was used), and the search button, which only works when you press it yourself. There is no trial, no shop and no account.',
+      'تلات حاجات بس بتستخدم الإنترنت، ومفيش غيرهم: التأكد من الترخيص (الكود مع رقم جهاز عشان التطبيق يتأكد إن الكود سليم)، وملخص استخدام مختصر (أنهي شاشة اتفتحت، وأنهي زرار اتضغط، وعدّاد استخدام الميزات)، وزرار البحث اللي بيشتغل بس لما إنت تضغطه. مفيش تجربة مجانية، ومفيش متجر، ومفيش حساب.',
+      'There is no account and no sign-up. Everything you enter (cars, scans, repairs, recordings, settings) stays on your phone. Two things go to the internet by themselves: the license key with a device number, so the app can confirm the key is valid, and a short usage summary, which is screen names, button names and numbers only. Neither of them carries a car, a location, a fault code, a scan, a repair or anything you type. The search button only sends what you tap it for.',
+      'مفيش حساب ومفيش تسجيل. كل حاجة بتكتبها (السيارات، الفحوصات، الإصلاحات، التسجيلات، الإعدادات) بتفضل على الموبايل بتاعك. حاجتين بس بيطلعوا على الإنترنت: كود الترخيص مع رقم جهاز عشان التطبيق يتأكد إن الكود سليم، وملخص استخدام مختصر (أنهي شاشة اتفتحت، وأنهي زرار اتضغط، وعدّاد استخدام الميزات) عشان صاحب الترخيص يعرف إيه اللي بيتستخدم ويتحسّن. الملخص ده أسماء شاشات وأزرار وأرقام بس — مفيش أي بيانات عربية ولا أكواد أعطال ولا أي كلام بتكتبه. مفيش بيانات سيارات ولا موقع ولا أكواد أعطال ولا فحوصات ولا إصلاحات بتتبعت لأي مكان، وزرار البحث بيبعت بس اللي إنت بتدوس عليه (تحت).'
     ],
 
     h2: ['What the app uses and stores', 'إيه اللي التطبيق بيستخدمه وبيخزنه'],
@@ -81,14 +91,14 @@
       'بيانات العربية بتتقرأ منها بس وإنت متوصل بوصلة، وبس لما تضغط قراءة. التطبيق مش بيكتب حاجة في العربية إلا لو فعّلت السماح في الإعدادات وأكدت كل عملية لوحدها.'
     ],
     data3: [
-      'The motion sensor is read only when you press start on the vibration screen, and only for those ten seconds. The microphone is used only when you press listen, and the speech model that listens runs on this phone. A photo is taken or chosen only when you press the photo button on a photo screen, and it stays on this phone. There is no location, no contacts, no advertising, no tracking and no analytics.',
-      'حساس الحركة بيتقرأ بس لما تضغط ابدأ في شاشة الاهتزاز، ولسنين العشر ثواني دول بس. المايك بيشتغل بس لما تضغط «اسمع»، وموديل الصوت اللي بيسمع شغال على التليفون نفسه. الصورة بتتصور أو بتتختار بس لما تضغط زرار الصورة في شاشة صور، وبتفضل على التليفون. مفيش موقع ولا جهات اتصال ولا إعلانات ولا تتبع ولا تحليلات.'
+      'The motion sensor is read only when you press start on the vibration screen, and only for those ten seconds. The microphone is used only when you press listen, and the speech model that listens runs on this phone. A photo is taken or chosen only when you press the photo button on a photo screen, and it stays on this phone. There is no location and no contacts.',
+      'حساس الحركة بيتقرأ بس لما تضغط ابدأ في شاشة الاهتزاز، ولسنين العشر ثواني دول بس. المايك بيشتغل بس لما تضغط «اسمع»، وموديل الصوت اللي بيسمع شغال على التليفون نفسه. الصورة بتتصور أو بتتختار بس لما تضغط زرار الصورة في شاشة صور، وبتفضل على التليفون. مفيش موقع ولا جهات اتصال.'
     ],
 
     h3: ['Where it is stored', 'فين بتتخزن'],
     where: [
-      'On your phone, inside the app itself (the browser storage of the app). There is no copy of your data on a server, and there is no backup of it anywhere else.',
-      'على الموبايل، جوه التطبيق نفسه (مساحة التخزين الخاصة بالمتصفح اللي التطبيق شغال فيه). مفيش نسخة من بياناتك على أي سيرفر، ومفيش نسخة احتياطية منها في أي مكان تاني.'
+      'On your phone, inside the app itself (the browser storage of the app). We keep no copy of your data on any server of ours. If you choose to save a backup to your own Google Drive, the file goes into your account with the drive.file permission, which lets the app see only the files it created, and nobody else sees it.',
+      'على الموبايل، جوه التطبيق نفسه (مساحة التخزين الخاصة بالمتصفح اللي التطبيق شغال فيه). إحنا مش بنحتفظ بأي نسخة من بياناتك على أي سيرفر بتاعنا. لو إنت اخترت تحفظ نسخة احتياطية على Google Drive بتاعك، الملف بيتحفظ في حسابك إنت، بإذن drive.file اللي بيخلي التطبيق يشوف الملفات اللي عملها هو بس، ومحدش تاني بيشوفه.'
     ],
     where2: [
       'The data is not encrypted inside the phone. Anyone who can open the app on your phone can read it, so keep a screen lock on the device.',
@@ -96,21 +106,21 @@
     ],
 
     h4: ['What leaves your device', 'إيه اللي بيطلع من جهازك'],
+    leavesUsage: [
+      'A usage summary. The app records that it was opened, which screen was opened, which named action ran, which error happened, and how many times each feature was used. These are fixed names and counts only: no name, no plate, no VIN and no text anyone typed. It goes to the server that runs licensing, together with the licence key, and only while the key is active.',
+      'وملخص استخدام: التطبيق بيسجل إنه اتفتح، وأنهي شاشة اتفتحت، وأنهي زرار اشتغل، وأنهي خطأ حصل، وكل ميزة اتستخدمت كام مرة. دي أسماء ثابتة وأرقام بس: مفيش اسم، مفيش نمرة، مفيش رقم شاسيه، ومفيش أي كلام حد كتبه. بيتبعت للسيرفر اللي بيشغّل الترخيص، ومعاه كود الترخيص، وطول ما الكود شغال بس.'
+    ],
     leaves: [
-      'The license check. When you activate a key, and about once a day while the app is open and online, the app sends the license key and a device number (a code like dev-xxxxxxxx that is created on your phone, not your phone model or its serial) to the license service. The answer is one of: valid, cancelled, expired, or too many devices.',
-      'التأكد من الترخيص. لما تفعّل كود، وتقريباً مرة كل يوم والتطبيق مفتوح والنت شغال، التطبيق بيبعت كود الترخيص ورقم جهاز (كود زي dev-xxxxxxxx بيتولد على موبايلك، مش نوع الموبايل ولا رقمه) لخدمة التراخيص. الرد بيكون واحد من: سليم، ملغي، منتهي، أو الأجهزة زادت عن الحد.'
+      'The license check. When you activate a key, and about once a day while the app is open and online, the app sends the license key and a device number to the license service. In the installed Android app that number comes from Android\'s own device id (ANDROID_ID) and is hashed on the phone before it is sent, so it stays the same even after you clear the app data or reinstall. In a browser it is a random code created on your phone. It is not your phone model, your phone number or your IMEI, and it is used only to tie the key to the device and to attach the usage summary above. The answer is one of: valid, cancelled, expired, or too many devices.',
+      'التأكد من الترخيص. لما تفعّل كود، وتقريباً مرة كل يوم والتطبيق مفتوح والنت شغال، التطبيق بيبعت كود الترخيص ورقم جهاز لخدمة التراخيص. في تطبيق أندرويد المثبَّت الرقم ده مأخوذ من رقم الجهاز بتاع أندرويد نفسه (<bdi dir="ltr">ANDROID_ID</bdi>) وبيتشفر على الموبايل قبل ما يطلع، وعشان كده بيفضل هو هو حتى لو مسحت بيانات التطبيق أو ثبتّه تاني. في المتصفح هو كود عشوائي بيتولد على موبايلك. مش نوع موبايلك ولا رقم تليفونك ولا الـ<bdi dir="ltr">IMEI</bdi>، وبيستخدم بس لربط الكود بالجهاز ولوصل ملخص الاستخدام اللي فوق. الرد بيكون واحد من: سليم، ملغي، منتهي، أو الأجهزة زادت عن الحد.'
     ],
     leavesSearch: [
       'Searching a code online. If you tap the search button on a fault code, the code itself (for example P0171) and the words you typed go to the search engine or site you chose, outside this app. Nothing else is sent, and nothing is sent unless you tap it. If you are offline, the app tells you the search needs a connection and the rest of the app keeps working.',
       'البحث عن كود على الإنترنت. لو دوست على زر البحث عند كود عطل، الكود نفسه (مثلاً P0171) والكلمات اللي كتبتها بيتبعتوا لمحرك البحث أو الموقع اللي تختاره خارج التطبيق. مفيش أي حاجة تانية بتتبعت، ومفيش حاجة بتتبعت غير لما تدوس بنفسك. ولو مفيش نت، التطبيق يقولك إن البحث محتاج اتصال وباقي التطبيق بيفضل شغال.'
     ],
-    leavesSearch2: [
-      'The only exception is the search button: it sends the text of the fault code you tapped to the search engine you use, because that is the whole point of the search, and nothing else goes with it.',
-      'الاستثناء الوحيد هو زرار البحث: بيبعت نص كود العطل اللي ضغطت عليه لمحرك البحث اللي بتستخدمه، لأن ده كل فكرة البحث، ومفيش أي حاجة تانية بتروح معاه'
-    ],
     leaves2: [
-      'What is never sent: car data, fault codes, scans, repairs, recordings, trips, your workshop name, the technician name, your location. Your name and phone number are never sent by this app.',
-      'اللي عمره ما بيتبعت: بيانات السيارات، أكواد الأعطال، الفحوصات، الإصلاحات، التسجيلات، الرحلات، اسم الورشة، اسم الفني، موقعك. اسمك ورقم تليفونك عمرهم ما بيتبعتوا من التطبيق ده.'
+      'What is never sent: car data, scans, repairs, recordings, trips, your workshop name, the technician name, your location. Fault codes never leave on their own; the only one that leaves is the one you tap search on, because you asked for it. Your name and phone number are never sent by this app.',
+      'اللي عمره ما بيتبعت: بيانات السيارات، الفحوصات، الإصلاحات، التسجيلات، الرحلات، اسم الورشة، اسم الفني، موقعك. أكواد الأعطال عمرها ما بتطلع لوحدها؛ الكود الوحيد اللي بيطلع هو اللي إنت بتدوس عليه بحث، لأنك إنت طلبته. اسمك ورقم تليفونك عمرهم ما بيتبعتوا من التطبيق ده.'
     ],
     leaves3: [
       'As with any request on the internet, the server that answers the license check sees the time of the request and the IP address it came from.',
@@ -157,8 +167,8 @@
       'على موبايلك: لحد ما تمسحها. سجل العمليات بيحتفظ بآخر 2000 عملية وبيمسح الأقدم. التسجيلات بتفضل لحد ما تمسحها أو المساحة تمتلي.'
     ],
     keep2: [
-      'On the license service: the key record stays as long as the key exists (or until it is deleted by the seller). Failed activation attempts are cleared automatically after about two days.',
-      'على خدمة التراخيص: سجل الكود بيفضل طول ما الكود موجود (أو لحد ما البائع يمسحه). محاولات التفعيل الفاشلة بتتمسح أوتوماتيك بعد حوالي يومين.'
+      'On the license service: the key record stays as long as the key exists (or until it is deleted by the seller). Failed activation attempts are cleared automatically after about two days. The activity log is deleted after about 120 days, the session summary after 180 days, and the daily usage counters after 400 days.',
+      'على خدمة التراخيص: سجل الكود بيفضل طول ما الكود موجود (أو لحد ما البائع يمسحه). محاولات التفعيل الفاشلة بتتمسح أوتوماتيك بعد حوالي يومين. وسجل النشاط بيتشال بعد حوالي 120 يوم، وملخص الجلسات بعد 180 يوم، وعدّاد الاستخدام اليومي بعد 400 يوم.'
     ],
 
     h9: ['What you can do', 'اللي تقدر تعمله'],
@@ -179,8 +189,8 @@
 
     h10: ['Third parties', 'أطراف تانية'],
     third: [
-      'One service is used: the license database (hosted on Supabase), and only for the key check described above. The search engine you choose receives only the text of the fault code you tapped. There are no ads, no analytics, no crash reporting and no tracking, and nothing is sold or shared with anyone else.',
-      'فيه خدمة واحدة مستخدمة: قاعدة بيانات التراخيص (مستضافة على Supabase)، وبس عشان التأكد من الكود اللي شرحناه فوق. محرك البحث اللي تختاره بيستقبل بس نص كود العطل اللي ضغطت عليه. مفيش إعلانات ولا تحليلات ولا تقارير أعطال ولا تتبع، ومفيش حاجة بتتباع أو بتتشارك مع حد.'
+      'One service is used: the license database (hosted on Supabase), and only for the key check and the usage summary described above. The search engine you choose receives only the text of the fault code you tapped. There is no advertising, no profile built about you, no crash-reporting service and no stack traces. What is recorded about a failure is a fixed name such as «the connection failed» and which kind of connection it was, inside the usage summary above, and nothing is sold or shared with anyone else.',
+      'خدمة واحدة بس بتستخدم: قاعدة بيانات التراخيص (مستضافة على Supabase)، وبس للتأكد من الكود وملخص الاستخدام اللي فوق. ومحرك البحث اللي إنت تختاره بيوصله بس نص كود العطل اللي ضغطت عليه. مفيش إعلانات، ومفيش بروفايل بيتعمل عنك، ومفيش خدمة تقارير كراش ولا تفاصيل أخطاء (<bdi dir="ltr">stack traces</bdi>). اللي بيتسجل عن أي فشل هو اسم ثابت زي «الاتصال فشل» ونوع الاتصال، جوه ملخص الاستخدام اللي فوق، ومفيش حاجة بتتباع ولا بتتشارك مع حد.'
     ],
 
     h11: ['Children', 'الأطفال'],
@@ -188,6 +198,13 @@
       'The app is a workshop tool. It is not directed at children, and it has no accounts, no profiles and no chat.',
       'التطبيق أداة شغل للورش. مش موجه للأطفال، ومفيش فيه حسابات ولا ملفات شخصية ولا محادثات.'
     ],
+
+    hDisc: ['Limits of use', 'حدود الاستخدام'],
+    disc: [
+      'Smart Auto Doctor is a diagnostic aid and is not a substitute for inspection by a qualified technician. The fault codes the app reads come from the car; the causes and estimates it presents are probabilities ranked by rules, not a final diagnosis of the car\'s condition. The decision on the repair, on the parts to replace and on whether the car is fit to drive rests with the user or with the workshop inspecting the car. No warranty of any particular result is given, and no liability attaches to any loss, damage or cost arising from reliance on the estimates the app presents.',
+      'تطبيق Smart Auto Doctor أداة مساعدة على التشخيص، ولا يُعد بديلًا عن الفحص الفني المتخصص. الأكواد التي يقرأها التطبيق تُقرأ من السيارة، أما الأسباب والتقديرات التي يعرضها فهي احتمالات مرتبة بالقواعد، وليست تشخيصًا نهائيًا لحالة السيارة. ويقع على المستخدم أو على الورشة التي تفحص السيارة قرار الإصلاح واختيار قطع الغيار وتحديد صلاحية السيارة للقيادة. ولا يُقدَّم أي ضمان بنتيجة معينة، ولا تترتب أي مسؤولية عن أي خسارة أو ضرر أو تكلفة تنتج عن الاعتماد على التقديرات التي يعرضها التطبيق.'
+    ],
+
 
     h12: ['Changes to this policy', 'تغييرات على السياسة'],
     changes: [
@@ -209,7 +226,23 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   /* values may contain the <span class="ph"> placeholder markup, which we wrote ourselves */
   function keep(s) { return String(s); }
-  function p(x) { return x ? '<p>' + keep(x) + '</p>' : ''; }
+  /* one sentence a paragraph, so nothing reads as a wall of text: the words are not touched,
+     only the places where a sentence ends */
+  function p(x) {
+    if (!x) return '';
+    var t = String(x);
+    if (t.indexOf('<') >= 0) return '<p>' + t + '</p>';
+    return '<p>' + t.replace(/([^0-9][.!؟])\s+/g, '$1</p><p>') + '</p>';
+  }
+
+  function num(n) {
+    return lang === 'ar' ? String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }) : String(n);
+  }
+  /* one topic per card: a gold number, a short bold heading, then the sentences that belong to it */
+  function card(n, title, inner) {
+    return '<section class="pcard"><div class="phead"><span class="pnum">' + num(n) + '</span><h2>' + esc(title) + '</h2></div>' + inner + '</section>';
+  }
+  var LOCK = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg>';
 
   function render() {
     var d = document.documentElement;
@@ -217,24 +250,27 @@
     document.title = T(S.title[0], S.title[1]) + ' - Smart Auto Doctor';
     document.getElementById('lang-btn').textContent = lang === 'ar' ? 'EN' : 'عربي';
     var ar = lang === 'ar', i = ar ? 1 : 0;
-    var h = '<h1>' + esc(S.title[i]) + '</h1>';
-    h += '<p class="meta">' + keep(S.updated[i]) + '<br>' + keep(S.owner[i]) + '<br>' + keep(S.contact[i]) + '</p>';
+    var h = '<section class="hero"><div class="lock">' + LOCK + '</div>'
+      + '<h1>' + esc(S.title[i]) + '</h1>'
+      + '<p class="meta">' + keep(S.updated[i]) + '<br>' + keep(S.owner[i]) + '<br>' + keep(S.contact[i]) + '</p></section>';
     h += '<div class="card">' + p(S.intro[i]) + '</div>';
-    h += '<h2>' + esc(S.h1[i]) + '</h2>' + p(S.short[i]);
-    h += '<h2>' + esc(S.h2[i]) + '</h2>' + p(S.data[i]) + p(S.data2[i]) + p(S.data3[i]);
-    h += '<h2>' + esc(S.h3[i]) + '</h2>' + p(S.where[i]) + '<div class="note">' + keep(S.where2[i]) + '</div>';
-    h += '<h2>' + esc(S.h4[i]) + '</h2>' + p(S.leaves[i]) + p(S.leavesSearch[i]) + p(S.leavesSearch2[i]) + p(S.leaves2[i]) + '<p class="muted">' + keep(S.leaves3[i]) + '</p>';
-    h += '<h2>' + esc(S.h5[i]) + '</h2><ul><li>' + keep(S.perm[i]) + '</li><li>' + keep(S.perm2[i]) + '</li><li>' + keep(S.perm3[i]) + '</li><li>' + keep(S.perm4[i]) + '</li></ul>';
-    h += '<h2>' + esc(S.h6[i]) + '</h2>' + p(S.offline[i]);
-    h += '<h2>' + esc(S.h7[i]) + '</h2>' + p(S.who[i]) + p(S.who2[i]);
-    h += '<h2>' + esc(S.h8[i]) + '</h2>' + p(S.keep[i]) + p(S.keep2[i]);
-    h += '<h2>' + esc(S.h9[i]) + '</h2><ul>' + (ar
+    var n = 0;
+    h += card(++n, S.h1[i], p(S.short[i]));
+    h += card(++n, S.h4[i], p(S.leaves[i]) + p(S.leavesUsage[i]) + p(S.leavesSearch[i]) + p(S.leaves2[i]) + '<p class="muted">' + keep(S.leaves3[i]) + '</p>');
+    h += card(++n, S.h2[i], p(S.data[i]) + p(S.data2[i]) + p(S.data3[i]));
+    h += card(++n, S.h3[i], p(S.where[i]) + '<div class="note">' + keep(S.where2[i]) + '</div>');
+    h += card(++n, S.h5[i], '<ul><li>' + keep(S.perm[i]) + '</li><li>' + keep(S.perm2[i]) + '</li><li>' + keep(S.perm3[i]) + '</li><li>' + keep(S.perm4[i]) + '</li></ul>');
+    h += card(++n, S.h6[i], p(S.offline[i]));
+    h += card(++n, S.hDisc[i], p(S.disc[i]));
+    h += card(++n, S.h8[i], p(S.keep[i]) + p(S.keep2[i]));
+    h += card(++n, S.h7[i], p(S.who[i]) + p(S.who2[i]));
+    h += card(++n, S.h10[i], p(S.third[i]));
+    h += card(++n, S.h9[i], '<ul>' + (ar
         ? S.choices.slice(6).map(function (x) { return '<li>' + keep(x) + '</li>'; }).join('')
-        : S.choices.slice(0, 6).map(function (x) { return '<li>' + keep(x) + '</li>'; }).join('')) + '</ul>';
-    h += '<h2>' + esc(S.h10[i]) + '</h2>' + p(S.third[i]);
-    h += '<h2>' + esc(S.h11[i]) + '</h2>' + p(S.kids[i]);
-    h += '<h2>' + esc(S.h12[i]) + '</h2>' + p(S.changes[i]);
-    h += '<h2>' + esc(S.h13[i]) + '</h2>' + p(S.contact2[i]);
+        : S.choices.slice(0, 6).map(function (x) { return '<li>' + keep(x) + '</li>'; }).join('')) + '</ul>');
+    h += card(++n, S.h11[i], p(S.kids[i]));
+    h += card(++n, S.h12[i], p(S.changes[i]));
+    h += card(++n, S.h13[i], p(S.contact2[i]));
     h += '<p class="muted">' + keep(S.foot[i]) + '</p>';
     document.getElementById('pp').innerHTML = h;
   }

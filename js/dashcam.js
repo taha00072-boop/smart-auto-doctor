@@ -28,7 +28,7 @@
       men: 'The engine computer found something out of range in the engine or emissions and stored it. A steady lamp does not mean the car is about to stop.',
       car: ['حساس مش مبين قراءة مظبوطة', 'خلل في الاشتعال أو البنزين', 'تهوية أو خرطوم مفكوك'],
       cen: ['A sensor reading out of range', 'An ignition or fuelling fault', 'A loose hose or a small air leak'],
-      kar: 'اقرا الأكواد من شاشة التشخيص في التطبيق. الكود هو اللي بيقول الحكاية، واللمبة لوحدها لأ.',
+      kar: 'اقرأ الأكواد من شاشة التشخيص في التطبيق. الكود هو اللي بيقول الحكاية، واللمبة لوحدها لأ.',
       ken: 'Read the codes on the app\'s diagnose screen. The code tells the story; the lamp on its own does not.' },
     { id: 'oil', g: 'oil', sev: 'stop', ar: 'ضغط الزيت', en: 'Oil pressure',
       mar: 'ضغط زيت الموتور واطي. ده أخطر لمبة في الطابلوه: الزيت هو اللي بيمنع الموتور إنه يلحم على بعضه.',
@@ -159,9 +159,60 @@
       <div class="dc-body" id="dc-body"></div></div></div>`;
   }
   const PRIV = () => T('The picture is saved on this phone only and never leaves it. Nothing is uploaded.', 'الصورة بتتحفظ على التليفون ده بس وعمرها ما بتطلع منه. مفيش أي حاجة بتترفع.');
+  /* the honest line: said plainly, in its own block, not whispered */
+  const HONEST = () => T('The lamps you marked on your own photo. The app does not read the picture: it gives you the meaning of the lamp you marked, not a diagnosis of your car.',
+    'اللمبات اللي انت علّمتها بنفسك على صورتك. التطبيق مش بيقرا الصورة: هو بيقولك معنى اللمبة اللي علّمتها، مش تشخيص لعربيتك.');
+
+  /* the disclosure stays on the photo sheet, but as one quiet line: the full wording lives on
+     the «كل اللمبات» screen */
+  const QUIET = () => T('You marked these yourself on your own photo. The app does not read the picture.', 'انت علّمت اللمبات دي بنفسك على صورتك. التطبيق مش بيقرا الصورة.');
+  const shortOf = (l) => { const m = meaning(l); const i = m.indexOf('. '); return i > 20 ? m.slice(0, i + 1) : m; };
+  const sel = () => (state && state.sel) || [];
+  const ar = (n, one, two, few, many) => (n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? few.replace('N', n) : many.replace('N', n));
+
+  function markHtml(m, i) {
+    const l = byId(m.id); if (!l) return '';
+    const s = SEV[l.sev];
+    return `<button type="button" class="dc-mk ${s.c}" data-mk="${i}" style="left:${m.x}%;top:${m.y}%" aria-label="${esc(name(l))}"><span class="dc-mki">${GLYPH[l.g]}</span><i class="dc-mkn">${i + 1}</i></button>`;
+  }
+  function hintText() {
+    const a = state && state.armed ? byId(state.armed) : null;
+    if (a) return T('Tap ' + name(a) + ' on the photo. Tap it again in the grid to unarm.', 'دوس على ' + name(a) + ' في الصورة. دوس عليها تاني في المربعات عشان تلغيها.');
+    const n = sel().length;
+    if (n) return T(n + ' marked. Tap a mark to remove it.', 'علّمت ' + ar(n, 'لمبة واحدة', 'لمبتين', 'N لمبات', 'N لمبة') + '. دوس على أي علامة عشان تشيلها.');
+    return T('Pick the lamp, then tap it on the photo.', 'اختار اللمبة من تحت، وبعدها دوس عليها في الصورة.');
+  }
+
+  /* the lamps as a grid of big tiles: every lamp on one screen he can read at arm's length,
+     and nothing that needs a sideways swipe with the hand holding the phone */
+  function trayHtml() {
+    const s = sel();
+    return LAMPS.map((l) => {
+      const i = s.findIndex((m) => m.id === l.id);
+      const on = state.armed === l.id;
+      return `<button type="button" class="dc-tile${on ? ' on' : ''}${i >= 0 ? ' pl' : ''}" data-l="${l.id}" aria-pressed="${on || i >= 0}"><span class="dc-tile-ic">${GLYPH[l.g]}</span><span class="dc-tile-nm">${esc(name(l))}</span>${i >= 0 ? `<i class="dc-tile-n">${i + 1}</i>` : ''}</button>`;
+    }).join('') + `<button type="button" class="dc-tile dc-tile-other" data-other="1"><span class="dc-tile-ic"><span class="q">؟</span></span><span class="dc-tile-nm">${esc(T('A lamp not in this list', 'لمبة مش في القايمة'))}</span></button>`;
+  }
+
+  function paintMarks() {
+    const box = document.getElementById('dc-mks');
+    if (box) { box.innerHTML = sel().map((m, i) => markHtml(m, i)).join(''); if (state && state.syncScale) state.syncScale(); }
+  }
+  function paintChrome() {
+    const t = document.getElementById('dc-grid'); if (t) t.innerHTML = trayHtml();
+    const h = document.getElementById('dc-hint'); if (h) h.textContent = hintText();
+    const g = document.getElementById('dc-go'); if (g) g.disabled = !sel().length;
+  }
 
   function render() {
     const b = document.getElementById('dc-body'); if (!b) return;
+    /* the sheet says what it is showing: the lamp list is not a photo screen */
+    const hd = host && host.querySelector('.dc-hd b');
+    if (hd) hd.textContent = (state && state.step === 'all') ? T('All twelve lamps', 'كل اللمبات') : T('Your problem in a photo', 'صور مشكلتك');
+    /* a new step starts at the top: he scrolled down to reach the button, so the screen he
+       opens must not land him in the middle of it */
+    const stepKey = (state ? state.step : 'none') + ':' + (state && state.other ? '1' : '0');
+    if (b.dataset.step !== stepKey) { b.dataset.step = stepKey; try { b.scrollTop = 0; } catch (e) {} }
     if (!state) {
       b.innerHTML = `<button type="button" class="dc-shot" id="dc-pick">
           <span class="dc-ic">${GLYPH.mil}</span>
@@ -175,59 +226,215 @@
       return;
     }
     if (state.step === 'pick') {
-      const sel = state.sel || (state.sel = []);
-      b.innerHTML = `<div class="dc-prev"><img alt="" src="${url}"></div>
-        <p class="dc-lead">${esc(T('These are the common lamps in most cars. Your car may have other shapes, or fewer.', 'دي اللمبات الشائعة في أغلب العربيات، عربيتك ممكن يكون فيها أشكال تانية أو أنقص.'))}</p>
-        <div class="dc-grid" id="dc-grid">${LAMPS.map((l) => `<button type="button" class="dc-l${sel.includes(l.id) ? ' on' : ''}" data-l="${l.id}">${GLYPH[l.g]}<span>${esc(name(l))}</span></button>`).join('')}
-          <button type="button" class="dc-l dc-other" data-other><span class="q">؟</span><span>${esc(T('A lamp not in this list', 'لمبة مش في القايمة'))}</span></button></div>
-        <div class="dc-acts"><button type="button" class="dc-go" id="dc-go" ${sel.length ? '' : 'disabled'}>${T('Show me what they mean', 'ورّيني معناها')}</button></div>
-        <p class="dc-priv">${esc(PRIV())}</p>`;
-      b.querySelectorAll('[data-l]').forEach((n) => n.addEventListener('click', () => {
-        const id = n.dataset.l, i = sel.indexOf(id);
-        if (i >= 0) sel.splice(i, 1); else sel.push(id);
-        n.classList.toggle('on', sel.includes(id));
-        const go = document.getElementById('dc-go'); if (go) go.disabled = !sel.length;
-        SAD.beep && SAD.beep('tap');
-      }));
-      b.querySelector('[data-other]').addEventListener('click', () => { state.other = true; state.step = 'result'; state.sel = state.sel || []; render(); });
+      b.innerHTML = `
+        <div class="dc-stagewrap"><div class="dc-stage dc-stage-sm" id="dc-stage">
+          <div class="dc-frame" id="dc-frame"><img alt="" id="dc-img" src="${url}"><div class="dc-mks" id="dc-mks">${sel().map((m, i) => markHtml(m, i)).join('')}</div></div>
+        </div></div>
+        <div class="dc-zrow">
+          <button type="button" class="dc-zb" id="dc-zout" aria-label="${esc(T('Smaller', 'صغّر'))}">−</button>
+          <span class="dc-zlbl" id="dc-zlbl">×1</span>
+          <button type="button" class="dc-zb" id="dc-zin" aria-label="${esc(T('Bigger', 'كبّر'))}">+</button>
+          <span class="dc-zsp"></span>
+          <button type="button" class="dc-zb dc-zfull" id="dc-zfit">${T('Whole photo', 'كل الصورة')}</button>
+          <button type="button" class="dc-zb dc-zfull dc-zre" id="dc-retake">${T('Another photo', 'صوّر تاني')}</button>
+        </div>
+        <p class="dc-hint" id="dc-hint">${esc(hintText())}</p>
+        <div class="dc-gridwrap"><div class="dc-grid" id="dc-grid">${trayHtml()}</div></div>
+        <div class="dc-acts">
+          <button type="button" class="dc-go" id="dc-go" ${sel().length ? '' : 'disabled'}>${T('Show me what they mean', 'ورّيني معناها')}</button>
+        </div>
+        <p class="dc-quiet">${esc(QUIET())}</p>
+        <button type="button" class="dc-all" id="dc-all"><span>${esc(T('All twelve lamps and what each one means', 'كل اللمبات ومعنى كل واحدة'))}</span><b aria-hidden="true">›</b></button>
+        <p class="dc-priv">${esc(PRIV())}</p>
+        <input type="file" id="dc-file2" accept="image/*" capture="environment" hidden>`;
+      wireStage();
+      const tray = document.getElementById('dc-grid');
+      tray.addEventListener('click', (e) => {
+        const o = e.target.closest('[data-other]');
+        if (o) { state.other = true; state.step = 'result'; render(); return; }
+        const c = e.target.closest('[data-l]'); if (!c) return;
+        const id = c.dataset.l, i = sel().findIndex((m) => m.id === id);
+        if (i >= 0) { sel().splice(i, 1); state.armed = null; paintMarks(); paintChrome(); SAD.beep && SAD.beep('tap'); return; }
+        state.armed = state.armed === id ? null : id;
+        paintChrome(); SAD.beep && SAD.beep('tap');
+      });
+      const allB = document.getElementById('dc-all');
+      if (allB) allB.addEventListener('click', () => { state.prev = 'pick'; state.step = 'all'; render(); });
       document.getElementById('dc-go').addEventListener('click', () => { state.step = 'result'; render(); });
+      const rt = document.getElementById('dc-retake');
+      rt.addEventListener('click', () => document.getElementById('dc-file2').click());
+      document.getElementById('dc-file2').addEventListener('change', onFile);
       return;
     }
-    /* result */
-    const sel = (state.sel || []).filter((id) => byId(id));
-    const cards = sel.map((id) => {
-      const l = byId(id), s = SEV[l.sev];
+    /* كل اللمبات: the twelve lamps with a short meaning each, readable any time without a photo */
+    if (state.step === 'all') {
+      b.innerHTML = `${state.prev ? `<button type="button" class="dc-alt" id="dc-allback">${T('Back', 'رجوع')}</button>` : ''}
+        ${LAMPS.map((l) => `<section class="dc-li ${SEV[l.sev].c}">
+          <div class="dc-lit"><span class="dc-lig">${GLYPH[l.g]}</span><div><b>${esc(name(l))}</b><i class="dc-sev">${esc(T(SEV[l.sev].en, SEV[l.sev].ar))}</i></div></div>
+          <p class="dc-m">${esc(shortOf(l))}</p>
+        </section>`).join('')}
+        <p class="dc-honest">${esc(HONEST())}</p>
+        <p class="dc-priv">${esc(PRIV())}</p>`;
+      const allBack = document.getElementById('dc-allback');
+      if (allBack) allBack.addEventListener('click', () => {
+        if (state.prev) { state.step = state.prev; state.prev = null; render(); return; }
+        state = null; render();
+      });
+      return;
+    }
+
+    /* result: his photo with his marks, then one card per mark, same numbers */
+    const picked = sel().filter((m) => byId(m.id));
+    const cards = picked.map((m, i) => {
+      const l = byId(m.id), s = SEV[l.sev];
       return `<section class="dc-card ${s.c}">
-        <div class="dc-t"><span class="dc-g">${GLYPH[l.g]}</span><div><b>${esc(name(l))}</b><i class="dc-sev">${esc(T(s.en, s.ar))}</i></div></div>
+        <div class="dc-t"><span class="dc-num">${i + 1}</span><div><b>${esc(name(l))}</b><i class="dc-sev">${esc(T(s.en, s.ar))}</i></div></div>
         <p class="dc-m">${esc(meaning(l))}</p>
         <div class="dc-dec"><span>${esc(T('What to do', 'القرار العملي'))}</span><b>${esc(T(s.en, s.ar))}</b></div>
         <dl class="dc-dl"><dt>${T('Common causes', 'الأسباب الشائعة')}</dt><dd>${esc(causes(l))}</dd><dt>${T('How to check', 'إزاي تتأكد')}</dt><dd>${esc(check(l))}</dd></dl>
       </section>`;
     }).join('');
-    const other = state.other ? `<section class="dc-card watch"><div class="dc-t"><span class="dc-g">؟</span><div><b>${esc(T('A lamp not in this list', 'لمبة مش في القايمة'))}</b></div></div>
+    const other = state.other ? `<section class="dc-card watch"><div class="dc-t"><span class="dc-num">؟</span><div><b>${esc(T('A lamp not in this list', 'لمبة مش في القايمة'))}</b></div></div>
       <p class="dc-m">${esc(T('I only know the twelve common lamps. For anything else, describe the shape to the mechanic or send the photo to him: I will not guess at a lamp I do not know.', 'أنا عارف الـ12 لمبة الشائعة بس. لأي حاجة تانية، اوصف شكلها للميكانيكي أو ابعتله الصورة: مش هخمّن لمبة مش عارفها.'))}</p></section>` : '';
-    b.innerHTML = `<p class="dc-fixed">${esc(T('These are the meanings of the lamps you picked, not a diagnosis of your car.', 'دي معاني اللمبات اللي انت اخترتها، مش تشخيص لعربيتك.'))}</p>
+    b.innerHTML = `<p class="dc-quiet">${esc(QUIET())}</p>
+      ${picked.length ? `<div class="dc-thumb"><img alt="" src="${url}">${picked.map((m, i) => markHtml(m, i)).join('')}</div>` : ''}
       ${cards}${other}
       <div class="dc-acts"><button type="button" class="dc-go" id="dc-save">${T('Save to the car report', 'احفظ في تقرير العربية')}</button>
         <button type="button" class="dc-alt" id="dc-print">${T('Print', 'اطبع')}</button>
-        <button type="button" class="dc-alt" id="dc-back">${T('Change the lamps', 'غيّر اللمبات')}</button></div>
+        <button type="button" class="dc-alt" id="dc-back">${T('Change the lamps', 'غيّر اللمبات')}</button>
+        <button type="button" class="dc-alt" id="dc-all2">${T('All twelve lamps and what each one means', 'كل اللمبات ومعنى كل واحدة')}</button></div>
       <p class="dc-priv">${esc(PRIV())}</p>`;
     document.getElementById('dc-back').addEventListener('click', () => { state.step = 'pick'; state.other = false; render(); });
-    document.getElementById('dc-print').addEventListener('click', () => printSheet());
+    const allB2 = document.getElementById('dc-all2');
+    if (allB2) allB2.addEventListener('click', () => { state.prev = 'result'; state.step = 'all'; render(); });
+    document.getElementById('dc-print').addEventListener('click', printSheet);
     document.getElementById('dc-save').addEventListener('click', saveShot);
+  }
+
+  /* the photo stage: his picture at its own proportions, zoom and pan by hand, marks in photo % */
+  function wireStage() {
+    const st = document.getElementById('dc-stage'), fr = document.getElementById('dc-frame'), img = document.getElementById('dc-img'), mks = document.getElementById('dc-mks');
+    if (!st || !fr || !img) return;
+    const view = state.view = state.view || { z: 1, tx: 0, ty: 0 };
+    let w0 = 0, h0 = 0;
+    const stage = () => st.getBoundingClientRect();
+    function syncScale() {
+      const k = (1 / view.z).toFixed(3);
+      mks.querySelectorAll('.dc-mk').forEach((n) => { n.style.transform = `translate(-50%,-50%) scale(${k})`; });
+    }
+    state.syncScale = syncScale;
+    function clampView() {
+      const r = stage(), W = w0 * view.z, H = h0 * view.z;
+      view.tx = W <= r.width ? (r.width - W) / 2 : Math.min(0, Math.max(r.width - W, view.tx));
+      view.ty = H <= r.height ? (r.height - H) / 2 : Math.min(0, Math.max(r.height - H, view.ty));
+    }
+    function label() { const n = document.getElementById('dc-zlbl'); if (n) n.textContent = '×' + (Math.round(view.z * 10) / 10); }
+    function apply() {
+      clampView();
+      fr.style.transform = `translate(${view.tx}px,${view.ty}px) scale(${view.z})`;
+      syncScale(); label();
+    }
+    /* fit the photo by width and let the stage take the photo's own height, so there are no
+       dead bands above and below it; only a very wide panorama gets a floor and a little letterbox */
+    function layout() {
+      const r = stage();
+      const sw = r.width || 320;
+      const iw = img.naturalWidth || sw, ih = img.naturalHeight || sw;
+      const maxH = Math.max(200, Math.min(window.innerHeight * 0.46, 380));
+      let bw = sw, bh = sw * ih / iw;
+      if (bh > maxH) { bh = maxH; bw = maxH * iw / ih; }
+      bh = Math.max(150, bh);
+      w0 = Math.round(bw); h0 = Math.round(bh);
+      st.style.height = h0 + 'px';
+      fr.style.width = w0 + 'px'; fr.style.height = h0 + 'px';
+      apply();
+    }
+    state.layout = layout;
+    if (img.complete && img.naturalWidth) layout(); else img.addEventListener('load', layout);
+    layout();
+    function zoomAt(px, py, z2) {
+      const bx = (px - view.tx) / view.z, by = (py - view.ty) / view.z;
+      view.z = Math.min(6, Math.max(1, z2));
+      view.tx = px - bx * view.z; view.ty = py - by * view.z;
+      apply();
+    }
+    document.getElementById('dc-zin').addEventListener('click', () => { const r = stage(); zoomAt(r.width / 2, r.height / 2, view.z * 1.7); });
+    document.getElementById('dc-zout').addEventListener('click', () => { const r = stage(); zoomAt(r.width / 2, r.height / 2, view.z / 1.7); });
+    document.getElementById('dc-zfit').addEventListener('click', () => { view.z = 1; view.tx = 0; view.ty = 0; apply(); });
+    st.addEventListener('wheel', (e) => { e.preventDefault(); const r = stage(); zoomAt(e.clientX - r.left, e.clientY - r.top, view.z * (e.deltaY < 0 ? 1.15 : 0.87)); }, { passive: false });
+
+    const pts = new Map();
+    let moved = 0, pinch = null, hitMark = false, lastTap = 0, lastXY = null;
+    function place(id, x, y) {
+      sel().push({ id: id, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 });
+      state.armed = null; paintMarks(); paintChrome(); SAD.beep && SAD.beep('tap');
+    }
+    function drop(i) { sel().splice(i, 1); paintMarks(); paintChrome(); SAD.beep && SAD.beep('tap'); }
+    mks.addEventListener('click', (e) => { const m = e.target.closest('[data-mk]'); if (m) { e.stopPropagation(); drop(+m.dataset.mk); } });
+    st.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      hitMark = !!(e.target.closest && e.target.closest('.dc-mk'));
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 1) moved = 0;
+      if (pts.size === 2) {
+        const p = [...pts.values()], r = stage();
+        pinch = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, z: view.z, tx: view.tx, ty: view.ty, mx: (p[0].x + p[1].x) / 2 - r.left, my: (p[0].y + p[1].y) / 2 - r.top };
+      }
+    });
+    st.addEventListener('pointermove', (e) => {
+      const p = pts.get(e.pointerId); if (!p) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      p.x = e.clientX; p.y = e.clientY;
+      if (pts.size === 1 && !pinch) {
+        moved += Math.abs(dx) + Math.abs(dy);
+        if (view.z > 1) { view.tx += dx; view.ty += dy; apply(); }
+        return;
+      }
+      if (pts.size === 2 && pinch) {
+        const q = [...pts.values()], r = stage();
+        const d = Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y) || 1;
+        const z2 = Math.min(6, Math.max(1, pinch.z * d / pinch.d));
+        const bx = (pinch.mx - pinch.tx) / pinch.z, by = (pinch.my - pinch.ty) / pinch.z;
+        const mx = (q[0].x + q[1].x) / 2 - r.left, my = (q[0].y + q[1].y) / 2 - r.top;
+        view.z = z2; view.tx = mx - bx * z2; view.ty = my - by * z2;
+        moved = 99; apply();
+      }
+    });
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      if (pts.size) return;
+      const wasPinch = !!pinch; pinch = null;
+      if (wasPinch || hitMark || moved > 10) { hitMark = false; return; }
+      hitMark = false;
+      const r = stage(), px = e.clientX - r.left, py = e.clientY - r.top;
+      const now = Date.now();
+      if (lastXY && now - lastTap < 330 && Math.hypot(px - lastXY.x, py - lastXY.y) < 28 && !state.armed) {
+        lastTap = 0; lastXY = null;
+        if (view.z > 1.2) { view.z = 1; view.tx = 0; view.ty = 0; apply(); } else zoomAt(px, py, 3);
+        return;
+      }
+      lastTap = now; lastXY = { x: px, y: py };
+      if (!state.armed) return;
+      const bx = (px - view.tx) / view.z, by = (py - view.ty) / view.z;
+      place(state.armed, Math.max(1.5, Math.min(98.5, (bx / w0) * 100)), Math.max(1.5, Math.min(98.5, (by / h0) * 100)));
+    }
+    st.addEventListener('pointerup', up);
+    st.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); if (!pts.size) pinch = null; });
   }
 
   function onFile(e) {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     revoke();
     url = URL.createObjectURL(f);
-    state = { step: 'pick', file: f, sel: [], ts: Date.now() };
+    state = { step: 'pick', file: f, sel: [], armed: null, view: { z: 1, tx: 0, ty: 0 }, ts: Date.now() };
     render();
   }
 
   async function saveShot() {
     if (!state) return;
-    const rec = { id: 'ph_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'telltales', ts: state.ts || Date.now(), lights: (state.sel || []).slice(), vehicleId: (SAD.vehicle() || {}).id || null };
+    const marks = sel().map((m) => ({ id: m.id, x: m.x, y: m.y }));
+    const rec = { id: 'ph_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'telltales', ts: state.ts || Date.now(), lights: marks.map((m) => m.id), marks: marks, vehicleId: (SAD.vehicle() || {}).id || null };
     const ok = state.file ? await putShot({ ...rec, blob: state.file }) : false;
     logShot(rec);
     /* a scan report already on the phone carries the lamps too, so the car's own report shows them */
@@ -237,16 +444,15 @@
   }
 
   function printSheet() {
-    const sel = (state.sel || []).filter((id) => byId(id));
-    const rows = sel.map((id) => { const l = byId(id), s = SEV[l.sev]; return `<tr><td><b>${esc(name(l))}</b></td><td>${esc(T(s.en, s.ar))}</td><td>${esc(meaning(l))}</td><td>${esc(check(l))}</td></tr>`; }).join('');
+    const picked = sel().filter((m) => byId(m.id));
+    const rows = picked.map((m, i) => { const l = byId(m.id), s = SEV[l.sev]; return `<tr><td><b>${SAD.arNum(i + 1)}</b></td><td><b>${esc(name(l))}</b></td><td>${esc(T(s.en, s.ar))}</td><td>${esc(meaning(l))}</td><td>${esc(check(l))}</td></tr>`; }).join('');
     const d = new Date();
-    const box = el(`<section class="card report dc-print"><h1>${T('Dashboard lamps', 'لمبات الطابلوه')}</h1>
-      <p>${esc(SAD.fmtDate ? SAD.fmtDate(d.getTime()) : d.toLocaleString())}</p>
-      <p class="muted small">${esc(T('These are the meanings of the lamps the owner picked, not a diagnosis of the car.', 'دي معاني اللمبات اللي صاحب العربية اختارها، مش تشخيص للعربية.'))}</p>
-      <table class="rtab"><thead><tr><th>${T('Lamp', 'اللمبة')}</th><th>${T('What to do', 'القرار')}</th><th>${T('Meaning', 'المعنى')}</th><th>${T('How to check', 'إزاي تتأكد')}</th></tr></thead><tbody>${rows}</tbody></table></section>`);
+    const box = el(`<section class="card report dc-print"><h1>${T('Dashboard lamps', 'لمبات الطابلوه')}</h1>${SAD.paperHead()}
+      <p>${SAD.fmtDatePaper ? SAD.fmtDatePaper(d.getTime()) : esc(d.toLocaleString())}</p>
+      <p class="muted small">${esc(T('The numbers are the lamps the owner marked on his own photo in the app. These are their meanings, not a diagnosis of the car.', 'الأرقام دي هي اللمبات اللي صاحب العربية علّمها على صورته في التطبيق. دي معانيها، مش تشخيص للعربية.'))}</p>
+      <table class="rtab"><colgroup><col style="width:5%"><col style="width:17%"><col style="width:16%"><col style="width:36%"><col style="width:26%"></colgroup><thead><tr><th>${T('No.', 'م')}</th><th>${T('Lamp', 'اللمبة')}</th><th>${T('What to do', 'القرار')}</th><th>${T('Meaning', 'المعنى')}</th><th>${T('How to check', 'إزاي تتأكد')}</th></tr></thead><tbody>${rows}</tbody></table>${SAD.sign ? SAD.sign.reportHTML('lamps', 'lamps', { cust: false }) : ''}</section>`);
     box.id = 'dc-printbox';
-    document.body.appendChild(box);
-    try { window.print(); } finally { setTimeout(() => box.remove(), 800); }
+    SAD.printSheet(box);
   }
 
   SAD.dashcam.open = function () {
@@ -257,5 +463,21 @@
     document.addEventListener('keydown', onKey);
     state = null; render();
   };
+  /* opened on its own, without a photo: the twelve lamps and their meanings, nothing to mark */
+  SAD.dashcam.openAll = function () {
+    if (host) return;
+    host = el(shell()); document.body.appendChild(host);
+    document.getElementById('dc-x').addEventListener('click', close);
+    host.addEventListener('click', (e) => { if (e.target === host) close(); });
+    document.addEventListener('keydown', onKey);
+    state = { step: 'all', sel: [], prev: null }; render();
+  };
   SAD.dashcam.close = close;
+  /* the home screen's quick access opens the list of the twelve lamps with no photo */
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-lamps]') : null;
+    if (!b) return;
+    e.preventDefault();
+    SAD.dashcam.openAll();
+  });
 })();

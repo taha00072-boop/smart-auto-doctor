@@ -116,6 +116,9 @@
     </svg>`;
   }
 
+  /* the same seven parts the drawing numbers, so the photo tiles can never drift from it */
+  SAD.carParts = PARTS;
+
   SAD.carMapHtml = function () {
     const states = {};
     PARTS.forEach((p) => (states[p.id] = stateOf(p)));
@@ -142,7 +145,7 @@
   /* wire the drawing and the legend to the routes */
   SAD.carMapWire = function (root) {
     const host = root || document;
-    const go = (id) => { const p = PARTS.filter((x) => x.id === id)[0]; if (p) location.hash = '#/' + p.route; };
+    const go = (id) => { const p = PARTS.filter((x) => x.id === id)[0]; if (p) { if (SAD.nav) SAD.nav(p.route); else location.hash = '#/' + p.route; } };
     SAD.$$('.carmap [data-part]', host).forEach((el) => {
       if (el.tagName === 'A') return;
       el.addEventListener('click', () => go(el.getAttribute('data-part')));

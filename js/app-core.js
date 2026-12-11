@@ -50,7 +50,7 @@
   /* One silent retry before any error is shown: most first-connection failures are a timing
      problem, not a wrong adapter. */
   SAD.connect = async function (kind, opts) {
-    if (kind === 'sim' || kind === 'emu') { SAD.toast(T('The simulation is gone. Connect a real adapter.', 'المحاكاة اتشالت. وصّل وصلة حقيقية.'), 'warn'); return false; }
+    if (kind === 'emu') { SAD.toast(T('The emulator is gone. Connect a real adapter.', 'المحاكي اتشال. وصّل وصلة حقيقية.'), 'warn'); return false; }
     if (SAD.session) await SAD.disconnect(true);
     if (kind !== 'sim' && kind !== 'emu' && !SAD.license.can('realTransport')) { SAD.toast(T('A license is required for real adapters. Demo mode is free.', 'الاتصال بوصلة حقيقية يحتاج ترخيص. وضع التجربة مجاني.'), 'bad'); SAD.go('license'); return false; }
     let err = null;
@@ -58,6 +58,7 @@
       try { return await SAD.connectOnce(kind, opts); } catch (e) { err = e; if (attempt === 0) { await SAD.sleep(900); } }
     }
     const w = SAD.connectWhy(err); SAD.lastConnect = { ar: w.ar, en: w.en, kind: kind, at: Date.now() };
+    if (SAD.track) SAD.track.error('connect_fail', { kind: kind });
     return false;
   };
   SAD.connectOnce = async function (kind, opts) {
@@ -74,9 +75,11 @@
         const d = opts && opts.def;
         v = { id: SAD.uid(), simId: d ? d.simId : null, make: d ? d.make : '', model: d ? d.model : '', year: d ? d.year : '', engine: d ? d.engine : '', trans: d ? d.trans : '', fuel: d ? d.fuel : 'petrol', vin: info.vin || '', plate: '', owner: '', odo: d ? d.odo : '', notes: d ? 'Demo vehicle (simulated)' : '', createdAt: Date.now(), simulated: !!(d && s.simulated) };
         SAD.db.vehicles.push(v);
+        if (SAD.track) SAD.track.action('car_added');
       }
       SAD.db.activeVehicleId = v.id; SAD.save();
       SAD.audit({ action: 'Connect (' + s.label + ')', module: 'adapter', newValue: info.protocol, transport: s.label });
+      if (SAD.track) SAD.track.action('connect_ok', { kind: kind });
       /* the planner asks the car what it supports and keeps only what the app can decode */
       SAD.live.pids = SAD.readplan.core(s, v.fuel);
       if (!s.simulated || s.kind === 'emu') SAD.live.pids = SAD.live.pids.filter((p) => !p.startsWith('X'));
@@ -122,6 +125,7 @@
     const prev = new Set(SAD.allDtcs().map((d) => d.code));
     const r = await SAD.session.readDTCs();
     SAD.dtcs = { stored: r.stored || [], pending: r.pending || [], permanent: r.permanent || [], at: Date.now(), errors: r.errors };
+    if (!quiet && SAD.track) { SAD.track.action('scan_done', { n: SAD.allDtcs().length }); SAD.track.use('scan'); }
     if (!SAD.live.timer) SAD.keepAwake(false);
     const fresh = SAD.allDtcs().filter((d) => !prev.has(d.code));
     if (!quiet && fresh.length) {
@@ -239,6 +243,7 @@
     const s = SAD.session; if (!s) return null; const v = SAD.vehicle();
     progress && progress(T('Reading adapter and ECUs...', 'قراءة الوصلة والوحدات...'), 0.1);
     const info = await s.identify(); s.info = info;
+    try { info.odoRead = await SAD.odoread.read(s); } catch (e) {} /* car file: the odometer, only if the car answers */
     progress && progress(T('Reading fault codes...', 'قراءة أكواد الأعطال...'), 0.3); await SAD.readCodes(true);
     progress && progress(T('Reading live data...', 'بيقرأ البيانات...'), 0.5);
     const ids = SAD.livePidList(); const n0 = (SAD.live.buf[ids[0]] || []).length;
@@ -247,7 +252,7 @@
     const stats = SAD.stats(ids, want + 4); const flat = {}; Object.keys(stats).forEach((k) => (flat[k] = stats[k]));
     const prevScans = SAD.db.scans.filter((x) => v && x.vehicleId === v.id);
     let frames = []; try { frames = await SAD.freezewatch.probeFrames(); } catch (e) {}
-    const scan = { id: SAD.uid(), vehicleId: v ? v.id : null, ts: Date.now(), transport: s.label, simulated: !!s.simulated, adapter: info.adapter, protocol: info.protocol, vin: info.vin,
+    const scan = { id: SAD.uid(), vehicleId: v ? v.id : null, ts: Date.now(), transport: s.label, simulated: !!s.simulated, adapter: info.adapter, protocol: info.protocol, vin: info.vin, odoRead: info.odoRead || null,
       dtcs: SAD.allDtcs().map((d) => ({ code: d.code, status: d.status, module: d.module, ecu: d.ecu })), mil: info.status ? info.status.mil : SAD.dtcs.stored.length > 0, stats: flat, samples: (SAD.live.ticks || []).slice(-40).map((x) => ({ t: x.t, v: x.v })), tests: {}, ecus: info.ecus, cal: info.cal || null, frames, freeze: SAD.freezeResult || null, notReported: SAD.readplan.notReported() };
     SAD.db.scans.push(scan); SAD.save(); SAD.audit({ action: 'Full scan', module: 'all', newValue: scan.dtcs.length + ' codes' });
     progress && progress(T('Done', 'تم'), 1); return scan;
@@ -256,15 +261,28 @@
   SAD.scansOf = (vid) => SAD.db.scans.filter((x) => x.vehicleId === vid).sort((a, b) => a.ts - b.ts);
 
   /* ----- alerts / badges ----- */
+  /* the strip speaks about the car, so the admin screens (staff, workshop, settings, log)
+     never show it: money and customers are not the scan */
+  const NO_ALERTBAR = ['staff', 'more', 'about', 'audit', 'license', 'start', 'wshop', 'workshop', 'workshoprep', 'jobs', 'report', 'carreport', 'delivery'];
   SAD.renderAlerts = function () {
     const host = $('#alertbar'); if (!host) return;
+    if (NO_ALERTBAR.indexOf(SAD.currentRoute()) >= 0) { host.className = 'alertbar hidden'; host.innerHTML = ''; SAD.reserveAlertBar(); return; }
     const all = SAD.allDtcs(); const crit = all.filter((d) => SAD.dtcInfo(d.code).sev >= 3);
     /* a live out-of-range reading is a moment, not a state: it shows on the live screen and clears itself */
     const fresh = SAD.live.alertsAt && Date.now() - SAD.live.alertsAt < 8000;
     const live = SAD.currentRoute() === 'live' && fresh ? Object.keys(SAD.live.alerts) : [];
     clearTimeout(SAD._abTimer);
     if (SAD.live.alertsAt && fresh) SAD._abTimer = setTimeout(() => { SAD.live.alertsAt = 0; SAD.renderAlerts(); }, 8000 - (Date.now() - SAD.live.alertsAt));
-    if (!SAD.session || (!all.length && !live.length)) { host.className = 'alertbar' + (SAD.session ? ' ok' : ' hidden'); host.innerHTML = SAD.session ? '✔ ' + T('No fault codes in the modules we reached. That does not mean the car is completely healthy.', 'مفيش أكواد أعطال في الوحدات المتاحة. وده مش معناه إن العربية سليمة تماماً.') : ''; SAD.reserveAlertBar(); return; }
+    if (!SAD.session || (!all.length && !live.length)) {
+      host.className = 'alertbar' + (SAD.session ? ' ok' : ' hidden');
+      /* On the after-the-clear screen the strip is the reading right now and the cards below are
+         the history of the clear. Saying only «no codes» above a card that lists the codes that
+         came back reads as the app contradicting itself, so here the strip names itself. */
+      host.innerHTML = SAD.session ? '✔ ' + (SAD.currentRoute() === 'postclear'
+        ? T('Reading now: no fault codes in the modules we reached. What is below is the history of the clear, not this reading.', 'القراءة الحالية: مفيش أكواد أعطال في الوحدات المتاحة. اللي تحت تاريخ المسح، مش القراءة دي.')
+        : T('No fault codes in the modules we reached. That does not mean the car is completely healthy.', 'مفيش أكواد أعطال في الوحدات المتاحة. وده مش معناه إن العربية سليمة تماماً.')) : '';
+      SAD.reserveAlertBar(); return;
+    }
     host.className = 'alertbar ' + (crit.length || live.length ? 'bad' : 'warn');
     const arNum = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
     /* Egyptian plural, not a counted noun bolted onto a number: كود واحد، كودين، ٣ أكواد، ١١ كود */
@@ -296,8 +314,26 @@
     SAD.status = st; const el = $('#status-pill'); if (!el) return;
     const s = SAD.session; const lab = st === 'connecting' ? T('Connecting...', 'جاري الاتصال...') : st === 'on' && s ? (s.simulated ? T('Demo: connected', 'تجربة: متصل') : T('Connected', 'متصل')) : T('Not connected', 'غير متصل');
     el.className = 'pill ' + (st === 'on' ? (s && s.simulated ? 'demo' : 'ok') : st === 'connecting' ? 'warn' : 'off'); el.textContent = lab;
+    /* the words are hidden at the narrowest widths, so they also ride along as the accessible name */
+    el.setAttribute('aria-label', lab);
     const vc = $('#veh-chip'); if (vc) vc.textContent = SAD.vehicle() ? SAD.vehicleLabel(SAD.vehicle()) : T('No vehicle', 'لا توجد سيارة');
   };
+
+  /* At the narrowest widths the status pill is a coloured dot with no words on it, so a tap (or
+     Enter) says the words it carries. It costs no width: the dot stays 12px and only its hit area
+     is grown. At wider widths the pill already shows its text, and a tap just repeats it. */
+  (function () {
+    const el = $('#status-pill'); if (!el) return;
+    const say = (e) => {
+      if (e && e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      if (e && e.type === 'click') e.preventDefault();
+      const t = (el.textContent || '').trim();
+      if (t && SAD.toast) SAD.toast(t);
+    };
+    el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0');
+    el.addEventListener('click', say);
+    el.addEventListener('keydown', say);
+  })();
 
   /* ----- shell + router ----- */
   const NAV = [['home', '⌂', 'Home', 'الرئيسية'], ['connect', '⚡', 'Connect', 'الاتصال'], ['diagnose', '✚', 'Diagnose', 'التشخيص'], ['live', '∿', 'Live data', 'البيانات الحية'], ['analysis', '☰', 'Analysis', 'التحليل'], ['car', '◎', 'Car parts map', 'خريطة أجزاء السيارة'], ['fuel', '⛽', 'Fuel', 'الوقود'], ['records', '▤', 'Records', 'السجلات'], ['compat', '✓', 'Compatibility', 'التوافق'], ['license', '🔑', 'License', 'الترخيص'], ['audit', '⌛', 'Audit log', 'سجل العمليات'], ['about', 'ⓘ', 'Settings & help', 'الإعدادات والمساعدة']];
@@ -306,16 +342,32 @@
   
   SAD.render = function () {
     SAD.applyLang();
-    const route = SAD.currentRoute(); const arg = location.hash.replace(/^#\/?/, '').split('/')[1];
+    let route = SAD.currentRoute(); const arg = location.hash.replace(/^#\/?/, '').split('/')[1];
+    /* A hash that is not a screen. An old link we can still honour goes to its real screen and the
+       address bar is rewritten, so a reload lands on the same place; anything else gets the plain
+       "not here" page, never the home view drawn without the home styling. */
+    if (!Object.prototype.hasOwnProperty.call(SAD.views, route)) {
+      const ALIAS = SAD.routes.aliases();
+      const to = ALIAS[route];
+      if (to && SAD.views[to]) {
+        route = to;
+        try { history.replaceState(null, '', '#/' + to + (arg ? '/' + arg : '')); } catch (e) {}
+      }
+    }
+    const unknown = !Object.prototype.hasOwnProperty.call(SAD.views, route);
+    /* which screen was opened, for the owner's panel. The call never blocks the screen. */
+    if (SAD.track) { SAD.track.screen(route); if (!SAD.track._on) SAD.track.init(); }
     const nav = $('#nav');
     SAD.renderNav(route);
     $('#lang-btn').textContent = SAD.lang === 'ar' ? 'EN' : 'AR';
     const lic = SAD.license.current();
-    $('#lic-chip').textContent = lic.active ? SAD.license.tier().toUpperCase() : T('Not activated', 'مش مفعّل');
+    const licChip = $('#lic-chip');
+    if (licChip) licChip.textContent = lic.active ? SAD.license.tier().toUpperCase() : T('Not activated', 'مش مفعّل');
     SAD.setStatus(SAD.status || 'off'); SAD.renderAlerts(); SAD.updateNavBadges(); SAD.reserveAlertBar();
     const root = $('#view'); SAD.views._live = null; SAD.views._tick = null;
     if (document.body) document.body.classList.toggle('route-start', route === 'start');
     if (document.body) document.body.classList.toggle('route-home', route === 'home');
+    if (document.body) document.body.classList.toggle('route-404', unknown);
     try { const hd = document.querySelector('header.top'); if (hd) { const setH = () => document.documentElement.style.setProperty('--hdrH', hd.offsetHeight + 'px'); setH(); if (!hd._roSAD && window.ResizeObserver) { hd._roSAD = new ResizeObserver(setH); hd._roSAD.observe(hd); } } } catch (e) {}
     /* a phone with no license browses the open screens and gets a short locked state for the rest */
     if (SAD.syncActBtn) SAD.syncActBtn();
@@ -328,7 +380,7 @@
       window.scrollTo(0, 0);
       return;
     }
-    const fn = SAD.views[route] || SAD.views.home;
+    const fn = SAD.views[route] || SAD.views.notfound;
     try { fn(root, arg); } catch (e) { console.error(e); root.innerHTML = `<div class="card bad">${T('Something went wrong on this screen. Go back and open it again.', 'حصلت مشكلة في الشاشة دي. جرّب ترجع وتفتحها تاني.')}</div>`; }
     /* every field gets an accessible name: label text if there is one, else its placeholder or the text beside it */
     try { root.querySelectorAll('input:not([type=hidden]),select,textarea').forEach((el) => { if (el.closest('label') || el.getAttribute('aria-label') || (el.id && root.querySelector('label[for="' + el.id + '"]'))) return; const row = el.closest('tr,li,div,p'); const nm = el.getAttribute('placeholder') || el.title || (row ? row.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : ''); if (nm) el.setAttribute('aria-label', nm); }); } catch (e) {}
@@ -350,6 +402,7 @@
     window.addEventListener('hashchange', SAD.render);
     $('#alertbar').addEventListener('click', () => {});
     SAD.render();
+    if (SAD.track) SAD.track.init();
     /* the license is checked at start, on every return to the app, on coming back online and every
        30 minutes while it stays open: a stop from the panel lands while the owner is watching */
     if (SAD.license && SAD.license.watch) SAD.license.watch();
@@ -373,14 +426,26 @@
   (function () {
     if (!('serviceWorker' in navigator)) return;
     let took = false;
+    /* a first install also fires controllerchange; only an update of an existing worker reloads */
+    const hadWorker = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (took || !navigator.serviceWorker.controller) return;
+      if (took || !hadWorker || !navigator.serviceWorker.controller) return;
       took = true;
       let busy = false;
       try {
-        busy = !!document.querySelector('.am-bg, .modal, input:focus, textarea:focus');
+        busy = !!document.querySelector('.am-bg, .modal, #modal-host:not(:empty), input:focus, textarea:focus');
+        /* a half-typed value counts as being busy, even when the field lost focus */
+        if (!busy) {
+          busy = [].some.call(document.querySelectorAll('input, textarea'), (el) => el.type !== 'hidden' && !!el.value);
+        }
       } catch (e) {}
-      if (!busy && document.visibilityState === 'visible') { try { location.reload(); return; } catch (e) {} }
+      /* once per session at most: a reload that comes back to the same page must not loop */
+      let done = false;
+      try { done = sessionStorage.getItem('sad-sw-reloaded') === '1'; } catch (e) {}
+      if (!busy && !done && document.visibilityState === 'visible') {
+        try { sessionStorage.setItem('sad-sw-reloaded', '1'); } catch (e) {}
+        try { location.reload(); return; } catch (e) {}
+      }
       const add = () => {
         if (!document.body || document.getElementById('sw-new')) return;
         const bar = document.createElement('div'); bar.className = 'sw-new'; bar.id = 'sw-new';

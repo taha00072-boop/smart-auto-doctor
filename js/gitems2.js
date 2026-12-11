@@ -13,6 +13,8 @@
   const chipHTML = () => { const i = SAD.ignition(); return `<p class="ign"><span class="chip ${i.cls}">${T(i.en, i.ar)}</span> <span class="muted small">${T('(inferred from RPM and battery)', '(مستنتج من سرعة المحرك والبطارية)')}</span></p>`; };
   ['home', 'live'].forEach((r) => { const o = V[r]; if (!o) return; V[r] = function (root, arg) { o(root, arg); if (SAD.session) root.insertAdjacentHTML('afterbegin', chipHTML()); }; });
 
+  /* the item names and the common intervals, so the early warning can name a due item in Arabic
+     instead of showing the stored key */
   const ITEMS = [
     ['oil', 'Engine oil and filter', 'زيت المحرك والفلتر', 10000, '10,000 km is common in Egypt; the manual wins.', '١٠ آلاف كم شائعة في مصر، والكتيب هو المرجع.'],
     ['air', 'Air filter', 'فلتر الهواء', 20000, '', ''],
@@ -25,6 +27,7 @@
     ['belt', 'Drive belt', 'سير المجموعة', 60000, '', ''],
     ['tyres', 'Tyres (inspect)', 'الكاوتش (فحص)', 10000, 'Also check pressure monthly.', 'وكمان افحص الضغط كل شهر.']
   ];
+  SAD.maintItems = ITEMS;
   V.maint = function (root) {
     const v = SAD.vehicle();
     if (!v) { root.innerHTML = `<h1>${T('Maintenance', 'الصيانة')}</h1><div class="card empty"><p>${T('Pick a car first.', 'اختار عربية الأول.')}</p><a class="btn primary" href="#/connect">${T('Go to Connect', 'روح للاتصال')}</a></div>`; return; }

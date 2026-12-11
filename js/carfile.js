@@ -133,7 +133,92 @@
     status.recording = live; status.reason = live ? '' : 'save-replaced';
     return live;
   }
-  Object.assign(SAD.carfile, { entriesFor, sweep, check, normPlate, normVin, identity, all: () => list().slice() });
+  /* ---- the car's own details: the report is not issued while any of them is missing ----
+     Every field carries where it came from. The car's computer answers some of them (the odometer,
+     and later the VIN); the rest the owner types. A typed field is not evidence, and the report
+     labels it as the owner's word, never the same way as something the car answered. */
+  const meta = () => (db().carfileMeta = db().carfileMeta || {});
+  const metaFor = (k) => meta()[k] || {};
+  function setMeta(k, patch) {
+    if (!k) return null;
+    meta()[k] = Object.assign({}, meta()[k] || {}, patch || {}, { ts: Date.now() });
+    return meta()[k];
+  }
+  const nextYear = new Date().getFullYear() + 1;
+  const digits = (v) => String(v == null ? '' : v).replace(/[٠-٩]/g, (d) => String(AR.indexOf(d))).replace(/[^\d]/g, '');
+  /* the newest odometer the car itself sent for this car, if any */
+  function carOdo(k) {
+    const es = entriesFor(k).filter((e) => e.odo && e.odo.src === 'scanner');
+    return es.length ? es[es.length - 1].odo : null;
+  }
+  /* Only the two fields that carry the credibility are required: which car it is, and how far it has
+     gone. Everything else is the owner's choice and never blocks the file. */
+  const FIELD = [
+    { id: 'plate', ar: 'رقم اللوحة', en: 'Plate', req: true,
+      ok: (v) => normPlate(v).length >= 3, missAr: 'رقم اللوحة ناقص', missEn: 'The plate is missing', whyAr: 'رقم اللوحة قصير أو مش مظبوط', whyEn: 'That plate looks incomplete' },
+    { id: 'odo', ar: 'قراءة العداد', en: 'Odometer', req: true,
+      ok: (v) => { const n = +digits(v); return n > 0 && n <= 2000000; }, missAr: 'قراءة العداد ناقصة', missEn: 'The odometer is missing', whyAr: 'قراءة العداد لازم تكون رقم بين ١ و٢٬٠٠٠٬٠٠٠', whyEn: 'The odometer must be a number between 1 and 2,000,000' },
+    { id: 'make', ar: 'الماركة', en: 'Make', req: false, ok: () => true },
+    { id: 'model', ar: 'الموديل', en: 'Model', req: false, ok: () => true },
+    { id: 'year', ar: 'سنة الصنع', en: 'Year', req: false,
+      ok: (v) => { const y = +digits(v); return !String(v || '').trim() || (y >= 1950 && y <= nextYear); }, whyAr: 'سنة الصنع شكلها غلط (١٩٥٠ لحد ' + nextYear + ')', whyEn: 'That year looks wrong (1950 to ' + nextYear + ')' },
+    { id: 'owner', ar: 'اسم صاحب العربية', en: 'Owner’s name', req: false, ok: () => true }
+  ];
+  /* What blocks the file, in the order the form asks. Only the required lines can block it.
+     A required line the car answered itself (the odometer) is never "missing". */
+  const kindOf = (k) => { const e = entriesFor(k)[0]; return e ? e.keyKind : 'vehicle'; };
+  const plateOfKey = (k) => { const e = entriesFor(k).find((x) => x.plateRaw); return e ? e.plateRaw : ''; };
+  function gapsFor(k) {
+    const m = metaFor(k); const fromCar = carOdo(k);
+    const out = [];
+    FIELD.forEach((f) => {
+      if (!f.req) return;
+      if (f.id === 'odo' && fromCar) return;         /* the car answered: nothing is missing */
+      if (f.id === 'plate' && kindOf(k) === 'plate') return; /* the file already knows the car by its plate */
+      const v = m[f.id];
+      if (v == null || String(v).trim() === '') out.push({ id: f.id, kind: 'missing', ar: f.missAr || f.whyAr, en: f.missEn || f.whyEn });
+      else if (!f.ok(v)) out.push({ id: f.id, kind: 'wrong', ar: f.whyAr, en: f.whyEn });
+    });
+    return out;
+  }
+  const ready = (k) => gapsFor(k).length === 0;
+  /* where each value came from, for the report: 'car' only when the car itself answered */
+  function fieldsFor(k) {
+    const m = metaFor(k); const fromCar = carOdo(k);
+    return FIELD.map((f) => {
+      if (f.id === 'odo' && fromCar) return { id: f.id, ar: f.ar, en: f.en, req: true, value: String(fromCar.km), src: 'car' };
+      if (f.id === 'plate' && !m.plate && kindOf(k) === 'plate') return { id: f.id, ar: f.ar, en: f.en, req: true, value: plateOfKey(k), src: 'owner' };
+      return { id: f.id, ar: f.ar, en: f.en, req: !!f.req, value: m[f.id] == null ? '' : String(m[f.id]), src: m[f.id] == null ? '' : 'owner' };
+    });
+  }
+  /* The owner's private notes: his own history with the car. They are stored with the file but are
+     never in the copy he hands over unless he ticks the box on the day he hands it over. */
+  const notesFor = (k) => String(metaFor(k).notes || '');
+  const notesShared = (k) => metaFor(k).notesShare === true;
+
+  /* ---- photos: the owner's own pictures of the car, kept on this phone only ---- */
+  const photos = () => (db().carfilePhotos = db().carfilePhotos || []);
+  const PHOTO_CAP = 6;
+  const photosFor = (k) => photos().filter((p) => p.key === k).sort((a, b) => b.ts - a.ts);
+  function addPhoto(k, shot, note) {
+    if (!k || !shot || !shot.data) return null;
+    const p = { id: 'cfp-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), key: k, ts: Date.now(), data: shot.data, w: shot.w || 0, h: shot.h || 0, note: String(note || '').slice(0, 80) };
+    photos().push(p);
+    const extra = photosFor(k).slice(PHOTO_CAP);
+    if (extra.length) { const ids = new Set(extra.map((x) => x.id)); db().carfilePhotos = photos().filter((x) => !ids.has(x.id)); }
+    return p;
+  }
+  function delPhoto(id) { const n = photos().length; db().carfilePhotos = photos().filter((p) => p.id !== id); return photos().length < n; }
+
+  /* The chassis is what makes the file the car's and not the phone's. The app can ask the car for
+     its VIN (mode 09), but that has not been tried on a real car yet, so the binding is OFF and the
+     file is tied to the plate. Nothing on any screen claims a checked chassis while this is false.
+     To switch it on after the real-car test: set enabled to true here. Nothing else changes -
+     identity() already prefers a VIN when one is present, so entries written after that carry it. */
+  const vinBinding = { enabled: false, reason: 'not-tested-on-a-real-car' };
+
+  Object.assign(SAD.carfile, { entriesFor, sweep, check, normPlate, normVin, identity, all: () => list().slice(),
+    metaFor, setMeta, gapsFor, ready, fieldsFor, FIELD, notesFor, notesShared, photosFor, addPhoto, delPhoto, PHOTO_CAP, vinBinding, carOdo });
   /* seal what is already on the phone, then record what is missing */
   list().forEach((e) => { if (e && e.id) sealed.set(e.id, JSON.stringify(e)); });
   sweep(); check();

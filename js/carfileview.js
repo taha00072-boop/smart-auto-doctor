@@ -32,6 +32,20 @@
       '.cf-head{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.cf-head b{flex:none;font-size:15px}.cf-head .cf-src{font-size:11px;padding:2px 7px;white-space:nowrap;min-width:0}.cf-sum{font-size:15px;line-height:1.7;margin:6px 0 2px}.cf-share{margin-top:8px}' +
       '.cf-line{margin:3px 0;font-size:14px;overflow-wrap:anywhere}.cf-line b{font-weight:700}' +
       '.cf-gap{border:1px solid #e0b84a;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.7;overflow-wrap:anywhere}' +
+      '.cf-explain h2{font-size:17px;margin:0 0 6px}.cf-explain h3{font-size:15px;margin:12px 0 4px}.cf-explain p{margin:4px 0;font-size:14px;line-height:1.75}' +
+      '.cf-fields-box{border:1px solid rgba(255,255,255,.12);border-radius:12px;margin:8px 0;overflow:hidden}' +
+      '.cf-frow{display:flex;align-items:baseline;gap:6px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px;flex-wrap:wrap}.cf-frow .cf-src{flex:none;white-space:nowrap;font-size:11px;padding:1px 6px}' +
+      '.cf-frow:last-child{border-bottom:0}.cf-frow.miss{background:rgba(224,184,74,.10)}' +
+      '.cf-fk{flex:0 0 38%;color:#9aa4b2}.cf-fv{flex:1 1 auto;font-weight:700;overflow-wrap:anywhere}.cf-fv i{font-weight:400;color:#e0b84a;font-style:normal}' +
+      '.cf-block{border:1px solid #e0b84a;border-radius:12px;padding:10px 12px}.cf-block ul{margin:6px 0 10px;padding-inline-start:20px}.cf-block li{font-size:14px;line-height:1.7}' +
+      '.cf-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}' +
+      '.cf-photos figure{margin:0;position:relative}.cf-photos img{width:100%;height:auto;border-radius:8px;display:block}' +
+      '.cf-photos figcaption{font-size:11px;color:#9aa4b2;margin-top:2px}' +
+      '.cf-pdel{position:absolute;top:2px;inset-inline-end:2px;border:0;border-radius:50%;width:22px;height:22px;line-height:1;background:rgba(0,0,0,.6);color:#fff;font-size:15px}' +
+      '.cf-photo-print figure{margin:8px 0}.cf-photo-print img{max-width:100%;border-radius:8px}' +
+      '.cf-notes-body{font-size:14px;line-height:1.8;white-space:pre-wrap}' +
+      '.cf-share .btn[disabled]{opacity:.45;cursor:not-allowed}' +
+      '.cf-notes-doc h3{font-size:15px;margin:10px 0 4px}' +
       '.cf-off{border:1px solid #e5484d;color:#e5484d;border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:700}';
     document.head.appendChild(s);
   }
@@ -110,8 +124,9 @@
       '.cf-doc .cf-gap{border:1px solid #8a5a00;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px}.cf-doc .chip{border:1px solid #d8dbe0;border-radius:6px;padding:0 6px;margin:0 2px;font-family:monospace}.cf-doc .cf-sum{font-size:15px;font-weight:600}.cf-doc footer{margin-top:18px;border-top:1px solid #d8dbe0;padding-top:8px;font-size:12px;color:#5a6068}';
     const note = T('This is a copy of what this phone recorded about this car, with who wrote each line: the car’s computer, a workshop, or the owner. It is not a certificate and nobody has checked it. A buyer can read each line and its source and judge for himself. The odometer is sent by the car itself when the car supports it. An empty line means it was not available, not that anyone hid it.', 'ده نسخة من اللي التليفون ده سجّله عن العربية دي، ومعاه مين كتب كل سطر: كمبيوتر العربية، أو ورشة، أو صاحب العربية. مش شهادة ومحدش راجعه. المشتري يقرا كل سطر ومصدره ويحكم بنفسه. العداد بيتبعت من العربية نفسها لما العربية تدعمه. السطر الفاضي معناه إنه مش متاح، مش إن حد خبّاه.');
     return `<style>${css}</style><div class="cf-doc" xmlns="http://www.w3.org/1999/xhtml" dir="${ar ? 'rtl' : 'ltr'}" lang="${ar ? 'ar' : 'en'}">
-      <h1>${T('Car file', 'ملف العربية')}</h1><p>${esc(carName(c))} · ${idLabel(c)}</p><p class="cf-sum">${esc(summary(es)).replace(/\n/g, '<br>')}</p>
+      <h1>${T('Car file', 'ملف العربية')}</h1><p>${esc(carName(c))} · ${idLabel(c)}</p>${fieldsDoc(c.key)}<p class="cf-sum">${esc(summary(es)).replace(/\n/g, '<br>')}</p>
       ${es.map((e) => entryHtml(e) + (gm.get(e.id) ? gapHtml(gm.get(e.id)) : '')).join('')}
+      ${notesDoc(c.key)}
       <footer>${note}<br/>${T('Copied on ', 'اتنسخ يوم ')}${esc(day(Date.now()))}. ${T('Made by Smart Auto Doctor, kept on the phone it was recorded on.', 'من Smart Auto Doctor، ومحفوظ على التليفون اللي اتسجل عليه.')}</footer></div>`;
   }
   function docHtml(c) {
@@ -179,6 +194,119 @@
     return `<div class="cf-row"><div class="cf-head"><b>${esc(sday(e.ts))}</b><span class="cf-src ${s.cls}">${T(s.en, s.ar)}</span></div>${odo}${codes}${ready}${rp}</div>`;
   }
 
+  /* ---- what the file is, in the owner's words ---- */
+  function explainHtml() {
+    return `<section class="card cf-explain">
+      <h2>${T('What is this file?', 'الملف ده إيه؟')}</h2>
+      <p>${T('It is the car’s own record: every scan, every fault that was found or cleared, the odometer readings, photos and repairs. It builds itself as you use the app, and it stays on this phone.', 'ده سجل العربية نفسها: كل فحص، وكل عطل اتلقى أو اتشال، وقراءات العداد، والصور، والإصلاحات. بيتكوّن لوحده وانت بتستخدم التطبيق، وبيفضل على التليفون ده.')}</p>
+      <h3>${T('How does it work?', 'بيشتغل إزاي؟')}</h3>
+      <p>${T('Every line names who wrote it: the car’s own computer, a workshop, or you. When you show the file to a buyer he reads each line with its source and judges it himself.', 'كل سطر مكتوب جنبه مين كتبه: كمبيوتر العربية، أو ورشة، أو انت. لما تعرض الملف على مشتري، بيقرا كل سطر ومصدره ويحكم بنفسه.')}</p>
+      <h3>${T('What it is not', 'وهو مش إيه')}</h3>
+      <p>${T('It is not a marketplace: no listings, no search, no sellers, no messages to strangers. It is a file you own and you decide who sees it.', 'مش سوق: مفيش إعلانات ولا بحث ولا بائعين ولا رسايل لناس غريبة. ده ملف بتاعك وانت اللي تقرر مين يشوفه.')}</p>
+      <p class="muted small">${T('The car’s computer answers some of it by itself. The rest you type, and the file says so on every line: a typed line is your word, not a measurement.', 'كمبيوتر العربية بيرد على جزء منه لوحده. الباقي انت بتكتبه، والملف بيقول كده على كل سطر: السطر المكتوب بكلامك مش قياس.')}</p>
+    </section>`;
+  }
+
+  /* ---- the car's own details, each with where it came from ---- */
+  const srcChip = (src) => src === 'car'
+    ? `<span class="cf-src cf-scan">${T('from the car', 'من العربية')}</span>`
+    : `<span class="cf-src cf-own">${T('typed by the owner', 'مكتوب بيد المالك')}</span>`;
+  function fieldsDoc(k) {
+    const cf = SAD.carfile || {};
+    if (!cf.fieldsFor) return '';
+    const rows = cf.fieldsFor(k).filter((f) => f.value);
+    if (!rows.length) return '';
+    return `<table class="cf-fields">${rows.map((f) => `<tr><th>${esc(T(f.en, f.ar))}</th><td>${esc(numWord(f))}</td><td>${esc(T(f.src === 'car' ? 'from the car' : 'typed by the owner', f.src === 'car' ? 'من العربية' : 'مكتوب بيد المالك'))}</td></tr>`).join('')}</table>`;
+  }
+  /* the owner's notes, only when he chose to include them */
+  function notesDoc(k) {
+    const cf = SAD.carfile || {};
+    if (!cf.notesFor || !cf.notesShared || !cf.notesShared(k)) return '';
+    const n = cf.notesFor(k); if (!n) return '';
+    return `<div class="cf-notes-doc"><h3>${T('The owner’s notes', 'ملاحظات صاحب العربية')}</h3><p>${esc(n).replace(/\n/g, '<br>')}</p></div>`;
+  }
+  /* numbers in the app's own digits in Arabic, plain digits in English */
+  const numWord = (f) => {
+    const n = Number(String(f.value).replace(/[^\d]/g, ''));
+    if (!n || (f.id !== 'odo' && f.id !== 'year')) return f.value;
+    if (SAD.lang !== 'ar') return String(n);
+    /* a year takes no thousands mark; a reading does */
+    if (f.id === 'year') return String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+    return SAD.paperNum ? SAD.paperNum(n, 0) : String(n);
+  };
+  function fieldsScreen(c) {
+    const cf = SAD.carfile || {};
+    if (!cf.fieldsFor) return '';
+    const all = cf.fieldsFor(c.key);
+    const rows = all.filter((f) => f.req || f.value);
+    const gaps = cf.gapsFor ? cf.gapsFor(c.key) : [];
+    const bad = new Set(gaps.map((g) => g.id));
+    return `<div class="cf-fields-box">${rows.map((f) => {
+      const miss = bad.has(f.id);
+      return `<div class="cf-frow${miss ? ' miss' : ''}"><span class="cf-fk">${esc(T(f.en, f.ar))}</span><span class="cf-fv">${f.value ? esc(numWord(f)) : `<i>${T('missing', 'ناقص')}</i>`}</span>${f.src ? srcChip(f.src) : ''}</div>`;
+    }).join('')}</div>
+    <p class="muted small">${T('The plate and the odometer are the only two the file will not come out without. The rest is up to you.', 'اللوحة والعداد بس هما اللي الملف مش بيطلع من غيرهم. الباقي براحتك.')}</p>
+    <button class="btn sm" id="cf-edit">${T('Car details and private notes', 'بيانات العربية وملاحظاتك')}</button>`;
+  }
+  /* the form: everything the report needs, in one place */
+  function editForm(c) {
+    const cf = SAD.carfile; const m = cf.metaFor ? cf.metaFor(c.key) : {};
+    const fields = (cf.FIELD || []).map((f) => `<label>${esc(T(f.en, f.ar))}${f.req ? '' : ' <span class="muted small">(' + T('optional', 'اختياري') + ')</span>'}<input id="cfm-${f.id}" value="${esc(m[f.id] == null ? '' : m[f.id])}" ${f.id === 'odo' || f.id === 'year' ? 'inputmode="numeric"' : ''}></label>`).join('');
+    const notes = `<label>${T('Your own notes about this car', 'ملاحظاتك انت عن العربية دي')} <span class="muted small">(${T('private', 'لنفسك')})</span><textarea id="cfm-notes" rows="4">${esc(m.notes || '')}</textarea></label>
+      <label class="row" style="gap:8px;align-items:center"><input type="checkbox" id="cfm-notesshare" ${m.notesShare ? 'checked' : ''} style="width:auto"> <span class="small">${T('Include these notes in the copy I hand over', 'ضيف الملاحظات دي في النسخة اللي بسلّمها')}</span></label>
+      <p class="muted small">${T('Your notes stay on this phone and are never in the copy unless you tick that box.', 'ملاحظاتك بتفضل على التليفون ده ومش بتظهر في النسخة إلا لو علّمت على الصندوق ده.')}</p>`;
+    const car = cf.carOdo && cf.carOdo(c.key);
+    const note = car ? `<p class="muted small">${T('The odometer the car sent on ' + day(car.ts || Date.now()) + ' is ' + car.km + ' km. It fills the odometer line by itself; you do not have to type it.', 'قراءة العداد اللي العربية بعتتها ' + car.km + ' كم بتتحسب لوحدها، مش محتاج تكتبها.')}</p>` : '';
+    SAD.modal({
+      title: T('The car’s details', 'بيانات العربية'),
+      html: `<p class="muted small">${T('The plate and the odometer go on the file a buyer reads, and it is not issued without them. Everything else is your choice.', 'اللوحة والعداد بيظهروا في الملف اللي المشتري بيقراه، والملف مش بيطلع من غيرهم. الباقي براحتك.')}</p>${fields}${note}${notes}`,
+      buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Save', 'احفظ'), value: true }]
+    }).then((ok) => {
+      if (!ok) return;
+      const patch = {};
+      (cf.FIELD || []).forEach((f) => { const el = document.getElementById('cfm-' + f.id); if (el) patch[f.id] = el.value.trim(); });
+      const nt = document.getElementById('cfm-notes'); if (nt) patch.notes = nt.value;
+      const ns = document.getElementById('cfm-notesshare'); if (ns) patch.notesShare = !!ns.checked;
+      cf.setMeta(c.key, patch); SAD.save(); SAD.toast(T('Saved', 'اتحفظ')); SAD.render();
+    });
+  }
+
+  /* ---- photos: the owner's own pictures, on this phone ---- */
+  function shrink(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file); const img = new Image();
+      img.onload = () => {
+        try {
+          const sc = Math.min(1, 800 / Math.max(img.width || 1, img.height || 1));
+          const cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round((img.width || 1) * sc)); cv.height = Math.max(1, Math.round((img.height || 1) * sc));
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          const data = cv.toDataURL('image/jpeg', 0.7); URL.revokeObjectURL(url);
+          resolve({ data, w: cv.width, h: cv.height });
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+      img.src = url;
+    });
+  }
+  function notesCard(c) {
+    const cf = SAD.carfile || {}; if (!cf.notesFor) return '';
+    const n = cf.notesFor(c.key);
+    return `<section class="card cf-notes"><h2>${T('Your notes, for yourself', 'ملاحظاتك لنفسك')}</h2>
+      <p class="muted small">${T('Only you see these. They are not in the copy you hand over unless you tick the box.', 'محدش بيشوفها غيرك. مش في النسخة اللي بتسلّمها إلا لو علّمت على الصندوق.')}</p>
+      ${n ? `<p class="cf-notes-body">${esc(n).replace(/\n/g, '<br>')}</p>` : `<p class="muted small">${T('Nothing written yet.', 'لسه مفيش حاجة مكتوبة.')}</p>`}
+      <button class="btn sm" id="cf-edit3">${T('Write or edit', 'اكتب أو عدّل')}</button></section>`;
+  }
+  function photosHtml(c) {
+    const cf = SAD.carfile || {}; if (!cf.photosFor) return '';
+    const ps = cf.photosFor(c.key);
+    return `<section class="card"><h2>${T('Photos', 'الصور')}</h2>
+      <p class="muted small">${T('Photos of the car stay on this phone. Up to ' + (cf.PHOTO_CAP || 6) + ' are kept for each car.', 'صور العربية بتفضل على التليفون ده. بيتحفظ لحد ' + (cf.PHOTO_CAP || 6) + ' صور لكل عربية.')}</p>
+      ${ps.length ? `<div class="cf-photos">${ps.map((p) => `<figure><img src="${p.data}" alt=""><button class="cf-pdel" data-pdel="${esc(p.id)}" aria-label="${T('Remove this photo', 'امسح الصورة')}">×</button><figcaption>${esc(sday(p.ts))}</figcaption></figure>`).join('')}</div>` : `<p class="muted small">${T('No photos yet.', 'لسه مفيش صور.')}</p>`}
+      <label class="btn sm">${T('Add a photo', 'ضيف صورة')}<input type="file" accept="image/*" id="cf-photo" hidden></label>
+    </section>`;
+  }
+
   V.carfile = function (root) {
     style();
     const cf = SAD.carfile || {}; const live = cf.check ? cf.check() : false;
@@ -190,16 +318,42 @@
     cs.forEach((c) => { c.entries = c.entries.filter((e) => !e.simulated); });
     if (sel && !cs.some((c) => c.key === sel)) sel = null;
     if (!sel && cs.length === 1) sel = cs[0].key;
-    const intro = `<p class="muted small">${T('The car’s own record, kept on this phone only. It shows what was seen, when, and who wrote it down. It is not a rating and it gives no price. The owner decides who sees it.', 'سجل العربية نفسها، محفوظ على التليفون ده بس. بيعرض اللي اتشاف، إمتى، ومين كتبه. مش تقييم ومش بيقول سعر. صاحب العربية هو اللي يقرر مين يشوفه.')} ${T('The odometer is sent by the car itself when the car supports it. An empty line means it was not available, not that anyone hid it.', 'العداد بيتبعت من العربية نفسها لما العربية تدعمه. السطر الفاضي معناه إنه مش متاح، مش إن حد خبّاه.')}</p>`;
     let body;
     if (!cs.length) body = `<section class="card"><p>${T('Nothing recorded yet. Every scan, workshop job and visit from now on is added here by itself.', 'لسه مفيش حاجة متسجلة. كل فحص وشغل ورشة وزيارة من دلوقتي بتتضاف هنا لوحدها.')}</p></section>`;
     else if (!sel) body = `<section class="card">${cs.map((c) => `<div class="acard"><div class="ac-head"><b>${esc(carName(c))}</b><span class="chip">${c.entries.length}</span></div><small class="muted">${idLabel(c)}</small><div class="row"><button class="btn sm primary" data-cf="${esc(c.key)}">${T('Open the file', 'افتح الملف')}</button></div></div>`).join('')}</section>`;
     else {
       const c = cs.find((x) => x.key === sel); const g = gaps(c.entries); const gm = new Map(g.map((x) => [x.at, x]));
-      body = `<section class="card"><h2>${esc(carName(c))}</h2><p class="small">${idLabel(c)}</p><p class="cf-sum">${esc(summary(c.entries)).replace(/\n/g, '<br>')}</p><div class="cf-share noprint"><button class="btn primary" id="cf-share">${T('Hand over a copy', 'سلّم نسخة')}</button> <button class="btn" id="cf-print">${T('Print or save as PDF', 'اطبع أو احفظ PDF')}</button></div>${cs.length > 1 ? `<button class="btn sm" data-cf="">${T('All cars', 'كل العربيات')}</button>` : ''}</section>
+      const missing = cf.gapsFor ? cf.gapsFor(c.key) : [];
+      const readyNow = missing.length === 0;
+      const chassis = c.kind === 'vin'
+        ? `<div class="cf-line"><b>${T('Chassis (VIN)', 'الشاسيه')}:</b> <bdi dir="ltr">${esc(c.key)}</bdi> ${srcChip('car')}</div>`
+        : `<div class="cf-line"><b>${T('Chassis (VIN)', 'الشاسيه')}:</b> ${T('not read yet', 'لسه ما اتقريش')}</div>
+           <p class="muted small">${T('The app reads the chassis from the car’s computer. That is switched on only after it is tested on a real car, so this file is tied to the plate for now and nothing here claims the chassis was checked.', 'التطبيق بيقرا الشاسيه من كمبيوتر العربية. ده بيتشغّل بعد ما يتجرب على عربية حقيقية، فالملف مربوط باللوحة دلوقتي، ومفيش حاجة هنا بتقول إن الشاسيه اتأكد.')}</p>`;
+      const block = readyNow ? '' : `<section class="card cf-block"><h2>${T('The file is not ready to hand over', 'الملف لسه مش جاهز يتسلّم')}</h2>
+        <p>${T('It is not issued or printed while a line is missing. What is still needed:', 'مش بيطلع ولا بيتطبع وسطر ناقص. اللي لسه ناقص:')}</p>
+        <ul>${missing.map((m) => `<li>${esc(T(m.en, m.ar))}</li>`).join('')}</ul>
+        <button class="btn primary" id="cf-edit2">${T('Fill it in', 'كمّل البيانات')}</button></section>`;
+      body = `<section class="card"><h2>${esc(carName(c))}</h2><p class="small">${idLabel(c)}</p>${chassis}${fieldsScreen(c)}<p class="cf-sum">${esc(summary(c.entries)).replace(/\n/g, '<br>')}</p>
+        <div class="cf-share noprint">${readyNow
+          ? `<button class="btn primary" id="cf-share">${T('Hand over a copy', 'سلّم نسخة')}</button> <button class="btn" id="cf-print">${T('Print or save as PDF', 'اطبع أو احفظ PDF')}</button>`
+          : `<button class="btn primary" disabled aria-disabled="true">${T('Hand over a copy', 'سلّم نسخة')}</button> <button class="btn" disabled aria-disabled="true">${T('Print or save as PDF', 'اطبع أو احفظ PDF')}</button><p class="muted small">${T('The copy comes out when every line above is filled in.', 'النسخة بتطلع لما كل السطور اللي فوق تتكمّل.')}</p>`}</div>
+        ${cs.length > 1 ? `<button class="btn sm" data-cf="">${T('All cars', 'كل العربيات')}</button>` : ''}</section>
+        ${block}
+        ${notesCard(c)}
+        ${photosHtml(c)}
         <section class="card">${c.entries.map((e) => entryHtml(e) + (gm.get(e.id) ? gapHtml(gm.get(e.id)) : '')).join('')}</section>`;
     }
-    root.innerHTML = `<h1>${T('Car file', 'ملف العربية')}</h1>${off}${lateNote}${healed}${intro}${body}`;
+    root.innerHTML = `<h1>${T('Car file', 'ملف العربية')}</h1>${off}${lateNote}${healed}${explainHtml()}${body}`;
+    /* the details form, from either place it can be opened */
+    ['cf-edit', 'cf-edit2', 'cf-edit3'].forEach((id) => { const b = root.querySelector('#' + id); if (b) b.addEventListener('click', () => { const c = cs.find((x) => x.key === sel); if (c) editForm(c); }); });
+    /* photos */
+    const pin = root.querySelector('#cf-photo');
+    if (pin) pin.addEventListener('change', async () => {
+      const f = pin.files && pin.files[0]; if (!f) return;
+      try { const shot = await shrink(f); if (cf.addPhoto) { cf.addPhoto(sel, shot, ''); SAD.save(); SAD.toast(T('Photo added', 'الصورة اتضافت')); SAD.render(); } }
+      catch (e) { SAD.toast(T('This photo could not be read on this phone', 'الصورة دي مقدرتش تتقري على التليفون'), 'bad'); }
+    });
+    SAD.$$('[data-pdel]', root).forEach((b) => b.addEventListener('click', () => { if (cf.delPhoto && cf.delPhoto(b.dataset.pdel)) { SAD.save(); SAD.render(); } }));
     const sh = root.querySelector('#cf-share');
     if (sh) {
       const c = cs.find((x) => x.key === sel);
@@ -210,7 +364,9 @@
       root.querySelector('#cf-print').addEventListener('click', () => {
         const cc = cs.find((x) => x.key === sel);
         if (!cc) return;
-        if (SAD.printSheet) { const box = document.createElement('div'); box.className = 'report'; box.innerHTML = (SAD.paperHead ? SAD.paperHead() : '') + docBody(cc); SAD.printSheet(box); }
+        const ps = (cf.photosFor && cf.photosFor(cc.key)) || [];
+        const photoBlock = ps.length ? `<div class="cf-photo-print"><h2>${T('Photos', 'الصور')}</h2>${ps.map((p) => `<figure><img src="${p.data}" alt=""><figcaption>${esc(sday(p.ts))}</figcaption></figure>`).join('')}</div>` : '';
+        if (SAD.printSheet) { const box = document.createElement('div'); box.className = 'report'; box.innerHTML = (SAD.paperHead ? SAD.paperHead() : '') + docBody(cc) + photoBlock; SAD.printSheet(box); }
         else window.print();
       });
     }

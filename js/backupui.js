@@ -96,7 +96,7 @@
     const picked = pickOld(j.files, KEEP);
     let removed = 0;
     for (const f of picked.old) {
-      try { await api('/drive/v3/files/' + encodeURIComponent(f.id), { method: 'DELETE' }); removed++; } catch (e) {}
+      try { await api('/drive/v3/files/' + encodeURIComponent(f.id), { method: 'DELETE' }); removed++; } catch (e) { SAD.softFail('drive delete', e); }
     }
     return { found: picked.mine.length, kept: Math.min(picked.mine.length, KEEP), removed: removed };
   }
@@ -134,7 +134,7 @@
   }
 
   function disconnect() {
-    try { if (token && window.google && window.google.accounts && window.google.accounts.oauth2) window.google.accounts.oauth2.revoke(token.value); } catch (e) {}
+    try { if (token && window.google && window.google.accounts && window.google.accounts.oauth2) window.google.accounts.oauth2.revoke(token.value); } catch (e) { /* silent: Google sign-in library may be blocked: the button below still works */ }
     token = null;
   }
 

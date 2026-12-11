@@ -184,8 +184,8 @@
     const ok = await SAD.confirmWrite({ title: T('Clear fault codes (Mode 04)', 'مسح أكواد الأعطال (مود ٤)'), confirmLabel: T('Clear codes', 'امسح الأكواد'), bodyHtml: body });
     if (!ok) return;
     /* read what the clear is about to erase, so the snapshot is complete */
-    if (SAD.session.readReadiness) { try { SAD.readyResult = await SAD.session.readReadiness(); } catch (e) {} }
-    if (SAD.session.readFreeze) { try { SAD.freezeResult = await SAD.readFreeze(); } catch (e) {} }
+    if (SAD.session.readReadiness) { try { SAD.readyResult = await SAD.session.readReadiness(); } catch (e) { SAD.softFail('readiness read', e); } }
+    if (SAD.session.readFreeze) { try { SAD.freezeResult = await SAD.readFreeze(); } catch (e) { SAD.softFail('freeze read', e); } }
     const snap = SAD.snapshotClear ? SAD.snapshotClear('mode04') : null;
     if (snap) SAD.toast(T('Snapshot saved in the car history', 'اتحفظت لقطة كاملة في سجل العربية'));
     try {

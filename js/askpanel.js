@@ -81,7 +81,7 @@
   }
   function notThat(qEl, ansEl, heardEl) {
     if (SAD.beep) SAD.beep('tap');
-    if (SAD.say) { try { SAD.say.stop(); } catch (e) {} }
+    if (SAD.say) { try { SAD.say.stop(); } catch (e) { /* silent: stopping speech that may already be stopped */ } }
     if (heardEl && heardEl.parentNode) heardEl.remove();
     /* the wrong question and the answer it got go away: the next one replaces them */
     if (qEl && qEl.parentNode) qEl.remove();
@@ -136,7 +136,7 @@
     ASK().workshop = !!on; SAD.save();
     const b = $('#am-ws'); if (b) { b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', String(!!on)); }
     const wn = $('#am-wsnote'); if (wn) wn.hidden = !on;
-    if (!on) { try { SAD.voice.stop(); } catch (e) {} if (SAD.say) SAD.say.stop(); note(''); return; }
+    if (!on) { try { SAD.voice.stop(); } catch (e) { /* silent: stopping the mic: the panel closes either way */ } if (SAD.say) SAD.say.stop(); note(''); return; }
     if (!SAD.voice || !SAD.voice.available) {
       ASK().workshop = false; SAD.save();
       if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }
@@ -205,7 +205,7 @@
     } else n.textContent = txt;
     /* the field is focused when the panel opens, so the keyboard can cover this line:
        pull it into view every time it changes */
-    try { n.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    try { n.scrollIntoView({ block: 'nearest' }); } catch (e) { /* silent: scrolling is cosmetic */ }
     if (act) {
       const b = el('<button type="button" class="am-note-b"></button>');
       b.textContent = act.label;
@@ -227,7 +227,7 @@
     const f = $('#am-field');
     if (f) {
       f.value = txt;
-      try { f.focus(); f.setSelectionRange(txt.length, txt.length); } catch (e) {}
+      try { f.focus(); f.setSelectionRange(txt.length, txt.length); } catch (e) { /* silent: focus is cosmetic: the field still works without it */ }
     }
     setState('listen');
     if (wsOn()) {
@@ -365,7 +365,7 @@
     }
     /* a tap must never look like nothing happened: close the keyboard (it can cover the
        line under the input), react at once, then say what this device can actually do */
-    if (field) { try { field.blur(); } catch (e) {} }
+    if (field) { try { field.blur(); } catch (e) { /* silent: focus is cosmetic */ } }
     setState('think');
     note(T('One moment…', 'لحظة واحدة…'));
     /* the permission first, the listening second: the dialog takes a moment, and a recognizer

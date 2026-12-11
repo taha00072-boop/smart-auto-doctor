@@ -315,7 +315,7 @@
     return d + (a.length - i) + (b.length - j) <= 1;
   }
   /* the words a person puts around a greeting and that carry nothing: "صباح الخير يا باشا" */
-  const FILL = new Set(('يا يالا يلا باشا باشمهندس بشمهندس هندسه مهندس مهندسه استاذ اخي حبيبي حبيبى صاحبي كابتن فندم بيه بيك الغالي الغالى ورحمه وبركاته الله جميعا كلكم انت انتي انا قولي قول احكي جدا اوي اوى معلم ريس كلامك ايدك there everyone all').split(' ').filter(Boolean));
+  const FILL = new Set(('يا يالا يلا باشا باشمهندس بشمهندس هندسه مهندس مهندسه استاذ اخي حبيبي حبيبى صاحبي كابتن فندم بيه بيك الغالي الغالى ورحمه وبركاته الله جميعا كلكم انت انتي انا قولي قول احكي جدا اوي اوى معلم ريس كلامك ايدك there everyone all بطل نجم اسطورة شامخ عليك عليكي يسعدك يسلمك ربنا يكرمك ويحفظك بخير حالك شغال تمام الحمد لله').split(' ').filter(Boolean));
   /* which tokens of the sentence a category's own phrases cover, and what is left over */
   function covered(nq, keys) {
     const w = nq.split(' ').filter(Boolean);
@@ -347,6 +347,24 @@
     });
     return best;
   }
+  /* Small talk the app should answer like a person, not like a library that has no entry for it:
+     a greeting with a nickname, «إيه الأخبار», «عامل ايه». A short sentence with no car word in it
+     and one of these in it is small talk, whatever else it carries. */
+  const SMALLTALK = ['عامل ايه', 'عامله ايه', 'ازيك', 'ازايك', 'اخبارك', 'ايه الاخبار', 'إيه الأخبار',
+    'ايه الجديد', 'إيه الجديد', 'كيف الحال', 'شخبارك', 'تمام', 'الحمد لله', 'وحشتني', 'نورت',
+    'صباح الفل', 'مساء الفل', 'صباح الخير', 'مساء الخير', 'صباح النور', 'مساء النور', 'مساء الورد', 'صباح الورد'];
+  function smallTalk(nq) {
+    const w = nq.split(' ').filter(Boolean);
+    if (!w.length || w.length > 9) return null;
+    if (hasCar(nq)) return null;
+    if (hasCode(nq)) return null;
+    const hit = SMALLTALK.filter((x) => (' ' + nq + ' ').indexOf(' ' + norm(x) + ' ') >= 0);
+    if (!hit.length) return null;
+    /* the greeting inside the sentence decides the answer, even when the rest of the words
+       are not part of it: «مساء الورد عليك» must be answered with the evening greeting */
+    return SOC.find((c) => c.ack && c.keys.some((k) => (' ' + nq + ' ').indexOf(' ' + norm(k) + ' ') >= 0)) || null;
+  }
+
   /* the ack that may sit in front of a real answer: only when the sentence opens with a
      greeting, matched word for word so "سلامة" is not read as "سلام" */
   function greetAck(nq) {
@@ -829,6 +847,19 @@
         const r = ask(rest.join(' '), opts);
         const lead = sc.ack ? T(sc.ack.en, sc.ack.ar) : T(pick('soc:' + sc.id, sc.lines, norm(q)).en, pick('soc:' + sc.id, sc.lines, norm(q)).ar);
         return Object.assign({}, r, { id: r.id, text: lead + ' ' + r.text });
+      }
+    }
+
+    /* 0.7 small talk with a nickname or a how-are-you attached: answer like a person would and
+       turn the conversation to the car, instead of reading it as a question the library lacks. */
+    if (!soc) {
+      const st = smallTalk(nq);
+      const warm = T('Good to hear from you. Tell me what the car is doing and I will take it from there.',
+        'يسعدني كلامك. قولي العربية بتعمل إيه وأنا أكمّل معاك من هناك.');
+      const greet = st && st.ack ? T(st.ack.en, st.ack.ar) + ' ' : '';
+      if (st || /(عامل ايه|ازيك|ازايك|اخبارك|الاخبار|الحال|الجديد)/.test(nq)) {
+        setPending(null);
+        return { id: 'social:smalltalk', state: 'talk', chips: ['start', 'sev'], text: greet + warm };
       }
     }
 

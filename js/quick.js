@@ -59,7 +59,7 @@
       while ((SAD.live.buf[ids[0]] || []).length < n0 + (SAD.session.simulated ? 6 : 4) && Date.now() - t0 < 15000) await SAD.sleep(250);
       const stats = SAD.stats(ids, 8);
       let ready = null;
-      if (SAD.session.readReadiness) { try { const r = await SAD.session.readReadiness(); if (r && r.available) ready = { ready: r.available.length - r.notReady.length, total: r.available.length }; } catch (e) {} }
+      if (SAD.session.readReadiness) { try { const r = await SAD.session.readReadiness(); if (r && r.available) ready = { ready: r.available.length - r.notReady.length, total: r.available.length }; } catch (e) { SAD.softFail('readiness read', e); } }
       const v = SAD.vehicle();
       const batt = stats['42'] ? stats['42'].avg : (SAD.live.last['42'] != null ? SAD.live.last['42'] : null);
       SAD.quickResult = {

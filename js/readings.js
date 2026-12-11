@@ -168,7 +168,7 @@
     root.insertAdjacentHTML('beforeend', allReadings() + accelCard() + cannotCard());
     const prev = SAD.views._live;
     SAD.views._live = function () {
-      if (prev) { try { prev(); } catch (e) {} }
+      if (prev) { try { prev(); } catch (e) { /* silent: a previous handler: the new one still runs */ } }
       const tb = document.querySelector('#allread tbody'); if (tb) tb.innerHTML = rowsHTML();
       const ls = document.querySelector('#livestate');
       if (ls) { const box = document.createElement('div'); box.innerHTML = liveStateCard(); const inner = box.firstElementChild; if (inner) ls.replaceWith(inner); }

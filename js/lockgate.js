@@ -23,7 +23,7 @@
   const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
 
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
-  const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} };
+  const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* silent: storage is optional: private mode or a full quota must not stop the screen */ } };
 
   async function hashPin(pin, salt) {
     const data = new TextEncoder().encode(salt + ':' + pin);
@@ -169,7 +169,7 @@
       : (st.pin ? T('Enter your four-digit PIN', 'اكتب الـPIN بتاعك (٤ أرقام)') : T('Unlock to continue', 'افتح القفل عشان تكمل'));
     el.hidden = false;
     document.body.classList.add('lg-on');
-    if (bio) setTimeout(() => { try { bioBtn.focus(); } catch (e) {} }, 60);
+    if (bio) setTimeout(() => { try { bioBtn.focus(); } catch (e) { /* silent: focus is cosmetic: the field still works without it */ } }, 60);
   }
 
   function hide() {
@@ -284,7 +284,7 @@
         setTimeout(() => {
           const r = host.getBoundingClientRect();
           if (r.bottom > window.innerHeight - 8) host.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          const f = panel.querySelector('#lg-p1'); if (f && !gate.enabled()) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+          const f = panel.querySelector('#lg-p1'); if (f && !gate.enabled()) { try { f.focus({ preventScroll: true }); } catch (e) { /* silent: focus is cosmetic: the field still works without it */ } }
         }, 300);
       };
       tog.addEventListener('click', () => setOpen(tog.getAttribute('aria-expanded') !== 'true'));
@@ -347,7 +347,7 @@
         const grid = root.querySelector('.grid3.tiles');
         if (grid) grid.insertAdjacentHTML('beforebegin', card()); else root.insertAdjacentHTML('beforeend', card());
         bind(root);
-      } catch (e) {}
+      } catch (e) { SAD.softFail('lock card render', e); }
     };
     wrapped.__lgHooked = true;
     SAD.views.more = wrapped;

@@ -262,7 +262,7 @@
       inp.type = 'text'; inp.setAttribute('inputmode', 'decimal'); inp.className = 'pb-in';
       inp.value = String(p[field] == null ? '' : p[field]);
       holder.replaceChild(inp, btn);
-      inp.focus(); try { inp.select(); } catch (e) {}
+      inp.focus(); try { inp.select(); } catch (e) { /* silent: focus is cosmetic: the field still works without it */ }
       let done = false;
       const commit = (keep) => {
         if (done) return; done = true;

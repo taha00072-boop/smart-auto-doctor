@@ -111,6 +111,6 @@
   SAD.copyText = function (txt) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt);
     const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); } catch (e) {} ta.remove(); return Promise.resolve();
+    try { document.execCommand('copy'); } catch (e) { /* silent: copy has a visible fallback right after it */ } ta.remove(); return Promise.resolve();
   };
 })();

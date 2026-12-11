@@ -48,7 +48,7 @@
       if (window.Notification && Notification.permission === 'granted' && navigator.serviceWorker && navigator.serviceWorker.ready) {
         navigator.serviceWorker.ready.then((reg) => reg.showNotification('Smart Auto Doctor', { body: line, tag: 'carnet', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' })).catch(() => {});
       }
-    } catch (e) {}
+    } catch (e) { /* silent: the notification is a courtesy: the screen already shows the line */ }
   }
   SAD.carnet = { due: due, remind: remind, days: days };
 
@@ -91,7 +91,7 @@
       doc(k).lead = Number(el.value) || 7; SAD.save(); SAD.render();
     }));
     SAD.$$('[data-cc]', root).forEach((el) => el.addEventListener('change', () => { const v = Math.max(1, Math.min(365, Number(el.value) || 7)); doc(el.dataset.cc).lead = v; SAD.save(); SAD.render(); }));
-    const pb = $('#cnperm'); if (pb) pb.addEventListener('click', async () => { try { await Notification.requestPermission(); } catch (e) {} SAD.render(); });
+    const pb = $('#cnperm'); if (pb) pb.addEventListener('click', async () => { try { await Notification.requestPermission(); } catch (e) { /* silent: notifications are optional on every platform */ } SAD.render(); });
     setTimeout(remind, 400);
   };
 

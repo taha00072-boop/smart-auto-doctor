@@ -142,7 +142,7 @@
     const rd = $('#rsread', root);
     if (rd) rd.addEventListener('click', async () => {
       rd.disabled = true; rd.textContent = T('Reading…', 'بيقرا…');
-      try { await SAD.readCodes(true); } catch (e) {}
+      try { await SAD.readCodes(true); } catch (e) { SAD.softFail('read codes during reset', e); }
       if (SAD.session && SAD.session.readReadiness) { try { SAD.readyResult = await SAD.session.readReadiness(); } catch (e) { SAD.readyResult = null; } }
       SAD.resetRecord();
       SAD.render();

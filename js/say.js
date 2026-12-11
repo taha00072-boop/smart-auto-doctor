@@ -22,7 +22,7 @@
     /* Chrome fills the voice list late: when it says the list changed, read it again */
     if (!voices.length && !hooked) {
       hooked = true;
-      try { sp.addEventListener('voiceschanged', () => { hooked = false; load(); }); } catch (e) {}
+      try { sp.addEventListener('voiceschanged', () => { hooked = false; load(); }); } catch (e) { /* silent: voice list hook: the next speak() re-reads it */ }
     }
   }
 
@@ -45,12 +45,12 @@
         const u = new SpeechSynthesisUtterance(' ');
         u.volume = 0; u.rate = 2;
         sp.speak(u);
-      } catch (e) {}
+      } catch (e) { SAD.softFail('speech synthesis', e); }
     },
 
     stop() {
       const sp = engine();
-      if (sp) { try { sp.cancel(); } catch (e) {} }
+      if (sp) { try { sp.cancel(); } catch (e) { /* silent: cancelling speech: nothing to recover if it refuses */ } }
     },
 
     /* says what happened: spoken, empty, no-engine, quiet, sound-off, no-arabic, failed.
@@ -74,7 +74,7 @@
         u.pitch = opts.pitch || 1;
         /* the caller may want to know when the voice finished, so a hands-free loop can listen next */
         let ended = false;
-        const done = () => { if (ended) return; ended = true; try { if (opts.onend) opts.onend(); } catch (e) {} };
+        const done = () => { if (ended) return; ended = true; try { if (opts.onend) opts.onend(); } catch (e) { /* silent: a callback the caller provided: it must not take the app down */ } };
         u.onend = done;
         u.onerror = done;
         sp.speak(u);

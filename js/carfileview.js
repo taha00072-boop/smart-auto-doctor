@@ -170,14 +170,14 @@
     const name = 'car-file-' + new Date().toISOString().slice(0, 10);
     const blob = await docImage(c);
     if (blob) {
-      let file = null; try { file = new File([blob], name + '.png', { type: 'image/png' }); } catch (e) {}
+      let file = null; try { file = new File([blob], name + '.png', { type: 'image/png' }); } catch (e) { /* silent: capability check: the caller tests the result for null */ }
       if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file], title: T('Car file', 'ملف العربية') }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
       }
       try {
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '.png'; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000); return;
-      } catch (e) {}
+      } catch (e) { SAD.softFail('image download', e); }
     }
     /* the picture could not be made on this phone: fall back to the file */
     await SAD.reportid.deliver(docHtml(c), name + '.html', T('Car file', 'ملف العربية'));

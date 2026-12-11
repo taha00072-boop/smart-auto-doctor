@@ -8,7 +8,7 @@
 
   /* ---------- i18n ---------- */
   let stored = null;
-  try { stored = localStorage.getItem('sad.lang'); } catch (e) {}
+  try { stored = localStorage.getItem('sad.lang'); } catch (e) { /* silent: storage is optional: private mode or a full quota must not stop the screen */ }
   SAD.lang = stored === 'en' || stored === 'ar' ? stored : 'ar';
   SAD.t = function (key, vars) {
     let s = SAD.strings[SAD.lang][key];
@@ -27,7 +27,7 @@
   SAD.setLang = function (l) {
     if (SAD.track && SAD.lang !== l) SAD.track.action('lang', { to: l });
     SAD.lang = l;
-    try { localStorage.setItem('sad.lang', l); } catch (e) {}
+    try { localStorage.setItem('sad.lang', l); } catch (e) { /* silent: storage is optional: private mode or a full quota must not stop the screen */ }
     SAD.applyLang();
     window.dispatchEvent(new Event('sad:lang'));
   };
@@ -89,6 +89,18 @@
     } catch (e) { const o = new Date(ts).toISOString(); return { day: o.slice(0, 10), time: o.slice(11, 16), html: o.slice(0, 16).replace('T', ' ') }; }
   };
   SAD.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* A failure the app chooses to survive. Not a log sink: a call here means "this step failed,
+     the app carries on, and the failure is kept where it can be read". The buffer is bounded so
+     a loop cannot grow it, and nothing here reaches the screen on its own. */
+  SAD.diagnostics = [];
+  SAD.softFail = function (where, err) {
+    const entry = { at: Date.now(), where: String(where || ''), msg: String((err && (err.message || err.name)) || err || '') };
+    SAD.diagnostics.push(entry);
+    if (SAD.diagnostics.length > 60) SAD.diagnostics.shift();
+    try { if (window.console && console.warn) console.warn('[sad] soft fail:', entry.where, entry.msg); } catch (e) { /* console absent: the buffer above is the record */ }
+    return entry;
+  };
+
   SAD.uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   SAD.$ = (sel, root) => (root || document).querySelector(sel);
   SAD.$$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -144,8 +156,8 @@
     root.appendChild(box);
     document.body.appendChild(root);
     document.documentElement.classList.add('printing');
-    const done = () => { try { if (SAD.unpaperize) SAD.unpaperize(); } catch (e) {} document.documentElement.classList.remove('printing'); if (root.parentNode) root.remove(); };
-    try { if (SAD.paperize) SAD.paperize(); } catch (e) {}
+    const done = () => { try { if (SAD.unpaperize) SAD.unpaperize(); } catch (e) { /* silent: print mode cleanup: a class on the body */ } document.documentElement.classList.remove('printing'); if (root.parentNode) root.remove(); };
+    try { if (SAD.paperize) SAD.paperize(); } catch (e) { /* silent: print mode: a class on the body */ }
     try { window.print(); } finally { setTimeout(done, 900); }
   };
   /* a fault-code status reaches paper in Arabic whatever the scan carries: an adapter may hand us
@@ -245,7 +257,7 @@
     h.setAttribute('data-printhead', c.head);
   };
   SAD.save = function () {
-    try { SAD.applyPrintSize(); } catch (e) {}
+    try { SAD.applyPrintSize(); } catch (e) { /* silent: print size: a CSS variable */ }
     try { localStorage.setItem(KEY, JSON.stringify(SAD.db)); return true; }
     catch (e) {
       // quota: drop oldest recordings and retry once
@@ -333,7 +345,7 @@
         frag.appendChild(document.createTextNode(v.slice(last)));
         node.parentNode.replaceChild(frag, node);
       });
-    } catch (e) {}
+    } catch (e) { /* silent: language preference: storage is optional in private mode */ }
   };
   SAD.modal = function ({ title, html, buttons, wide }) {
     return new Promise((resolve) => {

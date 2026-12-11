@@ -8,7 +8,7 @@
   const mine = () => all().filter((h) => (h.vehicleId || 'none') === vid());
   let draft = [];
   let tmp = [];
-  const clean = () => { tmp.forEach((u) => { try { URL.revokeObjectURL(u); } catch (e) {} }); tmp = []; };
+  const clean = () => { tmp.forEach((u) => { try { URL.revokeObjectURL(u); } catch (e) { /* silent: releasing a temporary URL: a leak at worst, nothing the person sees */ } }); tmp = []; };
   const when = (ts) => (SAD.fmtDate ? SAD.fmtDate(ts) : new Date(ts).toLocaleString());
 
   V.handover = function (root) {
@@ -40,7 +40,7 @@
       Array.from(file.files || []).forEach((f) => { draft.push(f); tmp.push(URL.createObjectURL(f)); });
       file.value = ''; SAD.render();
     });
-    SAD.$$('[data-drop]', root).forEach((b) => b.addEventListener('click', () => { const i = +b.dataset.drop; draft.splice(i, 1); const u = tmp.splice(i, 1)[0]; if (u) { try { URL.revokeObjectURL(u); } catch (e) {} } SAD.render(); }));
+    SAD.$$('[data-drop]', root).forEach((b) => b.addEventListener('click', () => { const i = +b.dataset.drop; draft.splice(i, 1); const u = tmp.splice(i, 1)[0]; if (u) { try { URL.revokeObjectURL(u); } catch (e) { /* silent: releasing a temporary URL: a leak at worst, nothing the person sees */ } } SAD.render(); }));
     $('#ho-save', root).addEventListener('click', async (e) => {
       if (!draft.length) return;
       e.currentTarget.disabled = true;
@@ -97,7 +97,7 @@
       <div class="ho-print">${imgs.map((u) => `<img alt="" src="${u}">`).join('')}</div>
       ${SAD.sign ? SAD.sign.reportHTML(h.id, 'handover', { cust: true, custDate: when(h.ts) }) : ''}`;
     SAD.printSheet(box);
-    setTimeout(() => imgs.forEach((u) => { try { URL.revokeObjectURL(u); } catch (e) {} }), 1200);
+    setTimeout(() => imgs.forEach((u) => { try { URL.revokeObjectURL(u); } catch (e) { /* silent: releasing a temporary URL: a leak at worst, nothing the person sees */ } }), 1200);
   }
 
   SAD.addTile('handover', 'camera', 'Before handover', 'تصوير قبل التسليم', 'Photos with the date on them', 'صور وعليها التاريخ', 12);

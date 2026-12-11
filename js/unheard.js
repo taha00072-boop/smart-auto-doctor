@@ -83,7 +83,7 @@
     if (!v || v.__uhHooked) return;
     const w = function (root) {
       v.call(this, root);
-      try { root.insertAdjacentHTML('beforeend', card()); bind(root); } catch (e) {}
+      try { root.insertAdjacentHTML('beforeend', card()); bind(root); } catch (e) { SAD.softFail('unheard card render', e); }
     };
     w.__uhHooked = true;
     SAD.views.more = w;

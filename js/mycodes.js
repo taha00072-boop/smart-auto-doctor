@@ -208,7 +208,7 @@
     if (!v || v.__mycHooked) return;
     const w = function (root) {
       v.call(this, root);
-      try { root.insertAdjacentHTML('beforeend', html()); bind(root); } catch (e) {}
+      try { root.insertAdjacentHTML('beforeend', html()); bind(root); } catch (e) { SAD.softFail('my-codes card render', e); }
     };
     w.__mycHooked = true;
     SAD.views[name] = w;

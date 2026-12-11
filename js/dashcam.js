@@ -149,7 +149,7 @@
   /* ---- the sheet ---- */
   let host = null, state = null, url = null;
   function el(h) { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; }
-  function revoke() { if (url) { try { URL.revokeObjectURL(url); } catch (e) {} url = null; } }
+  function revoke() { if (url) { try { URL.revokeObjectURL(url); } catch (e) { /* silent: releasing a temporary URL: a leak at worst, nothing the person sees */ } url = null; } }
   function close() { revoke(); if (host) host.remove(); host = null; state = null; document.removeEventListener('keydown', onKey); }
   function onKey(e) { if (e.key === 'Escape') close(); }
 
@@ -212,7 +212,7 @@
     /* a new step starts at the top: he scrolled down to reach the button, so the screen he
        opens must not land him in the middle of it */
     const stepKey = (state ? state.step : 'none') + ':' + (state && state.other ? '1' : '0');
-    if (b.dataset.step !== stepKey) { b.dataset.step = stepKey; try { b.scrollTop = 0; } catch (e) {} }
+    if (b.dataset.step !== stepKey) { b.dataset.step = stepKey; try { b.scrollTop = 0; } catch (e) { /* silent: scrolling is cosmetic */ } }
     if (!state) {
       b.innerHTML = `<button type="button" class="dc-shot" id="dc-pick">
           <span class="dc-ic">${GLYPH.mil}</span>

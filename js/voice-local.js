@@ -63,7 +63,7 @@
       } catch (e) { return false; }
     },
     clear: async function () {
-      try { await caches.delete(CACHE); } catch (e) {}
+      try { await caches.delete(CACHE); } catch (e) { /* silent: cache cleanup: the next load re-caches */ }
       pipe = null; loading = null;
     },
     /* pull every file once, with real byte progress. Skips what is already there. */
@@ -71,7 +71,7 @@
       const list = MODELS[V.model()].files.concat(ORT);
       const total = sum(list);
       let done = 0;
-      const report = () => { try { onProgress && onProgress(done, total); } catch (e) {} };
+      const report = () => { try { onProgress && onProgress(done, total); } catch (e) { /* silent: progress reporting only */ } };
       const c = await caches.open(CACHE);
       for (let i = 0; i < list.length; i++) {
         const f = list[i];
@@ -113,7 +113,7 @@
           w.wasmPaths = ROOT + 'vendor/ort/';
           w.numThreads = 1;                 /* no cross-origin isolation on a phone page */
           w.proxy = false;
-        } catch (e) {}
+        } catch (e) { /* silent: optional model threading flags: the model loads either way */ }
         const p = await mod.pipeline('automatic-speech-recognition', MODELS[V.model()].id, { quantized: true });
         pipe = p;
         return p;
@@ -124,14 +124,14 @@
     warm: function () { V.ready().then((ok) => { if (ok) V.engine().catch(() => {}); }); },
     stop: function () {
       stopFlag = true;
-      try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {}
-      try { if (stream) stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+      try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) { /* silent: stopping a recorder that may already be stopped */ }
+      try { if (stream) stream.getTracks().forEach((t) => t.stop()); } catch (e) { /* silent: releasing the microphone tracks: the browser releases them on navigation anyway */ }
       stream = null;
     },
     /* record one question, then transcribe it. opts: {onState,onText,onError} */
     listen: function (opts) {
       const o = opts || {};
-      const fail = (code) => { try { o.onState && o.onState('done'); } catch (e) {} o.onError && o.onError(code); };
+      const fail = (code) => { try { o.onState && o.onState('done'); } catch (e) { /* silent: a callback the caller provided */ } o.onError && o.onError(code); };
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { fail('nosupport'); return false; }
       V.stop(); stopFlag = false;
       (async () => {
@@ -155,14 +155,14 @@
             if (rms > 0.02) { spoke = true; quiet = 0; }
             else if (spoke) { quiet += 200; if (quiet >= 900 && rec && rec.state !== 'inactive') rec.stop(); }
           }, 200);
-        } catch (e) {}
+        } catch (e) { SAD.softFail('local speech setup', e); }
         let chunks = [];
         try { rec = new MediaRecorder(s); }
         catch (e) { try { ac && ac.close(); } catch (er) {} V.stop(); fail('failed'); return; }
         rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
         rec.onstop = async () => {
           if (timer) clearInterval(timer);
-          try { ac && ac.close(); } catch (e) {}
+          try { ac && ac.close(); } catch (e) { /* silent: closing an audio context that may already be closed */ }
           s.getTracks().forEach((t) => t.stop());
           stream = null;
           o.onState && o.onState('thinking');
@@ -184,12 +184,12 @@
         };
         try { rec.start(); } catch (e) { fail('failed'); return; }
         o.onState && o.onState('listening');
-        setTimeout(() => { if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) {} } }, 12000);
+        setTimeout(() => { if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) { /* silent: stopping a recorder on a timer: it may have stopped itself */ } } }, 12000);
         /* if the recorder never hands the clip back, say so: no path leaves the panel waiting */
         setTimeout(() => {
           if (!stream) return;
-          try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {}
-          try { stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+          try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) { /* silent: stopping a recorder that may already be stopped */ }
+          try { stream.getTracks().forEach((t) => t.stop()); } catch (e) { /* silent: releasing microphone tracks */ }
           stream = null;
           fail('failed');
         }, 18000);
@@ -217,6 +217,6 @@
       const data = ab.getChannelData(0);
       const max = 16000 * 30; // whisper window
       return data.length > max ? data.subarray(0, max) : data;
-    } finally { try { ac.close && ac.close(); } catch (e) {} }
+    } finally { try { ac.close && ac.close(); } catch (e) { /* silent: closing an audio context that may already be closed */ } }
   }
 })();

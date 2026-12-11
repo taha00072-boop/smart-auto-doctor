@@ -101,7 +101,7 @@
   });
   SAD.disconnect = async function (silent) {
     SAD.stopLive(); if (SAD.live.rec) SAD.stopRecording(); if (SAD.live.trip) SAD.stopTrip();
-    if (SAD.session) { SAD.audit({ action: 'Disconnect', module: 'adapter', transport: SAD.session.label }); try { await SAD.session.close(); } catch (e) {} }
+    if (SAD.session) { SAD.audit({ action: 'Disconnect', module: 'adapter', transport: SAD.session.label }); try { await SAD.session.close(); } catch (e) { /* silent: closing a session that may already be closed */ } }
     SAD.session = null; SAD.dtcs = { stored: [], pending: [], permanent: [], at: 0 }; SAD.live.alerts = {};
     SAD.setStatus('off'); SAD.renderAlerts(); if (!silent) SAD.render();
   };
@@ -112,7 +112,7 @@
     SAD.liveWasLost = { at: Date.now(), codes: SAD.allDtcs().map((d) => d.code) };
     SAD.lastConnect = { ar: 'الاتصال بالوصلة انقطع في نص القراءة. قرّب الموبايل من الوصلة، وابعد أي بلوتوث تاني (سماعة أو ساعة)، وجرّب القراءة تاني.', en: 'The adapter connection dropped mid-read. Move the phone closer, keep other Bluetooth devices away, and read again.', at: Date.now() };
     SAD.stopLive(); SAD.keepAwake(false);
-    try { SAD.session.close(); } catch (e) {}
+    try { SAD.session.close(); } catch (e) { /* silent: closing a session that may already be closed */ }
     SAD.session = null; SAD.setStatus('off');
     SAD.toast(T('The connection dropped. What was already read is still on screen.', 'الاتصال انقطع. اللي اتقرا خلاص لسه على الشاشة.'), 'bad');
     SAD.render();
@@ -164,7 +164,7 @@
           SAD._wake = await navigator.wakeLock.request('screen');
           SAD._wake.addEventListener('release', () => { SAD._wake = null; });
         }
-      } else if (SAD._wake) { try { await SAD._wake.release(); } catch (e) {} SAD._wake = null; }
+      } else if (SAD._wake) { try { await SAD._wake.release(); } catch (e) { /* silent: screen-wake is a courtesy: the app keeps working without it */ } SAD._wake = null; }
     } catch (e) { SAD._wake = null; }
   };
   SAD.awakeNow = () => !!SAD._wake;
@@ -276,7 +276,7 @@
     const s = SAD.session; if (!s) return null; const v = SAD.vehicle();
     progress && progress(T('Reading adapter and ECUs...', 'قراءة الوصلة والوحدات...'), 0.1);
     const info = await s.identify(); s.info = info;
-    try { info.odoRead = await SAD.odoread.read(s); } catch (e) {} /* car file: the odometer, only if the car answers */
+    try { info.odoRead = await SAD.odoread.read(s); } catch (e) { /* silent: the car may not answer the odometer: the field stays empty on purpose */ } /* car file: the odometer, only if the car answers */
     progress && progress(T('Reading fault codes...', 'قراءة أكواد الأعطال...'), 0.3); await SAD.readCodes(true);
     progress && progress(T('Reading live data...', 'بيقرأ البيانات...'), 0.5);
     const ids = SAD.livePidList(); const n0 = (SAD.live.buf[ids[0]] || []).length;
@@ -284,7 +284,7 @@
     while ((SAD.live.buf[ids[0]] || []).length < n0 + want && Date.now() - t0 < 15000) await SAD.sleep(250);
     const stats = SAD.stats(ids, want + 4); const flat = {}; Object.keys(stats).forEach((k) => (flat[k] = stats[k]));
     const prevScans = SAD.db.scans.filter((x) => v && x.vehicleId === v.id);
-    let frames = []; try { frames = await SAD.freezewatch.probeFrames(); } catch (e) {}
+    let frames = []; try { frames = await SAD.freezewatch.probeFrames(); } catch (e) { SAD.softFail('freeze frames probe', e); }
     const scan = { id: SAD.uid(), vehicleId: v ? v.id : null, ts: Date.now(), transport: s.label, simulated: !!s.simulated, adapter: info.adapter, protocol: info.protocol, vin: info.vin, odoRead: info.odoRead || null,
       dtcs: SAD.allDtcs().map((d) => ({ code: d.code, status: d.status, module: d.module, ecu: d.ecu })), mil: info.status ? info.status.mil : SAD.dtcs.stored.length > 0, stats: flat, samples: (SAD.live.ticks || []).slice(-40).map((x) => ({ t: x.t, v: x.v })), tests: {}, ecus: info.ecus, cal: info.cal || null, frames, freeze: SAD.freezeResult || null, notReported: SAD.readplan.notReported() };
     SAD.db.scans.push(scan); SAD.save(); SAD.audit({ action: 'Full scan', module: 'all', newValue: scan.dtcs.length + ' codes' });
@@ -384,7 +384,7 @@
       const to = ALIAS[route];
       if (to && SAD.views[to]) {
         route = to;
-        try { history.replaceState(null, '', '#/' + to + (arg ? '/' + arg : '')); } catch (e) {}
+        try { history.replaceState(null, '', '#/' + to + (arg ? '/' + arg : '')); } catch (e) { /* silent: address bar tidy-up: the screen is already drawn */ }
       }
     }
     const unknown = !Object.prototype.hasOwnProperty.call(SAD.views, route);
@@ -406,7 +406,7 @@
     if (document.body) document.body.classList.toggle('route-start', route === 'start');
     if (document.body) document.body.classList.toggle('route-home', route === 'home');
     if (document.body) document.body.classList.toggle('route-404', unknown);
-    try { const hd = document.querySelector('header.top'); if (hd) { const setH = () => document.documentElement.style.setProperty('--hdrH', hd.offsetHeight + 'px'); setH(); if (!hd._roSAD && window.ResizeObserver) { hd._roSAD = new ResizeObserver(setH); hd._roSAD.observe(hd); } } } catch (e) {}
+    try { const hd = document.querySelector('header.top'); if (hd) { const setH = () => document.documentElement.style.setProperty('--hdrH', hd.offsetHeight + 'px'); setH(); if (!hd._roSAD && window.ResizeObserver) { hd._roSAD = new ResizeObserver(setH); hd._roSAD.observe(hd); } } } catch (e) { /* silent: measuring only: a stale header height, not a broken screen */ }
     /* a phone with no license browses the open screens and gets a short locked state for the rest */
     if (SAD.syncActBtn) SAD.syncActBtn();
     document.body.classList.remove('route-locked');
@@ -421,7 +421,7 @@
     const fn = SAD.views[route] || SAD.views.notfound;
     try { fn(root, arg); } catch (e) { console.error(e); root.innerHTML = `<div class="card bad">${T('Something went wrong on this screen. Go back and open it again.', 'حصلت مشكلة في الشاشة دي. جرّب ترجع وتفتحها تاني.')}</div>`; }
     /* every field gets an accessible name: label text if there is one, else its placeholder or the text beside it */
-    try { root.querySelectorAll('input:not([type=hidden]),select,textarea').forEach((el) => { if (el.closest('label') || el.getAttribute('aria-label') || (el.id && root.querySelector('label[for="' + el.id + '"]'))) return; const row = el.closest('tr,li,div,p'); const nm = el.getAttribute('placeholder') || el.title || (row ? row.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : ''); if (nm) el.setAttribute('aria-label', nm); }); } catch (e) {}
+    try { root.querySelectorAll('input:not([type=hidden]),select,textarea').forEach((el) => { if (el.closest('label') || el.getAttribute('aria-label') || (el.id && root.querySelector('label[for="' + el.id + '"]'))) return; const row = el.closest('tr,li,div,p'); const nm = el.getAttribute('placeholder') || el.title || (row ? row.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : ''); if (nm) el.setAttribute('aria-label', nm); }); } catch (e) { /* silent: accessibility naming only: the fields work without it */ }
     if (SAD.isolateLatin) SAD.isolateLatin(document.body);
     root.focus && window.scrollTo(0, 0);
   };
@@ -432,9 +432,9 @@
       const lic = SAD.license.current();
       const first = location.hash.replace(/^#\/?/, '').split('/')[0];
       if (!lic.active && (!first || first === 'home')) location.replace('#/start');
-    } catch (e) {}
+    } catch (e) { /* silent: boot guard: the router runs again on the next hash change */ }
     /* the trial and the demo entry are gone from the app: clear what an older build left */
-    try { if (SAD.db.entry) { delete SAD.db.entry; SAD.save(); } if ('trial' in SAD.db) { delete SAD.db.trial; SAD.save(); } } catch (e) {}
+    try { if (SAD.db.entry) { delete SAD.db.entry; SAD.save(); } if ('trial' in SAD.db) { delete SAD.db.trial; SAD.save(); } } catch (e) { /* silent: a save after a delete: the delete already happened in memory */ }
     $('#lang-btn').addEventListener('click', () => SAD.setLang(SAD.lang === 'ar' ? 'en' : 'ar'));
     window.addEventListener('sad:lang', () => SAD.render());
     window.addEventListener('hashchange', SAD.render);
@@ -450,7 +450,7 @@
          every 30 minutes while it stays open. An update that is ready reloads the page by itself
          (see controllerchange below); if the user is typing, it leaves one reload button instead. */
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
-        const ask = () => { try { reg.update(); } catch (e) {} };
+        const ask = () => { try { reg.update(); } catch (e) { /* silent: service-worker update: it retries on the next load */ } };
         ask();
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ask(); });
         setInterval(ask, 30 * 60 * 1000);
@@ -476,13 +476,13 @@
         if (!busy) {
           busy = [].some.call(document.querySelectorAll('input, textarea'), (el) => el.type !== 'hidden' && !!el.value);
         }
-      } catch (e) {}
+      } catch (e) { /* silent: boot guard: the reload happens at most once per session */ }
       /* once per session at most: a reload that comes back to the same page must not loop */
       let done = false;
-      try { done = sessionStorage.getItem('sad-sw-reloaded') === '1'; } catch (e) {}
+      try { done = sessionStorage.getItem('sad-sw-reloaded') === '1'; } catch (e) { /* silent: session flag only: losing it costs one extra reload guard, nothing else */ }
       if (!busy && !done && document.visibilityState === 'visible') {
-        try { sessionStorage.setItem('sad-sw-reloaded', '1'); } catch (e) {}
-        try { location.reload(); return; } catch (e) {}
+        try { sessionStorage.setItem('sad-sw-reloaded', '1'); } catch (e) { /* silent: session flag only: losing it costs one extra reload guard, nothing else */ }
+        try { location.reload(); return; } catch (e) { /* silent: reload guard: if the browser refuses, the page simply stays */ }
       }
       const add = () => {
         if (!document.body || document.getElementById('sw-new')) return;

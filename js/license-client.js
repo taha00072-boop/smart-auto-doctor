@@ -33,9 +33,9 @@
   const IDKEY = 'sad.device';
   const okId = (v) => typeof v === 'string' && v.length >= 8 && v.length <= 100;
   const idFromLS = () => { try { const v = localStorage.getItem(IDKEY); return okId(v) ? v : null; } catch (e) { return null; } };
-  const putLS = (v) => { try { localStorage.setItem(IDKEY, v); } catch (e) {} };
+  const putLS = (v) => { try { localStorage.setItem(IDKEY, v); } catch (e) { /* silent: storage is optional: private mode or a full quota must not stop the screen */ } };
   const prefs = () => { try { const cap = window.Capacitor; return (cap && cap.Plugins && cap.Plugins.Preferences) || null; } catch (e) { return null; } };
-  const putPref = (v) => { const p = prefs(); if (p && p.set) { try { Promise.resolve(p.set({ key: IDKEY, value: v })).catch(function () {}); } catch (e) {} } };
+  const putPref = (v) => { const p = prefs(); if (p && p.set) { try { Promise.resolve(p.set({ key: IDKEY, value: v })).catch(function () {}); } catch (e) { /* silent: storing a preference: the value is already applied in memory */ } } };
   /* the random fallback has the shape 'dev-' + 15 characters (a base36 timestamp and some noise);
      the phone's own hashed id has 16. A stored id of the random shape is the one case where a
      better id may replace it, and only while nothing is bound to it. */
@@ -135,7 +135,7 @@
      answers with an error, and the call is retried without it, so the license keeps working either way. */
   const SEEN_KEY = 'sad.notice.pending';
   const pendingSeen = () => { try { return localStorage.getItem(SEEN_KEY) ? 1 : 0; } catch (e) { return 0; } };
-  const clearSeen = () => { try { localStorage.removeItem(SEEN_KEY); } catch (e) {} };
+  const clearSeen = () => { try { localStorage.removeItem(SEEN_KEY); } catch (e) { /* silent: storage is optional: private mode or a full quota must not stop the screen */ } };
 
   /* One RPC call. Returns the parsed JSON ({ok:..., reason:...}) or { net: true } when the server could not be reached
      or answered with an error (project paused, offline, misconfigured). */

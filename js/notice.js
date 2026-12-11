@@ -16,7 +16,7 @@
   };
   SAD.showNotice = function (notice, key) {
     if (!notice || !notice.id) return;
-    try { if (localStorage.getItem('sad.notice.' + notice.id)) return; } catch (e) {}
+    try { if (localStorage.getItem('sad.notice.' + notice.id)) return; } catch (e) { /* silent: storage is optional: private mode or a full quota must not stop the screen */ }
     const lv = LEVELS[notice.level] || LEVELS.info;
     const wrap = document.createElement('div');
     wrap.setAttribute('role', 'dialog');
@@ -52,13 +52,13 @@
         localStorage.setItem('sad.notice.' + notice.id, '1');
         /* the next license check tells the panel it was seen: same request, one extra integer field */
         localStorage.setItem('sad.notice.pending', String(notice.id));
-      } catch (e) {}
+      } catch (e) { /* silent: a seen-marker: the worst case is the notice appears once more */ }
     };
     card.appendChild(b); card.appendChild(ok);
     wrap.appendChild(card);
     document.body.appendChild(wrap);
     /* Only «مهم» speaks. Audio is optional at every level: if the phone refuses it, the setting is
        off, or the page has no sound module at all, the notice still shows and nothing throws. */
-    if (lv.sound) { try { if (SAD.beep) SAD.beep(lv.sound); } catch (e) {} }
+    if (lv.sound) { try { if (SAD.beep) SAD.beep(lv.sound); } catch (e) { /* silent: a beep: sound is a courtesy */ } }
   };
 })();

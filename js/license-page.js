@@ -7,7 +7,7 @@
   const SAD = (window.SAD = window.SAD || {});
   const DB_KEY = 'sad.db.v1', LANG_KEY = 'sad.lang', DEV_KEY = 'sad.device';
   const $ = (s) => document.querySelector(s);
-  let lang = 'ar'; try { const l = localStorage.getItem(LANG_KEY); if (l === 'en' || l === 'ar') lang = l; } catch (e) {}
+  let lang = 'ar'; try { const l = localStorage.getItem(LANG_KEY); if (l === 'en' || l === 'ar') lang = l; } catch (e) { /* silent: storage is optional: private mode or a full quota must not stop the screen */ }
   const T = (en, ar) => (lang === 'ar' ? ar : en);
   let message = null; // { ok:boolean, text:string }
 
@@ -119,7 +119,7 @@
     /* a stopped customer has nothing to type: do not open the keyboard on him */
     if (!cur.active && !stopRec) { const k = $('#key'); if (k && !message) k.focus(); }
   }
-  $('#lang-btn').addEventListener('click', () => { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem(LANG_KEY, lang); } catch (e) {} render(); });
+  $('#lang-btn').addEventListener('click', () => { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* silent: storage is optional: private mode or a full quota must not stop the screen */ } render(); });
   render();
   recheck();
   window.addEventListener('online', recheck);

@@ -41,7 +41,7 @@
     get: function () { return current; },
     set: function (t) {
       current = t === 'light' ? 'light' : 'dark';
-      try { localStorage.setItem(KEY, current); } catch (e) {}
+      try { localStorage.setItem(KEY, current); } catch (e) { /* silent: storage is optional: private mode or a full quota must not stop the screen */ }
       paint();
       return current;
     },

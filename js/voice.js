@@ -66,14 +66,14 @@
     install: async function () {
       try {
         if (Ctor && Ctor.install) return !!(await Ctor.install({ langs: [lang()], processLocally: true }));
-      } catch (e) {}
+      } catch (e) { SAD.softFail('offline speech pack install', e); }
       return false;
     },
     stop: function () {
       gen++;
-      if (isNative) { const b = bridge(); try { if (b && b.stop) b.stop(); } catch (e) {} return; }
+      if (isNative) { const b = bridge(); try { if (b && b.stop) b.stop(); } catch (e) { /* silent: stopping the native recogniser: it may have ended already */ } return; }
       if (!rec) return;
-      try { rec.stop(); } catch (e) {}
+      try { rec.stop(); } catch (e) { /* silent: stopping the browser recogniser: it may have ended already */ }
       rec = null;
     },
     /* the mic permission is asked for before the recognizer starts, not while it is already
@@ -94,7 +94,7 @@
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'unknown';
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        (stream.getTracks() || []).forEach((t) => { try { t.stop(); } catch (e) {} });
+        (stream.getTracks() || []).forEach((t) => { try { t.stop(); } catch (e) { /* silent: releasing microphone tracks used only for the permission check */ } });
         return 'granted';
       } catch (e) {
         const n = e && e.name ? e.name : '';
@@ -114,9 +114,9 @@
         V.stop();
         const my = gen;
         let sub = null;
-        try { sub = b.addListener ? b.addListener('partial', (ev) => { if (my === gen && ev && ev.text) o.onPartial && o.onPartial(String(ev.text)); }) : null; } catch (e) {}
+        try { sub = b.addListener ? b.addListener('partial', (ev) => { if (my === gen && ev && ev.text) o.onPartial && o.onPartial(String(ev.text)); }) : null; } catch (e) { /* silent: a partial-results listener: the final result still arrives */ }
         o.onState && o.onState('listening');
-        const done = () => { try { if (sub && sub.remove) sub.remove(); } catch (e) {} };
+        const done = () => { try { if (sub && sub.remove) sub.remove(); } catch (e) { /* silent: removing a listener: a duplicate at worst */ } };
         Promise.resolve(b.listen({ lang: lang() })).then(function (r) {
           done();
           if (my !== gen) return;
@@ -149,9 +149,9 @@
         r.interimResults = true;
         r.maxAlternatives = 1;
         /* only force on-device when the pack is really there, otherwise start() throws service-not-allowed */
-        try { if (o.local && 'processLocally' in r) r.processLocally = true; } catch (e) {}
+        try { if (o.local && 'processLocally' in r) r.processLocally = true; } catch (e) { /* silent: the recogniser still starts, just not forced on-device */ }
         let finalText = '', lastPartial = '', settled = false, alive = false, stuck = null, cap = null;
-        const clear = () => { try { clearTimeout(stuck); clearTimeout(cap); } catch (e) {} };
+        const clear = () => { try { clearTimeout(stuck); clearTimeout(cap); } catch (e) { /* silent: clearing timers that may already have fired */ } };
         const end = (code) => {
           if (settled) return;
           settled = true; clear(); rec = null;
@@ -166,7 +166,7 @@
           }
           o.onError && o.onError(code);
         };
-        const heard = () => { alive = true; try { clearTimeout(stuck); } catch (e) {} };
+        const heard = () => { alive = true; try { clearTimeout(stuck); } catch (e) { /* silent: clearing a timer that may already have fired */ } };
         r.onstart = heard;
         r.onaudiostart = heard;
         r.onspeechstart = heard;
@@ -219,11 +219,11 @@
            swallowed the call): say it instead of leaving the button lit */
         stuck = setTimeout(() => {
           if (alive || settled) return;
-          try { r.stop(); } catch (e) {}
+          try { r.stop(); } catch (e) { /* silent: the recogniser may have stopped itself before the cap */ }
           end(last ? 'stuck' : 'no-speech');
         }, 12000);
         /* and a hard cap so a recognizer that keeps the mic open can never hang the panel */
-        cap = setTimeout(() => { if (!settled) { try { r.stop(); } catch (e) {} } }, 24000);
+        cap = setTimeout(() => { if (!settled) { try { r.stop(); } catch (e) { /* silent: the recogniser may have stopped itself before the cap */ } } }, 24000);
         return true;
       };
       return once();

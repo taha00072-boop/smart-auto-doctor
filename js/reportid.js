@@ -94,7 +94,7 @@ td.dcode{white-space:nowrap}
   async function deliver(html, filename, title) {
     const blob = new Blob([html], { type: 'text/html' });
     let file = null;
-    try { file = new File([blob], filename, { type: 'text/html' }); } catch (e) {}
+    try { file = new File([blob], filename, { type: 'text/html' }); } catch (e) { /* silent: capability check: the caller tests the result for null */ }
     if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
       try { await navigator.share({ files: [file], title: title }); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
     }
@@ -103,7 +103,7 @@ td.dcode{white-space:nowrap}
       a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       return 'downloaded';
-    } catch (e) {}
+    } catch (e) { SAD.softFail('report download', e); }
     const sheet = document.querySelector('.report');
     if (sheet && SAD.printSheet) { SAD.printSheet(sheet.cloneNode(true)); return 'printed'; }
     return 'failed';

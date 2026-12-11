@@ -121,7 +121,7 @@
     /* one live tick hook: a fresh RPM reading moves the needle, nothing else changes */
     const prevTick = SAD.views._tick;
     SAD.views._tick = function () {
-      if (typeof prevTick === 'function') { try { prevTick.apply(this, arguments); } catch (e) {} }
+      if (typeof prevTick === 'function') { try { prevTick.apply(this, arguments); } catch (e) { /* silent: wrapping another module's tick: ours runs either way */ } }
       if (!layer || reduce()) return;
       const rpm = SAD.live && SAD.live.last ? SAD.live.last['0C'] : null;
       if (rpm == null || !SAD.liveIsLive || !SAD.liveIsLive()) return;
@@ -130,7 +130,7 @@
     };
     const tap = box.querySelector('.rev-tap');
     if (tap) tap.addEventListener('click', (e) => { e.preventDefault(); rev(); });
-    if (window.ResizeObserver) { try { new ResizeObserver(place).observe(box); } catch (e) {} }
+    if (window.ResizeObserver) { try { new ResizeObserver(place).observe(box); } catch (e) { /* silent: measuring only: a stale header height, not a broken screen */ } }
     window.addEventListener('resize', place);
     window.addEventListener('orientationchange', place);
     /* the automatic rev: every time the home screen becomes visible, not once per session.
@@ -153,7 +153,7 @@
     if (!v || v.__revHooked) return;
     const w = function (root) {
       v.call(this, root);
-      try { build(); } catch (e) {}
+      try { build(); } catch (e) { SAD.softFail('view build', e); }
     };
     w.__revHooked = true;
     SAD.views.home = w;

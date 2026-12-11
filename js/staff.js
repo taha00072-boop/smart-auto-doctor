@@ -182,7 +182,7 @@
     else if (TAB === 'ded') { if (SAD.payroll) SAD.payroll.deductions(body); else body.innerHTML = '<p class="muted">-</p>'; }
     SAD.$$('[data-sttab]', root).forEach((b) => b.addEventListener('click', () => {
       TAB = b.dataset.sttab;
-      try { history.replaceState(null, '', '#/staff/' + TAB); } catch (e) {}
+      try { history.replaceState(null, '', '#/staff/' + TAB); } catch (e) { /* silent: address bar tidy-up: the screen is already drawn */ }
       V.staff(root, TAB);
       window.scrollTo(0, 0);
     }));

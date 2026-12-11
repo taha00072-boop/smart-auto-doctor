@@ -56,7 +56,7 @@
     try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : dflt; } catch (e) { return dflt; }
   }
   function write(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* silent: storage is optional: private mode or a full quota must not stop the screen */ }
   }
   const queue = () => { const q = read(QKEY, []); return Array.isArray(q) ? q : []; };
   const saveQueue = (q) => write(QKEY, q.slice(-MAXQ));
@@ -66,11 +66,11 @@
   let lastAt = 0;
   function newSession() {
     sid = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    try { sessionStorage.setItem(SKEY, sid); } catch (e) {}
+    try { sessionStorage.setItem(SKEY, sid); } catch (e) { /* silent: session flag only: losing it costs one extra reload guard, nothing else */ }
   }
   function session() {
     if (sid) return sid;
-    try { sid = sessionStorage.getItem(SKEY) || null; } catch (e) {}
+    try { sid = sessionStorage.getItem(SKEY) || null; } catch (e) { /* silent: session flag only: losing it costs one extra reload guard, nothing else */ }
     if (!sid) newSession();
     return sid;
   }

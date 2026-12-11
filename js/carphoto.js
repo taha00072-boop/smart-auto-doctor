@@ -151,12 +151,12 @@
             map.hidden = !map.hidden;
             b.setAttribute('aria-expanded', map.hidden ? 'false' : 'true');
             b.textContent = map.hidden ? T('Show the numbered drawing', 'شوف الرسمة المرقّمة') : T('Hide the drawing', 'اخفي الرسمة');
-            if (SAD.carMapWire) { try { SAD.carMapWire(root); } catch (e) {} }
+            if (SAD.carMapWire) { try { SAD.carMapWire(root); } catch (e) { /* silent: wiring the map is optional: the photo renders without it */ } }
           });
           const sec = root.querySelector('#carshots');
           if (sec) sec.appendChild(b);
         }
-      } catch (e) {}
+      } catch (e) { /* silent: wiring the map is optional: the photo renders without it */ }
     };
     wrapped.__phHooked = true;
     V.car = wrapped;

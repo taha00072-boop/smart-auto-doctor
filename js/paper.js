@@ -377,5 +377,5 @@
   };
 
   window.addEventListener('beforeprint', () => { try { SAD.paperize(); } catch (e) { SAD.unpaperize(); } });
-  window.addEventListener('afterprint', () => { try { SAD.unpaperize(); } catch (e) {} });
+  window.addEventListener('afterprint', () => { try { SAD.unpaperize(); } catch (e) { /* silent: print mode cleanup after printing */ } });
 })();

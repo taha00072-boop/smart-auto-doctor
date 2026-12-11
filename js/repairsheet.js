@@ -147,8 +147,8 @@
         ${histHtml}</section>`;
       $('#rsbefore', root).addEventListener('click', async () => {
         const b = $('#rsbefore', root); b.disabled = true;
-        if (SAD.session && SAD.session.readReadiness) { try { SAD.readyResult = await SAD.session.readReadiness(); } catch (e) {} }
-        if (SAD.session && SAD.session.readFreeze) { try { SAD.freezeResult = await SAD.readFreeze(); } catch (e) {} }
+        if (SAD.session && SAD.session.readReadiness) { try { SAD.readyResult = await SAD.session.readReadiness(); } catch (e) { SAD.softFail('readiness read', e); } }
+        if (SAD.session && SAD.session.readFreeze) { try { SAD.freezeResult = await SAD.readFreeze(); } catch (e) { SAD.softFail('freeze read', e); } }
         const note = $('#rscomplaint', root).value.trim();
         SAD.db.rsheetCur[key] = { before: capture({ complaint: note }), after: null, done: {}, saved: false };
         SAD.save(); SAD.toast(T('Before snapshot saved', 'اتسجلت حالة قبل الإصلاح')); SAD.render();
@@ -172,8 +172,8 @@
       </section>`;
       $('#rsafter', root).addEventListener('click', async () => {
         const bt = $('#rsafter', root); bt.disabled = true;
-        if (SAD.session && SAD.session.readReadiness) { try { SAD.readyResult = await SAD.session.readReadiness(); } catch (e) {} }
-        if (SAD.session && SAD.session.readFreeze) { try { SAD.freezeResult = await SAD.readFreeze(); } catch (e) {} }
+        if (SAD.session && SAD.session.readReadiness) { try { SAD.readyResult = await SAD.session.readReadiness(); } catch (e) { SAD.softFail('readiness read', e); } }
+        if (SAD.session && SAD.session.readFreeze) { try { SAD.freezeResult = await SAD.readFreeze(); } catch (e) { SAD.softFail('freeze read', e); } }
         const c = SAD.db.rsheetCur[key];
         c.done = { desc: $('#rsdesc', root).value.trim(), part: $('#rspart', root).value.trim(), cost: $('#rscost', root).value.trim() };
         c.after = capture({});

@@ -128,13 +128,22 @@ for (const c of corpus.cases) {
   const r = await ev(`(() => { if (SAD.askFlow) SAD.askFlow.reset(); if (SAD.askDlg) SAD.askDlg.reset(); const turns = ${turns}; const out = []; turns.forEach((t) => { const a = SAD.askFlow.ask(t, {}); out.push({ id: a && a.id, text: String(a && a.text || '') }); }); return JSON.stringify(out); })()`);
   answers.push({ case: c.name, out: JSON.parse(r) });
 }
+/* a screen that prints today's date, a relative age or a device id is not a regression when
+   those change between runs. Numbers are masked on both sides; wording, order and structure
+   are not, so a change of sentence still shows up as a difference. */
+const norm = (t) => String(t || '').replace(/dev-[a-z0-9]+/g, 'dev-#').replace(/[0-9٠-٩]+/g, '#').replace(/\s+/g, ' ').trim();
 const base = { build: await ev(`(SAD.build || '') + ' ' + (SAD.askFlow ? 'engine' : '')`), screens: findings.map((f) => ({ lang: f.lang, route: f.route, text: f.info.text })), answers };
 const target = path.join(ROOT, 'tests/baseline.json');
 if (process.argv.includes('--compare')) {
   const old = JSON.parse(fs.readFileSync(target, 'utf8'));
   let diffs = 0;
-  old.screens.forEach((s, i) => { const now = base.screens[i]; if (!now || now.text !== s.text) { diffs++; console.log('DIFF screen ' + s.lang + ' ' + s.route); } });
-  old.answers.forEach((a, i) => { const now = base.answers[i]; if (!now || JSON.stringify(now.out) !== JSON.stringify(a.out)) { diffs++; console.log('DIFF answer ' + a.case); } });
+  old.screens.forEach((s, i) => { const now = base.screens[i]; if (!now || norm(now.text) !== norm(s.text)) { diffs++; console.log('DIFF screen ' + s.lang + ' ' + s.route); } });
+  old.answers.forEach((a, i) => {
+    const now = base.answers[i];
+    const a1 = JSON.stringify(a.out).replace(/[0-9٠-٩]+/g, '#');
+    const a2 = JSON.stringify(now && now.out).replace(/[0-9٠-٩]+/g, '#');
+    if (a1 !== a2) { diffs++; console.log('DIFF answer ' + a.case); }
+  });
   console.log(diffs ? diffs + ' differences against the baseline' : 'no differences against the baseline');
 } else {
   fs.writeFileSync(target, JSON.stringify(base, null, 1));

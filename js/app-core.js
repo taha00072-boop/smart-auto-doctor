@@ -184,7 +184,16 @@
         SAD.live.lastT = t;
         (SAD.live.ticks = SAD.live.ticks || []).push({ t, v: Object.assign({}, vals) });
         if (SAD.live.ticks.length > 60) SAD.live.ticks.shift();
-        if (SAD.live.rec) { SAD.live.rec.samples.push({ t: t - SAD.live.rec.t0, v: Object.assign({}, vals) }); if (SAD.live.rec.samples.length > 900) SAD.stopRecording(); }
+        if (SAD.live.rec) {
+          /* the owner picks how often a sample is kept: the app still reads at its own pace, but a
+             recording only stores one line per interval, so an hour is an hour of samples */
+          const sec = Math.max(1, +(SAD.db.settings && SAD.db.settings.recSec) || 1);
+          const last = SAD.live.rec.samples.length ? SAD.live.rec.samples[SAD.live.rec.samples.length - 1].t : -1e9;
+          if (t - SAD.live.rec.t0 - last >= sec * 1000 - 50) {
+            SAD.live.rec.samples.push({ t: t - SAD.live.rec.t0, v: Object.assign({}, vals) });
+            if (SAD.live.rec.samples.length > 900) SAD.stopRecording();
+          }
+        }
         if (SAD.live.trip) SAD.live.trip.samples.push({ t, v: Object.assign({}, vals) });
         SAD.checkLiveAlerts(vals);
         if (SAD.live.tick % (SAD.session.simulated ? 8 : 20) === 0) await SAD.readCodes(false);
@@ -229,11 +238,25 @@
     for (let i = 1; i < tr.samples.length; i++) {
       const a = tr.samples[i - 1], b = tr.samples[i]; const dt = (b.t - a.t) / 1000; const spd = b.v['0D'] || 0; dist += (spd * dt) / 3600;
       if (ev) kwh += ((b.v.XPWR || 0) * dt) / 3600;
-      else { let lph = b.v['5E']; if (lph == null && b.v['10'] != null) { const diesel = v && v.fuel === 'diesel'; lph = (b.v['10'] / ((diesel ? 14.5 : 14.7) * (diesel ? 832 : 745) / 1000)) * 3.6; } fuel += ((lph || 0) * dt) / 3600; }
+      else {
+        let lph = b.v['5E'];
+        if (lph == null && b.v['10'] != null) { const diesel = v && v.fuel === 'diesel'; lph = (b.v['10'] / ((diesel ? 14.5 : 14.7) * (diesel ? 832 : 745) / 1000)) * 3.6; }
+        /* a car with no MAF sensor: the air is worked out from the manifold pressure, the engine
+           speed and the engine size the owner typed, at a normal 85% filling of the cylinders.
+           It is an estimate and the fuel screen says so; the fill-up method stays the truth. */
+        if (lph == null && b.v['0B'] != null && b.v['0C'] != null && v && +v.engineL > 0) {
+          const diesel = v.fuel === 'diesel';
+          const iat = b.v['0F'] != null ? b.v['0F'] : 25;          /* °C, a sane day if the car is silent */
+          const gps = (b.v['0C'] / 120) * (+v.engineL) * 0.85 * (b.v['0B'] / (0.287 * (iat + 273.15)));
+          lph = (gps / ((diesel ? 14.5 : 14.7) * (diesel ? 832 : 745) / 1000)) * 3.6;
+          if (!(lph > 0 && lph < 200)) lph = null;               /* a nonsense number is no number */
+        }
+        fuel += ((lph || 0) * dt) / 3600;
+      }
       ['06', '07'].forEach((k) => { if (b.v[k] != null) sums[k].push(b.v[k]); });
     }
     const dur = (tr.samples[tr.samples.length - 1].t - tr.t0) / 1000; const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
-    const rec = { id: SAD.uid(), vehicleId: v ? v.id : null, ts: tr.t0, dur, dist, fuel, kwh, ev, l100: dist > 0.05 ? (ev ? (kwh / dist) * 100 : (fuel / dist) * 100) : null, avgSpeed: dur ? (dist / dur) * 3600 : 0, stft: avg(sums['06']), ltft: avg(sums['07']), simulated: !!(SAD.session && SAD.session.simulated), method: SAD.live.last['5E'] != null ? 'PID 5E' : 'MAF estimate' };
+    const rec = { id: SAD.uid(), vehicleId: v ? v.id : null, ts: tr.t0, dur, dist, fuel, kwh, ev, l100: dist > 0.05 ? (ev ? (kwh / dist) * 100 : (fuel / dist) * 100) : null, avgSpeed: dur ? (dist / dur) * 3600 : 0, stft: avg(sums['06']), ltft: avg(sums['07']), simulated: !!(SAD.session && SAD.session.simulated), method: SAD.live.last['5E'] != null ? 'PID 5E' : (SAD.live.last['10'] != null ? 'MAF estimate' : 'engine size estimate') };
     rec.fuelLevelStart = tr.fuelLevelStart; rec.fuelLevelEnd = SAD.live.last['2F'] != null ? SAD.live.last['2F'] : null;
     SAD.db.trips.push(rec); SAD.save(); return rec;
   };

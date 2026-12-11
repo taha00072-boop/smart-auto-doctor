@@ -257,11 +257,16 @@
     <section class="card"><div class="row between wrap"><h3>${T('Chart', 'الرسم البياني')}</h3><div id="legend" class="legend-lg"></div></div><canvas id="chart" class="chart"></canvas></section>
     <details class="card"><summary><b>${T('Choose readings', 'اختر القراءات')} (${sel.length})</b></summary><p class="muted">${T('More readings = slower refresh on a real adapter.', 'كلما زادت القراءات كان التحديث أبطأ على الوصلة الحقيقية.')}</p><div class="chips" id="pidpick">${avail.map((p) => `<label class="chip pick"><input type="checkbox" data-p="${p.id}" ${sel.indexOf(p.id) >= 0 ? 'checked' : ''}> ${esc(SAD.L(p))}</label>`).join('')}</div></details>
     <section class="card"><div class="tablewrap"><table id="ptable"><thead><tr><th>${T('Reading', 'القراءة')}</th><th>${T('Value', 'القيمة')}</th><th>${T('Min', 'أدنى')}</th><th>${T('Max', 'أعلى')}</th><th>${T('Chart', 'رسم')}</th></tr></thead><tbody></tbody></table></div></section>
-    <section class="card"><h3>${T('Recordings and comparison', 'التسجيلات والمقارنة')}</h3>${recList()}</section>`;
+    <section class="card"><h3>${T('Recordings and comparison', 'التسجيلات والمقارنة')}</h3>
+      <div class="row wrap" style="align-items:center;gap:6px"><span class="small">${T('Save a sample every', 'سجّل عينة كل')}</span><select id="recsec" style="min-width:72px;width:auto">${[1, 2, 5, 10].map((s) => `<option value="${s}" ${(+((SAD.db.settings || {}).recSec) || 1) === s ? 'selected' : ''}>${SAD.lang === 'ar' ? SAD.arNum(s) : s}</option>`).join('')}</select><span class="small">${T('second(s)', 'ثانية')}</span></div>
+      <p class="muted small">${T('The app keeps reading at its own pace; this only decides how often a line is stored. A longer interval fits a longer drive in the same space.', 'التطبيق بيفضل يقرأ بإيقاعه، والخيار ده بيحدد كل قد إيه بيتحفظ سطر. الفترة الأطول بتشيل مشوار أطول في نفس المساحة.')}</p>
+      ${recList()}</section>`;
     $('#rec', root).addEventListener('click', () => { if (SAD.live.rec) SAD.stopRecording(); else SAD.startRecording(); SAD.render(); });
     SAD.$$('#pidpick input', root).forEach((i) => i.addEventListener('change', () => { const id = i.dataset.p; const set = new Set(SAD.live.pids); if (i.checked) set.add(id); else set.delete(id); SAD.live.pids = Array.from(set); SAD.live.extra.delete(id); SAD.render(); }));
     SAD.$$('[data-rdel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.recordings = SAD.db.recordings.filter((r) => r.id !== b.dataset.rdel); SAD.save(); SAD.render(); }));
     SAD.$$('[data-rshare]', root).forEach((b) => b.addEventListener('click', () => { const r = SAD.db.recordings.find((x) => x.id === b.dataset.rshare); if (r) shareRec(r); }));
+    const rs = $('#recsec', root);
+    if (rs) rs.addEventListener('change', (e) => { SAD.db.settings.recSec = Math.max(1, +e.target.value || 1); SAD.save(); SAD.toast(T('Saved', 'اتحفظ')); });
     const cmp = $('#rcmp', root); if (cmp) cmp.addEventListener('click', compareRecs);
     const draw = () => {
       const ids = SAD.livePidList().filter((id) => SAD.pidById(id)); const g = SAD.$$('.gauge', root);

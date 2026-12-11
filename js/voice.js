@@ -150,7 +150,7 @@
         r.maxAlternatives = 1;
         /* only force on-device when the pack is really there, otherwise start() throws service-not-allowed */
         try { if (o.local && 'processLocally' in r) r.processLocally = true; } catch (e) {}
-        let finalText = '', settled = false, alive = false, stuck = null, cap = null;
+        let finalText = '', lastPartial = '', settled = false, alive = false, stuck = null, cap = null;
         const clear = () => { try { clearTimeout(stuck); clearTimeout(cap); } catch (e) {} };
         const end = (code) => {
           if (settled) return;
@@ -175,6 +175,7 @@
           let txt = '';
           for (let i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
           if (ev.results[ev.results.length - 1].isFinal) finalText = txt;
+          lastPartial = txt;
           o.onPartial && o.onPartial(txt.trim());
         };
         r.onerror = (ev) => {
@@ -196,7 +197,10 @@
           if (settled) return;
           settled = true; clear(); rec = null;
           o.onState && o.onState('done');
-          const t = finalText.trim();
+          /* a recognizer that ends without a final result still heard something: the words
+             it streamed are the answer. Throwing them away left the field showing the last
+             attempt's leftovers, which reads as the mic typing rubbish. */
+          const t = (finalText || lastPartial).trim();
           if (t) { o.onText && o.onText(t); return; }
           if (!last && my === gen) {
             o.onState && o.onState('retry');
@@ -206,6 +210,9 @@
           }
           o.onError && o.onError('no-speech');
         };
+        /* a new attempt starts from an empty field: nothing from the attempt before it may
+           sit there and be mistaken for what the mic just heard */
+        if (attempt > 1) o.onPartial && o.onPartial('');
         try { r.start(); } catch (e) { end('failed'); return false; }
         o.onState && o.onState('listening');
         /* nothing at all after 12s means the recognizer never really started (a webview that

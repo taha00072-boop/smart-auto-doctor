@@ -184,14 +184,14 @@
   const hasCar = (nq) => CAR_WORDS.some((w) => nq.indexOf(norm(w)) >= 0) || ENGINE.hasCarWord(nq);
 
   const SOC = [
-    { id: 'morning', keys: ['صباح الخير', 'صباح النور', 'صباح الفل', 'صباحو', 'صباح'],
+    { id: 'morning', keys: ['صباح الخير', 'صباح النور', 'صباح الفل', 'صباح الورد', 'صباح الجمال', 'صباح السكر', 'صباح الخيرات', 'صباح الفل والياسمين', 'صباحو', 'صباح'],
       ack: { ar: 'صباح الخير.', en: 'Morning.' },
       lines: [
         { ar: 'صباح الخير. أنا هنا. العربية فيها حاجة مضايقاك النهاردة؟', en: 'Morning. I am here. Is something in the car bothering you today?' },
         { ar: 'صباح النور. قولي إيه اللي في العربية وأنا أبدأ معاك.', en: 'Morning. Tell me what the car is doing and I will start with you.' },
         { ar: 'صباح الفل. تحب نبدأ من الكود اللي على الشاشة ولا من العرض اللي حاسس بيه؟', en: 'Morning. Shall we start from the code on the screen, or from the symptom you feel?' }
       ] },
-    { id: 'evening', keys: ['مساء الخير', 'مساء النور', 'مساء الورد', 'مسا الخير', 'مساءو', 'مساء'],
+    { id: 'evening', keys: ['مساء الخير', 'مساء النور', 'مساء الورد', 'مساء الفل', 'مساء الجمال', 'مساء السكر', 'مساء الخيرات', 'مساء الفل والياسمين', 'مسا الخير', 'مسا الفل', 'مساءو', 'مساء'],
       ack: { ar: 'مساء الخير.', en: 'Good evening.' },
       lines: [
         { ar: 'مساء الورد. أنا جاهز. العربية بتعمل إيه معاك؟', en: 'Good evening. I am ready. What is the car doing?' },
@@ -205,7 +205,7 @@
         { ar: 'وعليكم السلام. أنا هنا. قولي إيه اللي في العربية.', en: 'Peace be with you. I am here. Tell me what the car is doing.' },
         { ar: 'وعليكم السلام. تمام إنك جيت. نبدأ منين في العربية؟', en: 'Peace be with you. Glad you came. Where do we start with the car?' }
       ] },
-    { id: 'hi', keys: ['اهلا بيك', 'اهلا', 'هاي', 'hi', 'hello', 'ازيك', 'ازايك', 'عامل ايه', 'عامل إيه', 'اخبارك ايه', 'اخبارك', 'أخبارك', 'ايه الاخبار', 'إيه الأخبار', 'ايه الجديد'],
+    { id: 'hi', keys: ['اهلا بيك', 'اهلا', 'اهلين', 'اهلين بيك', 'هلا', 'مرحبا', 'نورت', 'منور', 'هاي', 'hi', 'hello', 'ازيك', 'ازايك', 'عامل ايه', 'عامل إيه', 'اخبارك ايه', 'اخبارك', 'أخبارك', 'ايه الاخبار', 'إيه الأخبار', 'ايه الجديد'],
       ack: { ar: 'أهلاً.', en: 'Hello.' },
       lines: [
         { ar: 'أهلاً بيك. أنا هنا. العربية فيها إيه؟', en: 'Hello. I am here. What is the car doing?' },
@@ -216,9 +216,9 @@
       lines: [
         { ar: 'العفو. أنا تحت أمرك. فيه حاجة تانية في العربية؟', en: 'You are welcome. Anything else with the car?' },
         { ar: 'ولا يهمك. المهم العربية تبقى تمام. تحب نكمّل في حاجة؟', en: 'No trouble. What matters is the car. Shall we carry on with something?' },
-        { ar: 'ربنا يكرمك. أنا هنا لو احتجت حاجة تانية في العربية.', en: 'Thank you. I am here if you need anything else on the car.' }
+        { ar: 'العفو. أنا هنا لو احتجت حاجة تانية في العربية.', en: 'You are welcome. I am here if you need anything else on the car.' }
       ] },
-    { id: 'bye', keys: ['تصبح على خير', 'مع السلامه', 'مع السلامة', 'يلا باي', 'اشوفك', 'باي', 'سلام', 'bye', 'good night', 'goodnight'],
+    { id: 'bye', keys: ['تصبح على خير', 'مع السلامه', 'مع السلامة', 'في رعاية الله', 'الله معاك', 'بالتوفيق', 'يلا باي', 'اشوفك', 'باي', 'سلام', 'bye', 'good night', 'goodnight'],
       lines: [
         { ar: 'سلام. خلي بالك من نفسك، ولو العربية عملت حاجة أنا موجود.', en: 'Bye. Take care, and if the car acts up I am here.' },
         { ar: 'تصبح على خير. تحت أمرك في أي وقت.', en: 'Good night. Here whenever you need.' },
@@ -233,7 +233,7 @@
     { id: 'joke', keys: ['قولي نكته', 'نكته', 'نكتة', 'بتضحك', 'ضحكني', 'tell me a joke'],
       lines: [
         { ar: 'النكت مش شغلتي بصراحة، ومش هخترع واحدة. أنا في العربية: كود، سبب، اختبار. نبدأ؟', en: 'Jokes are not my job honestly, and I will not invent one. On the car I have: code, cause, test. Shall we start?' },
-        { ar: 'ضحكتني. طيب نرجع للعربية: فيها إيه دلوقتي؟', en: 'That made me laugh. Now back to the car: what is it doing right now?' },
+        { ar: 'مش هعرف أضحكك بصراحة. طيب نرجع للعربية: فيها إيه دلوقتي؟', en: 'I will not be able to make you laugh, honestly. Now back to the car: what is it doing right now?' },
         { ar: 'لو النكتة هتصلّح العربية، قولها وأنا معاك. غير كده: العربية بتعمل إيه؟', en: 'If the joke fixes the car, tell it and I am with you. Otherwise: what is the car doing?' }
       ] }
   ];

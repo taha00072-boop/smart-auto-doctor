@@ -344,6 +344,69 @@
   };
 
   /* ---------------- ABOUT / SETTINGS ---------------- */
+  /* ---- custom readings: the list, the form, and a live test of one ---- */
+  function cpRows() {
+    const CP = SAD.customPids; if (!CP) return '';
+    const all = CP.list();
+    if (!all.length) return `<p class="muted small">${T('None added yet.', 'لسه مفيش حاجة مضافة.')}</p>`;
+    return `<div class="tablewrap"><table><thead><tr><th>${T('Reading', 'القراءة')}</th><th>${T('Request', 'الطلب')}</th><th>${T('Formula', 'المعادلة')}</th><th></th></tr></thead><tbody>${all.map((c) => `<tr><td>${esc(c.nameAr || c.nameEn)}${c.unit ? ' <small class="muted">(' + esc(c.unit) + ')</small>' : ''}</td><td><bdi dir="ltr">${esc(c.mode + ' ' + c.hex)}</bdi></td><td><bdi dir="ltr">${esc(c.formula)}</bdi></td><td class="row wrap"><button class="btn sm" data-cptest="${esc(c.id)}">${T('Test', 'اختبر')}</button><button class="btn sm" data-cpedit="${esc(c.id)}">${T('Edit', 'تعديل')}</button><button class="btn sm danger" data-cpdel="${esc(c.id)}">${T('Delete', 'امسح')}</button></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  function sppPickHtml() {
+    const cap = window.Capacitor;
+    const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+    if (!native) return '';
+    const set = SAD.db.settings || {};
+    const chosen = set.sppName || set.sppAddress || '';
+    return `<p class="small">${T('Classic Bluetooth adapter', 'وصلة بلوتوث كلاسيك')}: <b>${chosen ? esc(chosen) : T('chosen automatically', 'التطبيق بيختارها لوحده')}</b></p>
+      <div class="row wrap"><button class="btn sm" id="spppick">${T('Choose the adapter', 'اختار الوصلة')}</button>${chosen ? `<button class="btn sm" id="sppclr">${T('Choose automatically again', 'رجّع الاختيار التلقائي')}</button>` : ''}</div>
+      <p class="muted small">${T('Pair the adapter once in the phone’s Bluetooth settings, then pick it here. Without a choice the app takes the paired device that looks like an OBD adapter.', 'اقترن بالوصلة مرة واحدة من إعدادات البلوتوث في التليفون، وبعدين اختارها من هنا. من غير اختيار، التطبيق بياخد الجهاز المقترن اللي شكله وصلة OBD.')}</p>`;
+  }
+  function pidForm(def) {
+    const CP = SAD.customPids; if (!CP) return;
+    const d = def || { mode: '01', hex: '', nameAr: '', nameEn: '', unit: '', formula: 'A', min: '', max: '', decimals: 1 };
+    const html = `<label>${T('Request type', 'نوع الطلب')}<select id="cpm-mode"><option value="01" ${d.mode === '01' ? 'selected' : ''}>${T('Mode 01 - standard', 'مود 01 — قياسي')}</option><option value="22" ${d.mode === '22' ? 'selected' : ''}>${T('Mode 22 - from the car maker', 'مود 22 — من الشركة')}</option></select></label>
+      <label>${T('Request bytes', 'أرقام الطلب')}<input id="cpm-hex" dir="ltr" value="${esc(d.hex)}" placeholder="A6 / F40C"></label>
+      <label>${T('Name in Arabic', 'الاسم بالعربي')}<input id="cpm-ar" value="${esc(d.nameAr)}"></label>
+      <label>${T('Name in English', 'الاسم بالإنجليزي')}<input id="cpm-en" dir="ltr" value="${esc(d.nameEn)}"></label>
+      <label>${T('Unit', 'الوحدة')}<input id="cpm-unit" dir="ltr" value="${esc(d.unit)}" placeholder="°C / bar / rpm"></label>
+      <label>${T('Formula', 'المعادلة')}<input id="cpm-formula" dir="ltr" value="${esc(d.formula)}" placeholder="A*256+B"></label>
+      <p class="muted small">${T('The reply bytes are <bdi dir="ltr">A B C D</bdi>. Numbers and <bdi dir="ltr">+ - * / ( )</bdi> work, and so do <bdi dir="ltr">min max abs round floor ceil sqrt</bdi>. Example: a temperature in one byte is <bdi dir="ltr">A-40</bdi>.', 'بايتات الرد اسمها <bdi dir="ltr">A B C D</bdi>. الأرقام و<bdi dir="ltr">+ - * / ( )</bdi> شغالة، وكذلك <bdi dir="ltr">min max abs round floor ceil sqrt</bdi>. مثال: حرارة في بايت واحد تبقى <bdi dir="ltr">A-40</bdi>.')}</p>
+      <label>${T('Lowest sensible value', 'أقل قيمة منطقية')}<input id="cpm-min" inputmode="numeric" value="${d.min == null ? '' : esc(String(d.min))}"></label>
+      <label>${T('Highest sensible value', 'أعلى قيمة منطقية')}<input id="cpm-max" inputmode="numeric" value="${d.max == null ? '' : esc(String(d.max))}"></label>
+      <label>${T('Decimal places', 'عدد الأرقام العشرية')}<input id="cpm-dec" inputmode="numeric" value="${d.decimals == null ? 1 : d.decimals}"></label>`;
+    SAD.modal({
+      title: def ? T('Edit a reading', 'تعديل قراءة') : T('Add a reading', 'ضيف قراءة'), html,
+      buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Save', 'احفظ'), value: true, primary: true }]
+    }).then((ok) => {
+      if (!ok) return;
+      /* the modal hands its fields over on close; the inputs are gone by then */
+      const g = (id) => { const f = SAD.modalFields || {}; return f[id] == null ? '' : String(f[id]); };
+      const r = CP.save({ mode: g('cpm-mode'), hex: g('cpm-hex'), nameAr: g('cpm-ar'), nameEn: g('cpm-en'), unit: g('cpm-unit'), formula: g('cpm-formula'), min: g('cpm-min'), max: g('cpm-max'), decimals: g('cpm-dec') });
+      if (!r.ok) { SAD.toast(T(r.problem.en, r.problem.ar), 'bad'); return; }
+      SAD.save(); SAD.toast(T('Saved', 'اتحفظ')); SAD.render();
+    });
+  }
+  /* one reading, asked for right now, with the raw reply kept: the only way to know a formula is right */
+  async function testPid(id) {
+    const CP = SAD.customPids; const p = SAD.pidById(id);
+    if (!CP || !p) return;
+    if (!SAD.session || !SAD.session.query) { SAD.toast(T('Connect to the car first, then test.', 'اتصل بالعربية الأول، وبعدين اختبر.'), 'bad'); return; }
+    let raw = null;
+    try { raw = await SAD.session.query(String(p.mode) + String(p.hex), 5000); } catch (e) { SAD.toast(T('The car did not answer: ' + (e && e.message ? e.message : 'no reply'), 'العربية مردّتش: ' + (e && e.message ? e.message : 'مفيش رد')), 'bad'); return; }
+    const want = p.mode === '01' ? 0x41 : 0x62;
+    const hit = (raw || []).find((x) => x.data[0] === want && (p.mode === '01' ? x.data[1] === parseInt(p.hex, 16) : x.data[1] === parseInt(p.hex.slice(0, 2), 16) && x.data[2] === parseInt(p.hex.slice(2, 4), 16)));
+    const pay = hit ? (p.mode === '01' ? hit.data.slice(2) : hit.data.slice(3)) : [];
+    let val = null; try { val = hit ? p.decode(pay[0], pay[1], pay[2], pay[3]) : null; } catch (e) { val = null; }
+    const hexline = (raw || []).map((x) => x.data.map((n) => n.toString(16).toUpperCase().padStart(2, '0')).join(' ')).join(' | ');
+    SAD.modal({
+      title: T('Test: ' + SAD.L(p), 'اختبار: ' + SAD.L(p)),
+      html: `<p><b>${T('Request', 'الطلب')}:</b> <bdi dir="ltr">${esc(p.mode + ' ' + p.hex)}</bdi></p>
+        <p><b>${T('The car answered', 'العربية ردّت')}:</b> <bdi dir="ltr">${hit ? esc(hexline) : T('nothing', 'مفيش')}</bdi></p>
+        <p><b>${T('Reading', 'القراءة')}:</b> ${val == null ? T('no value', 'مفيش قيمة') : '<b>' + esc(String(Math.round(val * 100) / 100)) + '</b> ' + esc(p.unit || '')}</p>
+        <p class="muted small">${T('If the car answered but the value is wrong, the formula is wrong. If nothing came back, the car does not have this reading, or the request bytes are not right for it.', 'لو العربية ردّت والقيمة غلط، تبقى المعادلة غلط. ولو مفيش رد، يبقى العربية مفيهاش القراءة دي، أو أرقام الطلب مش صح ليها.')}</p>`,
+      buttons: [{ label: T('Close', 'اقفل'), value: true }]
+    });
+  }
   V.about = function (root) {
     const set = SAD.db.settings; const demoTests = SAD.session && SAD.session.kind === 'sim' && (SAD.SIM_TESTS || []).length > 0;
     const lic0 = SAD.license.current();
@@ -373,6 +436,14 @@
       <label class="check"><input type="radio" name="asrmodel" value="base" ${(SAD.db.settings.asrModel === 'base') ? 'checked' : ''}> ${T('Base: a bit more accurate, a bigger download', 'بيز: أدق شوية وتحميل أكبر')}</label>
       <p class="muted small" id="asrstate"></p>
       <div class="row wrap"><button class="btn" id="asrdl" type="button"></button><button class="btn danger" id="asrclr" type="button">${T('Delete the speech files', 'امسح ملفات الصوت')}</button></div></section>
+    <section class="card"><h3>${T('Custom readings (PID)', 'قراءات مخصصة (PID)')}</h3>
+      <p class="muted small">${T('A reading your car has and the app does not know: you type the request bytes and a small formula, and it appears with the rest of the live readings, records and reports like any other. Mode 01 is the standard one; most manufacturer readings need mode 22 with the numbers from the car maker.', 'قراءة عربيتك فيها والتطبيق مش عارفها: بتكتب أرقام الطلب ومعادلة صغيرة، وبتظهر مع باقي القراءات الحية والتسجيلات والتقارير زي أي قراءة. مود 01 هو القياسي، وأغلب قراءات الشركات بتحتاج مود 22 بالأرقام من الشركة.')}</p>
+      ${cpRows()}
+      <button class="btn primary" id="cpadd">${T('Add a reading', 'ضيف قراءة')}</button></section>
+    <section class="card"><h3>${T('The adapter', 'الوصلة')}</h3>
+      ${sppPickHtml()}
+      <label class="check"><input type="checkbox" id="slowsw" ${set.slowAdapter ? 'checked' : ''}> ${T('Slow adapter: turn the adapter’s own timing off', 'وصلة بطيئة: اقفل ضبط التوقيت في الوصلة')}</label>
+      <p class="muted small">${T('Some cheap adapters freeze or drop out when the app polls fast. This makes the app ask at a fixed, slower pace. Turn it on only if the readings freeze or the connection keeps dropping.', 'في وصلات رخيصة بتعلّق أو بتفصل لما التطبيق يسأل بسرعة. الخيار ده بيخلي التطبيق يسأل بإيقاع ثابت وأبطأ. شغّله بس لو القراءات بتعلّق أو الاتصال بيقطع.')}</p></section>
     <section class="card"><h3>${T('Your data', 'بياناتك')}</h3><p class="muted">${T('Everything is stored on this phone. Save a backup from time to time.', 'كل حاجة متخزنة على الموبايل ده. اعمل نسخة احتياطية كل فترة.')}</p><div class="row wrap"><button class="btn" id="exp">${T('Save a backup', 'حفظ نسخة احتياطية')}</button><label class="btn">${T('Restore a backup', 'رجّع نسخة احتياطية')}<input type="file" id="imp" accept=".json" hidden></label><button class="btn danger" id="wipe">${T('Erase all data', 'مسح كل البيانات')}</button></div>
       <p><a class="btn" href="#/backup" id="bk-link">${T('Backup and transfer', 'النسخ الاحتياطي ونقل البيانات')}</a></p><p class="muted"><a href="privacy.html">${T('Privacy policy', 'سياسة الخصوصية')}</a></p></section>`;
     if (SAD.isNativeApp && SAD.isNativeApp()) {
@@ -444,6 +515,37 @@
       await asrPaint();
     };
     asrPaint();
+    /* custom readings */
+    const cpa = $('#cpadd', root); if (cpa) cpa.addEventListener('click', () => pidForm(null));
+    SAD.$$('[data-cpedit]', root).forEach((b) => b.addEventListener('click', () => { const d = (SAD.customPids.list() || []).find((x) => x.id === b.dataset.cpedit); if (d) pidForm(d); }));
+    SAD.$$('[data-cpdel]', root).forEach((b) => b.addEventListener('click', async () => {
+      const d = (SAD.customPids.list() || []).find((x) => x.id === b.dataset.cpdel);
+      const ok = await SAD.modal({ title: T('Delete this reading?', 'مسح القراءة دي؟'), html: `<p>${T('Only the definition goes. Nothing already recorded is touched.', 'التعريف بس هو اللي بيتمسح. أي حاجة اتسجلت قبل كده مش بتتغير.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Delete', 'امسح'), value: true, danger: true }] });
+      if (!ok) return; SAD.customPids.remove(b.dataset.cpdel); SAD.save(); SAD.render();
+    }));
+    SAD.$$('[data-cptest]', root).forEach((b) => b.addEventListener('click', () => testPid(b.dataset.cptest)));
+    /* the adapter: which paired device, and the slow-adapter switch */
+    const sp = $('#spppick', root);
+    if (sp) sp.addEventListener('click', async () => {
+      const cap = window.Capacitor; const pl = cap && cap.Plugins && cap.Plugins.BluetoothSpp;
+      const ask = pl && pl.listDevices ? () => pl.listDevices() : (cap && cap.nativePromise ? () => cap.nativePromise('BluetoothSpp', 'listDevices', {}) : null);
+      if (!ask) { SAD.toast(T('This version cannot list the phone’s Bluetooth devices.', 'النسخة دي مش بتعرف تسرد أجهزة البلوتوث.'), 'bad'); return; }
+      let r = null; try { r = await ask(); } catch (e) { SAD.toast(T('Bluetooth refused: ' + (e && e.message ? e.message : 'not allowed'), 'البلوتوث رفض: ' + (e && e.message ? e.message : 'مش مسموح')), 'bad'); return; }
+      const devs = (r && r.devices) || [];
+      if (!devs.length) { SAD.toast(T('No paired device. Pair the adapter in the phone’s Bluetooth settings first.', 'مفيش جهاز مقترن. اقترن بالوصلة من إعدادات البلوتوث الأول.'), 'bad'); return; }
+      const list = devs.map((d) => `<button class="btn sm" data-spdev="${esc(d.address)}" data-spname="${esc(d.name || d.address)}" style="display:block;width:100%;text-align:start;margin:4px 0">${esc(d.name || d.address)} <small class="muted" dir="ltr">${esc(d.address)}</small></button>`).join('');
+      SAD.modal({ title: T('Choose the adapter', 'اختار الوصلة'), html: `<p class="muted small">${T('The devices the phone is already paired with.', 'الأجهزة اللي التليفون مقترن بيها بالفعل.')}</p>${list}`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }] });
+      setTimeout(() => {
+        SAD.$$('[data-spdev]').forEach((b) => b.addEventListener('click', () => {
+          set.sppAddress = b.dataset.spdev; set.sppName = b.dataset.spname; SAD.save();
+          SAD.toast(T('The app will use this adapter.', 'التطبيق هيستخدم الوصلة دي.')); SAD.render();
+        }));
+      }, 30);
+    });
+    const spc = $('#sppclr', root);
+    if (spc) spc.addEventListener('click', () => { delete set.sppAddress; delete set.sppName; SAD.save(); SAD.toast(T('Back to choosing automatically', 'رجع للاختيار التلقائي')); SAD.render(); });
+    const sl = $('#slowsw', root);
+    if (sl) sl.addEventListener('change', (e) => { set.slowAdapter = !!e.target.checked; SAD.save(); SAD.toast(e.target.checked ? T('Slow adapter mode is on.', 'وضع الوصلة البطيئة شغال.') : T('Slow adapter mode is off.', 'وضع الوصلة البطيئة مقفول.')); });
     $('#wr', root).addEventListener('change', async (e) => { if (e.target.checked) { const ok = await SAD.modal({ title: T('Enable write actions?', 'تفعيل أوامر الكتابة؟'), html: `<p>${T('You can then clear codes and run tests, each with its own confirmation. Everything is logged.', 'بعدها يمكنك مسح الأكواد وتشغيل الاختبارات، كلٌّ منها بتأكيد مستقل. وكل شيء يُسجَّل.')}</p>`, buttons: [{ label: T('Cancel', 'إلغاء'), value: false }, { label: T('Enable', 'تفعيل'), value: true, danger: true }] }); if (!ok) { e.target.checked = false; return; } } set.writeEnabled = e.target.checked; SAD.audit({ action: 'Write actions ' + (set.writeEnabled ? 'enabled' : 'disabled'), module: 'app', vehicle: null }); SAD.save(); SAD.render(); });
     SAD.$$('[data-test]', root).forEach((b) => b.addEventListener('click', async () => {
       if (!SAD.license.can('bidir')) { SAD.toast(T('Bidirectional tests need a Pro license.', 'الاختبارات ثنائية الاتجاه تحتاج ترخيص Pro.'), 'bad'); return; }

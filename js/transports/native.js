@@ -19,7 +19,10 @@
       if (!plugin) throw new Error('The native Bluetooth plugin is not available in this build.');
       const enabled = await plugin.isEnabled().catch(() => ({ enabled: false }));
       if (!enabled || !enabled.enabled) throw new Error('Bluetooth is switched off on the phone.');
-      const dev = await plugin.pickDevice();
+      /* the adapter the owner picked in Settings wins; otherwise the automatic pick */
+      const chosen = (SAD.db && SAD.db.settings && SAD.db.settings.sppAddress) || '';
+      let dev = chosen ? { address: chosen, name: (SAD.db.settings.sppName || chosen) } : null;
+      if (!dev) dev = await plugin.pickDevice();
       if (!dev || !dev.address) throw new Error('No paired classic adapter was chosen.');
       this.label = 'Bluetooth Classic: ' + (dev.name || dev.address);
       plugin.addListener('data', (e) => { if (this.onData) this.onData(e.data); });

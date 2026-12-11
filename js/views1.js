@@ -248,7 +248,7 @@
     if (!SAD.session) { root.innerHTML = `<h1>${T('Live data', 'البيانات الحية')}</h1>` + needVehicle(); return; }
     const sup = SAD.session.info && SAD.session.info.supported; const ev = SAD.vehicle().fuel === 'ev';
     const sim = SAD.session.kind === 'sim';
-    const avail = SAD.PIDS.concat(sim && ev ? SAD.PIDS_EV : []).filter((p) => !sup || sup.indexOf(p.id) >= 0 || (sim && ev && p.id.startsWith('X')));
+    const avail = SAD.PIDS.concat(sim && ev ? SAD.PIDS_EV : []).filter((p) => p.custom || !sup || sup.indexOf(p.id) >= 0 || (sim && ev && p.id.startsWith('X')));
     const sel = SAD.livePidList();
     if (!window._chartSel) window._chartSel = ['0C', '05'];
     root.innerHTML = `<div class="row between wrap"><h1>${T('Live data', 'البيانات الحية')} ${SAD.session.simulated ? SAD.tagSim() : ''}</h1><div class="row wrap"><button class="btn ${SAD.live.rec ? 'danger' : 'primary'}" id="rec">${SAD.live.rec ? T('Stop recording', 'إيقاف التسجيل') : T('Record', 'تسجيل')}</button></div></div>
@@ -261,9 +261,10 @@
     $('#rec', root).addEventListener('click', () => { if (SAD.live.rec) SAD.stopRecording(); else SAD.startRecording(); SAD.render(); });
     SAD.$$('#pidpick input', root).forEach((i) => i.addEventListener('change', () => { const id = i.dataset.p; const set = new Set(SAD.live.pids); if (i.checked) set.add(id); else set.delete(id); SAD.live.pids = Array.from(set); SAD.live.extra.delete(id); SAD.render(); }));
     SAD.$$('[data-rdel]', root).forEach((b) => b.addEventListener('click', () => { SAD.db.recordings = SAD.db.recordings.filter((r) => r.id !== b.dataset.rdel); SAD.save(); SAD.render(); }));
+    SAD.$$('[data-rshare]', root).forEach((b) => b.addEventListener('click', () => { const r = SAD.db.recordings.find((x) => x.id === b.dataset.rshare); if (r) shareRec(r); }));
     const cmp = $('#rcmp', root); if (cmp) cmp.addEventListener('click', compareRecs);
     const draw = () => {
-      const ids = SAD.livePidList(); const g = SAD.$$('.gauge', root);
+      const ids = SAD.livePidList().filter((id) => SAD.pidById(id)); const g = SAD.$$('.gauge', root);
       if (g.length !== Math.min(8, ids.length) || g.some((el, i) => el.dataset.pid !== ids[i])) { $('#gauges', root).innerHTML = ids.slice(0, 8).map((id) => SAD.ui.gaugeHTML(id)).join(''); }
       SAD.$$('.gauge', root).forEach((el) => SAD.ui.gaugeUpdate(el, el.dataset.pid, SAD.live.last[el.dataset.pid]));
       const cs = window._chartSel.filter((x) => ids.indexOf(x) >= 0); const series = cs.map((id) => ({ name: pName(id) + ' (' + SAD.pidById(id).unit + ')', data: SAD.live.buf[id] || [] }));
@@ -273,10 +274,29 @@
     };
     SAD.views._live = draw; draw();
   };
+  /* a recording as a file: the samples with their time and every reading, so a workshop can keep it
+     or open it in a spreadsheet. Plain CSV, the app's own names in the header. */
+  function csvOf(r) {
+    const pids = (r.pids || []).filter((id) => SAD.pidById(id));
+    const name = (id) => { const p = SAD.pidById(id); return (p ? (SAD.lang === 'ar' ? p.ar : p.en) : id) + (p && p.unit ? ' (' + p.unit + ')' : ''); };
+    const head = ['t_s'].concat(pids.map((id) => '"' + name(id).replace(/"/g, '""') + '"'));
+    const rows = (r.samples || []).map((x) => [Math.round(x.t / 100) / 10].concat(pids.map((id) => { const v = x.v[id]; return v == null ? '' : Math.round(v * 1000) / 1000; })));
+    return '\ufeff' + [head.join(',')].concat(rows.map((row) => row.join(','))).join('\r\n');
+  }
+  async function shareRec(r) {
+    const csv = csvOf(r);
+    const fname = 'smart-auto-doctor-' + new Date(r.ts).toISOString().slice(0, 10) + '.csv';
+    try {
+      const file = new File([csv], fname, { type: 'text/csv' });
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: r.name || fname }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    SAD.download(fname, csv, 'text/csv');
+    SAD.toast(T('The file is in your downloads', 'الملف في التنزيلات'));
+  }
   function recList() {
     const v = SAD.vehicle(); const rs = SAD.db.recordings.filter((r) => r.vehicleId === v.id);
     if (!rs.length) return `<p class="muted">${T('No recordings yet. Press Record, drive or idle for a while, then stop.', 'لا توجد تسجيلات. اضغط تسجيل، وقُد السيارة أو اترك المحرك دائراً لبعض الوقت، ثم أوقف.')}</p>`;
-    return `<div class="tablewrap"><table><thead><tr><th></th><th>${T('Name', 'الاسم')}</th><th>${T('Samples', 'عينات')}</th><th></th></tr></thead><tbody>${rs.map((r) => `<tr><td><input type="checkbox" data-rc="${r.id}"></td><td>${esc(r.name)} ${r.simulated ? SAD.tagSim() : ''}</td><td>${r.samples.length}</td><td><button class="btn sm" data-rdel="${r.id}">${T('Delete', 'حذف')}</button></td></tr>`).join('')}</tbody></table></div><button class="btn" id="rcmp">${T('Compare selected (pick 2)', 'قارن المحدد (اختر ٢)')}</button><div id="rcout"></div>`;
+    return `<div class="tablewrap"><table><thead><tr><th></th><th>${T('Name', 'الاسم')}</th><th>${T('Samples', 'عينات')}</th><th></th></tr></thead><tbody>${rs.map((r) => `<tr><td><input type="checkbox" data-rc="${r.id}"></td><td>${esc(r.name)} ${r.simulated ? SAD.tagSim() : ''}</td><td>${r.samples.length}</td><td class="row wrap"><button class="btn sm" data-rshare="${r.id}">${T('Share as CSV', 'شارك CSV')}</button><button class="btn sm" data-rdel="${r.id}">${T('Delete', 'حذف')}</button></td></tr>`).join('')}</tbody></table></div><button class="btn" id="rcmp">${T('Compare selected (pick 2)', 'قارن المحدد (اختر ٢)')}</button><div id="rcout"></div>`;
   }
   function compareRecs() {
     const ids = SAD.$$('[data-rc]:checked').map((c) => c.dataset.rc); if (ids.length !== 2) { SAD.toast(T('Select exactly two recordings', 'اختر تسجيلين فقط'), 'bad'); return; }

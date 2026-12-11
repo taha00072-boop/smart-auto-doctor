@@ -30,9 +30,13 @@
     }
     /* send one command, serialised, resolve with array of non-empty response lines */
     send(cmd, timeout) {
+      /* the slow-adapter switch gives every command a longer wait: a cheap clone that is still
+         thinking must not be reported as "no answer" */
+      const slow = !!(SAD.db && SAD.db.settings && SAD.db.settings.slowAdapter);
+      const wait = Math.round((timeout || 4000) * (slow ? 1.6 : 1));
       const run = () => new Promise(async (resolve, reject) => {
         this.buf = '';
-        const timer = setTimeout(() => { this.waiter = null; reject(new Error('Adapter timeout for ' + cmd)); }, timeout || 4000);
+        const timer = setTimeout(() => { this.waiter = null; reject(new Error('Adapter timeout for ' + cmd)); }, wait);
         this.waiter = { resolve, timer };
         try { await this.t.write(cmd + '\r'); } catch (e) { clearTimeout(timer); this.waiter = null; reject(e); }
       }).then((raw) => {
@@ -46,7 +50,8 @@
       await this.t.open();
       await this.send('ATZ', 6000).catch(() => []);
       await SAD.sleep(300);
-      for (const c of ['ATE0', 'ATL0', 'ATS0', 'ATH1', 'ATAT1', 'ATSP0']) {
+      const slow = !!(SAD.db && SAD.db.settings && SAD.db.settings.slowAdapter);
+      for (const c of ['ATE0', 'ATL0', 'ATS0', 'ATH1', slow ? 'ATAT0' : 'ATAT1', 'ATSP0']) {
         const r = await this.send(c, 3000);
         if (c === 'ATE0' && !r.some((l) => /OK/i.test(l))) { /* some adapters echo; tolerate */ }
       }
@@ -174,7 +179,22 @@
     async readPIDs(list) {
       const res = {};
       for (const id of list) {
-        const p = SAD.pidById(id); if (!p || !p.std) continue;
+        const p = SAD.pidById(id); if (!p) continue;
+        /* a custom reading: the request bytes and the formula come from the owner, so the reply is
+           matched on its own shape (41 for mode 01, 62 for mode 22) and the payload starts after it */
+        if (p.custom) {
+          let r; try { r = await this.query(String(p.mode) + String(p.hex), 4000); } catch (e) { res[id] = null; continue; }
+          const want = p.mode === '01' ? 0x41 : 0x62;
+          const hit = r.find((x) => x.data[0] === want && (p.mode === '01'
+            ? x.data[1] === parseInt(p.hex, 16)
+            : x.data[1] === parseInt(p.hex.slice(0, 2), 16) && x.data[2] === parseInt(p.hex.slice(2, 4), 16)));
+          if (!hit) { res[id] = null; continue; }
+          const pay = p.mode === '01' ? hit.data.slice(2) : hit.data.slice(3);
+          let v = null; try { v = p.decode(pay[0], pay[1], pay[2], pay[3]); } catch (e) { v = null; }
+          res[id] = (typeof v === 'number' && isFinite(v)) ? v : null;
+          continue;
+        }
+        if (!p.std) continue;
         let r; try { r = await this.query('01' + id, 3000); } catch (e) { res[id] = null; continue; }
         const hit = r.find((x) => x.data[0] === 0x41 && x.data[1] === parseInt(id, 16));
         res[id] = hit ? p.decode(...hit.data.slice(2)) : null;

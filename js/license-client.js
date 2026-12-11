@@ -22,32 +22,44 @@
     if (m === 'never') return false;
     return ['localhost', '127.0.0.1', '[::1]'].indexOf(location.hostname) >= 0;
   };
-  /* The installed app carries an id that survives clearing the app data and reinstalling:
-     Settings.Secure.ANDROID_ID through the native DeviceInfo plugin, hashed on the phone. A browser
-     keeps the stored random id. The id is read once at startup and kept in memory, so every call
-     below stays synchronous. */
-  let nativeId = null;
+  /* One id per install, and its shape never changes. A build that changed how the id was made made
+     every existing customer look like a brand-new device: on a one-device licence that is a
+     device-limit refusal, and on a multi-device one it silently eats a slot. So the stored id wins.
+     Reuse whatever is already stored (localStorage, or the native store if an older build wrote
+     there), copy it into both so it survives, and only when nothing at all is stored make a new one
+     in the same 'dev-' shape the server's length rules expect. Nothing here reads hardware, the
+     package name or the app version. */
+  const IDKEY = 'sad.device';
+  const okId = (v) => typeof v === 'string' && v.length >= 8 && v.length <= 100;
+  const idFromLS = () => { try { const v = localStorage.getItem(IDKEY); return okId(v) ? v : null; } catch (e) { return null; } };
+  const putLS = (v) => { try { localStorage.setItem(IDKEY, v); } catch (e) {} };
+  const prefs = () => { try { const cap = window.Capacitor; return (cap && cap.Plugins && cap.Plugins.Preferences) || null; } catch (e) { return null; } };
+  const putPref = (v) => { const p = prefs(); if (p && p.set) { try { Promise.resolve(p.set({ key: IDKEY, value: v })).catch(function () {}); } catch (e) {} } };
+  let prefId = null;            // an id found in the native store, if one was ever written there
+  /* the migration, once, on first launch after the update: whatever store already holds the id wins,
+     and it is copied into the other store before any activate or check call goes out */
   (function () {
+    const p = prefs();
+    if (!p || !p.get) return;
     try {
-      const cap = window.Capacitor;
-      if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return;
-      const p = cap.Plugins && cap.Plugins.DeviceInfo;
-      if (!p) return;
-      p.get().then(function (r) {
-        if (r && typeof r.id === 'string' && r.id.length >= 8 && r.id.length <= 100) nativeId = r.id;
+      Promise.resolve(p.get({ key: IDKEY })).then(function (r) {
+        const v = r && r.value;
+        if (okId(v)) { prefId = v; if (!idFromLS()) putLS(v); }
+        else { const cur = idFromLS(); if (cur) putPref(cur); }
       }).catch(function () {});
     } catch (e) {}
   })();
-  C.nativeDeviceId = function () { return nativeId; };
+  C.nativeDeviceId = function () { return prefId; };
 
   C.deviceId = function () {
     /* an activation the server already bound keeps the id it was bound with, so an update never
        makes a working phone look like a second device */
     let lic = null; try { lic = (SAD.db && SAD.db.license) || null; } catch (e) {}
-    if (lic && lic.provider === 'supabase' && lic.device) return lic.device;
-    if (nativeId) return nativeId;
-    let d = null; try { d = localStorage.getItem('sad.device'); } catch (e) {}
-    if (!d) { d = 'dev-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); try { localStorage.setItem('sad.device', d); } catch (e) {} }
+    if (lic && lic.provider === 'supabase' && lic.device) { putLS(lic.device); putPref(lic.device); return lic.device; }
+    const stored = idFromLS() || prefId;
+    if (okId(stored)) { if (!idFromLS()) putLS(stored); putPref(stored); return stored; }
+    const d = 'dev-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+    putLS(d); putPref(d);
     return d;
   };
 

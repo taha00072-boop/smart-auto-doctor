@@ -71,7 +71,7 @@
 
   /* which door each tool sits behind. A tool that is not listed falls to «اعرف» so nothing is lost. */
   const TOOL_GROUP = {
-    carlog: 'mine', custcard: 'shop', mycodes: 'know', activity: 'setup', lock: 'setup', warn: 'shop', money: 'shop',
+    carlog: 'mine', custcard: 'shop', mycodes: 'know', activity: 'setup', lock: 'setup', warn: 'shop', money: 'shop', carfile: 'mine',
     diagnose: 'read', live: 'read', discover: 'read', analysis: 'read', car: 'read', ecu: 'read', freeze: 'read', mode06: 'read', postclear: 'read', baseline: 'read',
     quick: 'test', pretrip: 'test', battery: 'test', vib: 'test', o2: 'test', ready: 'test', guide: 'test', symptom: 'test', drive: 'test',
     records: 'mine', carnet: 'mine', maint: 'mine', trips: 'mine', odo: 'mine', fuel: 'mine', prebuy: 'mine', compat: 'mine',
@@ -90,7 +90,7 @@
   SEED.forEach((t) => addTile(t[0], t[1], t[2], t[3], t[4], t[5]));
 
   /* the twelve on the home screen, in the order they are drawn (right to left) */
-  const homeOrder = ['live', 'records', 'carlog', 'custcard', 'warn', 'money', 'discover', 'analysis', 'car', 'lamps', 'quick', 'wshop', 'carreport', 'mycodes', 'compat', 'prebuy', 'ev', 'activity', 'lock'];
+  const homeOrder = ['live', 'records', 'carlog', 'custcard', 'warn', 'money', 'carfile', 'discover', 'analysis', 'car', 'lamps', 'quick', 'wshop', 'carreport', 'mycodes', 'compat', 'prebuy', 'ev', 'activity', 'lock'];
 
   /* the five screens that had no path of their own: a hash, a tile and a door in «المزيد» */
   def('carlog', { icon: 'folder', en: 'Car log', ar: 'سجل العربية', subEn: 'Every visit as a tile', subAr: 'كل زيارة بلاطة', group: 'mine', tool: true });

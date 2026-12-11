@@ -73,10 +73,14 @@ console.log('routes:', routes.length, routes.join(' '));
 const ALLOW = new Set(['SAD', 'OBD', 'OBD2', 'MAF', 'MAP', 'CAN', 'ECU', 'ECM', 'PCM', 'TCM', 'ABS', 'SRS', 'EPS', 'TPMS', 'EV', 'HV', 'EVAP', 'EGR', 'NOx', 'HO2S', 'O2', 'DTC', 'DTCs', 'MIL', 'PID', 'PIDs', 'RPM', 'VIN', 'ATF', 'VSS', 'BTSI', 'PWM', 'ROM', 'RAM', 'EEPROM', 'NVRAM', 'GPS', 'USB', 'LED', 'AWD', '4WD', 'AC', 'DC', 'HVAC', 'SCR', 'KAM', 'SWS', 'PTO', 'NH3', 'V2X', 'CSV', 'PDF', 'BT', 'BLE', 'iOS', 'Android', 'km', 'km/h', 'l/100km', 'g/s', 'kPa', 'rpm', 'V', 'A', 'C', 'Ah', 'kW', 'Nm', 'cc', 'L', 'ml', 'bar', 'psi', '°C', '°', '%', 'EN', 'AR', 'SAD-', 'Live', 'Torque', 'Pro', 'Free', 'Bluetooth', 'Wi-Fi', 'WiFi', 'Wi', 'Fi']);
 
 const findings = [];
+const LANGS = ['ar', 'en'];
+for (const lang of LANGS) {
+await ev(`(() => { SAD.lang = '${lang}'; SAD.applyLang && SAD.applyLang(); if (SAD.render) SAD.render(); return SAD.lang; })()`);
+await sleep(300);
 for (const route of routes) {
   consoleErrors = [];
   await ev(`location.hash = '#/${route}'`);
-  await sleep(900);
+  await sleep(520);
   const info = JSON.parse(await ev(`(() => {
     const v = document.querySelector('#view');
     const txt = (v ? v.innerText : '') || '';
@@ -92,20 +96,28 @@ for (const route of routes) {
     });
   })()`));
   const shot = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
-  fs.writeFileSync(path.join(OUT, route + '.png'), Buffer.from(shot.data, 'base64'));
+  fs.writeFileSync(path.join(OUT, route + '.' + lang + '.png'), Buffer.from(shot.data, 'base64'));
   const problems = [];
   if (info.chars < 60) problems.push('nearly empty screen (' + info.chars + ' chars)');
   if (info.badCard) problems.push('error card on screen');
   if (/undefined|NaN|\[object Object\]|Infinity/.test(info.text)) problems.push('raw value leaked: ' + (info.text.match(/undefined|NaN|\[object Object\]|Infinity/g) || []).slice(0, 3).join(','));
-  const latin = (info.text.match(/[A-Za-z][A-Za-z0-9/.\-]*/g) || []).filter((w) => !ALLOW.has(w) && !/^[A-Z]$/.test(w));
-  if (latin.length) problems.push('English on an Arabic screen: ' + [...new Set(latin)].slice(0, 6).join(', '));
+  if (lang === 'ar') {
+    const latin = (info.text.match(/[A-Za-z][A-Za-z0-9/.\-]*/g) || []).filter((w) => !ALLOW.has(w) && !/^[A-Z]$/.test(w));
+    if (latin.length) problems.push('English on an Arabic screen: ' + [...new Set(latin)].slice(0, 6).join(', '));
+  } else {
+    /* the English build: Arabic left in the text is the same defect in the other direction */
+    const arabic = info.text.match(/[\u0600-\u06FF]{2,}/g) || [];
+    if (arabic.length > 2) problems.push('Arabic on an English screen: ' + [...new Set(arabic)].slice(0, 6).join(', '));
+  }
   if (consoleErrors.length) problems.push('console: ' + consoleErrors.slice(0, 2).join(' | '));
-  findings.push({ route, info, problems });
-  console.log((problems.length ? 'FLAG ' : 'ok   ') + route.padEnd(14) + (problems.length ? problems.join(' ; ') : info.chars + ' chars, ' + info.buttons + ' buttons, ' + info.inputs + ' fields'));
+  findings.push({ lang, route, info, problems });
+  console.log((problems.length ? 'FLAG ' : 'ok   ') + lang + ' ' + route.padEnd(14) + (problems.length ? problems.join(' ; ') : info.chars + ' chars, ' + info.buttons + ' buttons, ' + info.inputs + ' fields'));
+}
 }
 
 fs.writeFileSync(path.join(OUT, 'audit.json'), JSON.stringify(findings, null, 1));
 const flagged = findings.filter((f) => f.problems.length);
-console.log('\n' + flagged.length + ' of ' + routes.length + ' screens flagged. screenshots in ' + OUT);
+const byLang = { ar: flagged.filter((f) => f.lang === 'ar').length, en: flagged.filter((f) => f.lang === 'en').length };
+console.log('\n' + flagged.length + ' of ' + (routes.length * LANGS.length) + ' screen-visits flagged (ar ' + byLang.ar + ', en ' + byLang.en + '). screenshots in ' + OUT);
 ws.close(); chrome.kill(); server.close();
 process.exit(0);

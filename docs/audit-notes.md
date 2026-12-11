@@ -22,3 +22,13 @@ The mechanic's corpus: `node tests/run-ask-corpus.mjs`.
 - Fix each finding once, with its check in the same commit.
 - The dtc2 Arabic rewrite continues family by family (generator: scripts/rewrite-dtc-ar.mjs;
   surgical fixer: scripts/fix-dtc-english-left.mjs).
+
+## Architecture scan (first pass, mechanical)
+- Engine files (askflow, askmech, askctx, askselect) touch no DOM: boundary 3 holds today.
+- 109 swallowed `catch (e) {}` across js/, concentrated in voice.js (11), voice-local.js (12),
+  track.js (3), views1.js (2). Each one hides a failure; they need a rule, not a sweep: log or
+  report, never silence.
+- js/data/pids.js holds 39 function/arrow definitions (the PID decoders). Decoding is behaviour
+  sitting in a data file: move it to an engine module and keep the table pure.
+- One normaliser only (askmech) - good. Constants to inventory next: version in three places
+  (config.js, sw.js, build.gradle) which is by necessity, plus thresholds repeated in screens.

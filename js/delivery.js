@@ -42,9 +42,10 @@
         <div class="row wrap noprint"><button type="button" class="btn primary" id="dl-save" ${ready ? '' : 'disabled'}>${T('Hand over and keep the sheet', 'سلّم واحفظ الورقة')}</button></div>
         ${ready ? '' : `<p class="muted small">${T('Tick all six and write the customer name to finish the sheet.', 'علّم على الستة واكتب اسم العميل علشان تخلص الورقة.')}</p>`}</section>
       <section class="card"><h3>${T('Sheets kept on this phone', 'الورق المحفوظ على الموبايل ده')}</h3>
-        ${recs.length ? recs.map((d) => `<div class="acard"><div class="ac-head"><b>${esc(when(d.ts))}</b><span class="chip ${d.items.some((i) => i.state === 'no') ? 'warn' : 'good'}">${d.items.filter((i) => i.state === 'no').length ? T(d.items.filter((i) => i.state === 'no').length + ' needed work', num(d.items.filter((i) => i.state === 'no').length) + ' محتاجين شغل') : T('all fine', 'كله تمام')}</span></div>
+        ${recs.length ? recs.map((d) => `<div class="acard" id="dl-r-${esc(d.id)}"><div class="ac-head"><b>${esc(when(d.ts))}</b><span class="chip ${d.items.some((i) => i.state === 'no') ? 'warn' : 'good'}">${d.items.filter((i) => i.state === 'no').length ? T(d.items.filter((i) => i.state === 'no').length + ' needed work', num(d.items.filter((i) => i.state === 'no').length) + ' محتاجين شغل') : T('all fine', 'كله تمام')}</span></div>
           <p class="muted small">${T('Customer:', 'العميل:')} ${esc(d.who)}${d.note ? ' · ' + esc(d.note) : ''}</p>
-          <div class="row wrap noprint"><button type="button" class="btn sm" data-print="${d.id}">${T('Print', 'اطبع')}</button><button type="button" class="btn sm danger" data-del="${d.id}">${T('Delete', 'امسح')}</button></div></div>`).join('')
+          <div class="row wrap noprint"><button type="button" class="btn sm" data-print="${d.id}">${T('Print', 'اطبع')}</button><button type="button" class="btn sm danger" data-del="${d.id}">${T('Delete', 'امسح')}</button></div>
+          ${SAD.sign ? SAD.sign.padHTML(d.id, 'delivery', { compact: true }) : ''}</div>`).join('')
           : `<p class="muted">${T('No sheet saved for this car yet.', 'مفيش ورقة محفوظة للعربية دي لسه.')}</p>`}</section>`;
 
     /* the counter and the button read the same state through one function, so a repaint can never
@@ -79,6 +80,9 @@
       SAD.db.deliveries = all().filter((x) => x.id !== d.id); SAD.save(); SAD.render();
     }));
     SAD.$$('[data-print]', root).forEach((b) => b.addEventListener('click', () => printSheet(all().find((x) => x.id === b.dataset.print))));
+    /* the customer signs the sheet that is already saved, so the pad is keyed by that sheet's id and
+       the printed line picks it up: no signature, and the line prints empty */
+    if (SAD.sign) recs.forEach((d) => { const el = document.getElementById('dl-r-' + d.id); if (el) SAD.sign.mount(el, d.id, 'delivery'); });
   };
 
   function printSheet(d) {

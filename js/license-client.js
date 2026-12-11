@@ -26,8 +26,10 @@
      every existing customer look like a brand-new device: on a one-device licence that is a
      device-limit refusal, and on a multi-device one it silently eats a slot. So the stored id wins.
      Reuse whatever is already stored (localStorage, or the native store if an older build wrote
-     there), copy it into both so it survives, and only when nothing at all is stored make a new one
-     in the same 'dev-' shape the server's length rules expect. Nothing here reads hardware, the
+     there), copy it into both so it survives, and only when nothing at all is stored ask the shell
+     for its own id: ANDROID_ID hashed on the phone (DeviceInfo), which does not change when the app
+     data is cleared or the app is installed again, so a reinstall on the same phone is the same
+     device. A browser has no such id and keeps the random one. Nothing here reads hardware, the
      package name or the app version. */
   const IDKEY = 'sad.device';
   const okId = (v) => typeof v === 'string' && v.length >= 8 && v.length <= 100;
@@ -36,20 +38,52 @@
   const prefs = () => { try { const cap = window.Capacitor; return (cap && cap.Plugins && cap.Plugins.Preferences) || null; } catch (e) { return null; } };
   const putPref = (v) => { const p = prefs(); if (p && p.set) { try { Promise.resolve(p.set({ key: IDKEY, value: v })).catch(function () {}); } catch (e) {} } };
   let prefId = null;            // an id found in the native store, if one was ever written there
+  let shellId = null;           // the shell's own hashed ANDROID_ID, once it has answered
+  const boundId = () => { try { const l = SAD.db && SAD.db.license; return l && l.provider === 'supabase' && okId(l.device) ? l.device : null; } catch (e) { return null; } };
+  /* the shell hashes ANDROID_ID on the phone and hands back the same short 'dev-' id after an
+     uninstall, so a reinstall on the same phone is the same device. Asked once. */
+  let shellAsk = null;
+  const askShell = function () {
+    if (shellAsk) return shellAsk;
+    const cap = window.Capacitor, di = cap && cap.Plugins && cap.Plugins.DeviceInfo;
+    if (!di || !di.get) { shellAsk = Promise.resolve(null); return shellAsk; }
+    shellAsk = Promise.resolve(di.get()).then(function (r) { return (r && okId(r.id)) ? r.id : null; }).catch(function () { return null; });
+    return shellAsk;
+  };
   /* the migration, once, on first launch after the update: whatever store already holds the id wins,
-     and it is copied into the other store before any activate or check call goes out */
+     and it is copied into the other store before any activate or check call goes out. Only when
+     nothing is stored anywhere does the shell's own id get asked for and written to both stores. */
   (function () {
+    const settle = function () {
+      const b = boundId();
+      if (b) { putLS(b); putPref(b); return; }
+      if (idFromLS() || prefId) return;
+      askShell().then(function (id) { if (id) { shellId = id; putLS(id); putPref(id); } });
+    };
     const p = prefs();
-    if (!p || !p.get) return;
+    if (!p || !p.get) { settle(); return; }
     try {
       Promise.resolve(p.get({ key: IDKEY })).then(function (r) {
         const v = r && r.value;
         if (okId(v)) { prefId = v; if (!idFromLS()) putLS(v); }
         else { const cur = idFromLS(); if (cur) putPref(cur); }
-      }).catch(function () {});
-    } catch (e) {}
+      }).catch(function () {}).then(settle);
+    } catch (e) { settle(); }
   })();
   C.nativeDeviceId = function () { return prefId; };
+  /* the id, with the shell's answer waited for: every call that sends the id to the server uses
+     this one, so the very first activation after a reinstall already carries the stable id */
+  C.deviceIdReady = function () {
+    const b = boundId();
+    if (b) { putLS(b); putPref(b); return Promise.resolve(b); }
+    const stored = idFromLS() || prefId;
+    if (okId(stored)) { if (!idFromLS()) putLS(stored); putPref(stored); return Promise.resolve(stored); }
+    if (shellId) { putLS(shellId); putPref(shellId); return Promise.resolve(shellId); }
+    return askShell().then(function (id) {
+      if (id) { shellId = id; putLS(id); putPref(id); return id; }
+      return C.deviceId();
+    });
+  };
 
   C.deviceId = function () {
     /* an activation the server already bound keeps the id it was bound with, so an update never
@@ -58,6 +92,7 @@
     if (lic && lic.provider === 'supabase' && lic.device) { putLS(lic.device); putPref(lic.device); return lic.device; }
     const stored = idFromLS() || prefId;
     if (okId(stored)) { if (!idFromLS()) putLS(stored); putPref(stored); return stored; }
+    if (shellId) { putLS(shellId); putPref(shellId); return shellId; }
     const d = 'dev-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
     putLS(d); putPref(d);
     return d;
@@ -79,7 +114,7 @@
     if (/^eyJ/.test(c.anonKey)) headers.Authorization = 'Bearer ' + c.anonKey; // legacy JWT keys; new sb_publishable_ keys use apikey only
     const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctl ? setTimeout(() => ctl.abort(), 10000) : null;
-    const base = { p_key: key, p_device: C.deviceId() };
+    const base = { p_key: key, p_device: await C.deviceIdReady() };
     const seen = pendingSeen();
     const send = (body) => fetch(c.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined });
     try {
@@ -101,7 +136,7 @@
       const r = await C.rpc('activate_license', key);
       if (r.net) return { ok: false, reason: 'server' };
       if (r.http) return { ok: false, reason: 'server_error', status: r.status };
-      if (r.ok) return { ok: true, record: { key: r.key, tier: r.tier, expires: r.expires ? Date.parse(r.expires) : null, activatedAt: now, checkedAt: now, device: C.deviceId(), provider: 'supabase', notice: r.notice || null } };
+      if (r.ok) return { ok: true, record: { key: r.key, tier: r.tier, expires: r.expires ? Date.parse(r.expires) : null, activatedAt: now, checkedAt: now, device: await C.deviceIdReady(), provider: 'supabase', notice: r.notice || null } };
       if (r.reason === 'unknown' && C.localAllowed()) { // dev only: the local test keys
         const v = SAD.licenseCore.validate(key);
         if (v.ok) return { ok: true, record: { key: v.key, tier: v.tier, expires: v.expires, activatedAt: now, device: C.deviceId(), provider: 'local' } };

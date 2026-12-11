@@ -203,6 +203,16 @@
     }, every);
   };
   SAD.stopLive = function () { clearInterval(SAD.live.timer); SAD.live.timer = null; SAD.keepAwake(false); };
+  /* Where a consumption figure came from, in one vocabulary, because the three are not the same
+     thing: the car's own fuel-rate reading, an estimate worked out from its sensors, or the
+     owner's own fill-ups at the pump. A number never appears without one of these next to it. */
+  SAD.fuelSrc = function (method) {
+    const m = String(method || '');
+    if (m === 'PID 5E') return { kind: 'car', en: 'from the car', ar: 'من العربية', shortEn: 'from the car', shortAr: 'من العربية' };
+    if (m === 'fill') return { kind: 'fill', en: 'from your fill-ups', ar: 'من تفويلاتك', shortEn: 'from fill-ups', shortAr: 'من تفويلاتك' };
+    if (m === 'MAF estimate' || m === 'engine size estimate') return { kind: 'est', en: 'estimated from the sensors', ar: 'تقديري من الحساسات', shortEn: 'estimated', shortAr: 'تقديري' };
+    return { kind: 'est', en: 'estimated', ar: 'تقديري', shortEn: 'estimated', shortAr: 'تقديري' };   /* no source recorded: never claim it was measured */
+  };
   /* how long ago the live numbers were refreshed, and whether they can be trusted as live */
   SAD.liveStale = function () { return SAD.live.lastT ? Date.now() - SAD.live.lastT : null; };
   SAD.liveIsLive = function () { const st = SAD.liveStale(); return !!SAD.session && st != null && st < 5000; };

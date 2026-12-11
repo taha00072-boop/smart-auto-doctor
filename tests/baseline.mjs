@@ -1,0 +1,147 @@
+/* The audit sweep: opens every screen the app has, in Arabic, with a licensed car, and records
+   what a customer would actually see. It flags the mechanical defects on the spot (English in an
+   Arabic screen, undefined/NaN, an empty screen, a screen that threw) and saves a screenshot of
+   every route so the rest can be read by eye.
+
+   Usage: node tests/audit.mjs [--out /downloads/audit]
+   It never writes to the app; it only looks. */
+import { spawn } from 'node:child_process';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve('.');
+const OUT = (process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : '/tmp/baseline-shots');
+const PORT = 8701;
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
+try { fs.mkdirSync(OUT, { recursive: true }); } catch (e) {}
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split('?')[0]);
+  if (p === '/') p = '/index.html';
+  const f = path.join(ROOT, p);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end('nf'); return; }
+  res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise((r) => server.listen(PORT, r));
+
+const sleep = (n) => new Promise((r) => setTimeout(r, n));
+const cport = 9481;
+const chrome = spawn('/usr/bin/google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${cport}`, `--user-data-dir=/tmp/audit-${Date.now()}`, '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });
+await sleep(4000);
+const tabs = await (await fetch(`http://localhost:${cport}/json/list`)).json();
+const ws = new WebSocket(tabs.find((t) => t.type === 'page').webSocketDebuggerUrl);
+await new Promise((r) => (ws.onopen = r));
+let id = 0; const waiting = new Map(); let consoleErrors = [];
+ws.onmessage = (e) => {
+  const m = JSON.parse(e.data);
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') consoleErrors.push((m.params.args || []).map((a) => a.description || a.value).join(' ').slice(0, 180));
+  if (m.method === 'Runtime.exceptionThrown') consoleErrors.push('EXC ' + String(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).slice(0, 180));
+  if (m.id && waiting.get(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); }
+};
+const call = (method, params = {}) => new Promise((res, rej) => { const i = ++id; waiting.set(i, (x) => (x.error ? rej(new Error(JSON.stringify(x.error))) : res(x.result))); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async (expr) => {
+  const r = await call('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
+  if (r.exceptionDetails) return 'ERR ' + String(r.exceptionDetails.exception?.description || r.exceptionDetails.text).slice(0, 200);
+  return r.result.value;
+};
+
+await call('Page.enable'); await call('Runtime.enable'); await call('Network.enable');
+await call('Network.setBlockedURLs', { urls: ['*supabase*'] });
+await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+await call('Page.navigate', { url: `http://localhost:${PORT}/index.html` });
+await sleep(2800);
+
+await ev(`(() => {
+  const now = Date.now();
+  SAD.db.license = { key: 'SAD-AUDIT-AUDIT-AUDI', tier: 'pro', provider: 'local', activatedAt: now, checkedAt: now, expires: null, device: SAD.licenseClient.deviceId() };
+  SAD.isActive = () => true; if (SAD.routeOpen) SAD.routeOpen = () => true;
+  SAD.db.vehicles = [{ id: 'v1', make: 'تويوتا', model: 'كورولا', year: 2016, plate: 'ABC 123', fuel: 'petrol', engineL: 1.6 }];
+  SAD.db.activeVehicleId = 'v1';
+  SAD.dtcs = { stored: [{ code: 'P0118', status: 'stored', module: 'engine' }, { code: 'P0300', status: 'stored', module: 'engine' }], pending: [{ code: 'P0420', status: 'pending', module: 'engine' }], permanent: [], at: now };
+  SAD.live.last = { '05': 96, '0C': 820, '10': 3.2, '0B': 32, '0D': 0, '04': 18, '06': 2, '07': 4, '11': 14, '42': 13.9 };
+  SAD.live.lastT = now - 2000;
+  SAD.db.trips = [{ id: 't1', vehicleId: 'v1', ts: now - 86400000, dur: 1200, dist: 18, fuel: 1.5, l100: 8.3, avgSpeed: 54, method: 'MAF estimate' }];
+  SAD.db.fills = [{ id: 'f1', vehicleId: 'v1', ts: now - 86400000, litres: 30, odo: 120400, price: null }];
+  SAD.save(); SAD.render();
+  return 'seeded';
+})()`);
+
+const routes = JSON.parse(await ev(`JSON.stringify(Object.keys(SAD.views).filter((k) => k[0] !== '_'))`));
+console.log('routes:', routes.length, routes.join(' '));
+
+const ALLOW = new Set(['SAD', 'OBD', 'OBD2', 'MAF', 'MAP', 'CAN', 'ECU', 'ECM', 'PCM', 'TCM', 'ABS', 'SRS', 'EPS', 'TPMS', 'EV', 'HV', 'EVAP', 'EGR', 'NOx', 'HO2S', 'O2', 'DTC', 'DTCs', 'MIL', 'PID', 'PIDs', 'RPM', 'VIN', 'ATF', 'VSS', 'BTSI', 'PWM', 'ROM', 'RAM', 'EEPROM', 'NVRAM', 'GPS', 'USB', 'LED', 'AWD', '4WD', 'AC', 'DC', 'HVAC', 'SCR', 'KAM', 'SWS', 'PTO', 'NH3', 'V2X', 'CSV', 'PDF', 'BT', 'BLE', 'iOS', 'Android', 'km', 'km/h', 'l/100km', 'g/s', 'kPa', 'rpm', 'V', 'A', 'C', 'Ah', 'kW', 'Nm', 'cc', 'L', 'ml', 'bar', 'psi', '°C', '°', '%', 'EN', 'AR', 'SAD-', 'Live', 'Torque', 'Pro', 'Free', 'Bluetooth', 'Wi-Fi', 'WiFi', 'Wi', 'Fi']);
+
+const findings = [];
+const LANGS = ['ar', 'en'];
+for (const lang of LANGS) {
+await ev(`(() => { SAD.lang = '${lang}'; SAD.applyLang && SAD.applyLang(); if (SAD.render) SAD.render(); return SAD.lang; })()`);
+await sleep(300);
+for (const route of routes) {
+  consoleErrors = [];
+  await ev(`location.hash = '#/${route}'`);
+  await sleep(520);
+  const info = JSON.parse(await ev(`(() => {
+    const v = document.querySelector('#view');
+    const txt = (v ? v.innerText : '') || '';
+    const btns = [...document.querySelectorAll('#view button, #view a, #view [role=button]')];
+    return JSON.stringify({
+      chars: txt.length,
+      text: txt.slice(0, 4000),
+      badCard: !!document.querySelector('#view .bad'),
+      buttons: btns.length,
+      disabled: btns.filter((b) => b.disabled || b.getAttribute('aria-disabled') === 'true').length,
+      inputs: document.querySelectorAll('#view input, #view select, #view textarea').length,
+      lang: document.documentElement.lang || ''
+    });
+  })()`));
+  if (process.env.SHOTS) {
+    const shot = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+    fs.writeFileSync(path.join(OUT, route + '.' + lang + '.png'), Buffer.from(shot.data, 'base64'));
+  }
+  const problems = [];
+  if (info.chars < 60) problems.push('nearly empty screen (' + info.chars + ' chars)');
+  if (info.badCard) problems.push('error card on screen');
+  if (/undefined|NaN|\[object Object\]|Infinity/.test(info.text)) problems.push('raw value leaked: ' + (info.text.match(/undefined|NaN|\[object Object\]|Infinity/g) || []).slice(0, 3).join(','));
+  if (lang === 'ar') {
+    const latin = (info.text.match(/[A-Za-z][A-Za-z0-9/.\-]*/g) || []).filter((w) => !ALLOW.has(w) && !/^[A-Z]$/.test(w));
+    if (latin.length) problems.push('English on an Arabic screen: ' + [...new Set(latin)].slice(0, 6).join(', '));
+  } else {
+    /* the English build: Arabic left in the text is the same defect in the other direction */
+    const arabic = info.text.match(/[\u0600-\u06FF]{2,}/g) || [];
+    if (arabic.length > 2) problems.push('Arabic on an English screen: ' + [...new Set(arabic)].slice(0, 6).join(', '));
+  }
+  if (consoleErrors.length) problems.push('console: ' + consoleErrors.slice(0, 2).join(' | '));
+  findings.push({ lang, route, info, problems });
+  console.log((problems.length ? 'FLAG ' : 'ok   ') + lang + ' ' + route.padEnd(14) + (problems.length ? problems.join(' ; ') : info.chars + ' chars, ' + info.buttons + ' buttons, ' + info.inputs + ' fields'));
+}
+}
+
+/* the baseline is what a customer sees today: every screen's text in both languages, plus the
+   mechanic's answers to the corpus. A later change is compared against this file, not against
+   memory, so "nothing that worked changed" is provable instead of promised. */
+const corpus = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/ask-corpus.json'), 'utf8'));
+const answers = [];
+await ev(`(() => { SAD.lang = 'ar'; SAD.applyLang && SAD.applyLang(); if (SAD.askFlow) SAD.askFlow.reset(); if (SAD.askDlg) SAD.askDlg.reset(); return 1; })()`);
+for (const c of corpus.cases) {
+  const turns = JSON.stringify(c.turns);
+  const r = await ev(`(() => { if (SAD.askFlow) SAD.askFlow.reset(); if (SAD.askDlg) SAD.askDlg.reset(); const turns = ${turns}; const out = []; turns.forEach((t) => { const a = SAD.askFlow.ask(t, {}); out.push({ id: a && a.id, text: String(a && a.text || '') }); }); return JSON.stringify(out); })()`);
+  answers.push({ case: c.name, out: JSON.parse(r) });
+}
+const base = { build: await ev(`(SAD.build || '') + ' ' + (SAD.askFlow ? 'engine' : '')`), screens: findings.map((f) => ({ lang: f.lang, route: f.route, text: f.info.text })), answers };
+const target = path.join(ROOT, 'tests/baseline.json');
+if (process.argv.includes('--compare')) {
+  const old = JSON.parse(fs.readFileSync(target, 'utf8'));
+  let diffs = 0;
+  old.screens.forEach((s, i) => { const now = base.screens[i]; if (!now || now.text !== s.text) { diffs++; console.log('DIFF screen ' + s.lang + ' ' + s.route); } });
+  old.answers.forEach((a, i) => { const now = base.answers[i]; if (!now || JSON.stringify(now.out) !== JSON.stringify(a.out)) { diffs++; console.log('DIFF answer ' + a.case); } });
+  console.log(diffs ? diffs + ' differences against the baseline' : 'no differences against the baseline');
+} else {
+  fs.writeFileSync(target, JSON.stringify(base, null, 1));
+  console.log('baseline written: ' + base.screens.length + ' screen-visits, ' + base.answers.length + ' corpus cases');
+}
+const flagged = findings.filter((f) => f.problems.length);
+const byLang = { ar: flagged.filter((f) => f.lang === 'ar').length, en: flagged.filter((f) => f.lang === 'en').length };
+console.log('\n' + flagged.length + ' of ' + (routes.length * LANGS.length) + ' screen-visits flagged (ar ' + byLang.ar + ', en ' + byLang.en + '). screenshots in ' + OUT);
+ws.close(); chrome.kill(); server.close();
+process.exit(0);

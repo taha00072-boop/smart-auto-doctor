@@ -14,6 +14,16 @@ The mechanic's corpus: `node tests/run-ask-corpus.mjs`.
 - «ABC 123» plate, «PIN», «mm/s», «L/100», «B1S1/B1S2», font names, car brands, «Google Drive».
 - The EV screen's «error card» flag is a severity chip that shares the .bad class.
 - A lone «.» in a stat card is Arabic-Indic zero (٠), not a missing value.
+- The English pre-buy screen's «error card» is the red «no scan yet / not read» chips, which share
+  the .bad class. The screen itself renders correctly in English (checked by eye).
+
+## Done since the freeze
+- Small talk with a nickname is answered, not refused («عامل ايه يا بطل مساء الورد عليك»), with two
+  corpus cases. Corpus 17/17.
+- All 109 silent catches decided: 19 report through SAD.softFail (bounded buffer + console), 90 carry
+  a written reason. 0 empty catches left.
+- Baseline captured (122 screen-visits + 17 corpus answers) and `--compare` runs clean, with numbers
+  masked so a clock change is not read as a regression.
 
 ## Remaining
 - Read the other 57 screenshots by eye.

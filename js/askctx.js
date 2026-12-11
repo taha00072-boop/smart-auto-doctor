@@ -36,6 +36,9 @@
     }
     return list.map((d) => {
       const lib = (SAD.DTC || {})[d.code] || null;
+      /* the library keeps causes as [id, weight] pairs; the engine needs the ids */
+      const raw = lib && lib.causes ? lib.causes : [];
+      const ids = raw.map((x) => (Array.isArray(x) ? x[0] : x)).filter(Boolean);
       return {
         code: d.code,
         status: d.status || 'stored',
@@ -43,7 +46,7 @@
         ar: lib ? lib.ar : '',
         en: lib ? lib.en : '',
         known: !!lib,
-        causes: lib && lib.causes ? lib.causes.slice() : []
+        causes: ids
       };
     });
   }
@@ -69,7 +72,7 @@
       if (p.warn[1] != null && v > p.warn[1]) range = 'high';
       else if (p.warn[0] != null && v < p.warn[0]) range = 'low';
     }
-    return { key: key, id: id, ar: p.ar, en: p.en, value: fmt(v, p), unit: p.unit || '', age: age, range: range };
+    return { key: key, id: id, ar: p.ar, en: p.en, value: fmt(v, p), unit: p.unit || '', age: age, range: range, warn: p.warn || null };
   }
 
   function readings() {

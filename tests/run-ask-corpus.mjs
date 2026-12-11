@@ -45,25 +45,33 @@ await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, devi
 await call('Page.navigate', { url: `http://localhost:${PORT}/index.html` });
 await sleep(2800);
 
-const SEED = (withCar) => `(() => {
+const PROFILES = {
+  car: { car: true, codes: [{ code: 'P0118', status: 'stored', module: 'engine' }], live: { '05': 112, '0C': 820, '10': 3.2, '0B': 32 } },
+  carcool: { car: true, codes: [], live: { '05': 88, '0C': 780, '10': 3.1, '0B': 34 } },
+  nocar: { car: false, codes: [], live: {} }
+};
+const SEED = (profile) => {
+  const p = PROFILES[profile] || PROFILES.car;
+  return `(() => {
   const now = Date.now();
   SAD.db.license = { key: 'SAD-TEST-TEST-TEST', tier: 'pro', provider: 'local', activatedAt: now, checkedAt: now, expires: null, device: SAD.licenseClient.deviceId() };
   SAD.isActive = () => true; if (SAD.routeOpen) SAD.routeOpen = () => true;
-  SAD.db.vehicles = ${withCar ? "[{ id: 'v1', make: 'تويوتا', model: 'كورولا', year: 2016, plate: 'ABC 123', fuel: 'petrol', engineL: 1.6 }]" : '[]'};
-  SAD.db.activeVehicleId = ${withCar ? "'v1'" : 'null'};
-  SAD.dtcs = { stored: ${withCar ? "[{ code: 'P0118', status: 'stored', module: 'engine' }]" : '[]'}, pending: [], permanent: [], at: now };
-  SAD.live.last = ${withCar ? "{ '05': 112, '0C': 820, '10': 3.2, '0B': 32 }" : '{}'};
+  SAD.db.vehicles = ${p.car ? "[{ id: 'v1', make: 'تويوتا', model: 'كورولا', year: 2016, plate: 'ABC 123', fuel: 'petrol', engineL: 1.6 }]" : '[]'};
+  SAD.db.activeVehicleId = ${p.car ? "'v1'" : 'null'};
+  SAD.dtcs = { stored: ${JSON.stringify(p.codes)}, pending: [], permanent: [], at: now };
+  SAD.live.last = ${JSON.stringify(p.live)};
   SAD.live.lastT = now - 3000;
   if (SAD.askFlow) SAD.askFlow.reset();
   if (SAD.askDlg) SAD.askDlg.reset();
   SAD.save && SAD.save();
   return JSON.stringify({ hasCar: !!(SAD.askCtx && SAD.askCtx.snapshot().hasCar), codes: (SAD.askCtx ? SAD.askCtx.codes().length : -1) });
 })()`;
+};
 
 const corpus = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/ask-corpus.json'), 'utf8'));
 let pass = 0; const fails = [];
 for (const c of corpus.cases) {
-  const seedInfo = await ev(SEED(c.seed === 'car'));
+  const seedInfo = await ev(SEED(c.seed || 'car'));
   const turns = JSON.stringify(c.turns);
   const run = `(() => {
     if (SAD.askFlow) SAD.askFlow.reset();
@@ -77,6 +85,8 @@ for (const c of corpus.cases) {
   try { a = JSON.parse(await ev(run)); b = JSON.parse(await ev(run)); }
   catch (e) { fails.push({ name: c.name, why: e.message }); continue; }
   const last = a[a.length - 1];
+  /* the app prints Arabic-Indic digits; expectations are written in Latin digits */
+  const plain = (x) => String(x || '').replace(/[٠-٩]/g, (c) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)));
   if ((c.expect || {}).facts) {
     const snap = JSON.parse(await ev(`JSON.stringify((()=>{const s=SAD.askCtx.snapshot();return {hasCar:s.hasCar, codes:s.codes.length, coolant: s.readings.coolant ? s.readings.coolant.value : null, coolantRange: s.readings.coolant ? s.readings.coolant.range : null}})())`));
     const want = c.expect.facts;
@@ -87,10 +97,11 @@ for (const c of corpus.cases) {
   const x = c.expect || {};
   if (x.id && last.id !== x.id) why.push(`id ${last.id} != ${x.id}`);
   if (x.idStarts && !String(last.id || '').startsWith(x.idStarts)) why.push(`id ${last.id} does not start with ${x.idStarts}`);
-  (x.textHas || []).forEach((t) => { if (!last.text.includes(t)) why.push(`missing "${t}"`); });
-  (x.textNotHas || []).forEach((t) => { if (last.text.includes(t)) why.push(`must not contain "${t}"`); });
+  (x.textHas || []).forEach((t) => { if (!plain(last.text).includes(t)) why.push(`missing "${t}"`); });
+  (x.textNotHas || []).forEach((t) => { if (plain(last.text).includes(t)) why.push(`must not contain "${t}"`); });
   if (JSON.stringify(a) !== JSON.stringify(b)) why.push('not deterministic: two runs differ');
   if (why.length) fails.push({ name: c.name, why: why.join('; '), got: last });
+  if (process.env.SHOW) console.log('      text: ' + String(last.text));
   else pass++;
   console.log((why.length ? 'FAIL ' : 'ok   ') + c.name + '  [' + seedInfo + ']');
   if (why.length) console.log('      ' + why.join('; ') + '\n      got: ' + String(last.text).slice(0, 160));

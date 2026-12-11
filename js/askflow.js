@@ -651,6 +651,76 @@
     return noteAnswer(b, o);
   }
 
+  /* ---- what the car itself is showing ----
+     An answer that ignores the car in front of the person is the same answer for a car with a
+     code on the screen and a car with nothing. These two sentences put the car's own state into
+     the answer: the code that is really present, and the last value of the reading that decides
+     the question, with its age and whether it sits inside the range the app prints. Nothing is
+     stated that the app does not hold; a reading that is not there is not mentioned. ---- */
+  const num = (n) => {
+    const d = String(Math.abs(Math.round(n)));
+    if (SAD.lang !== 'ar') return String(Math.round(n));
+    const ar = '٠١٢٣٤٥٦٧٨٩';
+    return d.replace(/[0-9]/g, (c) => ar[+c]);
+  };
+  const TOPIC_READINGS = {
+    overheat: ['coolant', 'iat'], misfire: ['ltft', 'rpm'], weak: ['maf', 'map'],
+    fueluse: ['ltft', 'stft'], start: ['volts', 'rpm'], charging: ['volts'],
+    gearbox: ['rpm', 'speed'], smoke: ['ltft'], water: ['coolant'], elec: ['volts'],
+    noise: ['rpm'], brakes: ['speed'], ac: ['iat'], tyres: ['speed'], oil: ['rpm']
+  };
+  const TOPIC_CAUSES = {};
+  BR.forEach((b) => {
+    const ids = [];
+    b.opts.forEach((o) => (o.causes || []).forEach((id) => { if (ids.indexOf(id) < 0) ids.push(id); }));
+    TOPIC_CAUSES[b.id] = ids;
+  });
+
+  /* the code on the screen, when the library's own cause graph for this topic holds it */
+  function codeSentence(topicId) {
+    const ctx = SAD.askCtx;
+    if (!ctx) return '';
+    const hit = ctx.codeFor(TOPIC_CAUSES[topicId] || []);
+    if (!hit) return '';
+    const sevAr = ['', 'معلومة', 'تنبيه', 'تحذير', 'حرج'][hit.sev || 0] || '';
+    return T('On the screen you have ' + hit.code + (sevAr ? ', its level is ' + sevAr + '.' : '.'),
+      'وعلى الشاشة عندك ' + hit.code + (sevAr ? '، مستواه ' + sevAr + '.' : '.'));
+  }
+
+  /* the reading that decides this question, quoted with its age and its range */
+  function readingSentence(topicId) {
+    const ctx = SAD.askCtx;
+    if (!ctx) return '';
+    const keys = TOPIC_READINGS[topicId] || [];
+    for (let i = 0; i < keys.length; i++) {
+      const r = ctx.reading(keys[i]);
+      if (!r) continue;
+      const age = r.age == null ? '' : (r.age <= 1 ? T(' from a moment ago', ' من لحظة') : T(' from ' + r.age + ' seconds ago', ' من ' + num(r.age) + ' ثواني'));
+      const val = num(r.value) + (r.unit ? ' ' + r.unit : '');
+      if (r.range === 'high' && r.warn && r.warn[1] != null) {
+        return T('Last reading: ' + r.en + ' ' + val + age + ', above the limit the app flags (' + num(r.warn[1]) + ' ' + r.unit + ').',
+          'آخر قراية: ' + r.ar + ' ' + val + age + '، وده فوق الحد اللي التطبيق بينبّه عنده (' + num(r.warn[1]) + ' ' + r.unit + ').');
+      }
+      if (r.range === 'low' && r.warn && r.warn[0] != null) {
+        return T('Last reading: ' + r.en + ' ' + val + age + ', below the limit the app flags (' + num(r.warn[0]) + ' ' + r.unit + ').',
+          'آخر قراية: ' + r.ar + ' ' + val + age + '، وده تحت الحد اللي التطبيق بينبّه عنده (' + num(r.warn[0]) + ' ' + r.unit + ').');
+      }
+      return T('Last reading: ' + r.en + ' ' + val + age + ', inside the range the app expects.',
+        'آخر قراية: ' + r.ar + ' ' + val + age + '، وجوه المدى اللي التطبيق متوقعه.');
+    }
+    return '';
+  }
+  function evidence(topicId) {
+    return [codeSentence(topicId), readingSentence(topicId)].filter(Boolean).join(' ');
+  }
+  /* the answer plus what the car is showing, never the same sentence twice */
+  function withEvidence(r, topicId) {
+    if (!r || !r.text || !topicId) return r;
+    const ev = evidence(topicId);
+    if (!ev || r.text.indexOf(ev) >= 0) return r;
+    return Object.assign({}, r, { text: r.text + ' ' + ev });
+  }
+
   /* ---- the session: the last few turns, and which branches have already been narrowed ----
      The thread itself lives in SAD.askDlg so it outlives one call; the variables here mirror it
      so the rest of this file reads the same way it always did. ---- */
@@ -775,7 +845,7 @@
           const line = pick('out:car', OUT_CAR, nq);
           return { id: r.id, state: 'talk', text: T(line.en, line.ar), chips: (r.chips && r.chips.length) ? r.chips : ['start', 'sev'] };
         }
-        return Object.assign({}, r, { text: decorate(r.text) });
+        return withEvidence(Object.assign({}, r, { text: decorate(r.text) }), b.id);
       }
       if (b && branchScore(b, nq) >= 2) return followOf(b, true);
       setPending(null);
@@ -801,17 +871,17 @@
       if (fk === 'why') {
         const cs = ids.map(cause).filter(Boolean).slice(0, 3);
         if (cs.length) {
-          return { id: 'follow:why', state: 'talk', chips: ['test', 'sev'],
+          return withEvidence({ id: 'follow:why', state: 'talk', chips: ['test', 'sev'],
             text: T('The causes the library holds for this: ' + cs.map((c) => c.en).join(' · ') + '.',
-              'الأسباب المرجحة في المكتبة للحالة دي: ' + cs.map((c) => c.ar).join(' · ') + '.') };
+              'الأسباب المرجحة في المكتبة للحالة دي: ' + cs.map((c) => c.ar).join(' · ') + '.') }, openTopic);
         }
       }
       if (fk === 'test') {
         const c = cause(ids[0]);
         if (c) {
-          return { id: 'follow:test', state: 'talk', chips: ['sev', 'causes'],
+          return withEvidence({ id: 'follow:test', state: 'talk', chips: ['sev', 'causes'],
             text: T('The first test: ' + c.test.en + ' If it passes: ' + c.fix.en,
-              'أول اختبار: ' + c.test.ar + ' ولو عدّى: ' + c.fix.ar) };
+              'أول اختبار: ' + c.test.ar + ' ولو عدّى: ' + c.fix.ar) }, openTopic);
         }
       }
       if (fk === 'more') {
@@ -821,9 +891,9 @@
         const nextId = dlg ? dlg.nextCause() : null;
         const c2 = cause(nextId);
         if (c2) {
-          return { id: 'follow:more', state: 'talk', chips: ['test', 'sev'],
+          return withEvidence({ id: 'follow:more', state: 'talk', chips: ['test', 'sev'],
             text: T('The next cause in the library: ' + c2.en + '. Test: ' + c2.test.en,
-              'السبب اللي بعده في المكتبة: ' + c2.ar + '. الاختبار: ' + c2.test.ar) };
+              'السبب اللي بعده في المكتبة: ' + c2.ar + '. الاختبار: ' + c2.test.ar) }, openTopic);
         }
         return { id: 'follow:more', state: 'talk', chips: ['start', 'sev'],
           text: T('That is every cause the library holds for this one. The next step is the test above.',
@@ -881,7 +951,7 @@
             const f = followOf(b, false);
             const ack0 = greetAck(nq);
             if (ack0) f.text = T(ack0.ack.en, ack0.ack.ar) + ' ' + f.text;
-            return f;
+            return withEvidence(f, b.id);
           }
         }
       } else if (m.mode === 'two') {
@@ -901,7 +971,7 @@
         const f2 = followOf(b2, false);
         const ack1 = greetAck(nq);
         if (ack1) f2.text = T(ack1.ack.en, ack1.ack.ar) + ' ' + f2.text;
-        return f2;
+        return withEvidence(f2, b2.id);
       }
     }
 

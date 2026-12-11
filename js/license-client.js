@@ -24,30 +24,45 @@
   };
   /* One id per install, and its shape never changes. A build that changed how the id was made made
      every existing customer look like a brand-new device: on a one-device licence that is a
-     device-limit refusal, and on a multi-device one it silently eats a slot. So the stored id wins.
-     Reuse whatever is already stored (localStorage, or the native store if an older build wrote
-     there), copy it into both so it survives, and only when nothing at all is stored ask the shell
-     for its own id: ANDROID_ID hashed on the phone (DeviceInfo), which does not change when the app
-     data is cleared or the app is installed again, so a reinstall on the same phone is the same
-     device. A browser has no such id and keeps the random one. Nothing here reads hardware, the
-     package name or the app version. */
+     device-limit refusal, and on a multi-device one it silently eats a slot. So the id a device is
+     already bound to wins, and so does whatever is already stored.
+     The id itself comes from the phone: the shell hashes ANDROID_ID on the device (DeviceInfo) and
+     hands back a short 'dev-' id, which is the same after the app data is cleared or the app is
+     installed again. A browser has no such id and keeps a random one.
+     Nothing here reads hardware, the package name or the app version. */
   const IDKEY = 'sad.device';
   const okId = (v) => typeof v === 'string' && v.length >= 8 && v.length <= 100;
   const idFromLS = () => { try { const v = localStorage.getItem(IDKEY); return okId(v) ? v : null; } catch (e) { return null; } };
   const putLS = (v) => { try { localStorage.setItem(IDKEY, v); } catch (e) {} };
   const prefs = () => { try { const cap = window.Capacitor; return (cap && cap.Plugins && cap.Plugins.Preferences) || null; } catch (e) { return null; } };
   const putPref = (v) => { const p = prefs(); if (p && p.set) { try { Promise.resolve(p.set({ key: IDKEY, value: v })).catch(function () {}); } catch (e) {} } };
+  /* the random fallback has the shape 'dev-' + 15 characters (a base36 timestamp and some noise);
+     the phone's own hashed id has 16. A stored id of the random shape is the one case where a
+     better id may replace it, and only while nothing is bound to it. */
+  const randomShape = (v) => typeof v === 'string' && /^dev-[a-z0-9]{15}$/.test(v);
   let prefId = null;            // an id found in the native store, if one was ever written there
   let shellId = null;           // the shell's own hashed ANDROID_ID, once it has answered
+  let idSource = null;          // how the id in hand was decided, for the audit trail
   const boundId = () => { try { const l = SAD.db && SAD.db.license; return l && l.provider === 'supabase' && okId(l.device) ? l.device : null; } catch (e) { return null; } };
-  /* the shell hashes ANDROID_ID on the phone and hands back the same short 'dev-' id after an
-     uninstall, so a reinstall on the same phone is the same device. Asked once. */
+  /* The shell hashes ANDROID_ID on the phone, so the answer is the same after a wipe or a reinstall.
+     The bridge reaches a plugin two ways: through a registered proxy when the page bundles
+     @capacitor/core, or straight through Capacitor.nativePromise, which the native bridge always
+     provides. This page is plain scripts with no bundler, so nativePromise is the one that works in
+     the app; the proxy is tried first in case the page ever gains the runtime. Asked once. */
   let shellAsk = null;
   const askShell = function () {
     if (shellAsk) return shellAsk;
-    const cap = window.Capacitor, di = cap && cap.Plugins && cap.Plugins.DeviceInfo;
-    if (!di || !di.get) { shellAsk = Promise.resolve(null); return shellAsk; }
-    shellAsk = Promise.resolve(di.get()).then(function (r) { return (r && okId(r.id)) ? r.id : null; }).catch(function () { return null; });
+    const cap = window.Capacitor;
+    if (!cap) { shellAsk = Promise.resolve(null); return shellAsk; }
+    let call = null;
+    try {
+      const di = cap.Plugins && cap.Plugins.DeviceInfo;
+      if (di && di.get) call = Promise.resolve(di.get());
+      else if (cap.nativePromise) call = Promise.resolve(cap.nativePromise('DeviceInfo', 'get', {}));
+    } catch (e) { call = null; }
+    shellAsk = (call || Promise.resolve(null))
+      .then(function (r) { return (r && okId(r.id)) ? r.id : null; })
+      .catch(function () { return null; });
     return shellAsk;
   };
   /* the migration, once, on first launch after the update: whatever store already holds the id wins,
@@ -56,9 +71,15 @@
   (function () {
     const settle = function () {
       const b = boundId();
-      if (b) { putLS(b); putPref(b); return; }
-      if (idFromLS() || prefId) return;
-      askShell().then(function (id) { if (id) { shellId = id; putLS(id); putPref(id); } });
+      if (b) { putLS(b); putPref(b); idSource = 'bound'; return; }
+      const stored = idFromLS() || prefId;
+      if (stored) {
+        /* an id this phone was activated with is never replaced here; that is decided in deviceIdReady,
+           where the stored licence record is certainly loaded */
+        idSource = 'stored';
+        return;
+      }
+      askShell().then(function (id) { if (id) { shellId = id; putLS(id); putPref(id); idSource = 'phone'; } });
     };
     const p = prefs();
     if (!p || !p.get) { settle(); return; }
@@ -71,30 +92,40 @@
     } catch (e) { settle(); }
   })();
   C.nativeDeviceId = function () { return prefId; };
-  /* the id, with the shell's answer waited for: every call that sends the id to the server uses
-     this one, so the very first activation after a reinstall already carries the stable id */
+  C.deviceIdSource = function () { return idSource; };
+  /* the id, with the phone's answer waited for. Every call that sends the id to the server uses this
+     one, so the first activation after a reinstall already carries the stable id.
+     The order is: an id the server already bound, then the phone's own hashed id when the stored one
+     was the random fallback, then whatever is stored, then the phone's id, then a random one. */
   C.deviceIdReady = function () {
     const b = boundId();
-    if (b) { putLS(b); putPref(b); return Promise.resolve(b); }
+    if (b) { putLS(b); putPref(b); idSource = 'bound'; return Promise.resolve(b); }
     const stored = idFromLS() || prefId;
-    if (okId(stored)) { if (!idFromLS()) putLS(stored); putPref(stored); return Promise.resolve(stored); }
-    if (shellId) { putLS(shellId); putPref(shellId); return Promise.resolve(shellId); }
-    return askShell().then(function (id) {
-      if (id) { shellId = id; putLS(id); putPref(id); return id; }
-      return C.deviceId();
-    });
+    const adopt = function () {
+      return askShell().then(function (id) {
+        if (id) { shellId = id; putLS(id); putPref(id); idSource = 'phone'; return id; }
+        return null;
+      });
+    };
+    if (okId(stored)) {
+      if (!idFromLS()) putLS(stored); putPref(stored);
+      if (randomShape(stored)) return adopt().then(function (id) { idSource = id ? 'phone' : 'stored'; return id || stored; });
+      idSource = 'stored';
+      return Promise.resolve(stored);
+    }
+    return adopt().then(function (id) { return id || C.deviceId(); });
   };
 
   C.deviceId = function () {
     /* an activation the server already bound keeps the id it was bound with, so an update never
        makes a working phone look like a second device */
-    let lic = null; try { lic = (SAD.db && SAD.db.license) || null; } catch (e) {}
-    if (lic && lic.provider === 'supabase' && lic.device) { putLS(lic.device); putPref(lic.device); return lic.device; }
+    const b = boundId();
+    if (b) { putLS(b); putPref(b); idSource = 'bound'; return b; }
     const stored = idFromLS() || prefId;
-    if (okId(stored)) { if (!idFromLS()) putLS(stored); putPref(stored); return stored; }
-    if (shellId) { putLS(shellId); putPref(shellId); return shellId; }
+    if (okId(stored)) { if (!idFromLS()) putLS(stored); putPref(stored); idSource = 'stored'; return stored; }
+    if (shellId) { putLS(shellId); putPref(shellId); idSource = 'phone'; return shellId; }
     const d = 'dev-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
-    putLS(d); putPref(d);
+    putLS(d); putPref(d); idSource = 'random';
     return d;
   };
 

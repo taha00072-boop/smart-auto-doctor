@@ -9,7 +9,26 @@
 (function () {
   'use strict';
   const SAD = window.SAD, T = SAD.T;
-  const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  /* In the installed app the page DOES have window.webkitSpeechRecognition, but the WebView has no
+     speech service behind it: starting it there takes the whole app down (the phone drops to the
+     launcher). So inside the shell the web API is never constructed at all; the phone's own
+     recognizer is reached through the native Speech plugin instead. In a real browser the web API
+     is the normal path and stays exactly as it was. */
+  const cap = window.Capacitor;
+  const isNative = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+  const bridge = function () { try { return (cap && cap.Plugins && cap.Plugins.Speech) || null; } catch (e) { return null; } };
+  const Ctor = isNative ? null : (window.SpeechRecognition || window.webkitSpeechRecognition || null);
+  const nativeCode = function (e) {
+    const c = String((e && (e.code || e.message)) || '');
+    if (/denied|permission/i.test(c)) return 'denied';
+    if (/no-speech|no_match|timeout/i.test(c)) return 'no-speech';
+    if (/network/i.test(c)) return 'network';
+    if (/busy|not-readable/i.test(c)) return 'not-readable';
+    if (/aborted/i.test(c)) return 'aborted';
+    if (/no-device|audio/i.test(c)) return 'no-device';
+    if (/unavailable|service/i.test(c)) return 'none';
+    return 'failed';
+  };
   let rec = null;
   /* every listen() bumps this, so a retry that was queued before the user closed the mic
      cannot open it again behind his back */
@@ -21,11 +40,17 @@
   const lang = () => langFallback || (SAD.lang === 'ar' ? 'ar-EG' : 'en-US');
 
   const V = (SAD.voice = {
-    available: !!Ctor,
+    available: isNative ? !!bridge() : !!Ctor,
+    native: isNative,
     lang: lang,
     /* 'offline' (on the phone) | 'download' (pack available but not on the phone yet)
        | 'net' (browser service, needs internet) | 'none' (no speech API at all) */
     mode: async function () {
+      if (isNative) {
+        const b = bridge();
+        if (!b || !b.isAvailable) return 'none';
+        try { const r = await b.isAvailable(); return r && r.available ? 'native' : 'none'; } catch (e) { return 'none'; }
+      }
       if (!Ctor) return 'none';
       try {
         if (Ctor.available) {
@@ -46,6 +71,7 @@
     },
     stop: function () {
       gen++;
+      if (isNative) { const b = bridge(); try { if (b && b.stop) b.stop(); } catch (e) {} return; }
       if (!rec) return;
       try { rec.stop(); } catch (e) {}
       rec = null;
@@ -55,6 +81,9 @@
        gives up with "no speech" while the person is still looking at the dialog.
        'granted' | 'denied' | 'no-device' | 'unknown' */
     permission: async function () {
+      /* the shell asks the phone for the microphone inside the listen call, so there is nothing to
+         check here without triggering a second dialog */
+      if (isNative) return 'unknown';
       try {
         if (navigator.permissions && navigator.permissions.query) {
           const st = await navigator.permissions.query({ name: 'microphone' });
@@ -79,6 +108,30 @@
        that never answers at all, both say so instead of leaving the mic lit and silent. */
     listen: function (opts) {
       const o = opts || {};
+      if (isNative) {
+        const b = bridge();
+        if (!b || !b.listen) { o.onError && o.onError('none'); return false; }
+        V.stop();
+        const my = gen;
+        let sub = null;
+        try { sub = b.addListener ? b.addListener('partial', (ev) => { if (my === gen && ev && ev.text) o.onPartial && o.onPartial(String(ev.text)); }) : null; } catch (e) {}
+        o.onState && o.onState('listening');
+        const done = () => { try { if (sub && sub.remove) sub.remove(); } catch (e) {} };
+        Promise.resolve(b.listen({ lang: lang() })).then(function (r) {
+          done();
+          if (my !== gen) return;
+          o.onState && o.onState('done');
+          const t = r && r.text ? String(r.text).trim() : '';
+          if (t) { o.onText && o.onText(t); return; }
+          o.onError && o.onError('no-speech');
+        }).catch(function (e) {
+          done();
+          if (my !== gen) return;
+          o.onState && o.onState('done');
+          o.onError && o.onError(nativeCode(e));
+        });
+        return true;
+      }
       if (!Ctor) { o.onError && o.onError('none'); return false; }
       V.stop();
       const my = gen;

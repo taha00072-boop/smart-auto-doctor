@@ -285,6 +285,7 @@
   function browserListen(mode) {
     const mic = $('#am-mic');
     if (mode === 'net') note(T('On this phone the mic uses the browser service and needs internet. The typed question works offline.', 'على التليفون ده المايك بيمشي على خدمة المتصفح وبيحتاج إنترنت. السؤال المكتوب شغال أوفلاين.'));
+    else if (mode === 'native') note(T('Listening on the phone… speak.', 'بسمعك على التليفون… اتكلم.'));
     else note(T('Listening… speak, and I will answer.', 'بسمعك… اتكلم وأنا برد.'));
     SAD.voice.listen({
       local: mode === 'offline',
@@ -384,6 +385,14 @@
   async function decide() {
     const mode = await SAD.voice.mode();
     const local = SAD.voiceLocal ? await SAD.voiceLocal.ready() : false;
+    /* the phone's own recognizer, inside the installed app */
+    if (mode === 'native') return browserListen('native');
+    if (mode === 'none' && SAD.voice && SAD.voice.native) {
+      note(T('This phone has no speech service the app can use. Typing works the same.', 'التليفون ده مفيهوش خدمة صوت التطبيق يقدر يستخدمها. الكتابة شغالة بنفس الطريقة.'));
+      const mb = $('#am-mic'); if (mb) { mb.classList.remove('on'); mb.setAttribute('aria-disabled', 'true'); mb.style.opacity = '.45'; }
+      setState('idle');
+      return;
+    }
     if (mode === 'offline') return browserListen('offline');
     if (mode === 'net' && navigator.onLine) return browserListen('net');
     if (local) return localListen();

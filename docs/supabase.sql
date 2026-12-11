@@ -139,6 +139,18 @@ revoke execute on function public.check_license(text, text)                   fr
 grant  execute on function public.activate_license(text, text) to anon, authenticated;
 grant  execute on function public.check_license(text, text)    to anon, authenticated;
 
+-- The self-trial from the start screen (public_start_trial, created by the license panel's
+-- migration 004) is CLOSED as of 11 Dec 2026. It ran with the public key, so anyone could open a
+-- trial without a code. The live project was fixed with a revoke in the SQL editor; this keeps a
+-- restore from these files closed too. The guard is because this file does not create the function:
+-- on a project that never had it, there is nothing to revoke.
+do $$ begin
+  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+             where n.nspname = 'public' and p.proname = 'public_start_trial') then
+    execute 'revoke execute on function public.public_start_trial(text, text, text, text) from public, anon, authenticated';
+  end if;
+end $$;
+
 -- remove the old v1 function if you ever created it
 drop function if exists public.verify_license(text, text);
 

@@ -248,7 +248,7 @@
     const note = SAD.carsNote(c);
     return `<details class="carcard" data-id="${esc(c.id)}">
       <summary>
-        <span class="cc-h"><b>${esc(c.make)} ${esc(c.model)}</b><span class="cc-y">${years(c)}</span></span>
+        <span class="cc-h"><b><bdi dir="ltr">${esc(c.make)}</bdi> <bdi dir="ltr">${esc(c.model)}</bdi></b><span class="cc-y">${years(c)}</span></span>
         <span class="cc-t"><span class="chip k-${esc(c.kind)}">${esc(T(KIND[c.kind][0], KIND[c.kind][1]))}</span><span class="st ${esc(c.status)}">${esc(stT(c.status))}</span></span>
       </summary>
       <div class="cc-body">

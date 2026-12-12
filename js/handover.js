@@ -84,6 +84,12 @@
 
   async function printIt(h) {
     if (!h) return;
+    /* a sheet whose only content is a date and a car, with two lines to sign, invites a signature that
+       certifies nothing. Nothing recorded, nothing prints. */
+    if (!(h.photos || []).length && !String(h.note || '').trim()) {
+      if (SAD.toast) SAD.toast(T('Nothing is recorded for this handover yet: add a photo or a note first, then the sheet has something to show.', 'مفيش حاجة متسجلة في التسليم ده لسه: ضيف صورة أو ملاحظة الأول، وبعدها الورقة يبقى فيها حاجة تتعرض.'), 'warn');
+      return;
+    }
     const box = document.createElement('section');
     box.className = 'card report'; box.id = 'ho-printbox';
     const imgs = [];

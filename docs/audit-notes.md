@@ -293,3 +293,23 @@ letter is never guessed from pixels.
   held to.
 - `reportid` is not a route: it falls through to the not-found screen, which is correct behaviour, not
   a defect. The not-found screen was read in the previous batch.
+
+### Parent decisions, third set (14:38)
+- The emergency exit tile is called «مش من دول» and sits apart from the list, below a gap, so it
+  cannot be read as another situation.
+- The Maintenance formal-Arabic fixes are approved, with the tatweel and the tanween.
+- «المطافي» stays: the screen is colloquial on purpose.
+
+### By-eye findings, first English screens (home, diagnose, staff, jobs)
+- Diagnose, English: the Egypt notes print «In Egypt Short trips in traffic never let the plug reach
+  its cleaning temperature...» — the bold label runs straight into the sentence with no separator
+  (js/data/egcauses.js line 93 builds `<b>In Egypt</b> ` then the text). English needs a colon there;
+  the Arabic «في مصر» reads correctly without one, so the fix is language-specific.
+- Diagnose, English: the page title prints the car name in Arabic, «Diagnose: تويوتا كورولا 2016»,
+  because the car was entered in Arabic. Car names follow the language when they are picked from the
+  list; a name typed by hand does not. Lead for the owner: whether a hand-typed Arabic make should be
+  mapped to English on the English screen.
+- «≈ Probable · weak Worn or fouled spark plug» in the text dump is a chip followed by its sentence, so
+  it reads correctly on screen; the run-together is the text extraction, not the screen. Not a finding.
+- Clean: home, staff, jobs. The English copy is plain and honest («inferred from RPM and battery»,
+  «The app itself stays offline», «nobody can change it afterwards from this screen»).

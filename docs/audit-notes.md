@@ -568,3 +568,35 @@ Then the parent's three points on the guide itself:
    card and the floating pill is 105px at 390, 41px at 834 and 124px at 1440. Nothing is trapped under
    the pill at rest. The cut in the screenshot was the card scrolled to the top of a viewport shorter
    than the card, which is what a fixed bar does to anything it passes over.
+
+## Browser BLE, the copy rulings, the detector, and the emergency screen (this run)
+
+- **BLE (0dbb11b).** One picker per attempt: a chooser cancel is a cancel, not a retry, because a second
+  requestDevice() needs a fresh press. The radio is asked with getAvailability() before the picker and
+  again after a failure, so "no Bluetooth" is never reported as "you picked nothing". RX may live on one
+  service and TX on another; a service carrying both still wins. fff0 was listed twice and is once now.
+  tests/ble.mjs covers all of it, 9 cases, and belongs in the gate as a fourth command.
+- **Connect screen (7166fd7).** A stopped attempt shows the connect action, not a stop button, and the
+  cancel line names that button.
+- **iPhone trial wording + vendor rule (ef4023d).** Trial, not supported, may not connect at all, in front
+  of the sentence, in all three places plus the Ask-the-mechanic answer. ArCoon is out with no disclaimer.
+  The adapter guide is four kinds, never brands. Bluefy stays: a browser the reader installs is an
+  instruction, an adapter brand is a shop recommendation.
+- **Check 7.** An iPhone line that mentions connecting must carry the trial hedge. Proved with a probe in
+  both directions; its first version silently passed everything because the quote regex drifted.
+- **Detector (4f29e86).** The sweep reads text nodes and skips bdi-wrapped runs, and tests `.card.bad`
+  rather than any `.bad`. Four probes, both directions. 26 -> 10 -> 9 flagged, all nine intentional Latin
+  that is not yet marked with bdi.
+- **Emergency screen (ff6304f, 4919fdc).** The body was Arabic-only in the English build: `when`, `do`,
+  `dont` and `ask` now carry English beside the Arabic, translated line for line with nothing added and
+  nothing dropped. Arabic untouched.
+- **English is British, uniformly:** analyse 35, litre 36, tyre 62, licence 21, kilometre 15, colour 13,
+  centre 10, programme 6, dialler 3, behaviour 2, grey 1, and not one American form in the build.
+- **Side rail (bbec3ae, ea494a5).** Above 900px the bottom pill becomes a rail in the gutter, so no screen
+  is ever read through a bar; guide rows shrink to their own line. Phone proof: byte-identical text and
+  pixels at 390 on connect, car log and money.
+
+Print documents verified on paper: invoice, workshop report, car report, pre-buy, parts book. Still to
+verify: customer card (print path returned no sheet), delivery sheet, handover sheet, emissions readiness,
+diagnosis report. The last four print from a record or a scan, so they need seeded data before their
+buttons exist.

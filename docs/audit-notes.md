@@ -527,3 +527,26 @@ width is still unverified, and the invoice is also one of the nine documents nev
 Proof nothing on a phone moved: at 390px the car log, money and home screens render byte-identical text
 before and after the change; the only pixel difference is antialias noise (luma sum 0 on the car log,
 212 over a 51x75 patch on home). `node tests/checks.mjs` green, `node tests/run-ask-corpus.mjs` 17/17.
+
+## The invoice, on paper and at width (print path, no hooks in the app)
+
+Captured through `tests/printpdf.mjs` with a seeded shop (`/tmp/shopseed.js`): one A4 page, PDF at
+`/downloads/invoice-a4.pdf`, page render at `/downloads/invoice-page-1.png`, screen at 1440 in
+`/downloads/invoice-wide-1440.png`.
+
+Right: one page. The money adds up (180 + 720 parts, 350 labour, total 1250). Arabic-Indic digits, the
+`٬` thousands mark in the total, `ج.م` after the number. The plate stays Latin inside the Arabic line.
+The customer's name and phone print. The footer says page 1 of 1. The workshop name, phone and address
+print in the header.
+
+Findings:
+1. **The customer's name and a date print under an empty «توقيع العميل» line** (`js/signpad.js:99` builds
+   `under` from `nameOf`/`opt.custName` even when no signature exists). On paper that reads as a signed and
+   dated acceptance the customer never gave, against the owner's own rule. Report to the parent; do not
+   change the signature contract on my own judgment.
+2. **The money expression reads in two different orders.** On screen a row shows «٧٢٠ ج.م = ١٨٠ ج.م × ٤»;
+   the same row on paper shows «٤ × ١٨٠ ج.م = ٧٢٠ ج.م». Same string, different bidi resolution, so one of
+   the two is backwards. Needs the expression isolated (bdi or an explicit direction) before it goes to a
+   customer.
+3. The shop avatar prints as a lone «و» in a circle. It is the workshop's initial, but on paper it reads as
+   a stray letter rather than a mark.

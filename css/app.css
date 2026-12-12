@@ -876,6 +876,9 @@ html[data-theme="light"] .alertbar.bad{animation-name:sadflashLight}
   header.top,body.route-home header.top{padding-inline:max(16px,calc((100% - var(--wrap)) / 2))}
   /* the page column */
   main#view{max-width:var(--wrap);margin-inline:auto;padding-bottom:110px}
+  /* a paragraph is read, not stretched: on a wide screen the line stops at a length the eye can
+     follow, and the block centres in its card instead of running the whole column */
+  main#view p{max-width:68ch;text-wrap:pretty}
   /* home: hero and tiles share the column, and the last row clears the floating bar */
   body.route-home main#view{max-width:var(--wrap);margin-inline:auto;padding:0 20px 96px}
   body.route-home .hphoto{height:var(--hero-h-mid)}
@@ -913,7 +916,10 @@ html[data-theme="light"] .alertbar.bad{animation-name:sadflashLight}
 @media (min-width:900px){
   /* no side rail and no top bar: one navigation, the same floating bar on every size */
   #app{grid-template-columns:minmax(0,1fr)}
-  main#view{padding-bottom:110px}
+  /* the pill floats above the page, so the page keeps clear of it: the last card and its buttons
+     are never left underneath it */
+  main#view{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+  html{scroll-padding-bottom:132px}
 }
 @media (min-width:1200px){
   :root{--wrap:1160px}
@@ -937,9 +943,13 @@ html[data-theme="light"] .alertbar.bad{animation-name:sadflashLight}
 @media (min-width:600px){
   .g2.tiles-uni{gap:12px}
   .g2.tiles-uni>.tc{flex-basis:calc((100% - 24px) / 3);width:calc((100% - 24px) / 3);min-height:126px}
+  /* four tiles are two and two, never three and one: a lone tile on a second row reads as a tile
+     that failed to load, and the row is meant to be counted at a glance */
+  .g2.tiles-uni:has(>.tc:nth-child(4):last-child)>.tc{flex-basis:calc((100% - 12px) / 2);width:calc((100% - 12px) / 2)}
 }
 @media (min-width:1200px){
   .g2.tiles-uni>.tc{flex-basis:calc((100% - 36px) / 4);width:calc((100% - 36px) / 4);min-height:134px}
+  .g2.tiles-uni:has(>.tc:nth-child(4):last-child)>.tc{flex-basis:calc((100% - 36px) / 4);width:calc((100% - 36px) / 4)}
 }
 
 /* the first four tools are the daily loop. Same surface as every other tile in both themes;

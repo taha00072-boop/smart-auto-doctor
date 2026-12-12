@@ -53,6 +53,22 @@ await ev(`(() => {
      not reading screens */
   SAD.session = { label: 'ELM327 (audit)', info: { protocol: 'ISO 15765-4 CAN', adapter: 'ELM327 v1.5' }, close: function () {} };
   try { SAD.setStatus && SAD.setStatus('on'); } catch (e) { }
+  /* workshop data, so the screens that are mostly tables are captured with rows in them: an empty
+     state hides exactly the layout a wide screen is supposed to earn */
+  SAD.db.shop = {
+    custs: [
+      { id: 'c1', name: 'أحمد سيد', phone: '01001234567', car: 'تويوتا كورولا ٢٠١٦', plate: 'ABC 123' },
+      { id: 'c2', name: 'منى عبد الله', phone: '01112223334', car: 'فيات ١٢٨', plate: 'XYZ 456' }
+    ],
+    jobs: [
+      { id: 'j1', no: 'INV-1042', custId: 'c1', ts: now - 3 * 864e5, car: 'تويوتا كورولا ٢٠١٦', plate: 'ABC 123', work: 'تغيير طقم بوجيهات وتنظيف البوابة', km: 120400, labour: 350, parts: [{ name: 'طقم بوجيهات NGK', qty: 4, cost: 180 }, { name: 'فلتر هواء', qty: 1, cost: 220 }], status: 'خلص' },
+      { id: 'j2', no: 'INV-1043', custId: 'c2', ts: now - 864e5, car: 'فيات ١٢٨', plate: 'XYZ 456', work: 'زيت وفلتر', km: 88000, labour: 120, parts: [{ name: 'زيت موتور 5W-30', qty: 4, cost: 290 }], status: 'شغال' }
+    ],
+    parts: [
+      { id: 'p1', name: 'فلتر زيت', supplier: 'التوحيد', unit: 'قطعة', cost: 90, price: 140 },
+      { id: 'p2', name: 'طقم بوجيهات NGK', supplier: 'الأمانة', unit: 'طقم', cost: 180, price: 260 }
+    ]
+  };
   SAD.save(); SAD.lang = '${lang}'; SAD.applyLang && SAD.applyLang(); SAD.render();
   return 'seeded';
 })()`);

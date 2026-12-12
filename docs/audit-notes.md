@@ -177,3 +177,23 @@ Read so far, with what was seen:
 - Vibration button, checked against the source, says «ابدأ قياس ١٠ ثواني» — correct Arabic-Indic ten.
   At button size the ١ is a thin stroke and the ٠ a dot, so the ten reads as a single dot. Same
   legibility family as the tile zero, not a content fault.
+
+### By-eye findings, batch seven (Arabic)
+- Driving: when no alert is firing, the alert card still renders as an empty rounded box
+  (js/drive.js line 24, `<section class="card" id="dalert">`). A customer sees a blank card with
+  nothing in it. It should be hidden until it has something to say. This is the one item in the batch
+  a customer would notice without looking for it.
+- Driving: the hero speed and the trip card print Latin digits (`SAD.n` inside `<bdi dir="ltr">`), and
+  the gauge chip prints «820 rpm · 96.0 °C · 14.0 %». Same family as the trips screen: the Arabic card
+  should use the Arabic convention. The gauge chip is the arguable one, since those are raw
+  instrument readings.
+- Car notebook: the VIN field placeholder is hardcoded English, «17 characters», never translated
+  (js/carnet.js line 77). The model year placeholder is «2019» in Latin digits.
+- Car notebook: the native date inputs print «mm/dd/yyyy». That comes from the phone's own locale,
+  not from our copy, so on an Arabic phone it shows dd/mm/yyyy and on an English phone it shows
+  mm/dd/yyyy inside an Arabic app. We cannot change how the native input renders; the fix is a short
+  format hint next to the field, the way the odometer screen already has one. Lead, not a defect.
+- Clean: post-clear card, pre-trip step 1. Both read well and are honest about what they do not know.
+- Two false alarms written down so they are not re-opened: «نبّهني قبل» on the notebook is correct
+  (it reads like «نتبهي» at 2x), and «تمام، اللي بعده» on pre-trip is correct in the source
+  (the final ه reads like ة). Check the source before logging a single-letter fault.

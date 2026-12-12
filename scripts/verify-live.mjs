@@ -10,7 +10,7 @@ import fs from 'node:fs';
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = (arg('--base', 'https://smart-auto-doctor.vercel.app')).replace(/\/$/, '');
-const local = (fs.readFileSync('js/config.js', 'utf8').match(/VERSION:\s*'([^']+)'/) || [])[1];
+const local = (fs.readFileSync('js/config.js', 'utf8').match(/SAD\.build\s*=\s*'([^']+)'/) || [])[1];
 const bust = '?v=' + Date.now();
 
 const get = async (path) => {
@@ -28,6 +28,13 @@ say(!!local, 'version in js/config.js', local || 'not found');
 const sw = await get('/sw.js');
 const liveSw = (sw.match(/sad-v(\d+\.\d+\.\d+)/) || [])[1] || 'not found';
 say(liveSw === local, 'live web (sw.js)', liveSw);
+
+/* the app itself, as the browser receives it: the build string the running app reports */
+const cfgLive = await get('/js/config.js');
+const liveBuild = (cfgLive.match(/SAD\.build\s*=\s*'([^']+)'/) || [])[1] || 'not found';
+say(liveBuild === local, 'live app (js/config.js as served)', liveBuild);
+const home = await fetch(BASE + '/' + bust, { headers: { 'cache-control': 'no-cache' } });
+say(home.ok, 'live home page', String(home.status));
 
 /* the live download page: the file it offers, and that the file is really there at that size */
 const page = await get('/download.html');

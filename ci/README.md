@@ -46,3 +46,14 @@ supplied through the environment when the time comes.
   which is public on purpose and is not suitable for a store.
 - Excluded from the APK on purpose: `models/` and `vendor/` (local voice models and the
   transformers runtime, 138 MB). Anything that needs them will not work in the shell yet.
+
+## After every release: read the live site
+
+`npm run release:live` (`scripts/verify-live.mjs`) fetches the live site and compares it with
+`js/config.js` in the tree you just pushed: the app's own build string, the cache version in `sw.js`,
+the APK the download page offers, and that the APK is really there at the size on disk. It exits
+non-zero on any disagreement.
+
+Run it after the push, once Vercel has finished. It exists because both failures have already
+happened: a page that reported success while serving an older APK, and a web on 1.6.170 against a
+page on 1.6.89. The script's own output is not the proof; the live page is.

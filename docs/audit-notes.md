@@ -407,6 +407,7 @@ iPhone is parked. The Bluefy promise is untested against a real adapter and must
 7. The same strings exist in www/js; both copies change together.
 8. New check: no customer-facing string may mention iPhone, iOS, Bluefy or the App Store, so the
    promise cannot come back in a later edit.
-Open, not decided: js/views1.js:91 quotes the ArCoon seller saying the adapter works with Android and
-iPhone. That is a claim about the hardware, not about the app. Left as it is unless the parent says
-otherwise.
+9. js/views1.js:91 — the ArCoon seller quote about Android and iPhone comes out of the app. Parent's
+   reasoning: inside an Android-only app, a seller quote about iPhone reads as our own promise by
+   association, and an Android buyer has no use for it. If the fact matters it belongs in the owner's
+   own buying decision or on the download page, not on a connection screen.

@@ -238,3 +238,13 @@ Read so far, with what was seen:
   security settings are not in the file and every device activates on its own.
 - The `license` route renders the same activation screen as `start` — one screen, read once.
 - Clean: activation screen (the device id stays, as the owner decided).
+
+### By-eye findings, batch eleven (Arabic)
+- More screen: «خريطة أجزاء السيارة» uses «السيارة» while the app's own convention, and its own tile
+  description elsewhere («مكان كل عطل في العربية»), is «العربية». Three occurrences: js/views2.js
+  lines 19 and 22, and js/routes.js line 64. Should read «خريطة أجزاء العربية».
+- More screen: the workshop phone prints Latin «0100000000» beside Arabic everywhere else. Same lead
+  as the readiness sheet.
+- More screen: «إطار التجميد» is correct in the source; at tile size the ج reads like a ح. Not a
+  finding, written down so it is not re-opened.
+- Everything else on the screen is right: the two numbered sections, the tile names, the install line.

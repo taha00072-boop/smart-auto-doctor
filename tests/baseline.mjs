@@ -10,6 +10,41 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 
+/* Only the things that move on their own are masked: the clock, a relative age, a date, and the
+   device identity. Everything else — readings, units, thresholds, limits, counts, totals, prices,
+   signs — is compared byte for byte, so a changed threshold shows up as a difference instead of
+   hiding behind a wildcard. Licence and device identifiers stay exact in their own right. */
+const norm = (t) => String(t || '')
+  .replace(/\bdev-[A-Za-z0-9]+\b/g, 'dev-#')
+  .replace(/\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?\b/g, '#datetime')
+  .replace(/[0-9٠-٩]{1,2}:[0-9٠-٩]{2}\s*(ص|م|AM|PM)?/g, '#:#')
+  .replace(/\b[0-9٠-٩]{1,4}[/\-.][0-9٠-٩]{1,2}[/\-.][0-9٠-٩]{1,4}\b/g, '#/#/#')
+  .replace(/[0-9٠-٩]{1,2}\s+(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر)\s+[0-9٠-٩]{4}(،?\s*(الساعة)?\s*[0-9٠-٩]{1,2}:[0-9٠-٩]{2}\s*(ص|م)?)?/g, '#date')
+  .replace(/\b\d{1,2}\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}(,?\s*\d{1,2}:\d{2}\s*(AM|PM)?)?/gi, '#date')
+  .replace(/(من|from)\s*[0-9٠-٩]+\s*(ثواني|ثانية|ثانيتين|دقيقة|دقايق|دقيقتين|ساعة|ساعات|يوم|أيام|seconds?|secs?|minutes?|mins?|hours?|hrs?|days?)/gi, '$1 # $2')
+  .replace(/\s+/g, ' ')
+  .trim();
+/* the masking is the one part of this gate that could hide a regression, so it is tested itself:
+   what must change, changes; what moves on its own, does not. */
+if (process.argv.includes('--selftest')) {
+  const must = [
+    ['reading value', norm('حرارة المياه 108'), norm('حرارة المياه 110')],
+    ['reading unit', norm('112 °C'), norm('112 °F')],
+    ['threshold', norm('الحد 108'), norm('الحد 110')],
+    ['count', norm('٣ أكواد'), norm('٤ أكواد')],
+    ['code', norm('P0118'), norm('P0119')],
+    ['price', norm('١٢٠ ج.م'), norm('١٣٠ ج.م')]
+  ].filter(([name, a, b]) => a === b).map(([name]) => name);
+  const same = [
+    ['age', norm('من ٣ ثواني'), norm('من ٩ ثواني')],
+    ['date', norm('١٢ ديسمبر ٢٠٢٦، الساعة ٤:٣٦ ص'), norm('١٣ ديسمبر ٢٠٢٦، الساعة ٥:١٠ ص')],
+    ['device', norm('dev-mxjiat4qgmnrq3g'), norm('dev-abcdefghijklmnop')],
+    ['clock', norm('٤:٣٦ ص'), norm('١١:٠٥ م')]
+  ].filter(([name, a, b]) => a !== b).map(([name]) => name);
+  console.log(must.length ? 'MASK HIDES: ' + must.join(', ') : 'values, units, thresholds, counts, codes and prices all still differ');
+  console.log(same.length ? 'NOT MASKED: ' + same.join(', ') : 'ages, dates, clocks and device ids are masked');
+  process.exit(must.length || same.length ? 1 : 0);
+}
 const ROOT = path.resolve('.');
 const OUT = (process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : '/tmp/baseline-shots');
 const PORT = 8701;
@@ -128,10 +163,6 @@ for (const c of corpus.cases) {
   const r = await ev(`(() => { if (SAD.askFlow) SAD.askFlow.reset(); if (SAD.askDlg) SAD.askDlg.reset(); const turns = ${turns}; const out = []; turns.forEach((t) => { const a = SAD.askFlow.ask(t, {}); out.push({ id: a && a.id, text: String(a && a.text || '') }); }); return JSON.stringify(out); })()`);
   answers.push({ case: c.name, out: JSON.parse(r) });
 }
-/* a screen that prints today's date, a relative age or a device id is not a regression when
-   those change between runs. Numbers are masked on both sides; wording, order and structure
-   are not, so a change of sentence still shows up as a difference. */
-const norm = (t) => String(t || '').replace(/dev-[a-z0-9]+/g, 'dev-#').replace(/[0-9٠-٩]+/g, '#').replace(/\s+/g, ' ').trim();
 const base = { build: await ev(`(SAD.build || '') + ' ' + (SAD.askFlow ? 'engine' : '')`), screens: findings.map((f) => ({ lang: f.lang, route: f.route, text: f.info.text })), answers };
 const target = path.join(ROOT, 'tests/baseline.json');
 if (process.argv.includes('--compare')) {
@@ -140,8 +171,8 @@ if (process.argv.includes('--compare')) {
   old.screens.forEach((s, i) => { const now = base.screens[i]; if (!now || norm(now.text) !== norm(s.text)) { diffs++; console.log('DIFF screen ' + s.lang + ' ' + s.route); } });
   old.answers.forEach((a, i) => {
     const now = base.answers[i];
-    const a1 = JSON.stringify(a.out).replace(/[0-9٠-٩]+/g, '#');
-    const a2 = JSON.stringify(now && now.out).replace(/[0-9٠-٩]+/g, '#');
+    const a1 = JSON.stringify(a.out);
+    const a2 = JSON.stringify(now && now.out);
     if (a1 !== a2) { diffs++; console.log('DIFF answer ' + a.case); }
   });
   console.log(diffs ? diffs + ' differences against the baseline' : 'no differences against the baseline');

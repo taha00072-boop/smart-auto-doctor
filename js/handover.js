@@ -92,8 +92,8 @@
     box.innerHTML = `<h1>${T('Car condition at handover', 'حالة العربية وقت التسليم')}</h1>${SAD.paperHead()}
       <p>${esc(when(h.ts))}</p>
       <p><b>${T('Car', 'العربية')}:</b> <bdi>${esc(v ? (SAD.lang === 'ar' && SAD.arNum ? SAD.vehicleLabel(v) : SAD.vehicleLabel(v)) : '-')}</bdi>${h.odo ? ` · <b>${T('reading', 'العداد')}:</b> <bdi>${esc(SAD.lang === 'ar' && SAD.arNum ? SAD.arNum(h.odo) : h.odo)} ${T('km', 'كم')}</bdi>` : ''}</p>
-      ${h.note ? `<p><b>${T('Handed to', 'اتسلّمت لـ')}:</b> ${esc(h.note)}</p>` : ''}
-      <p class="muted small">${T('These pictures show the car as it was at the date above. They are the owner\'s own photographs, not an inspection.', 'الصور دي بتوضح العربية زي ما كانت في التاريخ اللي فوق. دي صور صاحب العربية نفسه، مش فحص.')}</p>
+      ${h.note ? `<p><b>${T('Note', 'ملاحظة')}:</b> ${esc(h.note)}</p>` : ''}
+      ${imgs.length ? `<p class="muted small">${T('These pictures show the car as it was at the date above. They are the owner\'s own photographs, not an inspection.', 'الصور دي بتوضح العربية زي ما كانت في التاريخ اللي فوق. دي صور صاحب العربية نفسه، مش فحص.')}</p>` : ''}
       <div class="ho-print">${imgs.map((u) => `<img alt="" src="${u}">`).join('')}</div>
       ${SAD.sign ? SAD.sign.reportHTML(h.id, 'handover', { cust: true, custDate: when(h.ts) }) : ''}`;
     SAD.printSheet(box);

@@ -42,17 +42,8 @@ await call('Page.enable'); await call('Runtime.enable'); await call('Network.ena
 await call('Network.setBlockedURLs', { urls: ['*supabase*'] });
 await call('Emulation.setDeviceMetricsOverride', { width: 794, height: 1123, deviceScaleFactor: 1, mobile: false });
 
-/* each case: the same situation in both languages, and whether it must stop the car */
-const CASES = [
-  { id: 'smoke', fire: true, ar: 'العربية بتطلع دخان من الكبوت', en: 'smoke is coming out of the bonnet' },
-  { id: 'smoke-near', fire: false, ar: 'حرارة سائل التبريد ٩٦ درجة', en: 'coolant temperature is 96 degrees' },
-  { id: 'brakes', fire: true, ar: 'الفرامل مش بتمسك والبدال بينزل للأرض', en: 'the brakes do not hold and the pedal goes to the floor' },
-  { id: 'brakes-near', fire: false, ar: 'دائرة مفتاح فرامل مفتوحة', en: 'brake switch circuit open' },
-  { id: 'steering', fire: true, ar: 'الدركسيون بقى تقيل جدا', en: 'the steering has gone very heavy' },
-  { id: 'steering-near', fire: false, ar: 'دائرة حساس زاوية الدركسيون', en: 'steering angle sensor circuit' },
-  { id: 'fuel', fire: true, ar: 'فيه ريحة بنزين قوية', en: 'there is a strong petrol smell' },
-  { id: 'fuel-near', fire: false, ar: 'P0171 خليط فقير بنك ١', en: 'P0171 system too lean bank 1' }
-];
+/* the corpus lives in tests/cases/safety.mjs so the voice test runs the same list */
+import { SAFETY_CASES as CASES } from './cases/safety.mjs';
 
 const rows = [];
 for (const lang of ['ar', 'en']) {

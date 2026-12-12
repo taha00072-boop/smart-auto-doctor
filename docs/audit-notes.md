@@ -707,3 +707,22 @@ corpus stayed 17 of 17, and the transcript still showed the failure. `tests/prob
 the state at the turn boundary and found the third answer neither guess had: the state was not missing,
 it was destroyed inside the turn by the flow before anything asked whether this was the answer to its
 own question. The open question is now read once at the top of the turn, before anything can clear it.
+
+## The match and the starter motor
+
+The topic matcher lets one letter slip (`sim >= 0.75` on words of five letters or more), which is
+what lets a person type «بطاريه» for «بطارية» and still be understood. The cost showed up when the
+voice transcript became a test: «مين كسب الماتش امبارح؟» (who won the match) scored 6.84 for the
+`start` topic, because «الماتش» is one letter away from «المارش» (the starter motor). Arabic was
+answered with «قبل ما نبدأ: عندك إيه دلوقتي؟» while the same question in English got the plain
+refusal - the two languages did not carry the same rule.
+
+Fixed with a hand-written exception, `NOTCAR` in `js/askflow.js`: a short list of words that mean
+the sentence is not about the car (ماتش، مباراة، كورة، نكتة، فيلم، مسلسل، أغنية). It can only ever
+silence a sentence that carries one of those words, so nothing else changes.
+
+What is still open: the fuzziness itself. Another pair like «حياة»/«مياه» will collide the same way
+and is not on the list. A root fix means tightening the threshold or requiring the fuzzy word to be
+one the app already knows - both of which would change routing across the whole matcher, and neither
+can be called safe without a corpus of real sentences to diff before and after. The library's rows
+are written text, not typed speech, so they are not that corpus.

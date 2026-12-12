@@ -596,8 +596,17 @@
       }).sort((a, b) => b.s - a.s);
       return { wsArr, out };
     }
+    /* Words that mean the sentence is not about the car at all. «الماتش» (the match) is one letter
+       away from «المارش» (the starter motor), and the fuzzy matcher took it for one: an Arabic
+       "who won the match" was answered with "before we start, what do you have" while the English
+       got the plain refusal, so the two languages did not carry the same rule. A hand-written
+       exception, not a looser guard: it can only ever silence a sentence that carries one of these
+       words, and nothing else in the app changes. The general fuzziness stays as it is - see
+       docs/audit-notes.md for what a root fix would need. */
+    const NOTCAR = new Set(('ماتش الماتش مباراه مباراة كوره كورة نكته نكتة فيلم مسلسل اغنيه أغنية').split(' '));
     function classify(text) {
       const { wsArr, out } = scores(text);
+      if (wsArr.some((w) => NOTCAR.has(w))) return { mode: 'none', top: { id: null, s: 0 }, second: { id: null, s: 0 }, out, wsArr };
       const top = out[0] || { id: null, s: 0 }, second = out[1] || { id: null, s: 0 };
       /* a sentence with no car word in it has to earn its topic: one fuzzy word that happens
          to look like another ("حياة" against "مياه") is not a question about the car */

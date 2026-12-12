@@ -831,6 +831,35 @@
        to our own question would then have nothing left to check against */
     const openAtEntry = pending || (SAD.askDlg && SAD.askDlg.asked ? SAD.askDlg.asked() : null);
 
+    /* 0. safety, before any branch decides anything. A person with smoke coming out of the bonnet does
+       not need a narrowing question first: they need to be out of the car. These lines are fixed, are
+       never reworded by the hash, and are the same words every time, because a changing instruction
+       about stopping reads as doubt about the instruction. They do not diagnose either: stop safely,
+       then the one question that narrows it. */
+    const URGENT = [
+      { id: 'smoke', re: /دخان|بيدخن|بتدخن|حريق|حريقة|شياط|بيحرق|ريحة شياط|burning|smok|fire/,
+        ar: 'لو فيه دخان أو ريحة شياط: اقف في مكان آمن، طفّي العربية، وابعد عنها. متكملش مشوار.',
+        en: 'If there is smoke or a burning smell: stop somewhere safe, switch the engine off and step away from the car. Do not carry on driving.',
+        topic: 'overheat' },
+      { id: 'brakes', re: /(الفرامل|فرامل).*(مش شغال|مش بتمسك|بتضرب|لتحت|للارض|اسفنجي|بتهرب)|(مفيش|مافيش) فرامل|brakes?.*(fail|not work|floor|spongy)/,
+        ar: 'لو الفرامل مش بتمسك أو البدال بينزل للأرض: متسوقش العربية. عربية إنقاذ أو ميكانيكي، والفرامل آخر حاجة تتجرب على الطريق.',
+        en: 'If the brakes do not hold or the pedal sinks to the floor: do not drive the car. Recovery or a mechanic, and brakes are the last thing to test on the road.' },
+      { id: 'steering', re: /(الدركسيون|التوجيه).*(تقيل|قفل|مش بيرد|فقدت)|steering.*(heavy|locked|lost|fail)/,
+        ar: 'لو الدركسيون بقى تقيل أو فقدت السيطرة: اقف في أمان على طول ومتكملش.',
+        en: 'If the steering has gone heavy or you have lost control: stop somewhere safe now and do not carry on.' },
+      { id: 'fuel', re: /ريحة بنزين|ريحة وقود|بنزين بيسيل|تسريب بنزين|fuel smell|petrol smell|smell of fuel/,
+        ar: 'ريحة بنزين قوية: اقف في مكان آمن بعيد عن أي مصدر نار، وطفّي العربية، ومتشغّلهاش تاني قبل ما تتشاف.',
+        en: 'A strong fuel smell: stop somewhere safe and away from any source of ignition, switch the engine off, and do not start it again before it is looked at.' }
+    ];
+    for (const u of URGENT) {
+      if (!u.re.test(nq) && !u.re.test(String(q).toLowerCase())) continue;
+      const ub = u.topic ? byId(u.topic) : null;
+      let tail = '';
+      if (ub) { setTopic(ub.id); setPending(ub.id); tail = ' ' + T(ub.q.en, ub.q.ar); }
+      else tail = ' ' + T('What is the car doing right now?', 'العربية بتعمل إيه دلوقتي بالظبط؟');
+      return { id: 'safety:' + u.id, state: 'listen', safety: true, text: T(u.en, u.ar) + tail, chips: ['sev', 'start'] };
+    }
+
     /* 0. a greeting, thanks, a goodbye, praise or a joke is not a car question: answer it, and
        leave a way back into the car. Never "I do not know" for one of these. */
     const soc = socialMatch(nq);

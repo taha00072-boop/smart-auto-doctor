@@ -692,3 +692,18 @@ four sides of every page of every printed document and fails under the pad; `--p
 document to 2mm to prove the check fails there and only there. The first attempt put the variables
 inside `@media print`, so the screen layout that builds the paper got no inset and the frame collapsed
 onto its content — the measurement caught it in one run, which is the argument for measuring.
+
+## Two lessons from the conversation flow
+
+**A rule list is only as shared as its weakest pattern.** The safety guard carried one regex list for
+both languages, and the English half never fired: the pattern said `smoke` and the person wrote
+"smoking". The Arabic half worked, so the test that only asked in Arabic would have passed. Every
+trigger is now proven in both directions (fires on the symptom, stays quiet on a near miss) in both
+languages, in `tests/safety.mjs`, with a parity assertion that the same exchange gets the same outcome
+in each.
+
+**A guard proven only in the fire direction is unproven.** The pending-question fix looked right, the
+corpus stayed 17 of 17, and the transcript still showed the failure. `tests/probe-pending.mjs` printed
+the state at the turn boundary and found the third answer neither guess had: the state was not missing,
+it was destroyed inside the turn by the flow before anything asked whether this was the answer to its
+own question. The open question is now read once at the top of the turn, before anything can clear it.

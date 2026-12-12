@@ -26,14 +26,14 @@
     const pick = (ar, en) => ({ ar: ar, en: en });
     const c = SAD.capabilities ? SAD.capabilities() : {};
     const kindText = () => c.ios
-      ? 'المتصفح ده (سفاري على آيفون) مش بيدعم الاتصال بالوصلة. افتح التطبيق من متصفح بيدعمها زي Bluefy، أو استخدم موبايل أندرويد.'
+      ? 'المتصفح ده (سفاري على آيفون) مش بيوصل للوصلة. الاتصال على آيفون تجربة بس ومش مدعوم، وممكن ميتوصلش خالص. استخدم وضع التجربة، أو موبايل أندرويد.'
       : c.firefox || c.safari
         ? 'المتصفح ده مش بيدعم الاتصال بالوصلة. افتح التطبيق بكروم أو إيدج.'
         : !c.secure
           ? 'افتح التطبيق من اللينك بتاعه (https) عشان الاتصال يشتغل.'
           : 'المتصفح ده مش بيدعم نوع الوصلة ده. على الموبايل استخدم وصلة BLE 4.0 وكروم.';
     let r;
-    if (/cancelled/.test(m)) r = pick('قفلت ليستة الوصلات من غير ما تختار. دوس «اتصال بوصلة بلوتوث BLE» تاني واختار وصلتك من الليستة.', 'You closed the device list without picking one. Press the Bluetooth button again and pick your adapter.')
+    if (/cancelled/.test(m)) r = pick('قفلت ليستة الوصلات من غير ما تختار. دوس «جرّب الاتصال تاني» واختار وصلتك من الليستة.', 'You closed the device list without picking one. Press the Bluetooth button again and pick your adapter.')
     else if (/bt_off/.test(m)) r = pick('البلوتوث مقفول على الجهاز ده، أو المتصفح مش شايفه. افتح البلوتوث من إعدادات الموبايل أو الكمبيوتر، واسمح للمتصفح يستخدمه، وجرّب تاني.', 'Bluetooth is off on this device, or the browser cannot see it. Turn Bluetooth on, let the browser use it, then try again.')
     else if (/gesture/.test(m)) r = pick('المتصفح رفض يفتح ليستة الوصلات لأن الضغطة بقت قديمة. دوس «اتصال بوصلة بلوتوث BLE» تاني.', 'The browser would not open the device list because the press was too old. Press the Bluetooth button again.')
     else if (/NotFoundError/.test(m)) r = pick('مختارتش وصلة. دوس «اتصال بوصلة بلوتوث» تاني واختار وصلتك من الليستة اللي المتصفح هيفتحها.', 'No adapter was chosen. Press connect again and pick your adapter from the list.');
@@ -90,6 +90,11 @@
     const st = SAD.connectSteps;
     box.hidden = !st;
     if (!st) return;
+    /* a stop button on a stopped attempt offers an action that does nothing: while the attempt runs
+       the card carries stop, and once it has stopped it carries the connect action instead */
+    const run = !!SAD.connectRunning;
+    const stop = box.querySelector('#ccancel'); if (stop) stop.hidden = !run;
+    const again = box.querySelector('#cretry'); if (again) again.hidden = run;
     SAD.STEPS.forEach((id) => {
       const row = box.querySelector('[data-step="' + id + '"]');
       if (!row) return;
@@ -108,22 +113,24 @@
   /* One silent retry before any error is shown: most first-connection failures are a timing
      problem, not a wrong adapter. */
   SAD.connect = async function (kind, opts) {
-    SAD.connectCancelled = false; SAD.failedStep = null;
+    SAD.connectCancelled = false; SAD.failedStep = null; SAD.connectRunning = true;
     if (kind === 'emu') { SAD.toast(T('The emulator is gone. Connect a real adapter.', 'المحاكي اتشال. وصّل وصلة حقيقية.'), 'warn'); return false; }
     if (SAD.session) await SAD.disconnect(true);
     if (kind !== 'sim' && kind !== 'emu' && !SAD.license.can('realTransport')) { SAD.toast(T('A license is required for real adapters. Demo mode is free.', 'الاتصال بوصلة حقيقية يحتاج ترخيص. وضع التجربة مجاني.'), 'bad'); SAD.go('license'); return false; }
     let err = null;
     for (let attempt = 0; attempt < 2; attempt++) {
-      try { return await SAD.connectOnce(kind, opts); } catch (e) {
+      try { const ok = await SAD.connectOnce(kind, opts); SAD.connectRunning = false; if (SAD.stepsPaint) SAD.stepsPaint(); return ok; } catch (e) {
         err = e;
         /* the picker closed with nothing chosen. One calm line, and never a second picker: a
            second requestDevice() needs a fresh press and Chrome refuses it after an await. */
-        if (e && e.cancelled) { const w = SAD.connectWhy(e); SAD.lastConnect = { ar: w.ar, en: w.en, kind: kind, at: Date.now(), step: '' }; return false; }
+        if (e && e.cancelled) { SAD.connectRunning = false; const w = SAD.connectWhy(e); SAD.lastConnect = { ar: w.ar, en: w.en, kind: kind, at: Date.now(), step: '' }; SAD.stepsPaint && SAD.stepsPaint(); return false; }
         if (e && e.noRetry) break;
         if (attempt === 0) { await SAD.sleep(900); }
       }
     }
+    SAD.connectRunning = false;
     const w = SAD.connectWhy(err); SAD.lastConnect = { ar: w.ar, en: w.en, kind: kind, at: Date.now(), step: SAD.failedStep || '' };
+    if (SAD.stepsPaint) SAD.stepsPaint();
     if (SAD.track) SAD.track.error('connect_fail', { kind: kind });
     return false;
   };

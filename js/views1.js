@@ -31,7 +31,7 @@
   /* ---------------- CONNECT ---------------- */
     /* one line that says what THIS phone and browser can do, in the user's words */
     function statusLine(c) {
-      if (c.ios) return T('iPhone / iPad: Safari cannot connect to the adapter. Install Bluefy (free, App Store) and open the app link in it, or use demo mode.', 'آيفون / آيباد: سفاري مش بيدعم الاتصال بالوصلة. نزّل <bdi dir="ltr">Bluefy</bdi> (مجاني من <bdi dir="ltr">App Store</bdi>) وافتح منه لينك التطبيق، أو استخدم وضع التجربة.');
+      if (c.ios) return T('iPhone / iPad: trial only. The adapter route is not supported here and it may not connect at all. Safari cannot reach the adapter; the Bluefy browser sometimes can, and the app does not promise it. Demo mode always works.', 'آيفون / آيباد: تجربة بس، ومش مدعوم، وممكن ميتوصلش خالص. سفاري مش بيوصل للوصلة، ومتصفح <bdi dir="ltr">Bluefy</bdi> ساعات بيوصل ومش مضمون. وضع التجربة شغال دايمًا.');
       if (c.ble) return c.android
         ? T('Android: this browser can connect to a BLE adapter directly.', 'أندرويد: المتصفح ده بيقدر يتصل بوصلة <bdi dir="ltr">BLE</bdi> مباشرة.')
         : T('Computer: this browser can connect to a BLE adapter directly, and a USB adapter works too.', 'كمبيوتر: المتصفح ده بيقدر يتصل بوصلة <bdi dir="ltr">BLE</bdi> مباشرة، ووصلة <bdi dir="ltr">USB</bdi> بتشتغل كمان.');
@@ -49,7 +49,7 @@
     const capBle = portOk('ble', cap.ble), capSer = portOk('serial', cap.serial);
     /* Bluetooth Classic only exists inside the installed app: a browser has no SPP at all */
     const capSpp = portOk('spp', false);
-    const why = (k) => ({ ios: T('iPhone and iPad do not support connecting to the adapter. Try demo mode, or open the app in Bluefy.', 'الإيفون والآيباد مش بتدعم الاتصال بالوصلة. جرّب وضع التجربة، أو افتح التطبيق من <bdi dir="ltr">Bluefy.</bdi>'), firefox: T('Firefox does not support it. Use Chrome or Edge.', 'فايرفوكس لا يدعمه. استخدم كروم أو إيدج.'), safari: T('Safari does not support it. Use Chrome or Edge.', 'سفاري لا يدعمه. استخدم كروم أو إيدج.'), insecure: T('Open the app from its own link.', 'افتح التطبيق من اللينك بتاعه.'), phone: T('On a computer only, with Chrome or Edge.', 'على الكمبيوتر بس، بكروم أو إيدج.'), unsupported: T('Not supported by this browser.', 'المتصفح ده مش بيدعمه.') }[k] || '');
+    const why = (k) => ({ ios: T('iPhone and iPad: trial only, not supported, and it may not connect at all. Demo mode works.', 'الإيفون والآيباد: تجربة بس، مش مدعومة، وممكن متوصلش خالص. وضع التجربة شغال.'), firefox: T('Firefox does not support it. Use Chrome or Edge.', 'فايرفوكس لا يدعمه. استخدم كروم أو إيدج.'), safari: T('Safari does not support it. Use Chrome or Edge.', 'سفاري لا يدعمه. استخدم كروم أو إيدج.'), insecure: T('Open the app from its own link.', 'افتح التطبيق من اللينك بتاعه.'), phone: T('On a computer only, with Chrome or Edge.', 'على الكمبيوتر بس، بكروم أو إيدج.'), unsupported: T('Not supported by this browser.', 'المتصفح ده مش بيدعمه.') }[k] || '');
     /* a tick must mean "works on the device in front of him", so a phone never ticks the cable:
        Web Serial is desktop only, whatever the browser reports. */
     const isPhone = cap.android || cap.ios;
@@ -89,7 +89,7 @@
         <div class="bg-f"><b><bdi dir="ltr">OBD-II BLE 4.0+</bdi></b><span>·</span><span>${T('16-pin port', 'فيشة ١٦ طرف')}</span></div>
       </div>
       <p class="muted small">${T('Vgate and OBDLink are the makers\u2019 own products. ELM327 is different: the original maker stopped at 1.4b, so “V1.5” is a clone firmware number, and quality differs from seller to seller. On a clone the chip is what matters, and the PIC18F25K80 is the best of them.', '<bdi dir="ltr">Vgate</bdi> و <bdi dir="ltr">OBDLink</bdi> منتجات الشركات نفسها. <bdi dir="ltr">ELM327</bdi> حكايته مختلفة: الشركة الأصلية وقفت عند <bdi dir="ltr">1.4b</bdi>، فـ«<bdi dir="ltr">V1.5</bdi>» رقم فيرموير على كلون، والجودة بتختلف من بائع لبائع. في الكلون الشريحة هي اللي تفرق، وأحسن شريحة فيهم هي <bdi dir="ltr">PIC18F25K80</bdi>.')}</p>
-      <p class="muted small">${T('The ArCoon ARC-103 is sold in Egypt, and the seller says it works with Android and iPhone. No BLE specification is published for it.', 'الـ<bdi dir="ltr">ArCoon ARC-103</bdi> بتتباع في مصر، والبائع بيقول إنها متوافقة مع أندرويد وآيفون. مفيش مواصفة <bdi dir="ltr">BLE</bdi> منشورة عليها.')}</p>
+      <p class="muted small">${T('The ArCoon ARC-103 is sold in Egypt. No BLE specification is published for it, so the app cannot promise it will work.', 'الـ<bdi dir="ltr">ArCoon ARC-103</bdi> بتتباع في مصر. مفيش مواصفة <bdi dir="ltr">BLE</bdi> منشورة عليها، فالتطبيق مش بيضمن إنها تشتغل.')}</p>
       <p class="muted small">${T('Any of them must be BLE 4.0 or newer. A cheap adapter that says only “Bluetooth 2.0/3.0” will not connect from a browser.', 'أي واحدة فيهم لازم تكون <bdi dir="ltr">BLE 4.0</bdi> أو أحدث. الوصلة الرخيصة اللي مكتوب عليها «بلوتوث 2.0/3.0» بس مش هتتصل من المتصفح.')}</p>
       <h4>${T('Three steps', 'تلات خطوات')}</h4>
       <ol class="plain">
@@ -116,6 +116,7 @@
     const si = $('#c-sim', root); if (si) si.addEventListener('click', async () => { if (await SAD.connect('sim', { def: { simId: 'demo', make: 'Fiat', model: '128', year: 2019, engine: '1100', trans: 'manual', fuel: 'petrol', odo: 120000 } })) SAD.go('diagnose'); else SAD.render(); });
     if (SAD.stepsPaint) SAD.stepsPaint();
     const cc = $('#ccancel', root); if (cc) cc.addEventListener('click', () => SAD.cancelConnect());
+    const rt = $('#cretry', root); if (rt) rt.addEventListener('click', async () => { const k = (SAD.lastConnect && SAD.lastConnect.kind) || 'ble'; if (await SAD.connect(k)) SAD.go('diagnose'); else SAD.render(); });
     bindDemoPanel(root);
   };
   /* The steps the connection actually goes through, in order. Each one is reported by the code that
@@ -135,7 +136,7 @@
         const l = STEP_LABELS[id] || [id, id];
         return `<li class="cstep idle" data-step="${id}"><i class="cstep-i" aria-hidden="true"></i><span class="cstep-t">${T(l[0], l[1])}</span><b class="cstep-s"></b><span class="cstep-d"></span></li>`;
       }).join('')}</ol>
-      <div class="row wrap"><button class="btn" id="ccancel">${T('Stop the attempt', 'وقّف المحاولة')}</button></div>
+      <div class="row wrap"><button class="btn" id="ccancel">${T('Stop the attempt', 'وقّف المحاولة')}</button><button class="btn primary" id="cretry" hidden>${T('Try connecting again', 'جرّب الاتصال تاني')}</button></div>
       <p class="muted small">${T('The device list comes from your phone, so the first step can take a moment.', 'قايمة الأجهزة بتيجي من الموبايل، فالخطوة الأولى ممكن تاخد لحظة.')}</p></section>`;
   }
   function connectedCard(s) {

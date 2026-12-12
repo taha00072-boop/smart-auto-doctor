@@ -211,3 +211,15 @@ Read so far, with what was seen:
   symbols kept and placed after the number. One convention per card wins over the raw-reading argument.
 - The date-box hint uses the day/month/year order used here: dd/mm/yyyy.
 - The empty alert card on the driving screen is to be fixed: a card that draws with nothing to say.
+
+### By-eye findings, batch nine (Arabic)
+- Emissions readiness sheet: the date, the odometer and the model year all print Arabic-Indic
+  («١٢ ديسمبر ٢٠٢٦»، «١٢٤٫٠٠٠ كم»، «٢٠١٦»), but the workshop phone prints «0100000000» in Latin.
+  A phone number is the arguable case, since it gets dialled, but it is the one Latin run left on an
+  otherwise Arabic-Indic sheet. Lead, for the owner to decide.
+- Emissions screen: «جاهزية الفحوصات» appears twice — once in the top button row and once inside the
+  card below it. Two identical buttons on one screen.
+- Emissions screen: the print button reads «طباعة / حفظ PDF» and the right-to-left run pushes the PDF
+  to the front of the line. The label needs its Latin run isolated, or the wording turned round.
+- Everything else on the sheet is right: the Arabic-Indic thousands mark, «م» for the hour, the
+  workshop line, the car line, and the three readings.

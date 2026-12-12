@@ -54,5 +54,29 @@ fs.readdirSync('js').filter((f) => f.endsWith('.js')).forEach((f) => {
 });
 if (!/SAD\.printGuard\s*=/.test(fs.readFileSync('js/core.js', 'utf8'))) fails.push('the print guard is missing from core.js');
 
+
+/* 6. no Arabic letter inside an English string. The app carries every sentence twice, and a word left
+   in Arabic on the English side ships as a defect to every English screen: «A reading is called سليم
+   only where...» was live on the live-data screen. The scan reads the first argument of T(), L() and
+   E() — the English side — and fails on any Arabic letter in it. Arabic lives in the second argument. */
+{
+  const ar = /[\u0600-\u06FF]/;
+  const scan = (src) => {
+    const out = [];
+    const re = /\b(T|L|E)\(\s*'((?:[^'\\]|\\.)*)'/g;
+    let m;
+    while ((m = re.exec(src))) {
+      if (ar.test(m[2])) out.push(m[2].slice(0, 70));
+    }
+    return out;
+  };
+  const files = ['js'].concat(fs.readdirSync('js').filter((f) => fs.statSync('js/' + f).isDirectory()).map((d) => 'js/' + d));
+  files.forEach((dir) => {
+    fs.readdirSync(dir).filter((f) => f.endsWith('.js')).forEach((f) => {
+      scan(fs.readFileSync(dir + '/' + f, 'utf8')).forEach((t) => fails.push('Arabic inside an English string in ' + dir + '/' + f + ': ' + t));
+    });
+  });
+}
+
 if (fails.length) { fails.forEach((f) => console.log('FAIL ' + f)); process.exit(1); }
-console.log('checks passed: no empty catches, engine free of the DOM, version in step, tags complete, no print falls back to the screen');
+console.log('checks passed: no empty catches, engine free of the DOM, version in step, tags complete, no print falls back to the screen, no Arabic in English strings');

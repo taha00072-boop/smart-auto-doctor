@@ -313,3 +313,22 @@ letter is never guessed from pixels.
   it reads correctly on screen; the run-together is the text extraction, not the screen. Not a finding.
 - Clean: home, staff, jobs. The English copy is plain and honest («inferred from RPM and battery»,
   «The app itself stays offline», «nobody can change it afterwards from this screen»).
+
+### By-eye findings, second English batch (live, trips, custcard, ready)
+- Live data, English: the sentence «A reading is called سليم only where the app has a reference band for
+  it» shipped an Arabic word inside English copy (js/readings.js line 72). Every English customer reads
+  that screen. Fixed to «clean», which is the word the app already uses elsewhere («If the check comes
+  back clean»).
+- A scan of every English string in the app — the first argument of T(), L() and E() across js/ and
+  js/data/ — finds that this was the only one. It is now check 6 in tests/checks.mjs, so a word left in
+  Arabic on the English side fails the gate instead of shipping.
+- Clean: trips, the customer card, readiness. The customer card keeps the workshop name and the car
+  name as the owner wrote them, which is the parent's ruling for hand-typed names.
+- Custcard: «Workshop: ورشة الأمانة» on the English card is the owner's own data, not copy. Left.
+
+### Next assignment from the parent (14:39)
+Full Arabic rewrite of the dtc2 table, 5,425 rows, after the English pass and before the fix sweep, so
+it lands in the same build. Register: Egyptian colloquial, the vocabulary of the 108 hand-written codes.
+The name slashes (DC/AC, MAP/MAF, Bank1/Bank2) stay as part of the name. B12xx and P0A0F word order is
+my call, read as Arabic rather than translated word by word. Report the corpus numbers, and the unsure
+rows separately from the sure ones.

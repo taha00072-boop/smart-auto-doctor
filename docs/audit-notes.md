@@ -466,3 +466,32 @@ What was built:
 - Verified the JS-to-Java contract: both plugins expose pickDevice, connect, write, isEnabled,
   disconnect and notify "data" and "disconnected", which is exactly what js/transports/native.js calls.
 Gate after the change: checks green (6), corpus 17/17, baseline re-captured and "no differences".
+
+### Pending item: the guidance card (parent, 15:27)
+A small card in the connection screen or the about/help page, plain Egyptian, saying what runs where:
+- Android phone or tablet (the APK): the full official path, live diagnosis at the car with classic,
+  BLE and Wi-Fi, plus workshop management and reports.
+- Laptop or desktop in a browser: workshop management, records, printing and sharing reports and
+  invoices, and a quick try. No classic Bluetooth, no iPhone adapters, only what the browser allows.
+- iPhone or iPad: trial only, as already settled.
+Plus one calm line when the app is opened in a desktop browser: it is ready for managing and printing,
+and the full diagnosis runs on the Android app.
+EXPLICITLY EXCLUDED: any suggestion to run the APK inside an Android emulator. The parent cut it from
+the owner's own spec and said not to put it in.
+
+### Large-screen review (15:30), read-only, nothing changed
+Inspected: workshop at 834 and 1440, report at 834 and 1440, money at 1440, car log at 1440, customer
+card at 1440. Caveat given to the parent: every screen came up empty (no customers, scans or trips), so
+the frame was judged, not the tables, and the invoice was not reachable at all.
+Broken:
+1. The fixed bottom navigation floats over the content on a desktop window and covers the last card.
+2. No cap on reading width: paragraphs run 750-1000 px.
+3. One column everywhere above tablet; only the car-log counters spread to a row.
+4. Cards keep phone proportions; the customer-card preview stretches and stops looking like a message.
+5. The zero-as-a-dot shows in the car-log counters at large size.
+6. The header does not adapt.
+Fine: type size, contrast, tap targets, borders, and the tablet layout of the bottom bar.
+Proposed, with cost: a width cap plus a side rail above ~900 px (CSS only, low risk); two-column grids
+for workshop, money and report (medium); a phone-width cap on the customer-card preview (small); and,
+before any table work, seed a customer, a job and a part in the harness so the invoice and tables can be
+captured with rows. Waiting on the parent's word for the seed.

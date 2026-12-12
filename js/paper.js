@@ -40,6 +40,10 @@
     const make = () => {
       const t = document.createElement('table');
       t.className = table.className;
+      /* the column widths travel with the table: a continuation page that loses its colgroup lays the
+         same rows out at different widths, so a name that fitted on page one wraps on page two */
+      const cg = table.querySelector('colgroup');
+      if (cg) t.appendChild(cg.cloneNode(true));
       if (head) t.appendChild(head.cloneNode(true));
       const tb = document.createElement('tbody');
       t.appendChild(tb);

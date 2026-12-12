@@ -23,6 +23,12 @@ html{--pbt-no:6%;--pbt-name:30%;--pbt-supp:16%;--pbt-unit:9%;--pbt-cost:13%;--pb
 /* an amount and its currency are one thing: a money cell that wraps prints «١٤٠» on one line and
    «ج.م» on the next, which reads as two numbers and makes every row twice as tall as it needs to be */
 .paperwrap .report td.amt,.paperwrap .report th.amt{white-space:nowrap}
+/* the parts book's block above the table: the title and the count on one line, so the preamble costs
+   two lines instead of five and the table keeps the rows */
+.paperwrap .pb-top{display:flex;justify-content:space-between;align-items:baseline;gap:4mm;margin:0 0 1mm}
+.paperwrap .pb-top h1{margin:0}
+.paperwrap .pb-count{white-space:nowrap;font-size:calc(10pt * var(--psz))}
+.paperwrap .pb-top + .rep-shop{margin-top:0}
 
 @media print{
  @page{size:A4;margin:14mm}

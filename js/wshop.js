@@ -298,10 +298,11 @@
     const d = new Date();
     const box = document.createElement('section');
     box.className = 'card report'; box.id = 'pb-sheet';
-    box.innerHTML = `<h1>${T('Parts book', 'دفتر القطع')}</h1>
-      <p>${SAD.fmtDatePaper ? SAD.fmtDatePaper(d.getTime()) : esc(d.toLocaleString())}</p>
-      <p class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<span><b>${T('Workshop', 'الورشة')}:</b> ${esc(set.workshop || '-')}${set.phone ? ' · <bdi>' + esc(SAD.latinDigits(set.phone)) + '</bdi>' : ''}${set.address ? '<br>' + esc(set.address) : ''}</span></p>
-      <p><b>${T('Parts', 'القطع')}:</b> ${num(list.length)}</p>
+    /* the block above the table is compact, not shorter: the title shares its line with the count, and
+       the date sits on the workshop line. Every word of it stays; it just stops taking a line each,
+       because the five lines it used to take were costing the table five rows. */
+    box.innerHTML = `<div class="pb-top"><h1>${T('Parts book', 'دفتر القطع')}</h1><span class="pb-count"><b>${T('Parts', 'القطع')}:</b> ${num(list.length)}</span></div>
+      <p class="rep-shop">${SAD.shopAvatar ? SAD.shopAvatar('rep-av') : ''}<span><b>${T('Workshop', 'الورشة')}:</b> ${esc(set.workshop || '-')}${set.phone ? ' · <bdi>' + esc(SAD.latinDigits(set.phone)) + '</bdi>' : ''}${set.address ? ' · ' + esc(set.address) : ''} · ${SAD.fmtDatePaper ? SAD.fmtDatePaper(d.getTime()) : esc(d.toLocaleString())}</span></p>
       <p class="muted small">${T('Workshop sheet: it carries the buying price and the margin, so it stays inside the workshop and is never handed to a customer.', 'ورقة ورشة: فيها سعر الشراء والفرق، فبتفضل جوه الورشة وعمرها ما تتسلم لعميل.')}</p>
       <table class="rtab pb-cols"><colgroup><col><col><col><col><col><col><col></colgroup><thead><tr><th>${T('No.', 'م')}</th><th>${T('Part', 'القطعة')}</th><th>${T('Supplier', 'المورد')}</th><th>${T('Unit', 'الوحدة')}</th><th class="amt">${T('You buy it at', 'بتشتريها')}</th><th class="amt">${T('You sell it at', 'بتبيعها')}</th><th class="amt">${T('Margin', 'الفرق')}</th></tr></thead><tbody>${rows}</tbody></table>
       ${SAD.sign ? SAD.sign.reportHTML('book', 'book', { cust: false }) : ''}

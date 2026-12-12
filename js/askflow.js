@@ -838,15 +838,15 @@
        then the one question that narrows it. */
     const URGENT = [
       { id: 'smoke', re: /دخان|بيدخن|بتدخن|حريق|حريقة|شياط|بيحرق|ريحة شياط|burning|smok|fire/,
-        ar: 'لو فيه دخان أو ريحة شياط: اقف في مكان آمن، طفّي العربية، وابعد عنها. متكملش مشوار.',
-        en: 'If there is smoke or a burning smell: stop somewhere safe, switch the engine off and step away from the car. Do not carry on driving.',
+        ar: 'دخان أو ريحة شياط: اقف في مكان آمن، طفّي العربية، وابعد عنها. متكملش مشوار.',
+        en: 'Smoke or a burning smell: stop somewhere safe, switch the engine off and step away from the car. Do not carry on driving.',
         topic: 'overheat' },
       { id: 'brakes', re: /(الفرامل|فرامل).*(مش شغال|مش بتمسك|بتضرب|لتحت|للارض|اسفنجي|بتهرب)|(مفيش|مافيش) فرامل|brakes?.*(fail|not work|floor|spongy)/,
-        ar: 'لو الفرامل مش بتمسك أو البدال بينزل للأرض: متسوقش العربية. عربية إنقاذ أو ميكانيكي، والفرامل آخر حاجة تتجرب على الطريق.',
-        en: 'If the brakes do not hold or the pedal sinks to the floor: do not drive the car. Recovery or a mechanic, and brakes are the last thing to test on the road.' },
+        ar: 'الفرامل مش بتمسك أو البدال بينزل للأرض: متسوقش العربية. عربية إنقاذ أو ميكانيكي، والفرامل آخر حاجة تتجرب على الطريق.',
+        en: 'Brakes that do not hold, or a pedal that sinks to the floor: do not drive the car. Recovery or a mechanic, and brakes are the last thing to test on the road.' },
       { id: 'steering', re: /(الدركسيون|التوجيه).*(تقيل|قفل|مش بيرد|فقدت)|steering.*(heavy|locked|lost|fail)/,
-        ar: 'لو الدركسيون بقى تقيل أو فقدت السيطرة: اقف في أمان على طول ومتكملش.',
-        en: 'If the steering has gone heavy or you have lost control: stop somewhere safe now and do not carry on.' },
+        ar: 'الدركسيون بقى تقيل أو فقدت السيطرة: اقف في أمان على طول ومتكملش.',
+        en: 'Steering gone heavy, or control lost: stop somewhere safe now and do not carry on.' },
       { id: 'fuel', re: /ريحة بنزين|ريحة وقود|بنزين بيسيل|تسريب بنزين|fuel smell|petrol smell|smell of fuel/,
         ar: 'ريحة بنزين قوية: اقف في مكان آمن بعيد عن أي مصدر نار، وطفّي العربية، ومتشغّلهاش تاني قبل ما تتشاف.',
         en: 'A strong fuel smell: stop somewhere safe and away from any source of ignition, switch the engine off, and do not start it again before it is looked at.' }

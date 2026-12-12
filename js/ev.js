@@ -64,7 +64,7 @@
       const FN = { vin: 'VIN', dtc: T('Codes', 'الأكواد'), live: T('Live data', 'بيانات حية'), clear: T('Clear', 'مسح'), oemModules: T('ABS/SRS/BCM…', 'ABS/SRS/BCM…'), bidir: T('Bidirectional', 'ثنائي الاتجاه'), coding: 'Coding', hv: T('High voltage', 'جهد عالي') };
       return `<details class="card compat"><summary><b><bdi dir="ltr">${esc(c.make)}</bdi> <bdi dir="ltr">${esc(c.model)}</bdi></b> <small>${SAD.compatHasYears(c) ? c.from + '–' + c.to : T('year not stated', 'السنة غير محددة')}</small> <span class="chip">${c.kind === 'ev' ? T('electric', 'كهربا') : T('plug-in hybrid / range extender', 'هجين قابل للشحن / ممدد المدى')}</span></summary>
         <dl class="kv"><dt>${T('Battery', 'البطارية')}</dt><dd>${c.kind === 'ev' ? T('traction battery, size not stated', 'بطارية جر، السعة غير مذكورة') : T('petrol engine + electric motor', 'محرك بنزين + موتور كهربا')}</dd>
-        <dt>${T('Protocol', 'البروتوكول')}</dt><dd>${esc(c.protocol)}</dd></dl>
+        <dt>${T('Protocol', 'البروتوكول')}</dt><dd>${SAD.carsProto ? SAD.carsProto(c) : esc(c.protocol)}</dd></dl>
         <div class="chips">${SAD.COMPAT.FUNCS.filter((k) => k !== 'oemModules').map((k) => (f[k] === 'n/a' ? '' : `<span class="chip">${FN[k]}: ${st(f[k])}</span>`)).join('')}</div>
       <p class="muted small">${T('ABS / airbag / body computer: needs the maker\'s protocol and a workshop tool. A standard adapter, and this app, cannot reach them on this car or any car.', 'الفرامل / الوسادة الهوائية / كمبيوتر الجسم: محتاجين بروتوكول الشركة وأداة ورشة. الوصلة العادية، والتطبيق ده، مش بيوصلوهم على العربية دي ولا على أي عربية.')}</p>
         ${c.note ? `<p class="note">${esc(SAD.carsNote ? SAD.carsNote(c) : c.note)}</p>` : ''}</details>`;

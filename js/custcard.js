@@ -60,7 +60,7 @@
     }
 
     out.push('');
-    out.push(T('Written on the workshop phone. No server was used and nothing was uploaded.', 'مكتوب على موبايل الورشة. مفيش سيرفر اتستخدم ومفيش حاجة اترفعت.'));
+    out.push(T('Written on the workshop phone. This sheet was made from data stored on the phone, and nothing from it was uploaded.', 'مكتوب على موبايل الورشة. الورقة دي اتعملت من بيانات محفوظة على الموبايل، ومفيش حاجة منها اترفعت.'));
     return out.join('\n');
   };
 
@@ -105,7 +105,7 @@
       <p><b>${T('Car', 'العربية')}:</b> ${carBits}</p>
       <table class="rtab"><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th>${T('Item', 'البيان')}</th><th>${T('Detail', 'التفصيل')}</th></tr></thead><tbody>${rows.join('')}</tbody></table>
       ${SAD.sign ? SAD.sign.reportHTML(id, 'custcard', { cust: true, custDate: SAD.fmtDate(now) }) : ''}
-      <p class="muted small">${T('Written on the workshop phone from what the workshop recorded. No server was used and nothing was uploaded.', 'مكتوب على موبايل الورشة من اللي الورشة سجلته. مفيش سيرفر اتستخدم ومفيش حاجة اترفعت.')}</p>`;
+      <p class="muted small">${T('Written on the workshop phone from what the workshop recorded. This sheet was made from data stored on the phone, and nothing from it was uploaded.', 'مكتوب على موبايل الورشة من اللي الورشة سجلته. الورقة دي اتعملت من بيانات محفوظة على الموبايل، ومفيش حاجة منها اترفعت.')}</p>`;
     SAD.printSheet(box);
   };
 

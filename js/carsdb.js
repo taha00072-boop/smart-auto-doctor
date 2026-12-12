@@ -81,7 +81,27 @@
   /* The notes that shipped with the first three packs are English only. The card is read by a
      mechanic in Arabic, so each one gets its Arabic sentence here; nothing new is claimed in the
      translation, and a note with no translation falls back to the English rather than to silence. */
+  /* the protocol line, in Arabic, beside the English it translates. Latin protocol names stay
+     Latin and are isolated, because that is what is printed on the adapter's own box. */
+  const PROTO_AR = {
+    'ISO 15765-4 CAN 11-bit 500 kbps (typical, confirm on the car)': '<bdi dir="ltr">ISO 15765-4 CAN</bdi>، <bdi dir="ltr">11</bdi> بت، <bdi dir="ltr">500</bdi> كيلوبت (النوع الشائع، اتأكد على العربية)',
+    'ISO 14230 KWP2000 or ISO 9141-2 (older cars, confirm on the car)': '<bdi dir="ltr">ISO 14230 KWP2000</bdi> أو <bdi dir="ltr">ISO 9141-2</bdi> (عربيات أقدم، اتأكد على العربية)',
+    'UDS over CAN, manufacturer-specific: the app reads what that protocol exposes, and says so when a reading is not available': '<bdi dir="ltr">UDS</bdi> على <bdi dir="ltr">CAN</bdi> بنظام الشركة: التطبيق بيقرأ اللي البروتوكول ده بيعرضه، وبيقولك لما قراءة تبقى مش متاحة'
+  };
+  SAD.carsProto = function (c) {
+    if (!c || !c.protocol) return '';
+    if (SAD.lang !== 'ar') return SAD.esc(c.protocol);
+    return PROTO_AR[c.protocol] || SAD.esc(c.protocol);
+  };
   const NOTE_AR = {
+    "UDS over CAN, manufacturer-specific: the app reads what that protocol exposes, and says so when a reading is not available": "بيتكلم UDS على CAN بنظام الشركة: التطبيق بيقرأ اللي البروتوكول ده بيعرضه، وبيقولك لما قراءة تبقى مش متاحة.",
+    "Battery-electric sedan": "كهربائية بالكامل، سيدان",
+    "Battery-electric SUV": "كهربائية بالكامل، SUV",
+    "Battery-electric compact SUV": "كهربائية بالكامل، SUV صغيرة",
+    "Battery-electric large SUV": "كهربائية بالكامل، SUV كبيرة",
+    "Battery-electric hatch": "كهربائية بالكامل، هاتشباك",
+    "Battery-electric small hatch": "كهربائية بالكامل، هاتشباك صغيرة",
+    "Battery-electric shooting brake": "كهربائية بالكامل، شوتينج بريك",
     "Sold in Egypt. Year range and engine are approximate: confirm them on the car before relying on them.": "بتتباع في مصر. السنة والمحرك تقريبيين: اتأكد منهم على العربية قبل ما تعتمد عليهم.",
     "Sold in Egypt. Approximate year range.": "بتتباع في مصر. السنة تقريبية.",
     "Sold in Egypt. Standard OBD-II for the engine side.": "بتتباع في مصر. OBD-II العادي بيغطي ناحية المحرك.",
@@ -253,7 +273,7 @@
       </summary>
       <div class="cc-body">
         ${c.engine ? `<div class="cc-kv"><span>${T('Engine', 'المحرك')}</span><b>${esc(engT(c.engine))}</b></div>` : ''}
-        <div class="cc-kv"><span>${T('Protocol', 'البروتوكول')}</span><b class="ltr">${esc(c.protocol)}</b></div>
+        <div class="cc-kv"><span>${T('Protocol', 'البروتوكول')}</span><b class="ltr">${SAD.carsProto ? SAD.carsProto(c) : esc(c.protocol)}</b></div>
         <div class="cc-fns">${fnChips}</div>
         <div class="cc-kv"><span>${T('Reachable modules', 'وحدات متاحة')}</span><b class="ltr">${esc(c.modules.generic.join(', ') || T('none expected', 'لا يُتوقع'))}</b></div>
         <div class="cc-kv"><span>${T('Needs the maker\'s protocol', 'تحتاج بروتوكول الشركة')}</span><b class="ltr">${esc(c.modules.oem.join(', '))}</b></div>

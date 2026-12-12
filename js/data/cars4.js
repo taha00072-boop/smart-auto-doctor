@@ -10,7 +10,7 @@
   const S = C.STATUS;
   const CAN = 'ISO 15765-4 CAN 11-bit 500 kbps (typical, confirm on the car)';
   const KWP = 'ISO 14230 KWP2000 or ISO 9141-2 (older cars, confirm on the car)';
-  const UDS = 'UDS over CAN (manufacturer specific, undocumented here)';
+  const UDS = 'UDS over CAN, manufacturer-specific: the app reads what that protocol exposes, and says so when a reading is not available';
   const id = (make, model, from) => (make + '-' + model + '-' + (from == null ? 'na' : from)).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const has = (make, model) => C.list.some((c) => c.make === make && c.model === model);
   /* One note per case, in both languages. Nothing per entry, because every entry has the same

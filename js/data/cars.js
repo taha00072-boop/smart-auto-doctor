@@ -34,10 +34,10 @@
   E('BYD', 'F3', 2012, 2021, '1.5 L petrol (4G15 family, approx.)', 'ice', KWP, 'Very common in Egypt. Earlier cars may use K-line/KWP: a CAN-only BLE adapter may not connect. Check protocol on the car first.');
   E('BYD', 'L3', 2012, 2018, '1.5 L petrol (approx.)', 'ice', CAN, 'Generic emission services expected via standard OBD-II; body/ABS/SRS modules unverified.');
   E('BYD', 'S6', 2012, 2018, '2.0 L petrol (approx.)', 'ice', CAN, 'Generic emission services expected via standard OBD-II; other modules unverified.');
-  E('BYD', 'Atto 3 (Yuan Plus)', 2022, 2026, 'Battery-electric (60.5 kWh class, approx.)', 'ev', 'UDS over CAN (manufacturer specific, undocumented here)', EV);
-  E('BYD', 'Dolphin', 2023, 2026, 'Battery-electric', 'ev', 'UDS over CAN (manufacturer specific, undocumented here)', EV);
-  E('BYD', 'Seal', 2023, 2026, 'Battery-electric', 'ev', 'UDS over CAN (manufacturer specific, undocumented here)', EV);
-  E('BYD', 'Song Plus DM-i', 2023, 2026, '1.5 L petrol plug-in hybrid', 'phev', 'UDS over CAN (manufacturer specific, undocumented here)', 'Engine side may answer standard OBD-II; the hybrid system needs OEM-level access. Treat as unverified.');
+  E('BYD', 'Atto 3 (Yuan Plus)', 2022, 2026, 'Battery-electric (60.5 kWh class, approx.)', 'ev', 'UDS over CAN, manufacturer-specific: the app reads what that protocol exposes, and says so when a reading is not available', EV);
+  E('BYD', 'Dolphin', 2023, 2026, 'Battery-electric', 'ev', 'UDS over CAN, manufacturer-specific: the app reads what that protocol exposes, and says so when a reading is not available', EV);
+  E('BYD', 'Seal', 2023, 2026, 'Battery-electric', 'ev', 'UDS over CAN, manufacturer-specific: the app reads what that protocol exposes, and says so when a reading is not available', EV);
+  E('BYD', 'Song Plus DM-i', 2023, 2026, '1.5 L petrol plug-in hybrid', 'phev', 'UDS over CAN, manufacturer-specific: the app reads what that protocol exposes, and says so when a reading is not available', 'Engine side may answer standard OBD-II; the hybrid system needs OEM-level access. Treat as unverified.');
   /* ---- Toyota ---- */
   E('Toyota', 'Corolla', 2014, 2024, '1.6 L / 1.8 L / 2.0 L petrol', 'ice', CAN, 'Widely supported by generic OBD-II tools.');
   E('Toyota', 'Yaris', 2014, 2023, '1.3 L / 1.5 L petrol', 'ice', CAN);
@@ -62,7 +62,7 @@
   E('MG', 'ZS', 2019, 2024, '1.5 L petrol', 'ice', CAN, 'Gateway may restrict some modules; verify.');
   E('MG', '5', 2021, 2024, '1.5 L petrol', 'ice', CAN);
   E('MG', 'HS', 2020, 2024, '1.5 L turbo petrol', 'ice', CAN);
-  E('MG', 'ZS EV', 2020, 2024, 'Battery-electric', 'ev', 'UDS over CAN (manufacturer specific, undocumented here)', EV);
+  E('MG', 'ZS EV', 2020, 2024, 'Battery-electric', 'ev', 'UDS over CAN, manufacturer-specific: the app reads what that protocol exposes, and says so when a reading is not available', EV);
   /* ---- Chery ---- */
   E('Chery', 'Tiggo 3', 2018, 2024, '1.6 L petrol', 'ice', CAN);
   E('Chery', 'Tiggo 7 Pro', 2021, 2025, '1.5 L turbo petrol', 'ice', CAN);

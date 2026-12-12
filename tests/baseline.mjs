@@ -119,7 +119,13 @@ const EXTRACT = `(() => {
   const chain = (el) => { const p = []; let n = el; while (n && n !== v) { p.unshift(n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\s+/).join('.') : '')); n = n.parentElement; } return p.join(' > '); };
   const walk = (n) => {
     if (n.nodeType === 3) {
-      if (!(n.parentElement && n.parentElement.closest('bdi'))) {
+      /* a native <option> cannot carry markup, and the car makes inside it are legitimately
+         Latin, so an option's text is not a stray run. The OS picker is worth more than a lint. */
+      const inOption = !!(n.parentElement && n.parentElement.closest('select'));
+      /* .ltr is the app's own way of saying "this run is Latin on purpose", the same statement bdi
+         makes in the markup, so it is read the same way here */
+      const marked = !!(n.parentElement && (n.parentElement.closest('bdi') || n.parentElement.closest('.ltr')));
+      if (!inOption && !marked) {
         const t = n.nodeValue || '';
         out.push(t);
         /* the node names itself, so the fix is a lookup rather than a hunt */
@@ -146,7 +152,9 @@ if (process.argv.includes('--probe')) {
     ['Latin inside bdi is not a stray run', '<p>عربي <bdi>ZZQX</bdi> عربي</p>', { latin: false, card: false }],
     ['Latin outside bdi is still a stray run', '<p>عربي ZZQX عربي</p>', { latin: true, card: false }],
     ['a red card is still an error card', '<div class="card bad">مشكلة</div>', { latin: false, card: true }],
-    ['a red chip is not an error card', '<span class="chip bad">قف وافحص</span>', { latin: false, card: false }]
+    ['a red chip is not an error card', '<span class="chip bad">قف وافحص</span>', { latin: false, card: false }],
+    ['Latin marked with the app ltr class is not a stray run', '<p>عربي <b class="ltr">ZZQX</b> عربي</p>', { latin: false, card: false }],
+    ['Latin inside a native option is not a stray run', '<select><option>ZZQX</option></select>', { latin: false, card: false }]
   ];
   let bad = 0;
   for (const [name, html, want] of cases) {

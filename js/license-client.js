@@ -183,7 +183,7 @@
      A stop keeps the key: the panel can undo it, and the next ok puts the app back with nobody
      typing the code again. Gone means that key can never work again, so keeping it only
      confuses the customer. Anything not listed here is not an answer at all (see refresh). */
-  C.STOP_REASONS = ['revoked', 'expired', 'device_blocked'];
+  C.STOP_REASONS = ['revoked', 'expired', 'device_blocked', 'suspended'];
   C.GONE_REASONS = ['unknown', 'not_activated', 'format'];
 
   C.evaluate = function (lic, now) {
@@ -225,6 +225,7 @@
       unknown: T('key not found. Check the key.', 'الكود غير موجود. راجع الكود.'),
       expired: T('this key has expired', 'الكود منتهي'),
       revoked: T('this key was revoked', 'الكود ملغي'),
+      suspended: T('this key is suspended. Speak to the seller to put it back.', 'الكود موقوف مؤقتًا. كلّم البائع عشان يرجّعه.'),
       device_blocked: T('this copy was stopped', 'النسخة دي متوقفة'),
       device_limit: T('this key is already used on another device. If this is the same phone after clearing the app data, send us the device id above and we will free it.', 'الكود مستخدم بالفعل على جهاز آخر. لو ده نفس الموبايل بعد ما مسحت بيانات التطبيق، ابعتلنا معرف الجهاز اللي فوق وهنفكّه.'),
       not_activated: T('this key is not activated on this device', 'الكود غير مفعّل على هذا الجهاز'),

@@ -495,3 +495,35 @@ Proposed, with cost: a width cap plus a side rail above ~900 px (CSS only, low r
 for workshop, money and report (medium); a phone-width cap on the customer-card preview (small); and,
 before any table work, seed a customer, a job and a part in the harness so the invoice and tables can be
 captured with rows. Waiting on the parent's word for the seed.
+
+## Large screen: what the seeded captures showed, and the desktop pass (commit bd4b5bc)
+
+Seeded captures (`tests/shot.mjs` now seeds 2 customers, 2 jobs with parts, 2 parts) at 1440 and 834.
+
+Broken, and fixed in this pass:
+- **Four counters broke three and one.** The `@media (min-width:600px)` tile rule is three across for the
+  tools grid; a four-tile row (car log, activity) inherited it. Now four across from 1200, two and two
+  from 600 to 1199, by `:has(>.tc:nth-child(4):last-child)`. Measured: 1440 -> four tiles at y 320,
+  834 -> two rows of two (x 423 / 14).
+- **No measure for text.** Paragraphs ran 750-1000px on a wide screen. Now capped at 68ch from 600px up
+  (measured 446px). A long sentence wraps with a short last line; that is wrapping, not a fault.
+- **The floating bar sat on the last card.** Page bottom padding is now 124px above 900px plus
+  `scroll-padding-bottom`, so at rest the last card and its buttons clear the pill.
+
+Broken, not fixed (for the owner's list):
+- The pill still passes over content **while scrolling**; a fixed pill cannot avoid that. Zero overlap at
+  any scroll position means a static footer or a side rail, which is a design change.
+- Rows scatter across the full column at wide widths: the customer row puts the name at the right edge and
+  the last-visit chip at the far left, and the job row floats its INV chip mid-row with the buttons at the
+  bottom. Needs the row-as-grid work, on hold.
+- Zero prints as `٠`, a dot: the car-log tiles and the money boxes both show it. The standing rule is a
+  word, never a dot. Queued with the zero finding.
+- One column everywhere above the breakpoint: workshop, reports and invoice stay single column at 1440.
+
+Not captured: **the invoice with rows.** The button lives in the workshop customer file (`js/wshop.js:110`);
+the scripted click opens the customer file but the invoice sheet is not in the capture. The invoice at
+width is still unverified, and the invoice is also one of the nine documents never checked on paper.
+
+Proof nothing on a phone moved: at 390px the car log, money and home screens render byte-identical text
+before and after the change; the only pixel difference is antialias noise (luma sum 0 on the car log,
+212 over a 51x75 patch on home). `node tests/checks.mjs` green, `node tests/run-ask-corpus.mjs` 17/17.

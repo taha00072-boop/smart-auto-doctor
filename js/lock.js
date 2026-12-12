@@ -31,7 +31,7 @@
       <p class="muted">${T('It comes back by itself. You do not need to type the code again.', 'هيرجع يشتغل لوحده، مش محتاج تكتب الكود تاني.')}</p>
       <p class="muted small">${T('Code', 'الكود')}</p>
       <p class="stopkey"><bdi dir="ltr">${key}</bdi></p>
-      <p class="muted small">${T('It asks the workshop every <bdi dir="ltr">5</bdi> minutes.', 'بيتأكد من الورشة كل <bdi dir="ltr">5</bdi> دقايق.')}</p>
+      <p class="muted small">${T('It asks the workshop every five minutes.', 'بيتأكد من الورشة كل ٥ دقايق.')}</p>
       <div class="row wrap"><button class="btn primary" type="button" data-lock-check>${T('Check now', 'حدّث دلوقتي')}</button><a class="btn" href="#/home" data-lock-home>${T('Back to home', 'رجوع للرئيسية')}</a></div>
     </section>`;
   };

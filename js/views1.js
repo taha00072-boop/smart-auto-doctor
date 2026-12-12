@@ -77,19 +77,18 @@
     <section class="card" id="cguide"><h3>${T('Connection guide', 'دليل التوصيل')}</h3>
       <p class="muted small">${T('The adapter that works with this app from a browser: OBD-II Bluetooth BLE 4.0 or newer, with a genuine chip.', 'الوصلة اللي بتشتغل مع التطبيق من المتصفح: <bdi dir="ltr">OBD-II</bdi> بلوتوث <bdi dir="ltr">BLE 4.0</bdi> أو أحدث، بشريحة أصلية.')}</p>
       <p class="small ${capBle ? 'good' : 'warn'}"><b>${capBle ? '✔' : '✖'}</b> ${capBle && !cap.ble ? T('The installed app talks to a Bluetooth LE adapter directly.', 'التطبيق المثبت بيتكلم مع وصلة البلوتوث <bdi dir="ltr">LE</bdi> مباشرة.') : statusLine(cap)}</p>
-      <p class="small"><b>${T('Adapters that work', 'وصلات بتشتغل')}</b></p>
+      <p class="small"><b>${T('The kinds of adapter', 'أنواع الوصلات')}</b></p>
       <div class="bguide">
-        <div class="bg-t">${T('OBD-II BLE buyer guide', 'دليل شراء وصلة <bdi dir="ltr">OBD-II BLE</bdi>')}</div>
+        <div class="bg-t">${T('Choosing an OBD-II adapter', 'اختيار وصلة <bdi dir="ltr">OBD-II</bdi>')}</div>
         <ol class="bg-list">
-          <li><span class="bg-n">${T('1', '١')}</span><b><bdi dir="ltr">Vgate iCar Pro BLE 4.0</bdi></b><span class="bg-tag">BLE 4.0</span></li>
-          <li><span class="bg-n">${T('2', '٢')}</span><b><bdi dir="ltr">OBDLink CX BLE</bdi></b><span class="bg-tag">BLE</span></li>
-          <li><span class="bg-n">${T('3', '٣')}</span><b><bdi dir="ltr">ELM327 V1.5 PIC18F25K80</bdi></b><span class="bg-tag">${T('CLONE', 'كلون')}</span></li>
-          <li><span class="bg-n">${T('4', '٤')}</span><b><bdi dir="ltr">ArCoon ARC-103</bdi></b></li>
+          <li><span class="bg-n">${T('1', '١')}</span><b>${T('A Bluetooth BLE 4.0 adapter, or newer', 'وصلة بلوتوث <bdi dir="ltr">BLE 4.0</bdi> أو أحدث')}</b><span class="bg-tag"><bdi dir="ltr">BLE 4.0</bdi></span></li>
+          <li><span class="bg-n">${T('2', '٢')}</span><b>${T('A USB cable adapter, on a computer', 'وصلة كابل <bdi dir="ltr">USB</bdi> على كمبيوتر')}</b><span class="bg-tag"><bdi dir="ltr">USB</bdi></span></li>
+          <li><span class="bg-n">${T('3', '٣')}</span><b>${T('A clone with the PIC18F25K80 chip', 'كلون بشريحة <bdi dir="ltr">PIC18F25K80</bdi>')}</b><span class="bg-tag">${T('clone', 'كلون')}</span></li>
+          <li><span class="bg-n">${T('4', '٤')}</span><b>${T('Classic Bluetooth 2.0/3.0, or Wi-Fi', 'بلوتوث كلاسيك <bdi dir="ltr">2.0/3.0</bdi>، أو واي فاي')}</b><span class="bg-tag">${T('no browser', 'مش بيتصل')}</span></li>
         </ol>
         <div class="bg-f"><b><bdi dir="ltr">OBD-II BLE 4.0+</bdi></b><span>·</span><span>${T('16-pin port', 'فيشة ١٦ طرف')}</span></div>
       </div>
-      <p class="muted small">${T('Vgate and OBDLink are the makers\u2019 own products. ELM327 is different: the original maker stopped at 1.4b, so “V1.5” is a clone firmware number, and quality differs from seller to seller. On a clone the chip is what matters, and the PIC18F25K80 is the best of them.', '<bdi dir="ltr">Vgate</bdi> و <bdi dir="ltr">OBDLink</bdi> منتجات الشركات نفسها. <bdi dir="ltr">ELM327</bdi> حكايته مختلفة: الشركة الأصلية وقفت عند <bdi dir="ltr">1.4b</bdi>، فـ«<bdi dir="ltr">V1.5</bdi>» رقم فيرموير على كلون، والجودة بتختلف من بائع لبائع. في الكلون الشريحة هي اللي تفرق، وأحسن شريحة فيهم هي <bdi dir="ltr">PIC18F25K80</bdi>.')}</p>
-      <p class="muted small">${T('The ArCoon ARC-103 is sold in Egypt. No BLE specification is published for it, so the app cannot promise it will work.', 'الـ<bdi dir="ltr">ArCoon ARC-103</bdi> بتتباع في مصر. مفيش مواصفة <bdi dir="ltr">BLE</bdi> منشورة عليها، فالتطبيق مش بيضمن إنها تشتغل.')}</p>
+      <p class="muted small">${T('An adapter sold under the maker\u2019s own name is the original. ELM327 is different: the original maker stopped at 1.4b, so “V1.5” is a clone firmware number, and quality differs from seller to seller. On a clone the chip is what matters, and the PIC18F25K80 is the best of them.', 'الوصلة اللي بتتباع باسم الشركة اللي عملتها هي الأصلية. <bdi dir="ltr">ELM327</bdi> حكايته مختلفة: الشركة الأصلية وقفت عند <bdi dir="ltr">1.4b</bdi>، فـ«<bdi dir="ltr">V1.5</bdi>» رقم فيرموير على كلون، والجودة بتختلف من بائع لبائع. في الكلون الشريحة هي اللي تفرق، وأحسن شريحة فيهم هي <bdi dir="ltr">PIC18F25K80</bdi>.')}</p>
       <p class="muted small">${T('Any of them must be BLE 4.0 or newer. A cheap adapter that says only “Bluetooth 2.0/3.0” will not connect from a browser.', 'أي واحدة فيهم لازم تكون <bdi dir="ltr">BLE 4.0</bdi> أو أحدث. الوصلة الرخيصة اللي مكتوب عليها «بلوتوث 2.0/3.0» بس مش هتتصل من المتصفح.')}</p>
       <h4>${T('Three steps', 'تلات خطوات')}</h4>
       <ol class="plain">

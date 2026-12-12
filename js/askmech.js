@@ -184,8 +184,8 @@
     chips: ['conn', 'live']
   }));
   add('connect', ['الوصلة مش', 'مش بيتصل', 'مش عارف اوصل', 'ازاي اوصل', 'إزاي أوصل', 'بلوتوث', 'bluefy', 'connect', 'الوصلة'], () => ({
-    text: T('Three things decide it: the adapter must be Bluetooth BLE 4.0 or newer with a genuine chip (Classic 2.0/3.0 and Wi-Fi adapters do not connect from a browser), it goes into the OBD-II socket under the steering wheel and not the cigarette lighter, and the ignition must be on. On iPhone use the Bluefy browser.',
-      'تلات حاجات بتحكم الموضوع: الوصلة لازم بلوتوث BLE 4.0 أو أحدث بشريحة أصلية (الكلاسيك 2.0/3.0 والواي فاي مش بتتصل من المتصفح)، وتركب في فيشة OBD-II تحت الطارة مش في ولاعة السجاير، والكونتاكت لازم يكون مفتوح. وعلى الآيفون استخدم متصفح Bluefy.'),
+    text: T('Three things decide it: the adapter must be Bluetooth BLE 4.0 or newer with a genuine chip (Classic 2.0/3.0 and Wi-Fi adapters do not connect from a browser), it goes into the OBD-II socket under the steering wheel and not the cigarette lighter, and the ignition must be on. On iPhone connecting is a trial only, not supported, and it may not connect at all.',
+      'تلات حاجات بتحكم الموضوع: الوصلة لازم بلوتوث BLE 4.0 أو أحدث بشريحة أصلية (الكلاسيك 2.0/3.0 والواي فاي مش بتتصل من المتصفح)، وتركب في فيشة OBD-II تحت الطارة مش في ولاعة السجاير، والكونتاكت لازم يكون مفتوح. وعلى الآيفون الاتصال تجربة بس ومش مدعوم، وممكن ميتوصلش خالص.'),
     chips: ['read', 'caps']
   }));
 

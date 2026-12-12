@@ -38,7 +38,7 @@ Quick preview without hosting: open `dist/single-file.html` directly (double-cli
 Icons: `icons/*.png` are binary files. If you rebuilt the folder from the text bundle and they are missing, open `tools/make-icons.html` in a browser, click the button, and put the three downloaded PNGs into `icons/`.
 
 - Android (Chrome): open the site > menu (three dots) > "Install app" / "Add to Home screen".
-- iOS (Safari only): open the site > Share button > "Add to Home Screen". iOS has no Web Bluetooth and no Web Serial, so only Demo mode works on iPhone/iPad.
+- iPhone and iPad are a trial only: not supported, and the adapter route may not connect at all. iOS has no Web Bluetooth and no Web Serial, so demo mode is the only thing that works reliably there. To install: open the site > Share > "Add to Home Screen".
 - Desktop Chrome/Edge: install icon in the address bar.
 - After the first load the app opens with no internet (the service worker caches every file).
 

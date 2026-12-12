@@ -78,5 +78,35 @@ if (!/SAD\.printGuard\s*=/.test(fs.readFileSync('js/core.js', 'utf8'))) fails.pu
   });
 }
 
+/* 7. an iPhone line never promises a connection. The owner's rule: the iPhone route stays as a trial,
+   not supported, and it may not connect at all, and the hedge sits in front of the sentence rather
+   than under it. Any string that talks about connecting on iPhone or iPad must carry both words:
+   trial (تجربة) and not supported (مش مدعوم). The capability regexes and the install steps are not
+   sentences about connecting, so the scan only reads strings that mention a connection. */
+{
+  const iphone = /iPhone|iPad|آيفون|آيباد|Bluefy/i;
+  const conn = /connect|adapter|بلوتوث|Bluetooth|وصلة|بيوصل|يتصل/i;
+  const trial = /trial|تجربة/i;
+  const unsupported = /not supported|مش مدعوم|غير مدعوم/i;
+  const scan = (src) => {
+    const out = [];
+    /* one line at a time: a quote pairing that drifts across the file would swallow the very
+       string this check exists to find */
+    const re = /'([^'\n\\]|\\.)*'/g;
+    let m;
+    while ((m = re.exec(src))) {
+      const t = m[0].slice(1, -1);
+      if (iphone.test(t) && conn.test(t) && !(trial.test(t) && unsupported.test(t))) out.push(t.slice(0, 80));
+    }
+    return out;
+  };
+  const dirs = ['js'].concat(fs.readdirSync('js').filter((f) => fs.statSync('js/' + f).isDirectory()).map((d) => 'js/' + d));
+  dirs.forEach((dir) => {
+    fs.readdirSync(dir).filter((f) => f.endsWith('.js')).forEach((f) => {
+      scan(fs.readFileSync(dir + '/' + f, 'utf8')).forEach((t) => fails.push('an iPhone connection line without the trial hedge in ' + dir + '/' + f + ': ' + t));
+    });
+  });
+}
+
 if (fails.length) { fails.forEach((f) => console.log('FAIL ' + f)); process.exit(1); }
-console.log('checks passed: no empty catches, engine free of the DOM, version in step, tags complete, no print falls back to the screen, no Arabic in English strings');
+console.log('checks passed: no empty catches, engine free of the DOM, version in step, tags complete, no print falls back to the screen, no Arabic in English strings, iPhone lines carry the trial hedge');

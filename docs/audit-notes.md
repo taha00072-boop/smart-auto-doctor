@@ -258,3 +258,11 @@ Read so far, with what was seen:
 - Settings screen: clean apart from the workshop phone in Latin digits, which is the open lead.
 - Version numbers stay in Latin digits: they are identifiers, not counts, and the panel and the release
   notes print them the same way.
+
+### Parent decisions, second set (14:36)
+- A zero count becomes a word: «مفيش فحص» / «مفيش إصلاح» in prose, «لا يوجد» in a tile with room.
+  Approved as proposed, and it replaces any attempt to make the Arabic-Indic zero legible.
+- The workshop phone stays in Latin digits. It gets dialled, and a number that cannot be read at a
+  glance is worse than a mixed sheet. The phone-number lead is closed, not to be "fixed".
+- «طباعة / حفظ PDF»: keep «طباعة» first and let the PDF part follow. If the bidi rendering is what
+  pushes the PDF to the front, isolate the label; do not reword it.

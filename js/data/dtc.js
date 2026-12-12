@@ -91,15 +91,15 @@
     'Smoke-test the EVAP system; command purge and vent valves.', 'اعمل اختبار دخان على دائرة EVAP، وشغّل صمامي التنقية والتهوية.',
     'Replace the leaking hose or valve.', 'غيّر الخرطوم أو الصمام اللي بيرشّح.');
   c('tcc', 'Torque converter clutch or its solenoid', 'قابض محول العزم أو سولينويد التحكم',
-    'Compare engine rpm with turbine speed at cruise; check ATF level / condition and solenoid resistance.', 'قارن لفات المحرك بسرعة التوربين وأنت ماشي، وافحص مستوى وحالة زيت الفتيس ومقاومة السولينويد.',
+    'Compare engine rpm with turbine speed at cruise; check ATF level / condition and solenoid resistance.', 'قارن لفات المحرك بسرعة التوربين وأنت ماشي، وافحص مستوى وحالة زيت ناقل الحركة ومقاومة السولينويد.',
     'Change fluid; replace the solenoid or converter if confirmed.', 'غيّر الزيت، وغيّر السولينويد أو المحول بعد ما تتأكد.');
-  c('atf', 'Low or degraded transmission fluid', 'زيت الفتيس قليل أو متدهور',
-    'Check level and condition (colour, burnt smell) at operating temperature.', 'افحص المستوى والحالة (اللون والريحة) والفتيس سخن.',
+  c('atf', 'Low or degraded transmission fluid', 'زيت ناقل الحركة قليل أو متدهور',
+    'Check level and condition (colour, burnt smell) at operating temperature.', 'افحص المستوى والحالة (اللون والريحة) وناقل الحركة سخن.',
     'Top up / service with the specified ATF.', 'كمّل أو غيّر الزيت بالنوع المحدد.');
   c('shift_sol', 'Shift solenoid or valve-body fault', 'سولينويد تعشيق أو فالف بدي تعبان',
     'Measure solenoid resistance and check commanded vs actual gear.', 'قيس مقاومة السولينويد وقارن الغيار المطلوب باللي حصل فعلاً.',
     'Replace solenoid / service valve body.', 'غيّر السولينويد أو اعمل صيانة للفالف بدي.');
-  c('vss', 'Vehicle / output speed sensor fault', 'حساس سرعة العربية أو خرج الفتيس تعبان',
+  c('vss', 'Vehicle / output speed sensor fault', 'حساس سرعة العربية أو خرج ناقل الحركة تعبان',
     'Compare scan-tool speed with GPS speed; check the sensor signal while rolling the wheels.', 'قارن السرعة المقروءة بسرعة GPS، وافحص إشارة الحساس وأنت بتلف العجل.',
     'Replace the sensor / repair connector.', 'غيّر الحساس أو صلّح الفيشة.');
   c('wheel_sens', 'Wheel speed sensor or its cable', 'حساس سرعة العجلة أو كابله',
@@ -201,8 +201,8 @@
   d('P0563', 3, ['engine', 'ev'], 'generic', 'System voltage high', 'جهد النظام مرتفع', 'Charging voltage is above the expected range.', 'جهد الشحن أعلى من المتوقع.', [['alt', 70], ['terminal', 15], ['batt', 10]]);
   d('P0571', 1, ['engine'], 'generic', 'Brake switch A circuit', 'دائرة مفتاح الفرامل A', 'Brake switch signal implausible (cruise control may be disabled).', 'إشارة مفتاح الفرامل غير منطقية (قد يتعطل الكروز).', [['brake_sw', 60], ['wiring', 35]]);
   d('P0606', 4, ['engine'], 'generic', 'Control module processor fault', 'عطل معالج الكمبيوتر', 'ECU internal self-test failed.', 'فشل الاختبار الذاتي الداخلي للكمبيوتر.', [['mod_pwr', 30], ['ecu', 55], ['terminal', 15]]);
-  d('P0700', 2, ['tcm'], 'generic', 'Transmission control system malfunction', 'عطل في نظام التحكم بالفتيس', 'The TCM has stored its own code(s): read the transmission module for details.', 'وحدة الفتيس سجلت أكواد خاصة بها: اقرأ وحدة الفتيس للتفاصيل.', [['shift_sol', 30], ['atf', 25], ['wiring', 25], ['vss', 20]]);
-  d('P0715', 3, ['tcm'], 'generic', 'Input / turbine speed sensor circuit', 'دائرة حساس سرعة الدخول / التوربين', 'Transmission input speed signal missing.', 'إشارة سرعة دخول الفتيس غائبة.', [['vss', 50], ['wiring', 35], ['atf', 15]]);
+  d('P0700', 2, ['tcm'], 'generic', 'Transmission control system malfunction', 'عطل في نظام التحكم بناقل الحركة', 'The TCM has stored its own code(s): read the transmission module for details.', 'وحدة ناقل الحركة سجلت أكواد خاصة بها: اقرأ وحدة ناقل الحركة للتفاصيل.', [['shift_sol', 30], ['atf', 25], ['wiring', 25], ['vss', 20]]);
+  d('P0715', 3, ['tcm'], 'generic', 'Input / turbine speed sensor circuit', 'دائرة حساس سرعة الدخول / التوربين', 'Transmission input speed signal missing.', 'إشارة سرعة دخول ناقل الحركة غائبة.', [['vss', 50], ['wiring', 35], ['atf', 15]]);
   d('P0730', 3, ['tcm'], 'generic', 'Incorrect gear ratio', 'نسبة التروس غير صحيحة', 'Output/input speed ratio does not match the selected gear.', 'نسبة السرعات لا تتطابق مع الغيار المختار.', [['atf', 35], ['shift_sol', 30], ['tcc', 15], ['compression', 5]]);
   d('P0741', 3, ['tcm'], 'generic', 'Torque converter clutch circuit performance / stuck off', 'أداء قابض محول العزم (عالق مفصول)', 'The converter clutch does not lock when commanded: rpm stays high at cruise.', 'القابض لا يمسك عند الطلب: تبقى الدورات عالية في الرحلة.', [['tcc', 40], ['atf', 35], ['shift_sol', 20]]);
   d('P0750', 3, ['tcm'], 'generic', 'Shift solenoid A malfunction', 'عطل سولينويد التعشيق A', 'Solenoid A circuit or function fault.', 'عطل في دائرة أو عمل سولينويد A.', [['shift_sol', 55], ['wiring', 25], ['atf', 20]]);
@@ -223,7 +223,7 @@
   d('U0001', 3, ['network'], 'generic', 'High-speed CAN communication bus', 'ناقل بيانات CAN السريع', 'Network communication fault.', 'عطل في اتصال الشبكة.', [['can', 70], ['mod_pwr', 20], ['batt', 10]]);
   d('U0073', 3, ['network'], 'generic', 'Control module communication bus off', 'ناقل الاتصال مفصول', 'A module has taken itself off the CAN bus.', 'وحدة فصلت نفسها عن شبكة CAN.', [['can', 60], ['batt', 20], ['mod_pwr', 20]]);
   d('U0100', 3, ['network', 'engine'], 'generic', 'Lost communication with ECM / PCM', 'فقد الاتصال مع كمبيوتر المحرك', 'Other modules cannot talk to the engine computer.', 'الوحدات الأخرى لا تستطيع الاتصال بكمبيوتر المحرك.', [['mod_pwr', 40], ['can', 35], ['batt', 15], ['ecu', 10]]);
-  d('U0101', 3, ['network', 'tcm'], 'generic', 'Lost communication with TCM', 'فقد الاتصال مع وحدة الفتيس', 'Other modules cannot talk to the transmission computer.', 'الوحدات الأخرى لا تستطيع الاتصال بكمبيوتر الفتيس.', [['mod_pwr', 40], ['can', 40], ['ecu', 20]]);
+  d('U0101', 3, ['network', 'tcm'], 'generic', 'Lost communication with TCM', 'فقد الاتصال مع وحدة ناقل الحركة', 'Other modules cannot talk to the transmission computer.', 'الوحدات الأخرى لا تستطيع الاتصال بكمبيوتر ناقل الحركة.', [['mod_pwr', 40], ['can', 40], ['ecu', 20]]);
   d('U0121', 3, ['network', 'abs'], 'generic', 'Lost communication with ABS control module', 'فقد الاتصال مع وحدة ABS', 'Other modules cannot talk to the ABS computer.', 'الوحدات الأخرى لا تستطيع الاتصال بكمبيوتر ABS.', [['mod_pwr', 40], ['can', 40], ['ecu', 20]]);
   d('U0140', 2, ['network', 'bcm'], 'generic', 'Lost communication with body control module', 'فقد الاتصال مع وحدة BCM', 'Other modules cannot talk to the BCM.', 'الوحدات الأخرى لا تستطيع الاتصال بـ BCM.', [['mod_pwr', 45], ['can', 35], ['batt', 20]]);
   /* manufacturer-specific examples (verify against OEM data before relying on them) */

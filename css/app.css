@@ -1545,3 +1545,10 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 .runs li:first-child{border-top:0;padding-top:.1rem}
 .runs li b{font-size:.95rem}
 .runs li span{color:var(--muted);font-size:.88rem;line-height:1.6;max-width:64ch}
+
+/* one adapter button and its own line, in the order the buttons appear: a note that belongs to a
+   button has to sit under that button, not two paragraphs below the row */
+.port{margin:0 0 .7rem}
+.port .btn{width:100%;text-align:center}
+.port p{margin:.35rem 0 0}
+.port.on .btn{box-shadow:inset 0 0 0 2px var(--c-btn2)}

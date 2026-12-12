@@ -103,14 +103,23 @@
       <p class="muted small">${T('A simulated car that answers live readings and faults, so you can see every screen without an adapter. Nothing here comes from a real car, and the app marks it as simulated everywhere.', 'عربية محاكاة بترد على القراءات الحية والأعطال، تشوف بيها كل الشاشات من غير وصلة. مفيش حاجة هنا من عربية حقيقية، والتطبيق بيعلّم عليها إنها محاكاة في كل مكان.')}</p>
       <div class="row wrap"><button class="btn" id="c-sim">${T('Start the demo car', 'شغّل عربية التجربة')}</button></div></section>
     <section class="card"><h3>${T('Real adapter', 'وصلة حقيقية')}</h3>
-      <div class="row wrap"><button class="btn primary" id="c-ble" ${capBle ? '' : 'disabled'}>${T('Connect a Bluetooth LE adapter', 'اتصال بوصلة بلوتوث BLE')}</button>
-      <button class="btn" id="c-ser" ${capSer ? '' : 'disabled'}>${T('Connect over a USB cable', 'اتصال بكابل <bdi dir="ltr">USB</bdi>')}</button>
-      ${capSpp ? `<button class="btn" id="c-spp">${T('Connect a classic Bluetooth adapter', 'اتصال بوصلة بلوتوث كلاسيك')}</button>` : ''}
-      ${capWifi ? `<button class="btn" id="c-wifi">${T('Connect a Wi-Fi adapter', 'اتصال بوصلة واي فاي')}</button>` : ''}</div>
-      ${capWifi ? `<p class="muted small">${T('Join the adapter\'s own Wi-Fi network in the phone settings first, then press this. The address is in Settings, and the app can look for it.', 'ادخل على شبكة الوصلة من إعدادات التليفون الأول، وبعدين دوس الزرار ده. العنوان في الإعدادات، والتطبيق يقدر يدوّر عليه.')}</p>` : ''}
-      ${capSpp ? `<p class="muted small">${T('Classic Bluetooth works in the installed app only. Pair the adapter in the phone\'s Bluetooth settings first, then press the button.', 'البلوتوث الكلاسيك بيشتغل في التطبيق المثبت بس. اقترن الوصلة من إعدادات البلوتوث في الموبايل الأول، وبعدين دوس الزرار.')}</p>` : ''}
+      ${(() => {
+        /* one button, one line under it, in the same order: a note that belongs to a button has to sit
+           under that button, and the one he presses first is the one that needs its line most. */
+        const inUse = (k) => !!(s && s.kind === k);
+        const row = (id, ok, label, note, extra) => (ok ? `<div class="port${inUse(id === 'c-ser' ? 'serial' : id.slice(2)) ? ' on' : ''}">
+          <button class="btn${inUse(id === 'c-ser' ? 'serial' : id.slice(2)) ? ' primary' : ''}" id="${id}">${label}${inUse(id === 'c-ser' ? 'serial' : id.slice(2)) ? ` · ${T('in use', 'شغالة دلوقتي')}` : ''}</button>
+          ${note ? `<p class="muted small">${note}</p>` : ''}${extra || ''}</div>` : '');
+        return row('c-ble', capBle, T('Connect a Bluetooth LE adapter', 'اتصال بوصلة بلوتوث BLE'),
+            T('Press it and pick the adapter from the list that appears.', 'دوس، واختار الوصلة من الليستة اللي هتظهر.'))
+          + row('c-ser', capSer, T('Connect over a USB cable', 'اتصال بكابل <bdi dir="ltr">USB</bdi>'), '')
+          + row('c-spp', capSpp, T('Connect a classic Bluetooth adapter', 'اتصال بوصلة بلوتوث كلاسيك'),
+            T('Pair the adapter in the phone’s Bluetooth settings first, then press this.', 'اقترن الوصلة من إعدادات البلوتوث في الموبايل الأول، وبعدين دوس الزرار.'))
+          + row('c-wifi', capWifi, T('Connect a Wi-Fi adapter', 'اتصال بوصلة واي فاي'),
+            T('Join the adapter’s own Wi-Fi network in the phone settings first, then press this. The address is in Settings, and the app can look for it.', 'ادخل على شبكة الوصلة من إعدادات التليفون الأول، وبعدين دوس الزرار ده. العنوان في الإعدادات، والتطبيق يقدر يدوّر عليه.'));
+      })()}
       <details><summary>${T('Advanced: adapter speed', 'متقدم: سرعة الوصلة')}</summary><p class="muted small">${T('Leave it on the default unless the adapter does not answer.', 'سيبها زي ما هي إلا لو الوصلة مش بترد.')}</p><select id="baud" aria-label="${T('Adapter speed', 'سرعة الوصلة')}">${[38400, 115200, 9600, 57600].map((b) => `<option>${b}</option>`).join('')}</select></details>
-      ${SAD.license.can('realTransport') ? '' : `<p class="note warn">${T('Real adapters need an activated license.', 'الوصلات الحقيقية محتاجة ترخيص مفعّل.')} <a href="#/license">${T('License', 'الترخيص')}</a></p>`}
+      ${SAD.license.can('realTransport') ? '' : `<p class="note warn">${T('Real adapters need an activated license. <a href="#/license">Activate the license</a>', 'الوصلات الحقيقية محتاجة ترخيص مفعّل. <a href="#/license">فعّل الترخيص</a>')}</p>`}
       <p class="note">${T('Reading from a real car follows the standards, but has not been tried on real adapters or cars yet. Start with the ignition on and the engine off. The app only reads; clearing needs confirmation.', 'القراءة من سيارة حقيقية اتعملت حسب المعايير، بس لسه ما اتجربتش على وصلات وسيارات فعلية. جرّب الأول والمفتاح على وضع التشغيل والمحرك مطفأ. التطبيق بيقرأ بس، والمسح محتاج تأكيد.')}</p>
 </section>    ${s ? connectedCard(s) : ''}
 `;

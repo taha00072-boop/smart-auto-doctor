@@ -7,6 +7,22 @@ html{--frame-inset:8mm;--frame-pad:6mm;--band-h:26mm;--foot-h:7mm;--frame-w:1px}
 /* the stroke is drawn inside the frame box, so the padding has to clear the inset AND the stroke,
    otherwise a 1px line eats a quarter of a millimetre of the clearance the number promises */
 html[data-printframe="thick"]{--frame-w:3.5px}
+/* Column widths for the workshop tables that share the parts book's shape: a row number, a name that
+   has to hold a real part name, a supplier, a unit, and the money. The row number gets the width of
+   its widest number, the unit and the money columns get the width of their own header (a header is
+   always wider than a four-digit price), and the name column takes everything the rest give up.
+   One block, one class: a table that shares the shape carries pb-cols and reads these. */
+html{--pbt-no:6%;--pbt-name:30%;--pbt-supp:16%;--pbt-unit:9%;--pbt-cost:13%;--pbt-price:13%;--pbt-margin:13%}
+.paperwrap .pb-cols col:nth-child(1){width:var(--pbt-no)}
+.paperwrap .pb-cols col:nth-child(2){width:var(--pbt-name)}
+.paperwrap .pb-cols col:nth-child(3){width:var(--pbt-supp)}
+.paperwrap .pb-cols col:nth-child(4){width:var(--pbt-unit)}
+.paperwrap .pb-cols col:nth-child(5){width:var(--pbt-cost)}
+.paperwrap .pb-cols col:nth-child(6){width:var(--pbt-price)}
+.paperwrap .pb-cols col:nth-child(7){width:var(--pbt-margin)}
+/* an amount and its currency are one thing: a money cell that wraps prints «١٤٠» on one line and
+   «ج.م» on the next, which reads as two numbers and makes every row twice as tall as it needs to be */
+.paperwrap .report td.amt,.paperwrap .report th.amt{white-space:nowrap}
 
 @media print{
  @page{size:A4;margin:14mm}

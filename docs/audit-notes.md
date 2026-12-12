@@ -82,9 +82,10 @@ A click that does not reach the handler falls back to `window.print()` on the wh
 prints the app shell with its gold headings and form inputs; that fallback is what the earlier
 handover attempt captured before the trigger was fixed.
 
-### One finding to keep an eye on
-The customer card and the emissions report print from a handler inside a modal, not from a button on
-the screen, so a person who never opens that modal never learns the sheet exists.
+### Corrected
+The customer card does have a visible «اطبع» button on the screen next to «انسخ» and «ابعث على
+واتساب»; the modal is only the preview. The emissions report is the one that prints from inside a
+modal. An earlier note said both did.
 
 ## By-eye pass (legible captures, connected car)
 
@@ -107,3 +108,21 @@ Read so far, with what was seen:
 - Fuel (ar): the car name prints «تويوتا كورولا ٢٠١٦» (the year fix holds on paper and on screen).
   The three sensor tiles print a bare «-» where a reading is missing, which is the rule the owner
   set: nothing that did not happen prints, no dashes.
+
+### By-eye findings, batch two
+- Live data: the battery chip prints «V 13.90» (unit first) while the line under it prints «13.90 V»,
+  and the card title prints «بطارية ١٢ فولت» in Arabic-Indic while the body prints Latin digits.
+- Live data: the chart axis prints 1.2 / 0.6 / 0.0 / -0.6 / -1.2 with no unit and no axis label.
+- Fuel: three sensor tiles print a bare «-» when the reading is missing. Owner's rule: nothing that
+  did not happen prints, and no dashes.
+- Connect: the title says «الاتصال بسيارة»; the rest of the app says «العربية» for the car. Step 3
+  lists «(سماعة، ساعة، سيكر)» and «سيكر» is not a word a customer would recognise.
+- Car parts map: the title says «خريطة أجزاء السيارة» while the line under it says «تويوتا كورولا».
+  Same noun mismatch as Connect.
+- Dashboard: «والCSV فيه اللي الشاشة شافته» runs the Arabic «وال» into the Latin «CSV». The bank
+  labels «B1» and «B2» sit at the wrong end of the Arabic label («تصحيح الوقود القصير B1»).
+- Leads to check, not yet findings: the «٣ أكواد» badge sits on the السجلات tile on Home; the
+  analysis gate says to run a full scan while the alert bar already reports three codes; the bottom
+  row of the car parts map may sit under the fixed nav without bottom padding.
+- Clean on this pass: O2 and catalyst, customer card, report gate, analysis gate, dashboard layout,
+  home layout, connect layout.

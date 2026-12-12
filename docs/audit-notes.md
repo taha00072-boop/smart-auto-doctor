@@ -540,13 +540,14 @@ The customer's name and phone print. The footer says page 1 of 1. The workshop n
 print in the header.
 
 Findings:
-1. **The customer's name and a date print under an empty «توقيع العميل» line** (`js/signpad.js:99` builds
+1. **FIXED (732ffc0): the customer's name and a date printed under an empty «توقيع العميل» line** (`js/signpad.js:99` builds
    `under` from `nameOf`/`opt.custName` even when no signature exists). On paper that reads as a signed and
    dated acceptance the customer never gave, against the owner's own rule. Report to the parent; do not
    change the signature contract on my own judgment.
-2. **The money expression reads in two different orders.** On screen a row shows «٧٢٠ ج.م = ١٨٠ ج.م × ٤»;
-   the same row on paper shows «٤ × ١٨٠ ج.م = ٧٢٠ ج.م». Same string, different bidi resolution, so one of
-   the two is backwards. Needs the expression isolated (bdi or an explicit direction) before it goes to a
-   customer.
-3. The shop avatar prints as a lone «و» in a circle. It is the workshop's initial, but on paper it reads as
-   a stray letter rather than a mark.
+2. **CORRECTED: the money expression is the same string in both places.** The DOM row is
+   «٤ × ١٨٠ ج.م = ٧٢٠ ج.م» (664 20 d7 20 661 668 660 20 62c 2e 645 20 3d 20 667 662 660 20 62c 2e 645).
+   The PDF row carries the same sequence with direction isolates (202a/202b/202c) around the numbers,
+   which is correct shaping, and pdftotext serialises RTL left to right. Read as one order, not two.
+   The earlier claim that one of them was backwards was my misreading of the two captures. No defect.
+3. FIXED (732ffc0): the shop avatar printed as a lone «و» in a circle. css/print.css now hides .rep-av under
+   the printing and paperizing classes, so it stays on screen and off the page.

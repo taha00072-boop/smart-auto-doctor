@@ -38,6 +38,12 @@
           recheckHours: how often the app re-checks the server when online.
           allowLocalKeys: in server mode, are the old local (salt) keys still accepted?
             'localhost-only' (default, only for development on your own computer), 'never', or 'always' (not recommended). */
+    /* The window exists for one case: a workshop that connects the adapter first thing in the morning
+       and may not open the app on a normal network for days. A phone on the adapter's own Wi-Fi has no
+       internet, so the check cannot run then; it runs at app start instead, and this is how long a good
+       check covers. 30 days is the shipped number. A proposal to shorten it to 14 was made during the
+       Wi-Fi work and is NOT applied here, because it takes working days away from a paying workshop and
+       that is the owner's call, not a side effect of adding a transport. */
     server: { graceDays: 30, recheckHours: 24, allowLocalKeys: 'localhost-only' },
 
     /* 6. Optional "how to buy a key" line shown on license.html. Leave empty to hide it. */

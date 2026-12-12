@@ -84,7 +84,22 @@ const F = JSON.parse(fail);
 check('a wrong address names the address it tried', /192\.168\.0\.99:35000/.test(F.msg), F.msg.slice(0, 90));
 check('a wrong address says what to check', /five seconds|Check the address/.test(F.msg), F.msg.slice(0, 90));
 
-/* 3. the source promises: the timeout constant and the wording live in the plugin */
+/* 3. the offline chip knows why there is no internet */
+const chip = await ev(`(() => {
+  const n = document.getElementById('net-chip');
+  const setOnline = (v) => { try { Object.defineProperty(navigator, 'onLine', { value: v, configurable: true }); } catch (e) { /* older engines */ } };
+  setOnline(false);
+  SAD.onAdapterNet = false; SAD.updateNet(); const plain = n.textContent;
+  SAD.onAdapterNet = true; SAD.updateNet(); const adapter = n.textContent;
+  SAD.onAdapterNet = false; setOnline(true); SAD.updateNet(); const online = n.hidden;
+  return JSON.stringify({ plain, adapter, hiddenWhenOnline: online });
+})()`);
+const CH = JSON.parse(chip);
+check('offline for no reason says offline', CH.plain.length > 0 && CH.plain !== CH.adapter, CH.plain);
+check('offline on the adapter network says so', /شبكة الوصلة|adapter network/.test(CH.adapter), CH.adapter);
+check('the chip hides when there is internet', CH.hiddenWhenOnline === true, String(CH.hiddenWhenOnline));
+
+/* 4. the source promises: the timeout constant and the wording live in the plugin */
 const java = fs.readFileSync('android/app/src/main/java/com/smartautodoctor/app/WifiElm327Plugin.java', 'utf8');
 check('connect timeout is five seconds', /CONNECT_TIMEOUT_MS\s*=\s*5000/.test(java), 'CONNECT_TIMEOUT_MS');
 check('the error names host and port', /No answer from " \+ host\.trim\(\) \+ ":" \+ port/.test(java), 'reject message');

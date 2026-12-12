@@ -362,6 +362,26 @@
       <div class="row wrap"><button class="btn sm" id="spppick">${T('Choose the adapter', 'اختار الوصلة')}</button>${chosen ? `<button class="btn sm" id="sppclr">${T('Choose automatically again', 'رجّع الاختيار التلقائي')}</button>` : ''}</div>
       <p class="muted small">${T('Pair the adapter once in the phone’s Bluetooth settings, then pick it here. Without a choice the app takes the paired device that looks like an OBD adapter.', 'اقترن بالوصلة مرة واحدة من إعدادات البلوتوث في التليفون، وبعدين اختارها من هنا. من غير اختيار، التطبيق بياخد الجهاز المقترن اللي شكله وصلة OBD.')}</p>`;
   }
+  /* Wi-Fi adapters: the address, and a button that looks for one.
+     A mechanic should not have to read a manual to fill this in: he sees the address that worked last,
+     he can press one button, and he can watch it try. The addresses are the ones these adapters ship
+     with; the app never sweeps the network on its own, because a phone probing a subnet the first time
+     somebody opens the app is how an app gets reported. */
+  const WIFI_TRIES = ['192.168.0.10', '192.168.1.10', '192.168.4.1', '10.0.0.10'];
+  function wifiPickHtml() {
+    const cap = window.Capacitor;
+    const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+    const has = native && cap.Plugins && cap.Plugins.WifiElm327;
+    if (!has) return '';
+    const set = SAD.db.settings || {};
+    const host = set.wifiHost || '192.168.0.10';
+    const port = set.wifiPort || 35000;
+    return `<p class="small">${T('Wi-Fi adapter', 'وصلة واي فاي')}: <bdi dir="ltr">${esc(host)}:${esc(String(port))}</bdi></p>
+      <div class="row wrap"><label>${T('Address', 'العنوان')}<input id="wifi-host" dir="ltr" inputmode="decimal" value="${esc(host)}" placeholder="192.168.0.10"></label>
+      <label>${T('Port', 'المنفذ')}<input id="wifi-port" dir="ltr" inputmode="numeric" value="${esc(String(port))}" placeholder="35000"></label></div>
+      <div class="row wrap"><button class="btn sm" id="wififind">${T('Find my adapter', 'دوّر على وصلتي')}</button></div>
+      <p id="wifimsg" class="muted small">${T('Join the adapter\'s own Wi-Fi network in the phone settings first. The address is printed on the adapter or in its manual.', 'ادخل على شبكة الوصلة نفسها من إعدادات التليفون الأول. العنوان مكتوب على الوصلة أو في الكتيّب بتاعها.')}</p>`;
+  }
   function pidForm(def) {
     const CP = SAD.customPids; if (!CP) return;
     const d = def || { mode: '01', hex: '', nameAr: '', nameEn: '', unit: '', formula: 'A', min: '', max: '', decimals: 1 };
@@ -443,6 +463,7 @@
       <button class="btn primary" id="cpadd">${T('Add a reading', 'ضيف قراءة')}</button></section>
     <section class="card"><h3>${T('The adapter', 'الوصلة')}</h3>
       ${sppPickHtml()}
+      ${wifiPickHtml()}
       <label class="check"><input type="checkbox" id="slowsw" ${set.slowAdapter ? 'checked' : ''}> ${T('Slow adapter: turn the adapter’s own timing off', 'وصلة بطيئة: اقفل ضبط التوقيت في الوصلة')}</label>
       <p class="muted small">${T('Some cheap adapters freeze or drop out when the app polls fast. This makes the app ask at a fixed, slower pace. Turn it on only if the readings freeze or the connection keeps dropping.', 'في وصلات رخيصة بتعلّق أو بتفصل لما التطبيق يسأل بسرعة. الخيار ده بيخلي التطبيق يسأل بإيقاع ثابت وأبطأ. شغّله بس لو القراءات بتعلّق أو الاتصال بيقطع.')}</p></section>
     <section class="card"><h3>${T('Your data', 'بياناتك')}</h3><p class="muted">${T('Everything is stored on this phone. Save a backup from time to time.', 'كل حاجة متخزنة على الموبايل ده. اعمل نسخة احتياطية كل فترة.')}</p><div class="row wrap"><button class="btn" id="exp">${T('Save a backup', 'حفظ نسخة احتياطية')}</button><label class="btn">${T('Restore a backup', 'رجّع نسخة احتياطية')}<input type="file" id="imp" accept=".json" hidden></label><button class="btn danger" id="wipe">${T('Erase all data', 'مسح كل البيانات')}</button></div>
@@ -542,6 +563,40 @@
           SAD.toast(T('The app will use this adapter.', 'التطبيق هيستخدم الوصلة دي.')); SAD.render();
         }));
       }, 30);
+    });
+    /* the Wi-Fi address: saved as it is typed, and the finder says which address it is trying while
+       it tries, because a button that sits there doing nothing gets pressed four times */
+    const wh = $('#wifi-host', root), wp = $('#wifi-port', root);
+    const saveWifi = () => {
+      const host = wh && wh.value.trim() ? wh.value.trim() : '192.168.0.10';
+      const port = wp && Number(wp.value) ? Math.floor(Number(wp.value)) : 35000;
+      set.wifiHost = host; set.wifiPort = port; SAD.save();
+    };
+    if (wh) wh.addEventListener('change', saveWifi);
+    if (wp) wp.addEventListener('change', saveWifi);
+    const wf = $('#wififind', root);
+    if (wf) wf.addEventListener('click', async () => {
+      const msg = $('#wifimsg', root);
+      const cap = window.Capacitor;
+      const pl = cap && cap.Plugins && cap.Plugins.WifiElm327;
+      if (!pl) { if (msg) msg.textContent = T('Finding the adapter works in the installed app only.', 'البحث عن الوصلة شغال في التطبيق بس.'); return; }
+      wf.disabled = true;
+      try {
+        for (const host of WIFI_TRIES) {
+          if (msg) msg.textContent = T('Trying ' + host + ' ...', 'بجرّب ' + host + ' ...');
+          try {
+            const r = await pl.connect({ host: host, port: 35000 });
+            try { await pl.disconnect(); } catch (e) { /* silent: we only wanted to know it answers */ }
+            const found = (r && r.host) || host;
+            set.wifiHost = found; set.wifiPort = (r && r.port) || 35000; SAD.save();
+            if (wh) wh.value = found;
+            if (wp) wp.value = String(set.wifiPort);
+            if (msg) msg.textContent = T('This one answered: ' + found + ':' + set.wifiPort + '. It is saved.', 'الوصلة دي هي اللي ردّت: ' + found + ':' + set.wifiPort + '. اتحفظت.');
+            return;
+          } catch (e) { /* the next address */ }
+        }
+        if (msg) msg.textContent = T('None of the usual addresses answered. Check that the phone is joined to the adapter\'s Wi-Fi, then type the address from the adapter\'s own label.', 'مفيش عنوان من المعتادين ردّ. اتأكد إن التليفون داخل على شبكة الوصلة، وبعدين اكتب العنوان اللي على الوصلة نفسها.');
+      } finally { wf.disabled = false; }
     });
     const spc = $('#sppclr', root);
     if (spc) spc.addEventListener('click', () => { delete set.sppAddress; delete set.sppName; SAD.save(); SAD.toast(T('Back to choosing automatically', 'رجع للاختيار التلقائي')); SAD.render(); });

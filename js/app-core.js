@@ -576,5 +576,13 @@
       if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
     });
   })();
-  SAD.updateNet = () => { const n = $('#net-chip'); if (n) { n.textContent = navigator.onLine ? '' : T('Offline', 'بدون إنترنت'); n.hidden = navigator.onLine; } };
+  /* The chip has to know why there is no internet. A phone joined to the adapter's own Wi-Fi has no
+     internet because the workshop told it to, and showing «بدون إنترنت» there reads as a fault in the
+     app at the exact moment the app is doing the right thing. */
+  SAD.updateNet = () => {
+    const n = $('#net-chip'); if (!n) return;
+    if (navigator.onLine) { n.textContent = ''; n.hidden = true; return; }
+    n.textContent = SAD.onAdapterNet ? T('On the adapter network', 'شغال على شبكة الوصلة') : T('Offline', 'بدون إنترنت');
+    n.hidden = false;
+  };
 })();

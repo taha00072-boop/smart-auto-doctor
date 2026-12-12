@@ -78,13 +78,18 @@
       wifiPlugin.addListener('disconnected', () => window.dispatchEvent(new CustomEvent('sad:transport-lost')));
       /* the address that answered is kept, so the next connection does not have to ask again */
       const r = await wifiPlugin.connect({ host: host, port: port });
+      /* the phone is on the adapter's network now: no internet, and that is the plan, not a fault */
+      SAD.onAdapterNet = true; if (SAD.updateNet) SAD.updateNet();
       if (r && r.host) { try { SAD.db.settings.wifiHost = r.host; SAD.db.settings.wifiPort = r.port; SAD.save(); } catch (e) { /* silent: the connection stands even if the note cannot be saved */ } }
     }
     /* proof that the car is answering, not merely that a socket is open: asked on resume */
     async probe() { if (!wifiPlugin) return { ok: false }; try { return await wifiPlugin.probe(); } catch (e) { return { ok: false }; } }
     async isOpen() { if (!wifiPlugin) return false; try { const r = await wifiPlugin.isOpen(); return !!(r && r.open); } catch (e) { return false; } }
     async write(str) { if (!wifiPlugin) throw new Error('Wi-Fi adapters work in the installed app only.'); await wifiPlugin.write({ data: str }); }
-    async close() { try { if (wifiPlugin) await wifiPlugin.disconnect(); } catch (e) { /* silent: disconnecting a plugin that may already be gone */ } }
+    async close() {
+      SAD.onAdapterNet = false; if (SAD.updateNet) SAD.updateNet();
+      try { if (wifiPlugin) await wifiPlugin.disconnect(); } catch (e) { /* silent: disconnecting a plugin that may already be gone */ }
+    }
   }
   SAD.WifiTransport = WifiTransport;
   if (SAD.ports && isNative) SAD.ports.register({

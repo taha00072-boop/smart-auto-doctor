@@ -267,7 +267,9 @@
   };
   SAD.resetAll = function () { localStorage.removeItem(KEY); SAD.db = fresh(); };
   SAD.vehicle = () => SAD.db.vehicles.find((v) => v.id === SAD.db.activeVehicleId) || null;
-  SAD.vehicleLabel = (v) => (v ? [v.make, v.model, v.year].filter(Boolean).join(' ') : '-');
+  /* the car's name as the app says it: the year is a number the app narrates, so it follows the
+     language (٢٠١٦ in Arabic, 2016 in English) instead of always printing Latin digits */
+  SAD.vehicleLabel = (v) => (v ? [v.make, v.model, v.year ? SAD.localNum(String(v.year)) : ''].filter(Boolean).join(' ') : '-');
 
   /* ---------- audit log ---------- */
   SAD.audit = function (e) {

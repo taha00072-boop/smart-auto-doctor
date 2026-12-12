@@ -19,7 +19,7 @@
       ${sel('wpsize', T('Type size', 'حجم الخط'), [['sm', T('Small', 'صغير')], ['md', T('Normal', 'عادي')], ['lg', T('Large', 'كبير')]], P.size)}
       ${sel('wpweight', T('Type weight', 'سماكة الخط'), [['normal', T('Normal', 'عادي')], ['bold', T('Bold', 'عريض')]], P.weight)}
       ${sel('wpframe', T('Frame weight', 'سماكة الإطار'), [['thin', T('Thin', 'رفيع')], ['normal', T('Normal', 'عادي')], ['thick', T('Thick', 'عريض')]], P.frame)}
-      ${sel('wpface', T('Arabic typeface', 'نوع الخط العربي'), [['cairo', 'Cairo · القاهرة'], ['naskh', 'Naskh · نسخ'], ['kufi', 'Kufi · كوفي']], P.face)}
+      ${sel('wpface', T('Arabic typeface', 'نوع الخط العربي'), [['cairo', T('Cairo', 'القاهرة')], ['naskh', T('Naskh', 'نسخ')], ['kufi', T('Kufi', 'كوفي')]], P.face)}
       ${sel('wphead', T('Header on paper', 'الترويسة على الورق'), [['both', T('Logo and name', 'الشعار والاسم')], ['logo', T('Logo only', 'الشعار بس')], ['name', T('Name only', 'الاسم بس')], ['none', T('None', 'بدون')]], P.head)}
       ${sel('wpfit', T('Fit the sheet', 'ملاءمة الورقة'), [['0', T('Off', 'مقفول')], ['1', T('On: a smaller type step to save a page', 'مفتوح: خط أصغر درجة عشان يوفّر صفحة')]], P.fit ? '1' : '0')}
       ${sel('wpsig', T('Signature line', 'خط التوقيع'), [['1', T('Printed', 'بيتطبع')], ['0', T('Not printed', 'مش بيتطبع')]], P.sig ? '1' : '0')}

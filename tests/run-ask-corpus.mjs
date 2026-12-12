@@ -68,6 +68,15 @@ const SEED = (profile) => {
 })()`;
 };
 
+/* the car's name follows the language: a year is a number the app narrates, not a value read
+   from the car, so Arabic must print ٢٠١٦ and English 2016 */
+const vlabel = JSON.parse(await ev(`(() => { const v = { make: 'تويوتا', model: 'كورولا', year: 2016 };
+  SAD.lang = 'ar'; const ar = SAD.vehicleLabel(v); SAD.lang = 'en'; const en = SAD.vehicleLabel(v); SAD.lang = 'ar';
+  return JSON.stringify({ ar: ar, en: en }); })()`));
+const vlabelOk = vlabel.ar.indexOf('٢٠١٦') >= 0 && vlabel.en.indexOf('2016') >= 0 && vlabel.ar.indexOf('2016') < 0;
+console.log((vlabelOk ? 'ok   ' : 'FAIL ') + 'the car name follows the language  [' + vlabel.ar + ' / ' + vlabel.en + ']');
+if (!vlabelOk) process.exitCode = 1;
+
 const corpus = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/ask-corpus.json'), 'utf8'));
 let pass = 0; const fails = [];
 for (const c of corpus.cases) {

@@ -14,7 +14,7 @@
   }
 
   function searchURL(code, v) {
-    const car = v ? [v.make, v.model, v.year].filter(Boolean).join(' ') : '';
+    const car = v ? [v.make, v.model, v.year ? SAD.localNum(String(v.year)) : ''].filter(Boolean).join(' ') : '';
     return 'https://www.google.com/search?q=' + encodeURIComponent(code + ' ' + car).trim().replace(/\s+/g, '+');
   }
 
@@ -42,7 +42,7 @@
     return list;
   }
   function waLink(code, v) {
-    const car = v ? [v.make, v.model, v.year].filter(Boolean).join(' ') : T('make and year not set', 'الماركة والسنة مش متسجلين');
+    const car = v ? [v.make, v.model, v.year ? SAD.localNum(String(v.year)) : ''].filter(Boolean).join(' ') : T('make and year not set', 'الماركة والسنة مش متسجلين');
     const body = T('Code ' + code + ' from a ' + car + '. The app does not have its meaning in the library.',
       'كود ' + code + ' من عربية ' + car + '. التطبيق مفيهوش معناه في المكتبة.');
     return 'https://wa.me/201115978012?text=' + encodeURIComponent(body);

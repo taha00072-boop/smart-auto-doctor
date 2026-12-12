@@ -411,3 +411,18 @@ iPhone is parked. The Bluefy promise is untested against a real adapter and must
    reasoning: inside an Android-only app, a seller quote about iPhone reads as our own promise by
    association, and an Android buyer has no use for it. If the fact matters it belongs in the owner's
    own buying decision or on the download page, not on a connection screen.
+
+### By-eye findings, fourth English batch (connect, fuel, o2, dash)
+- Fuel, English: missing values print a bare «-» in the sensor block (short trim, long trim, MAF), in
+  the trips table (LTFT %) and in the fill-ups table (cost). That is the owner's dash ruling again.
+  Counting the class: `|| '-'` appears 32 times across 13 files — wshop 7, views2 5, repairsheet 5,
+  views1 4, mycodes 2, clearsnap 2, then one each in views6, shell, quick, money, license-page, guide,
+  core — and 32 more in the www copies. The sweep turns each into words («مش مقروءة»، «مفيش»، or the
+  line does not print), not a dash.
+- Fuel, English: «averaged over 1 recorded trip(s)» — a raw plural hack in customer copy
+  (js/views2.js line 77). Should read «1 recorded trip» / «2 recorded trips».
+- Connect, English: «✖ Bluetooth LE adapter: Not supported by this browser.» capitalises mid-sentence
+  where the neighbouring line does not («✔ Demo mode: works on any phone»).
+- Good news, and it sharpens the records-screen fix: the Connect screen already says «VIN: not
+  reported» in words, so the vehicle records screen's «VIN: -» is the odd one out, not the house style.
+- Clean: o2 and catalyst, dashboards. Both honest about what they cannot do.

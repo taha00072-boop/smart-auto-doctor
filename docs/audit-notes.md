@@ -351,3 +351,22 @@ Plan put to the parent: a scripted pass for the mechanical items, a phrase subst
 «أداء غير طبيعي» once the wording is settled, and a hand-read list of the ~330 MSA-flavoured rows. The
 5,000 rows that are already good Arabic stay untouched, so the diff stays provable in a frozen tree.
 Open question for the parent: the wording that replaces «أداء غير طبيعي في …».
+
+### Parent decisions, fourth set (14:46) — dtc2 scope settled
+- Do not touch the 5,000 rows that are already good Arabic. Scripted pass for the mechanical items, a
+  phrase substitution for «أداء غير طبيعي», and a hand-read list for the ~330 MSA-flavoured rows.
+- The replacement wording is the house pattern the 108 hand-written codes already use:
+  «أداء … غير منطقي». Not «مش طبيعي».
+- Em dashes inside the Arabic line: a comma where the dash joins two clauses, a plain hyphen with
+  spaces where it separates a name from its value.
+- The 4 Latin-digit rows go Arabic-Indic. The 116 name slashes stay.
+- Report the counts before and after, plus the rows changed by hand, unsure ones separate.
+
+### By-eye findings, third English batch (records, car log, car file)
+- Vehicle records, English: the VIN line prints a bare «VIN: -» when no VIN is stored. That is the
+  owner's dash ruling on a second screen, and it is the same fault seen on the car screen in Arabic
+  («- :VIN»). A line with nothing behind it says so in words or does not print at all.
+- Car log and car file, English: clean. The car log's zero tiles print «0» in Latin, which is right on
+  an English screen.
+- Vehicle records: the car name prints in Arabic because it was typed in Arabic; the parent ruled that
+  stays as the owner wrote it.

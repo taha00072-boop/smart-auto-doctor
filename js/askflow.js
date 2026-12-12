@@ -826,6 +826,10 @@
     const q = String(text || '').trim();
     const nq = norm(q);
     if (!nq) return SAD.askMech.ask(q, opts);
+    /* the question we left open, read before anything in this turn can clear it: steps below clear the
+       pending state as soon as a new subject looks likely, and a turn that turns out to be the ANSWER
+       to our own question would then have nothing left to check against */
+    const openAtEntry = pending || (SAD.askDlg && SAD.askDlg.asked ? SAD.askDlg.asked() : null);
 
     /* 0. a greeting, thanks, a goodbye, praise or a joke is not a car question: answer it, and
        leave a way back into the car. Never "I do not know" for one of these. */
@@ -1004,6 +1008,18 @@
         if (ack1) f2.text = T(ack1.ack.en, ack1.ack.ar) + ' ' + f2.text;
         return withEvidence(f2, b2.id);
       }
+    }
+
+    /* our own question is still open and this reply matched none of its options: say so and put the
+       options back, instead of refusing the answer to the question we just asked.
+       The open question lives in two places - this module's `pending` and the dialog's `asked` - and
+       they drift: the probe (tests/probe-pending.mjs) shows the dialog still holding «noise» while
+       `pending` is empty, which is why a guard on `pending` alone never fired. The dialog's copy is the
+       one that survives the turn boundary, so it is read here as well. */
+    const openQ = pending || openAtEntry;
+    if (openQ) {
+      const pb = byId(openQ);
+      if (pb && pb.opts) { setPending(openQ); return followOf(pb, true); }
     }
 
     let r = SAD.askMech.ask(q, opts);

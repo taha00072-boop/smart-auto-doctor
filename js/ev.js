@@ -39,10 +39,10 @@
     const codes = (SAD.evCodes ? SAD.evCodes() : []);
     const names = cars.map((c) => `<span class="chip"><bdi dir="ltr">${esc(c.make)}</bdi> <bdi dir="ltr">${esc(c.model)}</bdi></span>`).join('');
 
-    const head = `<h1>${T('Electric cars', 'قسم الكهربا')}</h1>
+    const head = `<h1>${T('Electric cars', 'عربيات الكهربا')}</h1>
       <section class="card"><p style="margin:0"><b>${T('Everything electric in one place', 'كل حاجة كهربا في مكان واحد')}</b></p>
       <p class="muted small" style="margin:.35rem 0 0">${T('The electric models sold in Egypt, the meaning of their fault codes, the 12 V battery reading, and the safety steps. Petrol and diesel cars stay in the main list.',
-        'موديلات الكهربا اللي بتتباع في مصر، ومعنى أكواد أعطالها، وقراية بطارية ١٢ فولت، وخطوات الأمان. عربيات البنزين والديزل مكانها القائمة الرئيسية.')}</p></section>`;
+        'عربيات الكهربا اللي بتتباع في مصر، ومعنى أكواد أعطالها، وقراية بطارية ١٢ فولت، وخطوات الأمان. عربيات البنزين والديزل مكانها القائمة الرئيسية.')}</p></section>`;
 
     if (!active) {
       /* a visitor sees that the section exists and which cars are in it, and nothing else */
@@ -50,7 +50,7 @@
         <div class="chips" style="margin-top:.4rem">${names}</div></section>
         <section class="card"><h3>${T('What is inside', 'اللي جوه القسم')}</h3>
         <p class="muted small">${T('The electric models with their honest status, an EV fault library (battery, charging, isolation, cooling), the 12 V battery reading and the safety steps.',
-          'موديلات الكهربا وحالة كل واحدة بصراحة، ومكتبة أعطال كهربا (بطارية، شحن، عزل، تبريد)، وقراية بطارية ١٢ فولت، وخطوات الأمان.')}</p>
+          'عربيات الكهربا وحالة كل واحدة بصراحة، ومكتبة أعطال كهربا (بطارية، شحن، عزل، تبريد)، وقراية بطارية ١٢ فولت، وخطوات الأمان.')}</p>
         <div class="row wrap"><a class="btn primary" href="#/start">${T('Ask for an activation code', 'اطلب كود تفعيل')}</a><a class="btn" href="#/home" data-lock-home>${T('Back to home', 'رجوع للرئيسية')}</a></div></section>`;
       if (SAD.isolateLatin) SAD.isolateLatin(root);
       document.body.classList.add('route-ev');
@@ -61,7 +61,7 @@
     const carCard = (c) => {
       const f = SAD.compatEffective(c);
       const st = (s) => `<span class="st ${s}">${{ tested: T('tested', 'مُختبر'), documented: T('documented', 'موثّق'), unverified: T('unverified', 'غير مؤكد') }[s] || s}</span>`;
-      const FN = { vin: 'VIN', dtc: T('Codes', 'الأكواد'), live: T('Live data', 'بيانات حية'), clear: T('Clear', 'مسح'), oemModules: T('ABS/SRS/BCM…', 'ABS/SRS/BCM…'), bidir: T('Bidirectional', 'ثنائي الاتجاه'), coding: 'Coding', hv: T('High voltage', 'جهد عالي') };
+      const FN = { vin: 'VIN', dtc: T('Codes', 'الأكواد'), live: T('Live data', 'بيانات حية'), clear: T('Clear', 'مسح'), oemModules: T('ABS/SRS/BCM…', 'ABS/SRS/BCM…'), bidir: T('Bidirectional', 'ثنائي الاتجاه'), coding: T('Coding', 'برمجة'), hv: T('High voltage', 'جهد عالي') };
       return `<details class="card compat"><summary><b><bdi dir="ltr">${esc(c.make)}</bdi> <bdi dir="ltr">${esc(c.model)}</bdi></b> <small>${SAD.compatHasYears(c) ? c.from + '–' + c.to : T('year not stated', 'السنة غير محددة')}</small> <span class="chip">${c.kind === 'ev' ? T('electric', 'كهربا') : T('plug-in hybrid / range extender', 'هجين قابل للشحن / ممدد المدى')}</span></summary>
         <dl class="kv"><dt>${T('Battery', 'البطارية')}</dt><dd>${c.kind === 'ev' ? T('traction battery, size not stated', 'بطارية جر، السعة غير مذكورة') : T('petrol engine + electric motor', 'محرك بنزين + موتور كهربا')}</dd>
         <dt>${T('Protocol', 'البروتوكول')}</dt><dd>${SAD.carsProto ? SAD.carsProto(c) : esc(c.protocol)}</dd></dl>
@@ -103,7 +103,7 @@
           <ol class="steps"><li>${T('Shift to park, switch on the hazard lights.', 'حط الفتيس على P وشغّل الإنذار.')}</li>
           <li>${T('If it is safe, get out and stand away from the traffic lane.', 'لو آمن، انزل وقف بعيد عن حارة السير.')}</li>
           <li>${T('Do not work under the car and do not touch the orange cables.', 'متدخلش تحت العربية ومتلمسش الكابلات البرتقالي.')}</li>
-          <li>${T('Call roadside assistance that handles electric cars.', 'اتصل بخدمة إنقاذ بتتعامل مع الكهربا.')}</li></ol></details>
+          <li>${T('Call roadside assistance that handles electric cars.', 'اتصل بخدمة إنقاذ بتتعامل مع عربيات الكهربا.')}</li></ol></details>
         <details><summary><b>${T('An isolation or high-voltage warning appears', 'ظهر تحذير عزل أو جهد عالي')}</b></summary>
           <ol class="steps"><li>${T('Stop safely and switch off. Do not charge the car.', 'قف بأمان واطفي. متشحنش العربية.')}</li>
           <li>${T('Do not touch orange cables or any part that carries the high-voltage label.', 'متلمسش الكابلات البرتقالي ولا أي جزء عليه علامة جهد عالي.')}</li>
@@ -129,5 +129,5 @@
     if (add) add.addEventListener('click', () => { if (SAD.addVehicleDialog) SAD.addVehicleDialog(); else if (SAD.nav) SAD.nav('#/records'); else location.hash = '#/records'; });
   };
 
-  if (SAD.addTile) SAD.addTile('ev', 'battery', 'Electric cars', 'قسم الكهربا', 'EV models, EV faults, 12 V battery', 'موديلات الكهربا وأعطالها وبطارية ١٢ فولت', 2);
+  if (SAD.addTile) SAD.addTile('ev', 'battery', 'Electric cars', 'عربيات الكهربا', 'EV models, EV faults, 12 V battery', 'موديلات الكهربا وأعطالها وبطارية ١٢ فولت', 2);
 })();

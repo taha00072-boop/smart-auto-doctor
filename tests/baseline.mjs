@@ -124,7 +124,9 @@ const EXTRACT = `(() => {
       const inOption = !!(n.parentElement && n.parentElement.closest('select'));
       /* .ltr is the app's own way of saying "this run is Latin on purpose", the same statement bdi
          makes in the markup, so it is read the same way here */
-      const marked = !!(n.parentElement && (n.parentElement.closest('bdi') || n.parentElement.closest('.ltr')));
+      /* three ways the app says "this run is Latin on purpose": bdi, the .ltr class, and dir="ltr".
+         All three are statements in the markup, so all three are read the same way here. */
+      const marked = !!(n.parentElement && (n.parentElement.closest('bdi') || n.parentElement.closest('.ltr') || n.parentElement.closest('[dir="ltr"]')));
       if (!inOption && !marked) {
         const t = n.nodeValue || '';
         out.push(t);
@@ -154,7 +156,8 @@ if (process.argv.includes('--probe')) {
     ['a red card is still an error card', '<div class="card bad">مشكلة</div>', { latin: false, card: true }],
     ['a red chip is not an error card', '<span class="chip bad">قف وافحص</span>', { latin: false, card: false }],
     ['Latin marked with the app ltr class is not a stray run', '<p>عربي <b class="ltr">ZZQX</b> عربي</p>', { latin: false, card: false }],
-    ['Latin inside a native option is not a stray run', '<select><option>ZZQX</option></select>', { latin: false, card: false }]
+    ['Latin inside a native option is not a stray run', '<select><option>ZZQX</option></select>', { latin: false, card: false }],
+    ['Latin inside dir=ltr is not a stray run', '<p>عربي <b dir="ltr">ZZQX</b> عربي</p>', { latin: false, card: false }]
   ];
   let bad = 0;
   for (const [name, html, want] of cases) {

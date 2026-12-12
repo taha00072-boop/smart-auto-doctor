@@ -627,3 +627,10 @@ what happens when a reading is not available.
 **Still flagged, two:** the fuel table's `<th>LTFT %</th>` (a composed label whose builder has not been
 found) and a compat chip that prints a bare EV code. Next tool: have the sweep print the node's
 innerHTML one level deeper, or find the stats table builder for the five pids.
+
+**Digit rule, decided once and written down.** A value the car reports keeps Latin digits and its Latin
+unit: 13.90 V, 820 rpm, 96 °C, 14.7:1. Every number the app itself narrates is Arabic-Indic in Arabic:
+counts, years, money, dates, step numbers, thresholds in prose. The reason is not taste: a reading is
+compared against a gauge, a scan tool or the owner's own instrument, and it has to match digit for digit;
+a narrated number is read as language. So «بطارية ١٢ فولت» (a name) and «13.90 V» (a reading) are both
+correct on the same card, and any screen that breaks the rule is the defect, not the rule.

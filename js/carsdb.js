@@ -273,7 +273,7 @@
       </summary>
       <div class="cc-body">
         ${c.engine ? `<div class="cc-kv"><span>${T('Engine', 'المحرك')}</span><b>${esc(engT(c.engine))}</b></div>` : ''}
-        <div class="cc-kv"><span>${T('Protocol', 'البروتوكول')}</span><b class="ltr">${SAD.carsProto ? SAD.carsProto(c) : esc(c.protocol)}</b></div>
+        <div class="cc-kv"><span>${T('Protocol', 'البروتوكول')}</span><b>${SAD.carsProto ? SAD.carsProto(c) : esc(c.protocol)}</b></div>
         <div class="cc-fns">${fnChips}</div>
         <div class="cc-kv"><span>${T('Reachable modules', 'وحدات متاحة')}</span><b class="ltr">${esc(c.modules.generic.join(', ') || T('none expected', 'لا يُتوقع'))}</b></div>
         <div class="cc-kv"><span>${T('Needs the maker\'s protocol', 'تحتاج بروتوكول الشركة')}</span><b class="ltr">${esc(c.modules.oem.join(', '))}</b></div>
@@ -343,7 +343,7 @@
       <section class="card cdb-add">
         <h3>${T('Your car is not in the list?', 'عربيتك مش في القائمة؟')}</h3>
         <p class="muted small">${T('Add it yourself: make, model and year. It then works with the scanner, live data, records and reports like any other car.', 'ضيّفها بنفسك: الماركة والموديل والسنة. وبعدها بتشتغل مع الماسح والبيانات الحية والسجلات والتقارير زي أي عربية.')}</p>
-        <div class="row wrap"><button class="btn primary" id="cmp-add">${T('Add my car', 'ضيّف عربيتي')}</button><a class="btn" href="#/ev">${T('Electric section', 'قسم الكهربا')}</a></div>
+        <div class="row wrap"><button class="btn primary" id="cmp-add">${T('Add my car', 'ضيّف عربيتي')}</button><a class="btn" href="#/ev">${T('Electric cars', 'عربيات الكهربا')}</a></div>
       </section>`;
 
     const q = $('#cdb-q', root);

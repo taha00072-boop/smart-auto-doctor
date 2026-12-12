@@ -387,3 +387,26 @@ for iPhone, iOS or "works on all phones" claims.
 - None of it can render inside the APK; it only shows when the site is opened on an iPhone, and the
   deployed JS still serves the Bluefy instructions today.
 Nothing changed. The copy decision is with the parent for the sweep.
+
+### Sweep item: remove the iPhone path (parent decision, 15:15)
+iPhone is parked. The Bluefy promise is untested against a real adapter and must not be softened into
+"may work": either it is supported or it is not. Copy only; no Android behaviour changes.
+1. js/views1.js:34 — replace the iOS reason with «آيفون / آيباد: النسخة دي محتاجة أندرويد. وضع التجربة
+   شغال على أي موبايل من غير وصلة.» and the English equivalent. No Bluefy, no App Store.
+2. js/views1.js:52 — same replacement.
+3. js/app-core.js:29 — the Arabic status line loses Bluefy: «المتصفح ده (سفاري على آيفون) مش بيدعم
+   الاتصال بالوصلة. النسخة دي محتاجة أندرويد. وضع التجربة شغال من غير وصلة.»
+4. js/views1.js:73 — keep the demo line, but make it clearly demo and not a connection: «وضع التجربة:
+   بيوريك التطبيق شغال، من غير وصلة ومن غير اتصال.»
+5. js/install.js — the iOS branches go: the header comment (line 3), the iOS note in the inApp comment
+   (13-22), the Safari browser name (25), «Open in Safari» (40), and the Safari install steps (62, 86).
+   On iOS the sheet shows the one honest line instead of steps.
+6. README.md:41, :53, :137 — the iOS install steps, the «Safari / any browser on iOS» row and the
+   "iOS cannot connect at all" line become one sentence: this version is Android only, and demo mode
+   works on any phone without an adapter.
+7. The same strings exist in www/js; both copies change together.
+8. New check: no customer-facing string may mention iPhone, iOS, Bluefy or the App Store, so the
+   promise cannot come back in a later edit.
+Open, not decided: js/views1.js:91 quotes the ArCoon seller saying the adapter works with Android and
+iPhone. That is a claim about the hardware, not about the app. Left as it is unless the parent says
+otherwise.

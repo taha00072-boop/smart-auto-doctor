@@ -223,3 +223,18 @@ Read so far, with what was seen:
   to the front of the line. The label needs its Latin run isolated, or the wording turned round.
 - Everything else on the sheet is right: the Arabic-Indic thousands mark, «م» for the hour, the
   workshop line, the car line, and the three readings.
+
+### By-eye findings, batch ten (Arabic)
+- Backup: the counts line prints «١ عربية، ٠ فحص، ٠ إصلاح» (js/backupui.js line 160), and on the screen
+  the two zeros vanish into what looks like punctuation, so it reads «١ عربية · فحص · إصلاح» — as if
+  «فحص» and «إصلاح» were labels rather than counts of nothing. This is the strongest evidence yet for
+  the owner's zero ruling, and it shows the problem is not only in tiles: the Arabic-Indic zero is a
+  dot by design, so the fix has to be words, not a bigger dot. Proposal for the sweep: a zero count
+  becomes «مفيش فحص»، «مفيش إصلاح»، «مفيش عربيات» in prose, and «لا يوجد» where a tile has room.
+- Backup: «لم يتم إنشاء نسخة احتياطية بعد.» is the only sentence on the screen in formal Arabic; the
+  rest of the screen talks like the owner («مفيش»، «عايز تستخدم بياناتك»). It should be «لسه مفيش
+  نسخة احتياطية.»
+- Backup: everything else is right, including the honest warning that the licence and the device's
+  security settings are not in the file and every device activates on its own.
+- The `license` route renders the same activation screen as `start` — one screen, read once.
+- Clean: activation screen (the device id stays, as the owner decided).

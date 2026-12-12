@@ -54,9 +54,12 @@ person may arrive with a noise, a smell, a light on the dash, or a code. All fou
 **7. Humour is allowed, cuteness is not.** A light touch on a harmless question is fine. Nothing funny
 near a safety answer, a cost, or a person's car being broken.
 
-**8. The register is MSA, by the owner's decision.** The library and the app's copy are MSA. That is a
-decision about the whole product, not a term at a time, and it does not change because a mechanic
-would say it differently. `docs/audit-notes.md` holds the term list and the reasons.
+**8. The register is MSA in the library, and Egyptian Arabic in the app's own chrome, by the owner's
+decision.** Two registers, each where the owner put it: the fault library - causes, tests, fixes,
+what a mechanic reads - is MSA, and that is a decision about the whole library, not a term at a time.
+The app's own voice when it speaks to the driver is Egyptian, the way he speaks. This sentence used to
+say the app's copy was MSA too, which was never his decision and did not match a single screen; the
+rule was wrong, not the code. `docs/audit-notes.md` holds the term list and the reasons.
 
 **9. The app never sells.** No prices of its own, no buying guidance, no vendor names in the copy. It
 tells a person what is wrong, what to test, and what to ask for.
@@ -70,3 +73,46 @@ Ten exchanges, in both languages, covering: a vague complaint, a specific code, 
 app's own question, someone who is wrong about the cause, and one where it cannot tell and says so.
 The proof for rule 1 of the open decision is the same question asked five times, with the five answers
 and what each one did differently.
+
+## What the code does, read rule by rule
+
+The charter was written as intent. This is the same document read against the code, one rule at a
+time, with the test that now holds it. `node tests/voice.mjs` fails the build when one of these
+stops being true.
+
+1. **Nothing that did not happen.** Holds. A part with no price prints no price, a sheet with
+   nothing recorded does not print, and an answer about a car the library does not hold names no
+   cause. The test asserts that the off-topic answer carries no code and stops nothing.
+2. **A guess is worse than an honest gap.** Holds. `unknown` from the engine goes to `OUT_CAR` or
+   `OUT_OTHER` (askflow.js:1057-1060) and the disambiguation answer offers two readings instead of
+   picking one. Asserted: the answer asks, and offers choices.
+3. **Safety is never reworded.** Holds, twice over. `SAFETY_RE` (askflow.js:280) is tested before
+   any variation is added, so a safety line never takes an opener or an aside, and the safety answer
+   is returned before the variation layer runs at all. Asserted: a stop instruction survives, in both
+   languages, for every trigger.
+4. **Answer what was said.** Holds for the narrowing step: the question is chosen from what the
+   person said, and answering it with one of the app's own choices moves the conversation on.
+   Asserted with the app's own chip, so the test cannot drift from the options a person sees.
+5. **Every reply moves forward.** Holds. Every answer carries its next step or its choices; the test
+   fails on an empty or fragment answer.
+6. **Guide towards the fault however it arrives.** Holds: a code, a noise, a lamp on the dash
+   («لمبة منورة») and a smell («ريحة») are all entry points into the library.
+7. **Humour allowed, cuteness not.** Holds by construction: the light lines live in the social layer
+   and refuse to be cute («النكت مش شغلتي بصراحة، ومش هخترع واحدة»), and the variation layer never
+   touches a safety answer. The app has no costs, so there is no cost answer to be funny near.
+8. **The register.** Corrected above: the rule was wrong, not the code.
+9. **The app never sells.** Holds. No prices, no buying guidance, no vendor names; the test fails if
+   the answer to a price question carries money.
+10. **The same voice in both languages.** Holds now, and it did not before. Writing this test found
+    that «مين كسب الماتش امبارح؟» reached the matcher as «المارش» (the starter motor) and was answered
+    with the opening question, while the same sentence in English got the plain refusal. Fixed with
+    the hand-written exception in `js/askflow.js` (`NOTCAR`), and the test now compares the outcome of
+    every exchange across the two languages rather than the wording.
+
+### The open decision, as it stands in the code
+
+A repeat is answered with the same answer, plus one line that says it was asked before: «(سألتني
+السؤال ده قبل كده في المحادثة دي، فالإجابة هي هي: مفيش عندي حاجة جديدة أضيفها.)» (askflow.js:1066).
+That is the "acknowledge, don't reword" reading of the question, and it is now what the test asserts:
+the body identical, the acknowledgement present, and two fresh flows giving byte-identical answers.
+If the owner ever wants the variety back, the change is in `pick()` and this paragraph changes with it.

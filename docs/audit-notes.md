@@ -169,3 +169,11 @@ Read so far, with what was seen:
 - Workshop and Symptoms counts are real Latin digits, confirmed in the source: wshop prints
   `(${book().length})` and symptoms prints `${x.q.length}` straight into Arabic text.
 - Clean: battery test, odometer layout, ECU health.
+- Fault codes: the three stat tiles print Latin «3», «1», «3» into Arabic. «الكود بيسقّي النظام اللي
+  اشتكى» repeats the typo seen on the diagnose screen: the word is «بيسمّي», so this is one string
+  source printing twice, not two slips. «إبدأ بيه» should be «ابدأ بيه».
+- Battery reset card and vibration card: clean. The vibration card is honest about what it cannot do
+  («حساس موبايل، مش جهاز تحليل اهتزاز»).
+- Vibration button, checked against the source, says «ابدأ قياس ١٠ ثواني» — correct Arabic-Indic ten.
+  At button size the ١ is a thin stroke and the ٠ a dot, so the ten reads as a single dot. Same
+  legibility family as the tile zero, not a content fault.

@@ -197,3 +197,17 @@ Read so far, with what was seen:
 - Two false alarms written down so they are not re-opened: «نبّهني قبل» on the notebook is correct
   (it reads like «نتبهي» at 2x), and «تمام، اللي بعده» on pre-trip is correct in the source
   (the final ه reads like ة). Check the source before logging a single-letter fault.
+
+### By-eye findings, batch eight (Arabic)
+- EV section: the battery chip renders «V 13.90» — the unit jumps in front of the number because the
+  chip is not isolated from the right-to-left line (js/ev.js line 26 builds `${b.v.toFixed(2)} + ' V'`
+  inside the chip). The same sentence in the body below prints «13.90 V» correctly, which proves it is
+  the chip and not the value. Fix: isolate the chip's value and unit, and put the unit after the number.
+- EV section otherwise reads well and is honest about the traction pack («هتبقى تخمين», not a guess
+  dressed as a reading). «هتتبقى» in the screenshot is «هتبقى» in the source; not a finding.
+
+### Parent decisions taken while the reading was in progress (14:34)
+- The gauge chip on the driving screen goes Arabic-Indic like the rest of the card, with the unit
+  symbols kept and placed after the number. One convention per card wins over the raw-reading argument.
+- The date-box hint uses the day/month/year order used here: dd/mm/yyyy.
+- The empty alert card on the driving screen is to be fixed: a card that draws with nothing to say.

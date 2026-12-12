@@ -16,7 +16,7 @@
     const s = SAD.session, v = SAD.vehicle(), all = SAD.allDtcs();
     const sc = v ? SAD.lastScan(v.id) : null;
     root.innerHTML = `
-    <section class="hero card"><div><h1>${T('Smart Auto Doctor', 'Smart Auto Doctor')}</h1><p class="slogan">${T('Understand your car before you fix it', 'افهم سيارتك قبل أن تصلحها')}</p>
+    <section class="hero card"><div><h1>${T('<bdi dir="ltr">Smart Auto Doctor</bdi>', '<bdi dir="ltr">Smart Auto Doctor</bdi>')}</h1><p class="slogan">${T('Understand your car before you fix it', 'افهم سيارتك قبل أن تصلحها')}</p>
       <p class="muted">${T('Read fault codes, watch live data, get a ranked explanation, and keep a file for every car. Works offline, in Arabic and English.', 'اقرأ أكواد الأعطال، وراقب البيانات الحية، واحصل على شرح مرتب، واحتفظ بملف لكل سيارة. يعمل بدون إنترنت بالعربي والإنجليزي.')}</p>
       <div class="row"><a class="btn primary lg" href="#/connect">${s ? T('Open connection', 'فتح الاتصال') : T('Start demo / Connect', 'ابدأ التجربة أو اتصل')}</a>${s ? `<a class="btn lg" href="#/diagnose">${T('Diagnose', 'التشخيص')}</a>` : ''}</div></div>
       <svg class="hero-ic" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="r1"/><path d="M30 70 Q34 48 50 44 H72 Q88 48 92 70 V80 H30Z" class="r2"/><circle cx="46" cy="80" r="8" class="r3"/><circle cx="76" cy="80" r="8" class="r3"/><path d="M50 30 v10 M60 26 v14 M70 30 v10" class="r4"/></svg></section>

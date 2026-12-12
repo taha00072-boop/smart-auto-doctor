@@ -46,7 +46,7 @@
     const first = all.slice(0, 4), rest = all.slice(4);
 
     return `<section class="card"><div class="row between wrap"><div><h2>${esc(SAD.vehicleLabel(v))}</h2>
-        <p class="muted small">${[v.plate, v.odo ? num(v.odo) + ' ' + T('km', 'كم') : ''].filter(Boolean).map(esc).join(' · ') || T('No plate or odometer recorded', 'مفيش لوحة ولا عداد متسجلين')}</p></div>
+        <p class="muted small">${[v.plate ? '<bdi dir="ltr">' + esc(v.plate) + '</bdi>' : '', v.odo ? num(v.odo) + ' ' + T('km', 'كم') : ''].filter(Boolean).join(' · ') || T('No plate or odometer recorded', 'مفيش لوحة ولا عداد متسجلين')}</p></div>
         <a class="btn sm" href="${SAD.routes.href('records')}">${T('Log a visit', 'سجّل زيارة')}</a></div></section>
       <section class="g2 tiles-uni" id="cl-tiles">
         ${tile(SAD.routes.href('records'), 'folder', num(all.length), T('Visits in the log', 'زيارات في السجل'))}

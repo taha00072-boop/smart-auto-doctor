@@ -37,7 +37,7 @@
     const v = SAD.vehicle();
     if (!v) { root.innerHTML = needConn(T('Fuel economy', 'استهلاك الوقود')); return; }
     const ev = v.fuel === 'ev'; const trips = SAD.db.trips.filter((t) => t.vehicleId === v.id).slice(-12); const fills = SAD.db.fills.filter((f) => f.vehicleId === v.id).sort((a, b) => a.odo - b.odo);
-    const unit = ev ? 'kWh/100 km' : 'L/100 km';
+    const unit = ev ? '<bdi dir="ltr">kWh/100 km</bdi>' : '<bdi dir="ltr">L/100 km</bdi>';
     let fillRes = null; const fulls = fills.filter((f) => f.full); if (fulls.length >= 2) { const a = fulls[0], b = fulls[fulls.length - 1]; const lit = fills.filter((f) => f.odo > a.odo && f.odo <= b.odo).reduce((s, f) => s + f.liters, 0); const km = b.odo - a.odo; if (km > 0) fillRes = (lit / km) * 100; }
     /* one app, one currency name per language: an Arabic screen says ج.م, an English one says EGP */
     const cur = SAD.lang === 'ar' ? 'ج.م' : ((SAD.db.settings && SAD.db.settings.currency) || 'EGP');

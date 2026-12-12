@@ -932,7 +932,8 @@ html[data-theme="light"] .alertbar.bad{animation-name:sadflashLight}
   html{scroll-padding-bottom:0}
   /* a guide row is one line of information, not three islands at the edges of a wide card: the
      badge follows its label instead of being pushed to the far edge */
-  .bguide .bg-list{max-width:820px}
+  .bguide .bg-list{max-width:none}
+  .bguide .bg-list li{width:max-content;max-width:100%}
   .bguide .bg-tag{margin-inline-start:.6rem}
 }
 @media (min-width:1200px){

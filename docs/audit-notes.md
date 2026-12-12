@@ -600,3 +600,30 @@ Print documents verified on paper: invoice, workshop report, car report, pre-buy
 verify: customer card (print path returned no sheet), delivery sheet, handover sheet, emissions readiness,
 diagnosis report. The last four print from a record or a scan, so they need seeded data before their
 buttons exist.
+
+## Detector exceptions, the privacy footer, and the EV copy (this run)
+
+**Two exceptions, both deliberate, both with probes in both directions (6 probes, all passing):**
+- `.ltr` — the class the app already uses to say "this run is Latin on purpose". Read exactly as bdi.
+- text inside a native `<option>`. A select cannot carry markup, and the car makes in that picker are
+  legitimately Latin. The OS picker, its speed and its accessibility on a phone are worth more than the
+  detector's comfort. **Do not replace the native select with a custom list to satisfy a lint.**
+
+**Privacy footer.** The customer card said "No server was used and nothing was uploaded". That is true of
+the document and not necessarily of the session, because the licence check can contact its server. It now
+says only what is always true: «الورقة دي اتعملت من بيانات محفوظة على الموبايل، ومفيش حاجة منها اترفعت.»
+No other document carries that claim; the photo, signature and voice lines say the file stays on the
+phone, which is true of each of them.
+
+**Paper screenshots.** A 100dpi page is not a reading instrument: three "defects" reported from one were
+the render, not the string (موبايل read as فواتير, سجلته as سحلتها, حرّك as جزّ). Every paper screenshot
+now comes with a 300dpi crop of the text being judged.
+
+**EV copy.** The protocol line and the battery notes were English-only in the data. They now carry Arabic
+beside the English in the same module (PROTO_AR and NOTE_AR in js/carsdb.js), and nothing printed for a
+customer says undocumented, unsupported or unknown any more. The EV note says what the app can read and
+what happens when a reading is not available.
+
+**Still flagged, two:** the fuel table's `<th>LTFT %</th>` (a composed label whose builder has not been
+found) and a compat chip that prints a bare EV code. Next tool: have the sweep print the node's
+innerHTML one level deeper, or find the stats table builder for the five pids.

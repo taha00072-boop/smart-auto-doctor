@@ -40,5 +40,19 @@ new Function('window', fs.readFileSync('js/data/causetags.js', 'utf8'))(global.w
 const { AXES, T } = global.window.SAD.causeTags;
 Object.keys(T).forEach((id) => { if (T[id].length !== AXES.length) fails.push('cause tag row incomplete: ' + id); });
 
+/* 5. no print entry point can fall back to printing the screen. The app shell, the buttons and the
+   gold headings do not belong on paper, and a customer handed that would think it was the document.
+   One door builds a sheet (SAD.printSheet) and one guard refuses with a single line when there is
+   no sheet to build (SAD.printGuard); window.print() on the screen is allowed only inside them. */
+fs.readdirSync('js').filter((f) => f.endsWith('.js')).forEach((f) => {
+  const src = fs.readFileSync('js/' + f, 'utf8');
+  const hits = (src.match(/window\.print\(/g) || []).length;
+  if (!hits) return;
+  if (f === 'core.js') { if (hits !== 1) fails.push('core.js calls window.print() ' + hits + ' times; only printSheet may'); return; }
+  if (f === 'lock.js') return; /* the licence wrapper around print, not a document path */
+  fails.push('js/' + f + ' can print the screen: window.print() outside the print door');
+});
+if (!/SAD\.printGuard\s*=/.test(fs.readFileSync('js/core.js', 'utf8'))) fails.push('the print guard is missing from core.js');
+
 if (fails.length) { fails.forEach((f) => console.log('FAIL ' + f)); process.exit(1); }
-console.log('checks passed: no empty catches, engine free of the DOM, version in step, tags complete');
+console.log('checks passed: no empty catches, engine free of the DOM, version in step, tags complete, no print falls back to the screen');

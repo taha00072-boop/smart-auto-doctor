@@ -118,7 +118,7 @@
       $('#rsback', root).addEventListener('click', () => { printMode = false; SAD.render(); });
       $('#rsprint', root).addEventListener('click', () => {
         const b = root.querySelector('.report');
-        if (b && SAD.printSheet) SAD.printSheet(b.cloneNode(true)); else window.print();
+        if (!SAD.printGuard || !SAD.printGuard(b)) return;
       });
       const rsh = $('#rsshare', root);
       if (rsh) rsh.addEventListener('click', async () => {

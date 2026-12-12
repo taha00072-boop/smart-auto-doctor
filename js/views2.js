@@ -284,7 +284,7 @@
     <p class="disc">${T('This report supports a technician. Fault codes are facts read from the vehicle; causes are probable diagnoses from fixed rules and must be verified by testing. Not a substitute for professional inspection.', 'هذا التقرير يدعم الفني. الأكواد حقائق مقروءة من العربية؛ والأسباب احتمالات من قواعد ثابتة ويجب التأكد منها بالاختبار. لا يغني عن فحص مهني.')}</p></article>`);
     $('#print', root).addEventListener('click', () => {
       const sheet = root.querySelector('.report');
-      if (sheet && SAD.printSheet) SAD.printSheet(sheet.cloneNode(true)); else window.print();
+      if (!SAD.printGuard || !SAD.printGuard(sheet)) return;
     });
     const sh = $('#share', root);
     if (sh) sh.addEventListener('click', async () => {

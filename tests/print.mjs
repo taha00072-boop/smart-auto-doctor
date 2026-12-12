@@ -92,6 +92,21 @@ const rows = [];
 for (const lang of LANGS) {
   await ev(`(() => { SAD.lang = '${lang}'; SAD.applyLang && SAD.applyLang(); if (SAD.render) SAD.render(); return SAD.lang; })()`);
   await sleep(250);
+  /* the refusal: with no sheet to build, the app says one short line and prints nothing at all */
+  const g = JSON.parse(await ev(`(() => {
+    let printed = 0; window.print = () => { printed++; };
+    const said = []; const real = SAD.toast;
+    SAD.toast = (m, k) => { said.push(String(m)); return real ? real(m, k) : null; };
+    const ok = SAD.printGuard ? SAD.printGuard(null) : 'no guard';
+    SAD.toast = real;
+    return JSON.stringify({ ok: ok, printed: printed, said: said, line: said.some((x) => /not ready to print|مش جاهزة للطبع/.test(x)) });
+  })()`));
+  const gBad = [];
+  if (g.ok !== false) gBad.push('the guard did not refuse');
+  if (g.printed) gBad.push('it printed the screen');
+  if (!g.line) gBad.push('it said nothing: ' + JSON.stringify(g.said));
+  console.log((gBad.length ? 'FLAG ' : 'ok   ') + lang + ' refusal      ' + (gBad.length ? gBad.join(' ; ') : 'says one line, prints nothing'));
+  rows.push({ lang, doc: 'refusal', m: { ok: !gBad.length }, problems: gBad });
   for (const d of DOCS) {
     await ev(`location.hash = '#/${d.route}'`);
     await sleep(520);

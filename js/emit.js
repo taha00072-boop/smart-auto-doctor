@@ -38,7 +38,7 @@
     const p = $('#eprint', root);
     if (p) p.addEventListener('click', () => {
       const b = root.querySelector('.report');
-      if (b && SAD.printSheet) SAD.printSheet(b.cloneNode(true)); else window.print();
+      if (!SAD.printGuard || !SAD.printGuard(b)) return;
     });
     SAD.sign.mount(root, v.id, 'emit');
     $('#esave', root).addEventListener('click', () => { SAD.db.emitNotes = SAD.db.emitNotes || {}; SAD.db.emitNotes[v.id] = $('#enotes', root).value; SAD.save(); SAD.toast(T('Saved on this device.', 'اتحفظ على الجهاز ده.'), 'good'); SAD.render(); });

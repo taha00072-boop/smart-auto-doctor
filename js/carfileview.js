@@ -367,7 +367,7 @@
         const ps = (cf.photosFor && cf.photosFor(cc.key)) || [];
         const photoBlock = ps.length ? `<div class="cf-photo-print"><h2>${T('Photos', 'الصور')}</h2>${ps.map((p) => `<figure><img src="${p.data}" alt=""><figcaption>${esc(sday(p.ts))}</figcaption></figure>`).join('')}</div>` : '';
         if (SAD.printSheet) { const box = document.createElement('div'); box.className = 'report'; box.innerHTML = (SAD.paperHead ? SAD.paperHead() : '') + docBody(cc) + photoBlock; SAD.printSheet(box); }
-        else window.print();
+        else SAD.printGuard && SAD.printGuard(box);
       });
     }
     SAD.$$('[data-cf]', root).forEach((b) => b.addEventListener('click', () => { sel = b.dataset.cf || null; SAD.render(); }));

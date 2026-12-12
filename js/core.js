@@ -160,6 +160,18 @@
     try { if (SAD.paperize) SAD.paperize(); } catch (e) { /* silent: print mode: a class on the body */ }
     try { window.print(); } finally { setTimeout(done, 900); }
   };
+  /* One door for every sheet, and a refusal instead of a wrong sheet. If the document has no report
+     box to hand over, the app does not print the screen behind it: the screen carries the app shell,
+     the buttons and the gold headings, none of which belongs on paper, and a customer holding that
+     would think it was the document. It says one short line instead and leaves the screen alone. */
+  SAD.printGuard = function (box) {
+    const b = box && box.nodeType === 1
+      ? (box.classList.contains('report') ? box : (box.querySelector ? box.querySelector('.report') : null))
+      : null;
+    if (b && SAD.printSheet) { SAD.printSheet(b.cloneNode(true)); return true; }
+    if (SAD.toast) SAD.toast(SAD.T ? SAD.T('This sheet is not ready to print yet.', 'الورقة دي مش جاهزة للطبع لسه.') : 'This sheet is not ready to print yet.');
+    return false;
+  };
   /* a fault-code status reaches paper in Arabic whatever the scan carries: an adapter may hand us
      'confirmed' or anything else, and Latin text on an Arabic sheet is a defect. Unknown values print
      as غير معروف rather than passing through raw. The raw value stays in the data. */

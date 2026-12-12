@@ -145,3 +145,15 @@ Read so far, with what was seen:
 - Car log: the odometer prints «120400 كم» in Latin digits on an Arabic card. The four tiles print a
   bare dot where the count is zero: that is the Arabic-Indic zero, which at this size reads as a
   full stop rather than a number.
+
+### By-eye findings, batch five (Arabic)
+- Symptoms: the intro prints «مش بيسقّي قطعة بايظة من عرض»; «بيسقّي» is not a word, it is «بيسمّي».
+  The card counts print «3 أسئلة» and «2 أسئلة» in Latin digits, and «2 أسئلة» is the wrong plural
+  for two: the dual is «سؤالين».
+- Guided check: every answer button prints «أيوم» instead of «أيوه», four times on the screen.
+- Pre-buy: the odometer placeholder prints «120000» in Latin on an Arabic card, and the state chips
+  read «ما اقترش», which does not say clearly that nothing was suggested.
+- Quick check: «الأكواد المخزّنة والمستنية تأكيد» reads broken; it needs «والمستنية للتأكيد».
+- Readiness: «مفيد هنا كمان:» sits on the same row as the first chip, so the label lands mid-row
+  instead of leading the group.
+- Clean: readiness layout apart from that label, the guided check layout.

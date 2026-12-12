@@ -126,3 +126,14 @@ Read so far, with what was seen:
   row of the car parts map may sit under the fixed nav without bottom padding.
 - Clean on this pass: O2 and catalyst, customer card, report gate, analysis gate, dashboard layout,
   home layout, connect layout.
+
+### By-eye findings, batch three (Arabic)
+- Staff: the attendance card's title prints «النواردة», which does not read as a word. Check the
+  source string before calling it a typo.
+- Workshop: section headings print their counts in Latin digits inside Arabic, «العملاء (0)» and
+  «القطع والأسعار (0)», while the rest of the app prints counts in Arabic-Indic.
+- Trips: one card mixes both conventions. «1.50 لتر», «18.0 كم», «54» and «8.3 L/100 km» print in
+  Latin, «المدة ٢٠ دقيقة» prints in Arabic-Indic, and the unit «L/100 km» is Latin on an Arabic
+  sheet. The 8.3 tile also carries two caption lines where the other three carry one.
+- Clean on this pass: the repair sheet screen, the ECU health screen, the workshop screen layout,
+  the staff form layout.

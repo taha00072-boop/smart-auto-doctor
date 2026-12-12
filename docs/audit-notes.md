@@ -143,8 +143,13 @@ Read so far, with what was seen:
   the app says «سيارة» where the rest says «العربية». The VIN line prints «- :VIN», a bare dash for
   a missing VIN, and the label lands on the wrong side of the colon.
 - Car log: the odometer prints «120400 كم» in Latin digits on an Arabic card. The four tiles print a
-  bare dot where the count is zero: that is the Arabic-Indic zero, which at this size reads as a
-  full stop rather than a number.
+  bare dot where the count is zero: that is the Arabic-Indic zero (٠), so the digit is right and the
+  problem is only that at tile size it reads as a full stop. The owner's ruling stands: print a clear
+  zero or «لا يوجد» where the tile has room.
+- Correction after reading the source: the battery buttons print «(٥ ثواني)», «(٦ ثواني)» and
+  «(٥ ثواني)» — Arabic-Indic five, six, five. On screen ٥ reads like a zero to anyone who does not
+  read Arabic-Indic, but it is correct and it is not a defect. The same mistake would be easy to
+  make from a screenshot alone, so it is written down here.
 
 ### By-eye findings, batch five (Arabic)
 - Symptoms: the intro prints «مش بيسقّي قطعة بايظة من عرض»; «بيسقّي» is not a word, it is «بيسمّي».
@@ -157,3 +162,10 @@ Read so far, with what was seen:
 - Readiness: «مفيد هنا كمان:» sits on the same row as the first chip, so the label lands mid-row
   instead of leading the group.
 - Clean: readiness layout apart from that label, the guided check layout.
+
+### By-eye findings, batch six (Arabic)
+- Odometer check: the date hint prints its own example in Latin digits, «اكتب التاريخ يوم/شهر/سنة،
+  زي 10/01/2024», on an Arabic card. The odometer placeholder prints «120000» in Latin.
+- Workshop and Symptoms counts are real Latin digits, confirmed in the source: wshop prints
+  `(${book().length})` and symptoms prints `${x.q.length}` straight into Arabic text.
+- Clean: battery test, odometer layout, ECU health.

@@ -332,3 +332,22 @@ it lands in the same build. Register: Egyptian colloquial, the vocabulary of the
 The name slashes (DC/AC, MAP/MAF, Bank1/Bank2) stay as part of the name. B12xx and P0A0F word order is
 my call, read as Arabic rather than translated word by word. Report the corpus numbers, and the unsure
 rows separately from the sure ones.
+
+### dtc2 measured before any writing (14:45)
+The table is not an English table waiting to be translated. Counted by loading the file and walking
+`SAD.DTC`:
+- 5,425 rows. Every row already has Arabic: 0 empty, 0 left in English.
+- Register is already Egyptian: «دايرة»، «إشارة واطية»، «قراية»، «برّه المدى»، «بلف»، «باص اتصال»،
+  «موتور». 3,423 rows carry Egyptian markers.
+- The vocabulary already matches the hand-written 108: «إشارة»، «دايرة»، and the «أداء … غير منطقي»
+  pattern. The hand-written set never says «غير طبيعي».
+What actually needs touching, about 400 rows:
+- 252 «أداء غير طبيعي» (the one formal phrase left), 49 «غير صحيح»، 5 «غير متوافق»، 19 «عطل في»،
+  10 «تم …»، 1 «منخفض».
+- 71 rows with an em dash inside the Arabic line.
+- 4 rows with Latin digits where the other 905 use Arabic-Indic.
+- 116 rows with a slash inside a name; those stay, per the parent.
+Plan put to the parent: a scripted pass for the mechanical items, a phrase substitution for
+«أداء غير طبيعي» once the wording is settled, and a hand-read list of the ~330 MSA-flavoured rows. The
+5,000 rows that are already good Arabic stay untouched, so the diff stays provable in a frozen tree.
+Open question for the parent: the wording that replaces «أداء غير طبيعي في …».

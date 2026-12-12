@@ -137,3 +137,11 @@ Read so far, with what was seen:
   sheet. The 8.3 tile also carries two caption lines where the other three carry one.
 - Clean on this pass: the repair sheet screen, the ECU health screen, the workshop screen layout,
   the staff form layout.
+
+### By-eye findings, batch four (Arabic)
+- Records: the title prints «سجلات السيارات» and the button «إضافة سيارة», the third and fourth place
+  the app says «سيارة» where the rest says «العربية». The VIN line prints «- :VIN», a bare dash for
+  a missing VIN, and the label lands on the wrong side of the colon.
+- Car log: the odometer prints «120400 كم» in Latin digits on an Arabic card. The four tiles print a
+  bare dot where the count is zero: that is the Arabic-Indic zero, which at this size reads as a
+  full stop rather than a number.

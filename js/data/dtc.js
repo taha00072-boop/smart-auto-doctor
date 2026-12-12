@@ -12,9 +12,9 @@
   c('maf_dirty', 'Dirty or drifting MAF sensor', 'حساس MAF متوسّخ أو قرايته مزيحة',
     'Compare MAF g/s at idle with the engine spec (about 2-5 g/s for 1.5-2.0 L). Unplug MAF briefly: if the engine runs better, suspect the sensor.', 'قارن قراية MAF على السلانسيه بالمواصفات (حوالي ٢-٥ جم/ث لمحرك ١.٥-٢.٠ لتر). افصل الحساس لحظة: لو المحرك اتحسن يبقى الحساس مشبوه.',
     'Clean with MAF-safe cleaner only; replace if readings stay wrong.', 'نضّفه بمنظف مخصص لـ MAF بس، ولو القراية لسه غلط غيّره.');
-  c('fuel_press', 'Low fuel pressure (pump, filter, regulator)', 'ضغط بنزين واطي (طلمبة، فلتر، منظم)',
+  c('fuel_press', 'Low fuel pressure (pump, filter, regulator)', 'ضغط بنزين واطي (مضخة، فلتر، منظم)',
     'Measure fuel pressure with a gauge at idle and under load against the spec.', 'قيس ضغط البنزين بمانومتر على السلانسيه وتحت الحمل، وقارنه بالمواصفات.',
-    'Replace the filter, then pump or regulator as the measurement shows.', 'غيّر الفلتر الأول، وبعدها الطلمبة أو المنظم حسب اللي القياس قاله.');
+    'Replace the filter, then pump or regulator as the measurement shows.', 'غيّر الفلتر الأول، وبعدها المضخة أو المنظم حسب اللي القياس قاله.');
   c('inj_dirty', 'Clogged or leaking fuel injector', 'بخاخ بنزين مسدود أو بيرشّح',
     'Injector resistance and balance test; listen with a stethoscope; compare cylinder contribution.', 'قيس مقاومة البخاخ، واعمل اختبار توازن، واسمع بالسماعة، وقارن أداء الأسطوانات.',
     'Ultrasonic clean or replace the injector.', 'نضّفه بالموجات فوق الصوتية، أو غيّره.');
@@ -108,9 +108,9 @@
   c('tone_ring', 'Damaged or dirty ABS tone ring / hub bearing', 'ترس إشارة ABS تالف أو متوسّخ أو رولمان',
     'Inspect the reluctor ring for cracks or debris; check wheel-bearing play.', 'افحص ترس الإشارة من الشروخ والأتربة، وتأكد من خلوص الرولمان.',
     'Clean or replace the ring / bearing.', 'نضّف أو غيّر الترس أو الرولمان.');
-  c('abs_pump', 'ABS pump motor, relay or fuse', 'موتور طلمبة ABS أو الريلاي أو الفيوز',
-    'Check the pump fuse/relay and supply voltage; run the pump test if the tool supports it.', 'افحص فيوز وريلاي الطلمبة وجهد التغذية، وشغّل اختبار الطلمبة لو متاح.',
-    'Replace the relay / pump or the ABS unit.', 'غيّر الريلاي أو الطلمبة أو وحدة ABS.');
+  c('abs_pump', 'ABS pump motor, relay or fuse', 'موتور مضخة ABS أو الريلاي أو الفيوز',
+    'Check the pump fuse/relay and supply voltage; run the pump test if the tool supports it.', 'افحص فيوز وريلاي المضخة وجهد التغذية، وشغّل اختبار المضخة لو متاح.',
+    'Replace the relay / pump or the ABS unit.', 'غيّر الريلاي أو المضخة أو وحدة ABS.');
   c('airbag_conn', 'Airbag connector or clock spring fault', 'فيشة الوسادة الهوائية أو الكلوك سبرنج تعبانة',
     'With the battery disconnected and waiting the specified time, inspect under-seat connectors and measure squib circuit resistance with the proper tool only.', 'افصل البطارية واستنى المدة المحددة، وبعدها افحص الفيش اللي تحت الكراسي، وقيس مقاومة دائرة المفجّر بالأداة الصح بس.',
     'Reseat or replace the connector / clock spring. SRS work must be done by a qualified technician.', 'ركّب الفيشة تاني أو غيّرها أو غيّر الكلوك سبرنج. شغل SRS لازم يعمله فني مؤهل.');
@@ -139,7 +139,7 @@
     'Read cell voltages and SOH with OEM-level tools; compare max-min cell delta.', 'اقرأ جهد الخلايا وSOH بجهاز بمستوى الشركة، وقارن فرق أعلى خلية وأقل خلية.',
     'Balance or service the pack at an authorised centre.', 'موازنة أو صيانة الحزمة في مركز معتمد.');
   c('hv_cool', 'HV battery cooling or thermal fault', 'خلل في تبريد بطارية الجهد العالي',
-    'Check coolant level / pump operation and temperature spread.', 'افحص مستوى سائل التبريد وشغل الطلمبة وتوزيع الحرارة.',
+    'Check coolant level / pump operation and temperature spread.', 'افحص مستوى سائل التبريد وشغل المضخة وتوزيع الحرارة.',
     'Service the cooling loop.', 'اعمل صيانة لدائرة التبريد.');
   c('dcdc', 'DC/DC converter fault', 'عطل في محول DC/DC',
     'Measure 12 V output with the car ready; compare with the scan-tool voltage.', 'قيس خرج ١٢ فولت والعربية على وضع Ready وقارنه بقراية الجهاز.',
@@ -214,7 +214,7 @@
   d('B0001', 4, ['srs'], 'generic', 'Driver frontal stage 1 deployment control', 'تحكم نشر الوسادة الهوائية الأمامي للسائق (مرحلة ١)', 'SRS circuit fault for the driver airbag. The airbag may not deploy.', 'عطل في دائرة وسادة هوائية السائق. وقد لا تنفتح الوسادة الهوائية.', [['airbag_conn', 55], ['airbag_unit', 30], ['wiring', 15]]);
   d('C0035', 3, ['abs'], 'generic', 'Left front wheel speed sensor circuit', 'دائرة حساس سرعة العجلة الأمامية اليسرى', 'ABS/ESP loses the left-front wheel speed signal and may switch off.', 'فقد ABS/ESP إشارة العجلة الأمامية اليسرى وقد يتعطل.', [['wheel_sens', 45], ['tone_ring', 25], ['wiring', 25], ['abs_pump', 5]]);
   d('C0040', 3, ['abs'], 'generic', 'Right front wheel speed sensor circuit', 'دائرة حساس سرعة العجلة الأمامية اليمنى', 'ABS/ESP loses the right-front wheel speed signal.', 'ABS/ESP فقد إشارة العجلة الأمامية اليمنى.', [['wheel_sens', 45], ['tone_ring', 25], ['wiring', 25]]);
-  d('C0110', 3, ['abs'], 'generic', 'ABS pump motor circuit', 'دائرة موتور طلمبة ABS', 'ABS pump motor circuit fault.', 'عطل في دائرة موتور طلمبة ABS.', [['abs_pump', 55], ['wiring', 25], ['terminal', 20]]);
+  d('C0110', 3, ['abs'], 'generic', 'ABS pump motor circuit', 'دائرة موتور مضخة ABS', 'ABS pump motor circuit fault.', 'عطل في دائرة موتور مضخة ABS.', [['abs_pump', 55], ['wiring', 25], ['terminal', 20]]);
   d('C0455', 2, ['eps'], 'common', 'Steering position sensor circuit', 'دائرة حساس وضع التوجيه', 'Steering angle signal fault (meaning varies by maker).', 'عطل إشارة زاوية التوجيه (المعنى يختلف حسب الشركة).', [['steer_sens', 55], ['wiring', 30], ['eps_motor', 15]]);
   d('C0545', 3, ['eps'], 'common', 'Electric power steering assist fault / low supply', 'عطل مساعدة التوجيه الكهربائي أو جهد منخفض', 'Meaning varies by maker: assist reduced or supply voltage low.', 'المعنى يختلف حسب الشركة: المساعدة قلّت أو الجهد منخفض.', [['eps_motor', 40], ['batt', 25], ['alt', 20], ['terminal', 15]]);
   d('B1471', 1, ['hvac'], 'common', 'HVAC actuator / sensor circuit', 'دائرة موتور أو حساس التكييف', 'Climate-control actuator or sensor fault (meaning varies by maker).', 'عطل موتور أو حساس التكييف (المعنى يختلف حسب الشركة).', [['hvac_act', 55], ['wiring', 40]]);

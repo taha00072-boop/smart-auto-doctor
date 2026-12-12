@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BluetoothLePlugin.class);
         registerPlugin(DeviceInfoPlugin.class);
         registerPlugin(SpeechPlugin.class);
+        registerPlugin(WifiElm327Plugin.class);
         super.onCreate(savedInstanceState);
     }
 

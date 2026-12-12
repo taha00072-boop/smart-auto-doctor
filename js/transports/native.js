@@ -57,6 +57,41 @@
     async close() { try { if (blePlugin) await blePlugin.disconnect(); } catch (e) { /* silent: cleanup on a native transport that is being replaced */ } }
   }
   SAD.BleTransport = BleTransport;
+
+  /* Wi-Fi: the adapter is an access point that loops the CAN bus onto a raw TCP port. No browser can
+     open that socket, so this transport exists only in the installed app - on the web build the port
+     reports itself unavailable and the Wi-Fi option is hidden rather than offered and failing. */
+  const wifiPlugin = isNative && cap.Plugins ? cap.Plugins.WifiElm327 : null;
+  class WifiTransport {
+    constructor() {
+      this.label = 'Wi-Fi (TCP)';
+      this.onData = null;
+    }
+    async open() {
+      if (!wifiPlugin) throw new Error('Wi-Fi adapters work in the installed app only.');
+      const st = (SAD.db && SAD.db.settings) || {};
+      const host = String(st.wifiHost || '192.168.0.10').trim();
+      const port = Number(st.wifiPort) || 35000;
+      this.label = 'Wi-Fi: ' + host + ':' + port;
+      this.host = host; this.port = port;
+      wifiPlugin.addListener('data', (e) => { if (this.onData) this.onData(e.data); });
+      wifiPlugin.addListener('disconnected', () => window.dispatchEvent(new CustomEvent('sad:transport-lost')));
+      /* the address that answered is kept, so the next connection does not have to ask again */
+      const r = await wifiPlugin.connect({ host: host, port: port });
+      if (r && r.host) { try { SAD.db.settings.wifiHost = r.host; SAD.db.settings.wifiPort = r.port; SAD.save(); } catch (e) { /* silent: the connection stands even if the note cannot be saved */ } }
+    }
+    /* proof that the car is answering, not merely that a socket is open: asked on resume */
+    async probe() { if (!wifiPlugin) return { ok: false }; try { return await wifiPlugin.probe(); } catch (e) { return { ok: false }; } }
+    async isOpen() { if (!wifiPlugin) return false; try { const r = await wifiPlugin.isOpen(); return !!(r && r.open); } catch (e) { return false; } }
+    async write(str) { if (!wifiPlugin) throw new Error('Wi-Fi adapters work in the installed app only.'); await wifiPlugin.write({ data: str }); }
+    async close() { try { if (wifiPlugin) await wifiPlugin.disconnect(); } catch (e) { /* silent: disconnecting a plugin that may already be gone */ } }
+  }
+  SAD.WifiTransport = WifiTransport;
+  if (SAD.ports && isNative) SAD.ports.register({
+    id: 'wifi', label: { en: 'Wi-Fi adapter', ar: 'وصلة واي فاي' },
+    make: () => new WifiTransport(),
+    available: () => ({ ok: !!wifiPlugin, why: wifiPlugin ? '' : 'unsupported' })
+  });
   if (SAD.ports && isNative && blePlugin) SAD.ports.register({
     id: 'ble', label: { en: 'Bluetooth LE adapter', ar: 'وصلة بلوتوث BLE' },
     make: () => new BleTransport(),

@@ -33,7 +33,10 @@
           ? 'افتح التطبيق من اللينك بتاعه (https) عشان الاتصال يشتغل.'
           : 'المتصفح ده مش بيدعم نوع الوصلة ده. على الموبايل استخدم وصلة BLE 4.0 وكروم.';
     let r;
-    if (/NotFoundError/.test(m)) r = pick('مختارتش وصلة. دوس «اتصال بوصلة بلوتوث» تاني واختار وصلتك من الليستة اللي المتصفح هيفتحها.', 'No adapter was chosen. Press connect again and pick your adapter from the list.');
+    if (/cancelled/.test(m)) r = pick('قفلت ليستة الوصلات من غير ما تختار. دوس «اتصال بوصلة بلوتوث BLE» تاني واختار وصلتك من الليستة.', 'You closed the device list without picking one. Press the Bluetooth button again and pick your adapter.')
+    else if (/bt_off/.test(m)) r = pick('البلوتوث مقفول على الجهاز ده، أو المتصفح مش شايفه. افتح البلوتوث من إعدادات الموبايل أو الكمبيوتر، واسمح للمتصفح يستخدمه، وجرّب تاني.', 'Bluetooth is off on this device, or the browser cannot see it. Turn Bluetooth on, let the browser use it, then try again.')
+    else if (/gesture/.test(m)) r = pick('المتصفح رفض يفتح ليستة الوصلات لأن الضغطة بقت قديمة. دوس «اتصال بوصلة بلوتوث BLE» تاني.', 'The browser would not open the device list because the press was too old. Press the Bluetooth button again.')
+    else if (/NotFoundError/.test(m)) r = pick('مختارتش وصلة. دوس «اتصال بوصلة بلوتوث» تاني واختار وصلتك من الليستة اللي المتصفح هيفتحها.', 'No adapter was chosen. Press connect again and pick your adapter from the list.');
     else if (/no_serial_service|no service the app can talk over/.test(m)) r = pick('اتصلنا بالوصلة، بس مش لاقيين الخدمة اللي التطبيق يقدر يتكلم بيها. ده مش معناه إنها وصلة غلط — في وصلات بتستخدم خدمة خاصة. ابعتلنا اسم الوصلة من شاشة الاقتراحات ونشوفها.', 'We reached the adapter but found no service the app can talk over. That does not mean the adapter is wrong: some use a custom service. Send us the adapter name from the suggestion form and we will look at it.');
     else if (/classic/.test(m)) r = pick('الوصلة دي بلوتوث كلاسيك (زي الزرقاء القديمة)، والمتصفح مش بيقدر يفتحها. رجّعها وهات وصلة BLE 4.0.', 'This adapter is classic Bluetooth, which a browser cannot open. Return it and get a BLE 4.0 one.');
     else if (/not available here|unsupported/.test(m)) r = pick(kindText(), 'This adapter type is not available in this browser.');
@@ -113,7 +116,10 @@
     for (let attempt = 0; attempt < 2; attempt++) {
       try { return await SAD.connectOnce(kind, opts); } catch (e) {
         err = e;
-        if (e && e.cancelled) { SAD.lastConnect = null; return false; }
+        /* the picker closed with nothing chosen. One calm line, and never a second picker: a
+           second requestDevice() needs a fresh press and Chrome refuses it after an await. */
+        if (e && e.cancelled) { const w = SAD.connectWhy(e); SAD.lastConnect = { ar: w.ar, en: w.en, kind: kind, at: Date.now(), step: '' }; return false; }
+        if (e && e.noRetry) break;
         if (attempt === 0) { await SAD.sleep(900); }
       }
     }

@@ -97,7 +97,11 @@ html[data-printsize="lg"]{--psz:1.22}
 .paperwrap{position:absolute;left:-20000px;top:0;width:182mm;background:#fff}
 .paperwrap .page{position:relative;width:182mm;height:268.5mm;box-sizing:border-box;background:#fff;overflow:hidden;break-after:page;page-break-after:always}
 .paperwrap .page:last-child{break-after:auto;page-break-after:auto}
-.paperwrap .pframe{position:absolute;inset:0;border:2px solid #111;pointer-events:none}
+.paperwrap .pframe{position:absolute;inset:5mm;border:1px solid #111;pointer-events:none}
+/* the frame sits inside the paper, not on its edge: a border at the printable edge is the first thing a
+   printer clips, and then it looks broken on three sides. The body is inset past the frame so no line of
+   text can touch it. */
+.paperwrap .pbody{padding:17mm 7mm 9mm}
 /* the frame's header band: the workshop line sits inside the frame at the top, a thin rule under it,
    and the sheet runs below it inside the same frame. Every printed sheet carries it. */
 .paperwrap .pband{position:absolute;top:0;left:0;right:0;height:15mm;padding:2.6mm 5mm 0;box-sizing:border-box;border-bottom:1.2px solid #111;overflow:hidden}
@@ -120,7 +124,7 @@ html[data-printsize="lg"]{--psz:1.22}
 .paperwrap .report .ftab thead,.paperwrap .report .rtab thead{display:table-header-group!important}
 .paperwrap .report .ftab tbody,.paperwrap .report .rtab tbody{display:table-row-group!important}
 .paperwrap .report .ftab tr,.paperwrap .report .rtab tr{display:table-row!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;background:none!important;gap:0!important}
-.paperwrap .pfoot{position:absolute;bottom:2.2mm;left:0;right:0;text-align:center;font-size:9pt;color:#111}
+.paperwrap .pfoot{position:absolute;bottom:7mm;left:0;right:0;text-align:center;font-size:9pt;color:#111}
 .paperwrap .report{margin:0;max-width:none;width:100%;padding:0;border:0;border-radius:0;box-shadow:none;background:#fff;overflow:visible}
 .paperwrap .report{font-size:calc(11pt * var(--psz))}
 .paperwrap .report th,.paperwrap .report td{font-size:calc(9.5pt * var(--psz));overflow-wrap:anywhere;word-break:break-word}

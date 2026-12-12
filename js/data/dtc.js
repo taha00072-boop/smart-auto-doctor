@@ -44,12 +44,12 @@
     'Clean passages / replace the valve.', 'نضّف المجاري أو غيّر الصمام.');
   c('thermo', 'Thermostat stuck open', 'ترموستات عالق مفتوح',
     'Watch coolant temperature on live data: after 10 minutes of driving it should reach about 85-95 °C. If it stays low and the upper hose is warm early, the thermostat is open.', 'راقب حرارة المياه في البيانات الحية: بعد ١٠ دقايق مشي المفروض توصل لحوالي ٨٥-٩٥ °م. لو فضلت واطية والخرطوم العلوي دافي بدري يبقى الترموستات مفتوح.',
-    'Replace thermostat and bleed the cooling system.', 'غيّر الترموستات وطلّع هوا دايرة التبريد.');
+    'Replace thermostat and bleed the cooling system.', 'غيّر الترموستات وطلّع هوا دائرة التبريد.');
   c('ect', 'Coolant temperature sensor faulty or wiring issue', 'حساس حرارة المياه أو توصيلاته تعبانة',
     'Compare the sensor reading with a scan-tool value on a cold engine (should equal ambient) and with an infrared thermometer when warm.', 'قارن القراية بحرارة الجو والمحرك بارد، وبترمومتر ليزر والمحرك سخن.',
     'Replace the sensor or repair the connector.', 'غيّر الحساس أو صلّح الفيشة.');
-  c('coolant', 'Low coolant or air in the cooling system', 'مياه تبريد ناقصة أو هوا في الدايرة',
-    'Check level when cold and look for leaks; pressure-test the system.', 'افحص المستوى والمحرك بارد، ودوّر على تسريب، واختبر ضغط الدايرة.',
+  c('coolant', 'Low coolant or air in the cooling system', 'مياه تبريد ناقصة أو هوا في الدائرة',
+    'Check level when cold and look for leaks; pressure-test the system.', 'افحص المستوى والمحرك بارد، ودوّر على تسريب، واختبر ضغط الدائرة.',
     'Fix the leak, refill and bleed.', 'صلّح التسريب، وزوّد الميه، وطلّع الهوا.');
   c('fan', 'Cooling fan / relay / fuse fault', 'مروحة تبريد أو ريلاي أو فيوز تعبان',
     'Command the fan on (bidirectional test) or bridge the relay and check current draw.', 'شغّل المروحة (اختبار ثنائي الاتجاه)، أو اعمل توصيل مباشر للريلاي وقيس التيار.',
@@ -88,7 +88,7 @@
     'Inspect the cap and its seal. Tighten until it clicks, clear the code and drive 2-3 cycles.', 'افحص الغطاء والجوان، واربطه لحد ما تسمع النقرة، وامسح الكود وامشي بالعربية مشوارين تلاتة.',
     'Replace the cap if the seal is damaged.', 'غيّر الغطاء لو الجوان تالف.');
   c('evap', 'EVAP hose, canister or purge/vent valve leak', 'تسريب في خراطيم EVAP أو الفحمة أو صمام التنقية أو التهوية',
-    'Smoke-test the EVAP system; command purge and vent valves.', 'اعمل اختبار دخان على دايرة EVAP، وشغّل صمامي التنقية والتهوية.',
+    'Smoke-test the EVAP system; command purge and vent valves.', 'اعمل اختبار دخان على دائرة EVAP، وشغّل صمامي التنقية والتهوية.',
     'Replace the leaking hose or valve.', 'غيّر الخرطوم أو الصمام اللي بيرشّح.');
   c('tcc', 'Torque converter clutch or its solenoid', 'قابض محول العزم أو سولينويد التحكم',
     'Compare engine rpm with turbine speed at cruise; check ATF level / condition and solenoid resistance.', 'قارن لفات المحرك بسرعة التوربين وأنت ماشي، وافحص مستوى وحالة زيت الفتيس ومقاومة السولينويد.',
@@ -112,10 +112,10 @@
     'Check the pump fuse/relay and supply voltage; run the pump test if the tool supports it.', 'افحص فيوز وريلاي الطلمبة وجهد التغذية، وشغّل اختبار الطلمبة لو متاح.',
     'Replace the relay / pump or the ABS unit.', 'غيّر الريلاي أو الطلمبة أو وحدة ABS.');
   c('airbag_conn', 'Airbag connector or clock spring fault', 'فيشة الوسادة الهوائية أو الكلوك سبرنج تعبانة',
-    'With the battery disconnected and waiting the specified time, inspect under-seat connectors and measure squib circuit resistance with the proper tool only.', 'افصل البطارية واستنى المدة المحددة، وبعدها افحص الفيش اللي تحت الكراسي، وقيس مقاومة دايرة المفجّر بالأداة الصح بس.',
+    'With the battery disconnected and waiting the specified time, inspect under-seat connectors and measure squib circuit resistance with the proper tool only.', 'افصل البطارية واستنى المدة المحددة، وبعدها افحص الفيش اللي تحت الكراسي، وقيس مقاومة دائرة المفجّر بالأداة الصح بس.',
     'Reseat or replace the connector / clock spring. SRS work must be done by a qualified technician.', 'ركّب الفيشة تاني أو غيّرها أو غيّر الكلوك سبرنج. شغل SRS لازم يعمله فني مؤهل.');
   c('airbag_unit', 'Airbag module or squib fault', 'وحدة الوسادة الهوائية أو المفجّر تعبانة',
-    'Read SRS freeze-frame; test circuit resistance with the manufacturer procedure.', 'اقرأ بيانات SRS المجمّدة، واختبر مقاومة الدايرة بإجراء الشركة.',
+    'Read SRS freeze-frame; test circuit resistance with the manufacturer procedure.', 'اقرأ بيانات SRS المجمّدة، واختبر مقاومة الدائرة بإجراء الشركة.',
     'Replace per OEM procedure only.', 'غيّر حسب إجراء الشركة بس.');
   c('steer_sens', 'Steering angle / torque sensor fault or calibration', 'حساس زاوية أو عزم التوجيه تعبان أو محتاج معايرة',
     'Check the live steering-angle value centred at zero when driving straight.', 'تأكد إن قراية زاوية التوجيه صفر والعربية مستقيمة.',
@@ -132,7 +132,7 @@
   c('tyre_low', 'Actually low tyre pressure', 'ضغط الإطار واطي فعلاً',
     'Measure all tyre pressures with a gauge.', 'قيس ضغط كل الإطارات بمانومتر.',
     'Inflate to placard pressure and look for a slow puncture.', 'انفخ للضغط المكتوب، ودوّر على ثقب بطيء.');
-  c('hv_insul', 'HV insulation (isolation) leak', 'تسريب عزل في دايرة الجهد العالي',
+  c('hv_insul', 'HV insulation (isolation) leak', 'تسريب عزل في دائرة الجهد العالي',
     'High-voltage work: only qualified technicians with insulation-rated tools. Isolation resistance test per OEM procedure, typically isolating the battery, DC/DC, charger and motor one by one.', 'جهد عالي: فنيين مؤهلين بس وبأدوات معزولة. اعمل اختبار مقاومة العزل حسب الشركة، واعزل البطارية والـDC/DC والشاحن والموتور واحد واحد.',
     'Repair the leaking component or harness. Do not drive or charge if the HV warning is on.', 'صلّح المكوّن أو الضفيرة اللي بترشّح. ما تقديش وما تشحنيش والعربية فيها تحذير جهد عالي.');
   c('hv_cells', 'HV battery cell imbalance / degradation', 'خلايا بطارية الجهد العالي مش متزانة أو بتدهور',
@@ -140,7 +140,7 @@
     'Balance or service the pack at an authorised centre.', 'موازنة أو صيانة الحزمة في مركز معتمد.');
   c('hv_cool', 'HV battery cooling or thermal fault', 'خلل في تبريد بطارية الجهد العالي',
     'Check coolant level / pump operation and temperature spread.', 'افحص مستوى سائل التبريد وشغل الطلمبة وتوزيع الحرارة.',
-    'Service the cooling loop.', 'اعمل صيانة لدايرة التبريد.');
+    'Service the cooling loop.', 'اعمل صيانة لدائرة التبريد.');
   c('dcdc', 'DC/DC converter fault', 'عطل في محول DC/DC',
     'Measure 12 V output with the car ready; compare with the scan-tool voltage.', 'قيس خرج ١٢ فولت والعربية على وضع Ready وقارنه بقراية الجهاز.',
     'Repair or replace the converter.', 'صلّح أو غيّر المحول.');

@@ -30,7 +30,7 @@
       await plugin.connect({ address: dev.address });
     }
     async write(str) { if (!plugin) throw new Error('The native Bluetooth plugin is not available in this build.'); await plugin.write({ data: str }); }
-    async close() { try { if (plugin) await plugin.disconnect(); } catch (e) {} }
+    async close() { try { if (plugin) await plugin.disconnect(); } catch (e) { /* silent: disconnecting a plugin that may already be disconnected */ } }
   }
   SAD.SppTransport = SppTransport;
   /* The Android WebView has no Web Bluetooth at all, so inside the app the BLE port is this
@@ -52,7 +52,7 @@
       await blePlugin.connect({ address: dev.address });
     }
     async write(str) { if (!blePlugin) throw new Error('The native Bluetooth LE plugin is not available in this build.'); await blePlugin.write({ data: str }); }
-    async close() { try { if (blePlugin) await blePlugin.disconnect(); } catch (e) {} }
+    async close() { try { if (blePlugin) await blePlugin.disconnect(); } catch (e) { /* silent: cleanup on a native transport that is being replaced */ } }
   }
   SAD.BleTransport = BleTransport;
   if (SAD.ports && isNative && blePlugin) SAD.ports.register({

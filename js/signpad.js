@@ -150,7 +150,7 @@
       cv.addEventListener('pointerdown', function (e) {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         e.preventDefault(); drawing = true; last = at(e);
-        try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+        try { cv.setPointerCapture(e.pointerId); } catch (err) { /* silent: pointer capture is an enhancement: drawing works without it */ }
         ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(last.x + 0.1, last.y); ctx.stroke();
       });
       cv.addEventListener('pointermove', function (e) {
@@ -162,7 +162,7 @@
       const end = function (e) {
         if (!drawing) return;
         drawing = false;
-        try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
+        try { cv.releasePointerCapture(e.pointerId); } catch (err) { /* silent: releasing pointer capture: nothing to recover if the pointer is already gone */ }
         save();
       };
       cv.addEventListener('pointerup', end);

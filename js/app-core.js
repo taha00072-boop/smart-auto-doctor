@@ -89,7 +89,7 @@
       return true;
     } catch (e) {
       console.warn(e); SAD.session = null; SAD.setStatus('off');
-      try { if (s) await s.close(); } catch (_) {}
+      try { if (s) await s.close(); } catch (_) { /* silent: closing a session that already failed: the failure above is the one that matters */ }
       throw e;
     }
   };

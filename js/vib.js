@@ -54,7 +54,7 @@
       prog.classList.remove('hidden'); const bar = prog.querySelector('i'), txt = $('#vibtxt', root);
       txt.textContent = T('Measuring… keep still.', 'بيقس… متتحركش.');
       if (!sim && typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-        try { const st = await DeviceMotionEvent.requestPermission(); if (st !== 'granted') { prog.classList.add('hidden'); res.innerHTML = `<p class="note bad">${T('The phone refused sensor access. Allow motion sensors in the browser settings and try again.', 'الموبايل رفض الوصول للحساس. اسمح بالحساسات من إعدادات المتصفح وجرّب تاني.')}</p>`; return; } } catch (e) { }
+        try { const st = await DeviceMotionEvent.requestPermission(); if (st !== 'granted') { prog.classList.add('hidden'); res.innerHTML = `<p class="note bad">${T('The phone refused sensor access. Allow motion sensors in the browser settings and try again.', 'الموبايل رفض الوصول للحساس. اسمح بالحساسات من إعدادات المتصفح وجرّب تاني.')}</p>`; return; } } catch (e) { /* silent: motion permission is optional: the sheet says so and offers the manual path */ }
       }
       const r = await (sim ? startSim(10, (f) => (bar.style.width = Math.round(f * 100) + '%')) : startReal(10, (f) => (bar.style.width = Math.round(f * 100) + '%')));
       prog.classList.add('hidden');

@@ -142,7 +142,7 @@
       const x = (SAD.db.unknownCodes || []).filter((y) => norm(y.code) === norm(c))[0];
       const mk = box.querySelector('#myc-make'); if (mk && x && x.make && !mk.value) mk.value = x.make;
       if (lb) lb.hidden = true;
-      const d = box.querySelector('#myc-desc'); if (d) { d.focus(); try { d.scrollIntoView({ block: 'center' }); } catch (err) {} }
+      const d = box.querySelector('#myc-desc'); if (d) { d.focus(); try { d.scrollIntoView({ block: 'center' }); } catch (err) { /* silent: scrolling the field into view is cosmetic */ } }
       msg(T('Now write what it meant and save.', 'دلوقتي اكتب معناه واحفظ.'), true);
     }));
     box.querySelectorAll('[data-myc-edit]').forEach((b) => b.addEventListener('click', () => {

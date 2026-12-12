@@ -52,7 +52,7 @@
       const e = st.evt;
       if (e) {
         st.evt = null;
-        try { await e.prompt(); const c = await e.userChoice; if (c && c.outcome === 'accepted') { st.installed = true; SAD.render && SAD.render(); return; } } catch (err) {}
+        try { await e.prompt(); const c = await e.userChoice; if (c && c.outcome === 'accepted') { st.installed = true; SAD.render && SAD.render(); return; } } catch (err) { /* silent: the install prompt is browser-owned: if it refuses, the button below still explains how */ }
       }
       SAD.install.sheet();
     },
@@ -76,7 +76,7 @@
         const cp = ev.target.closest('[data-copy]');
         if (cp) {
           const url = location.href;
-          try { await navigator.clipboard.writeText(url); } catch (e) { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); }
+          try { await navigator.clipboard.writeText(url); } catch (e) { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) { /* silent: clipboard blocked: the textarea fallback right after it does the copy */ } ta.remove(); }
           cp.textContent = T('Link copied', 'اتنسخ الرابط'); cp.classList.add('ok');
         }
       });

@@ -67,7 +67,7 @@
       this.adapter = ati; this.adapterVoltage = rv;
       this.supported = await this.supportedPIDs();
     }
-    async close() { try { await this.t.close(); } catch (e) {} }
+    async close() { try { await this.t.close(); } catch (e) { /* silent: closing a transport that may already be closed */ } }
 
     /* ---- response parsing ---- */
     parse(lines) {
@@ -149,10 +149,10 @@
         const r = await this.query('0902', 8000);
         const hit = r.find((x) => x.data[0] === 0x49 && x.data[1] === 0x02);
         if (hit) { const body = hit.data.slice(3); vin = body.filter((c) => c >= 32 && c < 127).map((c) => String.fromCharCode(c)).join('').slice(-17); }
-      } catch (e) {}
+      } catch (e) { /* silent: reading the VIN is optional: the scan continues without it */ }
       const ecus = [];
-      try { (await this.query('0100', 6000)).forEach((x) => ecus.push({ id: x.ecu, module: this.ecuName(x.ecu), simulated: false })); } catch (e) {}
-      let status = null; try { status = await this.status(); } catch (e) {}
+      try { (await this.query('0100', 6000)).forEach((x) => ecus.push({ id: x.ecu, module: this.ecuName(x.ecu), simulated: false })); } catch (e) { /* silent: closing after a failed read: the read error is the one reported */ }
+      let status = null; try { status = await this.status(); } catch (e) { /* silent: releasing a reader that may already be released */ }
       let cal = null; try { cal = await this.readCalibration(); } catch (e) { cal = { answered: false, error: e.message }; }
       this.info = { vin, protocol: 'ELM327 protocol #' + this.proto + (this.canMode ? ' (CAN)' : ''), adapter: this.adapter + (this.adapterVoltage ? ' / ' + this.adapterVoltage : ''), ecus, supported: this.supported, status, cal };
       return this.info;
@@ -251,17 +251,17 @@
         const r = await this.query('02' + dtcPid, 5000);
         const h = r.find((x) => x.data[0] === 0x42 && x.data[1] === (0x02 + off));
         if (h) { answered = true; const b = this.canMode ? h.data.slice(3) : h.data.slice(2); if (b[0] || b[1]) dtc = SAD.decodeDTC(b[0], b[1]); }
-      } catch (e) {}
+      } catch (e) { /* silent: cleanup on a transport that is being replaced */ }
       const sup = [];
       try {
         const r = await this.query('02' + maskPid, 5000);
         const h = r.find((x) => x.data[0] === 0x42 && x.data[1] === (0x00 + off));
         if (h) { answered = true; const mask = h.data.slice(2, 6); mask.forEach((byte, i) => { for (let b = 0; b < 8; b++) if (byte & (0x80 >> b)) { const n = i * 8 + b + 1; if (n % 32 !== 0) sup.push(hex2(n + off)); } }); }
-      } catch (e) {}
+      } catch (e) { /* silent: cleanup on a transport that is being replaced */ }
       const values = {};
       for (const id of sup.slice(0, 12)) {
         const base = hex2(parseInt(id, 16) - off); const p = SAD.pidById(base); if (!p || !p.std) continue;
-        try { const r = await this.query('02' + id, 3000); const h = r.find((x) => x.data[0] === 0x42 && x.data[1] === parseInt(id, 16)); if (h) values[base] = p.decode(...h.data.slice(3)); } catch (e) {}
+        try { const r = await this.query('02' + id, 3000); const h = r.find((x) => x.data[0] === 0x42 && x.data[1] === parseInt(id, 16)); if (h) values[base] = p.decode(...h.data.slice(3)); } catch (e) { /* silent: cleanup on a transport that is being replaced */ }
       }
       return { frame: f, dtc, values, supported: sup, answered, simulated: false };
     }

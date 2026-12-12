@@ -158,7 +158,7 @@
         } catch (e) { SAD.softFail('local speech setup', e); }
         let chunks = [];
         try { rec = new MediaRecorder(s); }
-        catch (e) { try { ac && ac.close(); } catch (er) {} V.stop(); fail('failed'); return; }
+        catch (e) { try { ac && ac.close(); } catch (er) { /* silent: cleaning up the audio context after the recorder refused to start; the failure is reported below */ } V.stop(); fail('failed'); return; }
         rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
         rec.onstop = async () => {
           if (timer) clearInterval(timer);

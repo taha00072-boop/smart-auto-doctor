@@ -1,0 +1,44 @@
+/* Standing checks that do not need a browser. Each one fails loudly, so a rule that was decided
+   once cannot quietly come back. Run: node tests/checks.mjs */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const files = [];
+function walk(dir) {
+  for (const f of fs.readdirSync(dir)) {
+    const p = path.join(dir, f);
+    const st = fs.statSync(p);
+    if (st.isDirectory()) walk(p);
+    else if (f.endsWith('.js')) files.push(p);
+  }
+}
+walk('js');
+
+const fails = [];
+/* 1. no empty catch: every failure is either recorded or carries a written reason */
+files.forEach((f) => {
+  const src = fs.readFileSync(f, 'utf8');
+  const lines = src.split('\n');
+  lines.forEach((l, i) => {
+    if (/catch\s*\(\w*\)\s*\{\s*\}/.test(l)) fails.push(`${f}:${i + 1} empty catch`);
+  });
+});
+/* 2. the engine never touches the DOM: data and engine stay out of the screen */
+['js/askflow.js', 'js/askmech.js', 'js/askctx.js', 'js/askdlg.js', 'js/askselect.js', 'js/data/dtc.js', 'js/data/dtc2.js'].forEach((f) => {
+  if (!fs.existsSync(f)) return;
+  const src = fs.readFileSync(f, 'utf8');
+  if (/document\.|querySelector|getElementById/.test(src)) fails.push(f + ' reaches into the DOM');
+});
+/* 3. the version lives in three places on purpose: they must agree */
+const build = (fs.readFileSync('js/config.js', 'utf8').match(/SAD\.build\s*=\s*'([^']+)'/) || [])[1];
+const sw = (fs.readFileSync('sw.js', 'utf8').match(/VERSION\s*=\s*'sad-v([^']+)'/) || [])[1];
+const gradle = (fs.readFileSync('android/app/build.gradle', 'utf8').match(/versionName\s+"([^"]+)"/) || [])[1];
+if (!build || build !== sw || build !== gradle) fails.push(`version mismatch: config ${build}, sw ${sw}, gradle ${gradle}`);
+/* 4. the cause tag matrix is complete: every cause tagged on every axis */
+global.window = { SAD: {} };
+new Function('window', fs.readFileSync('js/data/causetags.js', 'utf8'))(global.window);
+const { AXES, T } = global.window.SAD.causeTags;
+Object.keys(T).forEach((id) => { if (T[id].length !== AXES.length) fails.push('cause tag row incomplete: ' + id); });
+
+if (fails.length) { fails.forEach((f) => console.log('FAIL ' + f)); process.exit(1); }
+console.log('checks passed: no empty catches, engine free of the DOM, version in step, tags complete');

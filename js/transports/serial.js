@@ -15,16 +15,16 @@
         while (this.reading && this.port.readable) {
           this.reader = this.port.readable.getReader();
           try { for (;;) { const { value, done } = await this.reader.read(); if (done) break; if (value && this.onData) this.onData(dec.decode(value)); } }
-          catch (e) { break; } finally { try { this.reader.releaseLock(); } catch (e) {} }
+          catch (e) { break; } finally { try { this.reader.releaseLock(); } catch (e) { /* silent: releasing the serial reader lock: the port is closed right after */ } }
         }
       })();
     }
     async write(str) { await this.writer.write(new TextEncoder().encode(str)); }
     async close() {
       this.reading = false;
-      try { if (this.reader) await this.reader.cancel(); } catch (e) {}
-      try { if (this.writer) { await this.writer.close(); } } catch (e) {}
-      try { if (this.port) await this.port.close(); } catch (e) {}
+      try { if (this.reader) await this.reader.cancel(); } catch (e) { /* silent: closing a port that may already be closed */ }
+      try { if (this.writer) { await this.writer.close(); } } catch (e) { /* silent: closing a port that may already be closed */ }
+      try { if (this.port) await this.port.close(); } catch (e) { /* silent: closing a port that may already be closed */ }
     }
   }
   SAD.SerialTransport = SerialTransport;

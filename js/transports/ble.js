@@ -44,7 +44,7 @@
         if (this.tx.properties.writeWithoutResponse) await this.tx.writeValueWithoutResponse(chunk); else await this.tx.writeValue(chunk);
       }
     }
-    async close() { try { if (this.dev && this.dev.gatt.connected) this.dev.gatt.disconnect(); } catch (e) {} }
+    async close() { try { if (this.dev && this.dev.gatt.connected) this.dev.gatt.disconnect(); } catch (e) { /* silent: disconnecting a device that may already be gone */ } }
   }
   SAD.BleTransport = BleTransport;
   if (SAD.ports) SAD.ports.register({

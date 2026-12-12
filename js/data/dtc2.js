@@ -1011,7 +1011,7 @@
 ["P0131",2,"engine","O2 Sensor Circuit Low Voltage (Bank 1, Sensor 1)","دائرة حساس الأكسجين، إشارة واطية، بنك ١ حساس ١","o2"],
 ["P0132",2,"engine","O2 Sensor Circuit High Voltage (Bank 1, Sensor 1)","دائرة حساس الأكسجين، إشارة عالية، بنك ١ حساس ١","o2"],
 ["P0133",2,"engine","O2 Sensor Circuit Slow Response (Bank 1, Sensor 1)","دائرة حساس الأكسجين بطيء الاستجابة، بنك ١ حساس ١","o2"],
-["P0134",2,"engine","O2 Sensor Circuit No Activity Detected (Bank 1, Sensor 1)","دائرة حساس الأكسجين، مفيش نشاط، بنك ١ حساس ١","o2"],
+["P0134",2,"engine","O2 Sensor Circuit No Activity Detected (Bank 1, Sensor 1)","دائرة حساس الأكسجين، لا يوجد نشاط، بنك ١ حساس ١","o2"],
 ["P0135",2,"engine","O2 Sensor Heater Circuit (Bank 1, Sensor 1)","دائرة سخان حساس الأكسجين، بنك ١ حساس ١","o2"],
 ["P0136",2,"engine","O2 Sensor Circuit (Bank 1, Sensor 2)","دائرة حساس الأكسجين، بنك ١ حساس ٢","o2"],
 ["P0137",2,"engine","O2 Sensor Circuit Low Voltage (Bank 1, Sensor 2)","دائرة حساس الأكسجين، إشارة واطية، بنك ١ حساس ٢","o2"],

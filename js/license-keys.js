@@ -34,17 +34,19 @@
     },
 
     /* 5. Server mode (used when js/config.js has a Supabase url + anonKey; see docs/supabase.sql).
-          graceDays: how long an activation keeps working offline after its last successful server check.
+          offlineDays: how long an activation keeps working with no server contact at all (a network cut).
+          expiryDays: how long after the period ends the app keeps working before it stops (an unrenewed period).
           recheckHours: how often the app re-checks the server when online.
           allowLocalKeys: in server mode, are the old local (salt) keys still accepted?
             'localhost-only' (default, only for development on your own computer), 'never', or 'always' (not recommended). */
-    /* The window exists for one case: a workshop that connects the adapter first thing in the morning
-       and may not open the app on a normal network for days. A phone on the adapter's own Wi-Fi has no
-       internet, so the check cannot run then; it runs at app start instead, and this is how long a good
-       check covers. 30 days is the shipped number. A proposal to shorten it to 14 was made during the
-       Wi-Fi work and is NOT applied here, because it takes working days away from a paying workshop and
-       that is the owner's call, not a side effect of adding a transport. */
-    server: { graceDays: 30, recheckHours: 24, allowLocalKeys: 'localhost-only' },
+    /* Two windows, and they answer two different things. The owner's numbers, in his terms:
+       offlineDays (15) is for a network cut beyond anyone's control - a workshop on the adapter's
+       own Wi-Fi has no internet, so the check cannot run and this is how long a good check covers.
+       expiryDays (3) is for a licence whose period has ended and that has not been renewed: it
+       counts from the expiry date, not from the last check, so the two dates are never confused.
+       The shorter one wins where both apply, and neither one ever delays a stop the app has already
+       received from the server - that stops at once. */
+    server: { offlineDays: 15, expiryDays: 3, recheckHours: 24, allowLocalKeys: 'localhost-only' },
 
     /* 6. Optional "how to buy a key" line shown on license.html. Leave empty to hide it. */
     support: { text: '', url: '' }

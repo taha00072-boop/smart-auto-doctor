@@ -4,13 +4,15 @@
    except for the dev test key on localhost (see allowLocalKeys in js/license-keys.js).
    Local mode (no Supabase configured): the old offline checksum check, for development only.
    Offline story: a server-confirmed activation is cached with its expiry. It is re-checked at most every
-   recheckHours when online, and keeps working offline for graceDays since the last good check. */
+   recheckHours when online. Two windows cover the unreachable cases: offlineDays (15) since the last
+   good check for a network cut, and expiryDays (3) since the expiry date for a period that ended. The
+   shorter one wins, and a stop the server has actually sent is never delayed by either. */
 (function () {
   'use strict';
   const SAD = (window.SAD = window.SAD || {});
   const cfg = () => (SAD.config && SAD.config.supabase) || {};
   const keys = () => SAD.licenseKeys || {};
-  const S = () => Object.assign({ graceDays: 30, recheckHours: 24, allowLocalKeys: 'localhost-only' }, keys().server || {});
+  const S = () => Object.assign({ offlineDays: 15, expiryDays: 3, recheckHours: 24, allowLocalKeys: 'localhost-only' }, keys().server || {});
   const DAY = 86400000, HOUR = 3600000;
   const C = (SAD.licenseClient = {});
 
@@ -193,10 +195,19 @@
        age branches below, and only a fresh ok from the server clears the flag (js/license.js). */
     if (lic.stopped) return { active: false, tier: 'demo', reason: lic.stopped.reason, stopped: true };
     if (lic.provider === 'supabase') {
-      if (lic.expires && now > lic.expires) return { active: false, tier: 'demo', reason: 'expired' };
+      /* Two windows, and the shorter one wins. The owner's numbers, in his terms: offlineDays (15)
+         for a network cut beyond anyone's control, expiryDays (3) for a period that ended and was
+         not renewed - counted from the expiry date, never from the last check, because those are two
+         different dates and confusing them gives free days. Neither window delays anything the app
+         can know for itself: a received answer stops at once (lic.stopped, above), and the expiry
+         date it already holds starts its own count the moment it passes. */
+      const s = S();
+      const offlineDays = typeof s.offlineDays === 'number' ? s.offlineDays : 15;
+      const expiryDays = typeof s.expiryDays === 'number' ? s.expiryDays : 3;
+      if (lic.expires && now - lic.expires > expiryDays * DAY) return { active: false, tier: 'demo', reason: 'expired' };
       const age = now - (lic.checkedAt || 0);
-      if (age > S().graceDays * DAY) return { active: false, tier: 'demo', reason: 'grace', needsRecheck: true };
-      return { active: true, tier: lic.tier, expires: lic.expires || null, key: lic.key, provider: 'supabase', checkedAt: lic.checkedAt, needsRecheck: age > S().recheckHours * HOUR };
+      if (age > offlineDays * DAY) return { active: false, tier: 'demo', reason: 'grace', needsRecheck: true };
+      return { active: true, tier: lic.tier, expires: lic.expires || null, key: lic.key, provider: 'supabase', checkedAt: lic.checkedAt, needsRecheck: age > s.recheckHours * HOUR };
     }
     if (!C.localAllowed()) return { active: false, tier: 'demo', reason: 'server_required' };
     const v = SAD.licenseCore.validate(lic.key);

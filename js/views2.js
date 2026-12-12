@@ -376,7 +376,7 @@
     const set = SAD.db.settings || {};
     const host = set.wifiHost || '192.168.0.10';
     const port = set.wifiPort || 35000;
-    return `<p class="small">${T('Wi-Fi adapter', 'وصلة واي فاي')}: <bdi dir="ltr">${esc(host)}:${esc(String(port))}</bdi></p>
+    return `<p class="small">${T('Wi-Fi adapter', 'وصلة واي فاي')}: <b id="wificur"><bdi dir="ltr">${esc(host)}:${esc(String(port))}</bdi></b></p>
       <div class="row wrap"><label>${T('Address', 'العنوان')}<input id="wifi-host" dir="ltr" inputmode="decimal" value="${esc(host)}" placeholder="192.168.0.10"></label>
       <label>${T('Port', 'المنفذ')}<input id="wifi-port" dir="ltr" inputmode="numeric" value="${esc(String(port))}" placeholder="35000"></label></div>
       <div class="row wrap"><button class="btn sm" id="wififind">${T('Find my adapter', 'دوّر على وصلتي')}</button></div>
@@ -591,6 +591,9 @@
             set.wifiHost = found; set.wifiPort = (r && r.port) || 35000; SAD.save();
             if (wh) wh.value = found;
             if (wp) wp.value = String(set.wifiPort);
+            /* the line above the fields says what the app will use, so it has to change with them */
+            const cur = $('#wificur', root);
+            if (cur) cur.innerHTML = '<bdi dir="ltr">' + esc(found) + ':' + esc(String(set.wifiPort)) + '</bdi>';
             if (msg) msg.textContent = T('This one answered: ' + found + ':' + set.wifiPort + '. It is saved.', 'الوصلة دي هي اللي ردّت: ' + found + ':' + set.wifiPort + '. اتحفظت.');
             return;
           } catch (e) { /* the next address */ }

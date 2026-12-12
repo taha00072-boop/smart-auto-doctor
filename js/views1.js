@@ -49,6 +49,8 @@
     const capBle = portOk('ble', cap.ble), capSer = portOk('serial', cap.serial);
     /* Bluetooth Classic only exists inside the installed app: a browser has no SPP at all */
     const capSpp = portOk('spp', false);
+    /* Wi-Fi is registered only by the installed app: a page has no socket to open */
+    const capWifi = portOk('wifi', false);
     const why = (k) => ({ ios: T('iPhone and iPad: trial only, not supported, and it may not connect at all. Demo mode works.', 'الإيفون والآيباد: تجربة بس، مش مدعومة، وممكن متوصلش خالص. وضع التجربة شغال.'), firefox: T('Firefox does not support it. Use Chrome or Edge.', 'فايرفوكس لا يدعمه. استخدم كروم أو إيدج.'), safari: T('Safari does not support it. Use Chrome or Edge.', 'سفاري لا يدعمه. استخدم كروم أو إيدج.'), insecure: T('Open the app from its own link.', 'افتح التطبيق من اللينك بتاعه.'), phone: T('On a computer only, with Chrome or Edge.', 'على الكمبيوتر بس، بكروم أو إيدج.'), unsupported: T('Not supported by this browser.', 'المتصفح ده مش بيدعمه.') }[k] || '');
     /* a tick must mean "works on the device in front of him", so a phone never ticks the cable:
        Web Serial is desktop only, whatever the browser reports. */
@@ -72,8 +74,8 @@
       </ol></section>` : ''}
     <section class="card"><h3>${T('What this phone can do', 'إيه اللي الموبايل ده يقدر يعمله')}</h3><ul class="caps">
       <li class="ok"><b>✔</b> ${T('Demo mode: works on any phone, without an adapter.', 'وضع التجربة: شغال على أي موبايل من غير وصلة.')}</li>
-      ${capRow(T('Bluetooth LE adapter', 'وصلة بلوتوث <bdi dir="ltr">BLE</bdi>'), capBle, cap.why.ble, whereBt)}${capRow(T('USB cable', 'كابل <bdi dir="ltr">USB</bdi>'), serOk, isPhone ? 'phone' : cap.why.serial, T('works on a computer with Chrome or Edge, not on a phone', 'بيشتغل على كمبيوتر بكروم أو إيدج، مش على الموبايل'))}</ul>
-      <p class="note">${T('Classic Bluetooth 2.0/3.0 adapters and Wi-Fi adapters do not connect through a web browser at all.', 'وصلات البلوتوث الكلاسيك 2.0/3.0 ووصلات الواي فاي مش بتتصل من المتصفح خالص.')}</p></section>
+      ${capRow(T('Bluetooth LE adapter', 'وصلة بلوتوث <bdi dir="ltr">BLE</bdi>'), capBle, cap.why.ble, whereBt)}${capRow(T('USB cable', 'كابل <bdi dir="ltr">USB</bdi>'), serOk, isPhone ? 'phone' : cap.why.serial, T('works on a computer with Chrome or Edge, not on a phone', 'بيشتغل على كمبيوتر بكروم أو إيدج، مش على الموبايل'))}${capWifi ? `<li class="ok"><b>✔</b> ${T('Wi-Fi adapter', 'وصلة واي فاي')}: <span>${T('works in the installed app', 'بتشتغل في التطبيق المثبت')}</span></li>` : ''}</ul>
+      <p class="note">${capSpp || capWifi ? T('Classic Bluetooth and Wi-Fi adapters work in the installed app only. A web page cannot open either socket, so in a browser those two do not connect at all.', 'البلوتوث الكلاسيك والواي فاي بيشتغلوا في التطبيق المثبت بس. صفحة الويب مش بتقدر تفتح أي واحد من الاتنين، فمن المتصفح مش بيتصلوا خالص.') : T('Classic Bluetooth 2.0/3.0 adapters and Wi-Fi adapters do not connect through a web browser at all.', 'وصلات البلوتوث الكلاسيك 2.0/3.0 ووصلات الواي فاي مش بتتصل من المتصفح خالص.')}</p></section>
     ${runsCard(cap)}
     <section class="card" id="cguide"><h3>${T('Connection guide', 'دليل التوصيل')}</h3>
       <p class="muted small">${T('What decides it is the chip inside, not the name on the box: OBD-II Bluetooth BLE 4.0 or newer, and the chip is the part that lasts.', 'اللي بيحدد إن الوصلة تشتغل هو الشريحة اللي جواها، مش الاسم اللي على العلبة: <bdi dir="ltr">OBD-II</bdi> بلوتوث <bdi dir="ltr">BLE 4.0</bdi> أو أحدث، والشريحة هي اللي بتفرق.')}</p>
@@ -103,7 +105,9 @@
     <section class="card"><h3>${T('Real adapter', 'وصلة حقيقية')}</h3>
       <div class="row wrap"><button class="btn primary" id="c-ble" ${capBle ? '' : 'disabled'}>${T('Connect a Bluetooth LE adapter', 'اتصال بوصلة بلوتوث BLE')}</button>
       <button class="btn" id="c-ser" ${capSer ? '' : 'disabled'}>${T('Connect over a USB cable', 'اتصال بكابل <bdi dir="ltr">USB</bdi>')}</button>
-      ${capSpp ? `<button class="btn" id="c-spp">${T('Connect a classic Bluetooth adapter', 'اتصال بوصلة بلوتوث كلاسيك')}</button>` : ''}</div>
+      ${capSpp ? `<button class="btn" id="c-spp">${T('Connect a classic Bluetooth adapter', 'اتصال بوصلة بلوتوث كلاسيك')}</button>` : ''}
+      ${capWifi ? `<button class="btn" id="c-wifi">${T('Connect a Wi-Fi adapter', 'اتصال بوصلة واي فاي')}</button>` : ''}</div>
+      ${capWifi ? `<p class="muted small">${T('Join the adapter\'s own Wi-Fi network in the phone settings first, then press this. The address is in Settings, and the app can look for it.', 'ادخل على شبكة الوصلة من إعدادات التليفون الأول، وبعدين دوس الزرار ده. العنوان في الإعدادات، والتطبيق يقدر يدوّر عليه.')}</p>` : ''}
       ${capSpp ? `<p class="muted small">${T('Classic Bluetooth works in the installed app only. Pair the adapter in the phone\'s Bluetooth settings first, then press the button.', 'البلوتوث الكلاسيك بيشتغل في التطبيق المثبت بس. اقترن الوصلة من إعدادات البلوتوث في الموبايل الأول، وبعدين دوس الزرار.')}</p>` : ''}
       <details><summary>${T('Advanced: adapter speed', 'متقدم: سرعة الوصلة')}</summary><p class="muted small">${T('Leave it on the default unless the adapter does not answer.', 'سيبها زي ما هي إلا لو الوصلة مش بترد.')}</p><select id="baud" aria-label="${T('Adapter speed', 'سرعة الوصلة')}">${[38400, 115200, 9600, 57600].map((b) => `<option>${b}</option>`).join('')}</select></details>
       ${SAD.license.can('realTransport') ? '' : `<p class="note warn">${T('Real adapters need an activated license.', 'الوصلات الحقيقية محتاجة ترخيص مفعّل.')} <a href="#/license">${T('License', 'الترخيص')}</a></p>`}
@@ -113,6 +117,7 @@
     const bl = $('#c-ble', root); if (bl) bl.addEventListener('click', async () => { if (await SAD.connect('ble')) SAD.go('diagnose'); else SAD.render(); });
     const se = $('#c-ser', root); if (se) se.addEventListener('click', async () => { if (await SAD.connect('serial', { baud: +$('#baud', root).value })) SAD.go('diagnose'); else SAD.render(); });
     const sp = $('#c-spp', root); if (sp) sp.addEventListener('click', async () => { if (await SAD.connect('spp')) SAD.go('diagnose'); else SAD.render(); });
+    const wf = $('#c-wifi', root); if (wf) wf.addEventListener('click', async () => { if (await SAD.connect('wifi')) SAD.go('diagnose'); else SAD.render(); });
     const si = $('#c-sim', root); if (si) si.addEventListener('click', async () => { if (await SAD.connect('sim', { def: { simId: 'demo', make: 'Fiat', model: '128', year: 2019, engine: '1100', trans: 'manual', fuel: 'petrol', odo: 120000 } })) SAD.go('diagnose'); else SAD.render(); });
     if (SAD.stepsPaint) SAD.stepsPaint();
     const cc = $('#ccancel', root); if (cc) cc.addEventListener('click', () => SAD.cancelConnect());

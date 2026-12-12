@@ -358,9 +358,13 @@
     if (!native) return '';
     const set = SAD.db.settings || {};
     const chosen = set.sppName || set.sppAddress || '';
-    return `<p class="small">${T('Classic Bluetooth adapter', 'وصلة بلوتوث كلاسيك')}: <b>${chosen ? esc(chosen) : T('chosen automatically', 'التطبيق بيختارها لوحده')}</b></p>
-      <div class="row wrap"><button class="btn sm" id="spppick">${T('Choose the adapter', 'اختار الوصلة')}</button>${chosen ? `<button class="btn sm" id="sppclr">${T('Choose automatically again', 'رجّع الاختيار التلقائي')}</button>` : ''}</div>
-      <p class="muted small">${T('Pair the adapter once in the phone’s Bluetooth settings, then pick it here. Without a choice the app takes the paired device that looks like an OBD adapter.', 'اقترن بالوصلة مرة واحدة من إعدادات البلوتوث في التليفون، وبعدين اختارها من هنا. من غير اختيار، التطبيق بياخد الجهاز المقترن اللي شكله وصلة OBD.')}</p>`;
+    /* two kinds of Bluetooth, two different procedures: a classic adapter is paired in the phone's own
+       settings and then chosen here, a BLE adapter is found from inside the app and is never paired in
+       the settings at all. Saying only "classic" left a mechanic with a BLE dongle doing the wrong
+       thing and concluding the adapter was broken. */
+    return `<p class="small">${T('Bluetooth adapter', 'وصلة بلوتوث')}: <b>${chosen ? esc(chosen) : T('chosen automatically', 'التطبيق بيختارها لوحده')}</b></p>
+      <div class="row wrap"><button class="btn sm" id="spppick">${T('Choose a classic adapter', 'اختار وصلة كلاسيك')}</button>${chosen ? `<button class="btn sm" id="sppclr">${T('Choose automatically again', 'رجّع الاختيار التلقائي')}</button>` : ''}</div>
+      <p class="muted small">${T('A classic Bluetooth adapter: pair it once in the phone’s Bluetooth settings, then choose it here. A BLE adapter needs none of that: the app finds it when you press connect, and it never appears in the phone’s pairing list.', 'وصلة بلوتوث كلاسيك: اقترن بيها مرة واحدة من إعدادات البلوتوث في التليفون، وبعدين اختارها من هنا. وصلة BLE مش محتاجة ده كله: التطبيق بيلاقيها وقت ما تدوس اتصال، ومش بتظهر في قايمة الأجهزة المقترنة في التليفون.')}</p>`;
   }
   /* Wi-Fi adapters: the address, and a button that looks for one.
      A mechanic should not have to read a manual to fill this in: he sees the address that worked last,
@@ -598,7 +602,7 @@
             return;
           } catch (e) { /* the next address */ }
         }
-        if (msg) msg.textContent = T('None of the usual addresses answered. Check that the phone is joined to the adapter\'s Wi-Fi, then type the address from the adapter\'s own label.', 'مفيش عنوان من المعتادين ردّ. اتأكد إن التليفون داخل على شبكة الوصلة، وبعدين اكتب العنوان اللي على الوصلة نفسها.');
+        if (msg) msg.textContent = T('None of the usual addresses answered. Check that the phone is joined to the adapter\'s Wi-Fi, then type the address from the adapter\'s own label.', 'مفيش عنوان من العناوين المعتادة ردّ. اتأكد إن التليفون داخل على شبكة الوصلة، وبعدين اكتب العنوان اللي على الوصلة نفسها.');
       } finally { wf.disabled = false; }
     });
     const spc = $('#sppclr', root);

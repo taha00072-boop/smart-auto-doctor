@@ -17,7 +17,7 @@
       do: ['امسك الدركسيون بإيدك الاتنين وثبته: متلفّش عكس السحب', 'شيل رجلك من البنزين بالراحة، ومتضربش فرامل مرة واحدة', 'سيّب العربية تنزل سرعتها لوحدها، وبعد كده فرملة هادية', 'ولوّح على اليمين واقف في مكان بعيد عن الطريق، وشغّل الإنذار'],
       dont: ['متفرملش بقوة: العربية تلف', 'متحاولش تصلّح العجلة على الطريق السريع'],
       ask: 'لو مش عارف تغيّر العجلة بأمان، اتصل بالمساعدة على الطريق أو بالنجدة.',
-      whenEn: ['A bang, and the car pulls to one side', 'The steering went heavy and it leans'],
+      whenEn: ['A bang, and the car pulls to one side', 'The steering feels heavy and the car leans'],
       doEn: ['Hold the wheel with both hands and keep it steady: do not steer against the pull', 'Take your foot off the accelerator gently, and do not hit the brakes in one go', 'Let the car slow down on its own, then brake gently', 'Signal right and stop well away from the road, and switch on the hazard lights'],
       dontEn: ['Do not brake hard: the car will spin', 'Do not try to change the wheel on the motorway'],
       askEn: 'If you cannot change the wheel safely, call roadside assistance or the police.' },

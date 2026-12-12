@@ -61,7 +61,7 @@
     const fuelRows = fills.length ? fills.map((f) => `<tr><td>${f.ts ? esc(dayStr(new Date(f.ts).toISOString().slice(0, 10))) : ''}</td><td>${loc(f.odo)}</td><td>${loc(f.liters, 2)}</td><td>${f.full ? T('full', 'كامل') : T('partial', 'جزئي')}</td></tr>`).join('') : '';
     return `<h1>${T('Car report', 'تقرير العربية')}</h1>
       <p>${esc(SAD.fmtDate ? SAD.fmtDate(Date.now()) : new Date().toLocaleString())}</p>
-      <p><b>${esc(SAD.vehicleLabel(v))}</b>${v.plate ? ' · <bdi>' + esc(v.plate) + '</bdi>' : ''}</p>
+      <p><b><bdi>${esc(SAD.vehicleLabel(v))}</bdi></b>${v.plate ? ' · <bdi>' + esc(v.plate) + '</bdi>' : ''}</p>
       <h2>${T('The car', 'بيانات العربية')}</h2>
       <dl class="kv">${[
         [T('Make and model', 'الماركة والموديل'), esc([v.make, v.model].filter(Boolean).join(' '))],

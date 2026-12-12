@@ -42,3 +42,46 @@ The mechanic's corpus: `node tests/run-ask-corpus.mjs`.
   sitting in a data file: move it to an engine module and keep the table pure.
 - One normaliser only (askmech) - good. Constants to inventory next: version in three places
   (config.js, sw.js, build.gradle) which is by necessity, plus thresholds repeated in screens.
+
+## Printing (audit, both languages)
+
+Every sheet the app makes goes through one door: `SAD.printSheet(box)` in `js/core.js`, then
+`js/paper.js`, which cuts the box into real A4 pages, draws the frame, writes «صفحة ن من م» at the
+foot, repeats the workshop band on every page, and shrinks the type one step instead of spilling a
+nearly empty page. Thirteen modules hold a print path, seventeen entry points:
+
+- Reports: car report (`carreport`), diagnostic report (`reportid`), workshop report (`workshop`),
+  emissions readiness (`emit`), ECU health (`views4`), before/after repair sheet (`repairsheet`),
+  readiness/playback sheet (`views5`).
+- Workshop paperwork: customer card (`custcard`), delivery note (`delivery`), handover sheet
+  (`handover`), workshop invoice (`wshop`), payslip (`payroll`).
+- Car file copy (`carfileview`), dashcam frame (`dashcam`).
+
+### How the audit checks paper
+`tests/printpdf.mjs <route> <selector|js:trigger> <out.pdf> [ar|en] [seed.js]` drives the document's
+own print button, captures the sheet at `SAD.printSheet`, paperizes it, and asks Chrome for the PDF
+its print dialog would produce. `pdftoppm -r 70 -png` then renders the page to look at.
+`tests/print.mjs` is the sweep: it walks the document list, builds each sheet, and flags an empty
+page, a page that runs past its box, a page with no page number, or anything past the page edge.
+
+### Verified on paper (Arabic), page one read by eye
+- Car report: one A4 page. Frame, workshop band with phone and address, title, date, car and plate,
+  service and fuel tables, empty technician signature line, «صفحة ١ من ١». No prices.
+- Handover sheet: one A4 page. Same frame and band, the car and odometer, who it was handed to, the
+  honest note about the pictures, two signature lines, page number. The technician line carries no
+  date; the customer line carries the date. Left as it is: nothing happened at the technician line.
+- Delivery note: one A4 page. Frame and band, the item table with its state chips, «محتاج شغل» list,
+  note, «المستلم», two signature lines, page number.
+- Workshop report: same pipeline, builds one page (not yet read line by line).
+
+### Still to drive, and why
+Eleven documents sit behind a record or a modal, so each needs its own scenario rather than a screen
+visit: payslip (staff month + modal), customer card (modal), emissions report, ECU health sheet,
+repair sheet, readiness/playback sheet, workshop invoice, car file copy, dashcam frame.
+A click that does not reach the handler falls back to `window.print()` on the whole screen, which
+prints the app shell with its gold headings and form inputs; that fallback is what the earlier
+handover attempt captured before the trigger was fixed.
+
+### One finding to keep an eye on
+The customer card and the emissions report print from a handler inside a modal, not from a button on
+the screen, so a person who never opens that modal never learns the sheet exists.

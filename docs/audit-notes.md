@@ -285,3 +285,11 @@ letter is never guessed from pixels.
 - Clean: not found, the money book, and the emergency screen's honesty («التطبيق بيفتح لوحة الاتصال
   بس: مش بيتصل ومش بيبعت حاجة»). The money book invents no prices and says plainly what it does not
   count (rent, electricity, tools, wages).
+
+### By-eye findings, batch fourteen (Arabic)
+- Clean: the raw odometer replies screen, and the Google Drive backup screen. The backup screen says
+  exactly what the app asks for («صلاحية واحدة بس: drive.file»), what it keeps (the newest five copies),
+  and what protects it (the Google account, not the app). That is the standard the rest of the app is
+  held to.
+- `reportid` is not a route: it falls through to the not-found screen, which is correct behaviour, not
+  a defect. The not-found screen was read in the previous batch.

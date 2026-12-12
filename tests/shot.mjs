@@ -58,8 +58,15 @@ await ev(`(() => {
 await ev(`location.hash = '#/${route}'`);
 await sleep(700);
 if (Number(top)) { await ev(`window.scrollTo(0, ${Number(top)})`); await sleep(250); }
+/* the wording, exactly: the screenshot shows the layout and the bidi order, this shows the strings
+   the screen actually printed, so a single letter is never guessed from pixels */
+try {
+  const txt = await ev(`(() => { const r = document.querySelector('#app') || document.body; return r.innerText; })()`);
+  fs.writeFileSync(outFile.replace(/\.png$/, '') + '.txt', String(txt));
+} catch (e) { }
 const shot = await call('Page.captureScreenshot', { format: 'png' });
 fs.writeFileSync(outFile, Buffer.from(shot.data, 'base64'));
 console.log('shot ' + outFile + ' (' + Buffer.from(shot.data, 'base64').length + ' bytes)');
 ws.close(); chrome.kill(); server.close();
+
 process.exit(0);

@@ -266,3 +266,22 @@ Read so far, with what was seen:
   glance is worse than a mixed sheet. The phone-number lead is closed, not to be "fixed".
 - «طباعة / حفظ PDF»: keep «طباعة» first and let the PDF part follow. If the bidi rendering is what
   pushes the PDF to the front, isolate the label; do not reword it.
+
+### By-eye findings, batch thirteen (Arabic)
+Read from the text the screens actually print, now that `tests/shot.mjs` writes a `.txt` beside the
+screenshot. The picture still decides layout and bidi order; the text decides wording, so a single
+letter is never guessed from pixels.
+
+- Maintenance: «اتبع الكتيب» and «كثير منها» are formal Arabic inside a screen that otherwise talks
+  like the owner. Should be «امشي على الكتيب» and «كتير منها».
+- Maintenance: «من ٢٠ لـ٣٠ ألف كم» carries a tatweel between the preposition and the number, and
+  «غالباً» should carry the tanween on the alef. Small, but it is the kind of thing the owner sees.
+- Emergency: the tile «ده مش إيه» sits at the end of the list of situations («العجلة فرقعت»، «الفرامل
+  مش بتستجيب»...), where it reads like another situation rather than a link to what the screen is not.
+  Lead: it needs a name that says where it goes.
+- Emergency: «المطافي» for the fire brigade is the common Egyptian spelling; the written form is
+  «المطافئ». Logged as a lead, not a fault, since the screen is deliberately colloquial.
+- My codes: the heading «أكوادك المضافة» prints twice, once as the page title and once as the card.
+- Clean: not found, the money book, and the emergency screen's honesty («التطبيق بيفتح لوحة الاتصال
+  بس: مش بيتصل ومش بيبعت حاجة»). The money book invents no prices and says plainly what it does not
+  count (rent, electricity, tools, wages).

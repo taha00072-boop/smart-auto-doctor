@@ -109,6 +109,46 @@ const ALLOW = new Set(['SAD', 'OBD', 'OBD2', 'MAF', 'MAP', 'CAN', 'ECU', 'ECM', 
 
 const findings = [];
 const LANGS = ['ar', 'en'];
+/* What counts as a stray Latin or Arabic run: text the app printed in the wrong language. A run
+   inside <bdi> is deliberate — a plate, a code, a brand the app isolates on purpose — so the walk
+   skips any text node with a bdi above it, and the raw text is not used for this test at all. */
+const EXTRACT = `(() => {
+  const v = document.querySelector('#view');
+  const out = [];
+  const walk = (n) => {
+    if (n.nodeType === 3) { if (!(n.parentElement && n.parentElement.closest('bdi'))) out.push(n.nodeValue || ''); }
+    else if (n.nodeType === 1) { for (const c of n.childNodes) walk(c); }
+  };
+  if (v) walk(v);
+  return JSON.stringify({
+    free: out.join(' '),
+    badCard: !!(v && v.querySelector('.card.bad'))
+  });
+})()`;
+
+/* A detector is only worth what its probes prove. Each change is proved in both directions: the
+   thing it must stop flagging, and the same thing in the form it must still flag. */
+if (process.argv.includes('--probe')) {
+  const cases = [
+    ['Latin inside bdi is not a stray run', '<p>عربي <bdi>ZZQX</bdi> عربي</p>', { latin: false, card: false }],
+    ['Latin outside bdi is still a stray run', '<p>عربي ZZQX عربي</p>', { latin: true, card: false }],
+    ['a red card is still an error card', '<div class="card bad">مشكلة</div>', { latin: false, card: true }],
+    ['a red chip is not an error card', '<span class="chip bad">قف وافحص</span>', { latin: false, card: false }]
+  ];
+  let bad = 0;
+  for (const [name, html, want] of cases) {
+    await ev(`(() => { document.querySelector('#view').innerHTML = ${JSON.stringify(html)}; return 1; })()`);
+    const d = JSON.parse(await ev(EXTRACT));
+    const latin = (d.free.match(/[A-Za-z][A-Za-z0-9/.\-]*/g) || []).filter((w) => !ALLOW.has(w) && !/^[A-Z]$/.test(w)).length > 0;
+    const got = { latin, card: d.badCard };
+    const ok = got.latin === want.latin && got.card === want.card;
+    if (!ok) bad++;
+    console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  got ' + JSON.stringify(got)));
+  }
+  console.log(bad ? bad + ' probe(s) failed' : 'detector probes passed in both directions');
+  process.exit(bad ? 1 : 0);
+}
+
 for (const lang of LANGS) {
 await ev(`(() => { SAD.lang = '${lang}'; SAD.applyLang && SAD.applyLang(); if (SAD.render) SAD.render(); return SAD.lang; })()`);
 await sleep(300);
@@ -116,6 +156,7 @@ for (const route of routes) {
   consoleErrors = [];
   await ev(`location.hash = '#/${route}'`);
   await sleep(520);
+  const det = JSON.parse(await ev(EXTRACT));
   const info = JSON.parse(await ev(`(() => {
     const v = document.querySelector('#view');
     const txt = (v ? v.innerText : '') || '';
@@ -123,7 +164,7 @@ for (const route of routes) {
     return JSON.stringify({
       chars: txt.length,
       text: txt.slice(0, 4000),
-      badCard: !!document.querySelector('#view .bad'),
+      badCard: false,
       buttons: btns.length,
       disabled: btns.filter((b) => b.disabled || b.getAttribute('aria-disabled') === 'true').length,
       inputs: document.querySelectorAll('#view input, #view select, #view textarea').length,
@@ -136,14 +177,15 @@ for (const route of routes) {
   }
   const problems = [];
   if (info.chars < 60) problems.push('nearly empty screen (' + info.chars + ' chars)');
-  if (info.badCard) problems.push('error card on screen');
+  /* a red chip that says "stop and check" is content doing its job, so only a red card counts */
+  if (det.badCard) problems.push('error card on screen');
   if (/undefined|NaN|\[object Object\]|Infinity/.test(info.text)) problems.push('raw value leaked: ' + (info.text.match(/undefined|NaN|\[object Object\]|Infinity/g) || []).slice(0, 3).join(','));
   if (lang === 'ar') {
-    const latin = (info.text.match(/[A-Za-z][A-Za-z0-9/.\-]*/g) || []).filter((w) => !ALLOW.has(w) && !/^[A-Z]$/.test(w));
+    const latin = (det.free.match(/[A-Za-z][A-Za-z0-9/.\-]*/g) || []).filter((w) => !ALLOW.has(w) && !/^[A-Z]$/.test(w));
     if (latin.length) problems.push('English on an Arabic screen: ' + [...new Set(latin)].slice(0, 6).join(', '));
   } else {
     /* the English build: Arabic left in the text is the same defect in the other direction */
-    const arabic = info.text.match(/[\u0600-\u06FF]{2,}/g) || [];
+    const arabic = det.free.match(/[\u0600-\u06FF]{2,}/g) || [];
     if (arabic.length > 2) problems.push('Arabic on an English screen: ' + [...new Set(arabic)].slice(0, 6).join(', '));
   }
   if (consoleErrors.length) problems.push('console: ' + consoleErrors.slice(0, 2).join(' | '));

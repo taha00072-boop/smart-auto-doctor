@@ -115,13 +115,26 @@ const LANGS = ['ar', 'en'];
 const EXTRACT = `(() => {
   const v = document.querySelector('#view');
   const out = [];
+  const where = [];
+  const chain = (el) => { const p = []; let n = el; while (n && n !== v) { p.unshift(n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\s+/).join('.') : '')); n = n.parentElement; } return p.join(' > '); };
   const walk = (n) => {
-    if (n.nodeType === 3) { if (!(n.parentElement && n.parentElement.closest('bdi'))) out.push(n.nodeValue || ''); }
+    if (n.nodeType === 3) {
+      if (!(n.parentElement && n.parentElement.closest('bdi'))) {
+        const t = n.nodeValue || '';
+        out.push(t);
+        /* the node names itself, so the fix is a lookup rather than a hunt */
+        if (/[A-Za-z]/.test(t) && n.parentElement) {
+          const el = n.parentElement;
+          where.push({ text: t.trim().slice(0, 60), chain: chain(el), html: (el.outerHTML || '').slice(0, 160) });
+        }
+      }
+    }
     else if (n.nodeType === 1) { for (const c of n.childNodes) walk(c); }
   };
   if (v) walk(v);
   return JSON.stringify({
     free: out.join(' '),
+    where: where.slice(0, 6),
     badCard: !!(v && v.querySelector('.card.bad'))
   });
 })()`;
@@ -182,7 +195,10 @@ for (const route of routes) {
   if (/undefined|NaN|\[object Object\]|Infinity/.test(info.text)) problems.push('raw value leaked: ' + (info.text.match(/undefined|NaN|\[object Object\]|Infinity/g) || []).slice(0, 3).join(','));
   if (lang === 'ar') {
     const latin = (det.free.match(/[A-Za-z][A-Za-z0-9/.\-]*/g) || []).filter((w) => !ALLOW.has(w) && !/^[A-Z]$/.test(w));
-    if (latin.length) problems.push('English on an Arabic screen: ' + [...new Set(latin)].slice(0, 6).join(', '));
+    if (latin.length) {
+      problems.push('English on an Arabic screen: ' + [...new Set(latin)].slice(0, 6).join(', '));
+      (det.where || []).forEach((w) => problems.push('   at ' + w.chain + ' :: ' + w.html.replace(/\s+/g, ' ')));
+    }
   } else {
     /* the English build: Arabic left in the text is the same defect in the other direction */
     const arabic = det.free.match(/[\u0600-\u06FF]{2,}/g) || [];

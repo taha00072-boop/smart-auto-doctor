@@ -23,7 +23,7 @@
   SAD.batt12HTML = function () {
     const b = SAD.batt12();
     return `<section class="card batt12" id="batt12"><div class="row between wrap"><h3>${T('12 V battery', 'بطارية ١٢ فولت')}</h3>
-      <span class="chip ${b.cls}">${b.v == null ? T('not read', 'مش مقروءة') : b.v.toFixed(2) + ' V'}</span></div>
+      <span class="chip ${b.cls}">${b.v == null ? T('not read', 'مش مقروءة') : '<bdi dir="ltr">' + b.v.toFixed(2) + ' V</bdi>'}</span></div>
       <p style="margin:.2rem 0 0"><b>${esc(b.line)}</b></p>
       <p class="muted small" style="margin:.25rem 0 0">${esc(b.sub)}</p>
       <div class="row wrap noprint" style="margin-top:.5rem"><a class="btn sm" href="#/battery">${T('Full test: rest, cranking, charging', 'اختبار كامل: سكون ودوارة وشحن')}</a></div></section>`;
@@ -37,7 +37,7 @@
     const cars = (SAD.COMPAT && SAD.COMPAT.evList) ? SAD.COMPAT.evList() : [];
     const makes = Array.from(new Set(cars.map((c) => c.make)));
     const codes = (SAD.evCodes ? SAD.evCodes() : []);
-    const names = cars.map((c) => `<span class="chip">${esc(c.make)} ${esc(c.model)}</span>`).join('');
+    const names = cars.map((c) => `<span class="chip"><bdi dir="ltr">${esc(c.make)}</bdi> <bdi dir="ltr">${esc(c.model)}</bdi></span>`).join('');
 
     const head = `<h1>${T('Electric cars', 'قسم الكهربا')}</h1>
       <section class="card"><p style="margin:0"><b>${T('Everything electric in one place', 'كل حاجة كهربا في مكان واحد')}</b></p>
@@ -62,7 +62,7 @@
       const f = SAD.compatEffective(c);
       const st = (s) => `<span class="st ${s}">${{ tested: T('tested', 'مُختبر'), documented: T('documented', 'موثّق'), unverified: T('unverified', 'غير مؤكد') }[s] || s}</span>`;
       const FN = { vin: 'VIN', dtc: T('Codes', 'الأكواد'), live: T('Live data', 'بيانات حية'), clear: T('Clear', 'مسح'), oemModules: T('ABS/SRS/BCM…', 'ABS/SRS/BCM…'), bidir: T('Bidirectional', 'ثنائي الاتجاه'), coding: 'Coding', hv: T('High voltage', 'جهد عالي') };
-      return `<details class="card compat"><summary><b>${esc(c.make)} ${esc(c.model)}</b> <small>${SAD.compatHasYears(c) ? c.from + '–' + c.to : T('year not stated', 'السنة غير محددة')}</small> <span class="chip">${c.kind === 'ev' ? T('electric', 'كهربا') : T('plug-in hybrid / range extender', 'هجين قابل للشحن / ممدد المدى')}</span></summary>
+      return `<details class="card compat"><summary><b><bdi dir="ltr">${esc(c.make)}</bdi> <bdi dir="ltr">${esc(c.model)}</bdi></b> <small>${SAD.compatHasYears(c) ? c.from + '–' + c.to : T('year not stated', 'السنة غير محددة')}</small> <span class="chip">${c.kind === 'ev' ? T('electric', 'كهربا') : T('plug-in hybrid / range extender', 'هجين قابل للشحن / ممدد المدى')}</span></summary>
         <dl class="kv"><dt>${T('Battery', 'البطارية')}</dt><dd>${c.kind === 'ev' ? T('traction battery, size not stated', 'بطارية جر، السعة غير مذكورة') : T('petrol engine + electric motor', 'محرك بنزين + موتور كهربا')}</dd>
         <dt>${T('Protocol', 'البروتوكول')}</dt><dd>${esc(c.protocol)}</dd></dl>
         <div class="chips">${SAD.COMPAT.FUNCS.filter((k) => k !== 'oemModules').map((k) => (f[k] === 'n/a' ? '' : `<span class="chip">${FN[k]}: ${st(f[k])}</span>`)).join('')}</div>
@@ -112,7 +112,7 @@
       <section class="card"><h3>${T('Electric cars sold in Egypt (' + cars.length + ')', 'عربيات الكهربا اللي بتتباع في مصر (' + cars.length + ')')}</h3>
         <p class="muted small">${T('Same honesty as the main list: no entry is marked tested. "documented" means a public standard covers it, "unverified" means there is no evidence either way yet.',
           'نفس الأمانة زي القائمة الرئيسية: مفيش موديل متعلم «مُختبر». «موثّق» يعني معيار عام بيغطيه، و«غير مؤكد» يعني مفيش دليل لحد الآن.')}</p>
-        <div class="chips" style="margin:.3rem 0 .6rem">${makes.map((m) => `<span class="chip">${esc(m)}</span>`).join('')}</div>
+        <div class="chips" style="margin:.3rem 0 .6rem">${makes.map((m) => `<span class="chip"><bdi dir="ltr">${esc(m)}</bdi></span>`).join('')}</div>
         ${cars.map(carCard).join('')}</section>
 
       <section class="card"><h3>${T('EV fault library (' + codes.length + ')', 'مكتبة أعطال الكهربا (' + codes.length + ')')}</h3>

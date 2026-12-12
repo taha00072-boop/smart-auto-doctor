@@ -248,3 +248,13 @@ Read so far, with what was seen:
 - More screen: «إطار التجميد» is correct in the source; at tile size the ج reads like a ح. Not a
   finding, written down so it is not re-opened.
 - Everything else on the screen is right: the two numbered sections, the tile names, the install line.
+
+### By-eye findings, batch twelve (Arabic)
+- Activity screen: all four stat tiles print a bare dot where the count is zero — «حدث في السجل .»،
+  «أنواع النشاط .»، «مستي يتبعت .». Four in a row, which is the plainest instance of the owner's zero
+  ruling so far. Same fix as the backup line: a word, not a dot.
+- Activity screen: the rest is right, and the two lists of what is and is not sent are honest and
+  specific («أسماء وأرقام ثابتة بس»).
+- Settings screen: clean apart from the workshop phone in Latin digits, which is the open lead.
+- Version numbers stay in Latin digits: they are identifiers, not counts, and the panel and the release
+  notes print them the same way.

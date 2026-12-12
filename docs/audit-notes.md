@@ -634,3 +634,61 @@ counts, years, money, dates, step numbers, thresholds in prose. The reason is no
 compared against a gauge, a scan tool or the owner's own instrument, and it has to match digit for digit;
 a narrated number is read as language. So «بطارية ١٢ فولت» (a name) and «13.90 V» (a reading) are both
 correct on the same card, and any screen that breaks the rule is the defect, not the rule.
+
+## The fault library, in MSA (build 1.6.326)
+
+Owner's decision, and it settles the register question for the whole library: **the library is MSA by
+design.** Consistency inside it wins over how a mechanic talks. If it should ever read like a mechanic
+talks, that is one decision about the whole library and it is the owner's, not a term at a time.
+
+Terms that stay transliterated because they are what the scanner or the OEM tool prints, or because
+the Arabic would collide with another part: solenoid (سولينويد), motor (موتور — «محرك» is already
+Engine in 122 rows and on a hybrid the difference is the whole diagnosis), inverter (إنفرتر), and the
+Latin labels ABS, CAN, NOx, PCV, EVAP, EGR, DTC, O2/HO2S, DC/DC, A/D, VIN, RPM.
+
+Terms that become Arabic: circuit (دائرة), pack (حزمة), transmission (ناقل الحركة), park brake
+(فرامل الوقوف), left/right (الأيسر/اليسرى, agreeing with the noun they follow), electric (كهربائية),
+valve (صمام), pump (مضخة), injector (حاقن), clutch (قابض — MSA, and deliberately not دبرياج even
+though every Egyptian mechanic says دبرياج), catalyst (حفاز), glow plug (شمعة توهج — بوجيه is a petrol
+spark plug and using it for a diesel glow plug names a different part), tyre (إطار), misfire (فقد
+اشتعال), low (منخفض, agreeing), not learned (لم يُتعلَّم / لم تُتعلَّم after its subject), not
+programmed (غير مبرمج).
+
+Gear, 113 rows, split rather than substituted: position is «الغيار» (105 rows), ratio is «نسبة»
+(7 rows), and the one row where gear means the toothed wheel is P088E «فشل مجموعة التروس الكوكبية».
+
+Bus: «ناقل» now means both the transmission and the data bus, which is deliberate. The rule is that
+the qualifier always follows immediately — «ناقل الحركة» or «ناقل اتصال CAN» — and a bare «ناقل» is a
+bug. Checked across the 116 bus rows.
+
+Two sentence shapes that are not term swaps: "X Circuit Low" reads «انخفاض في دائرة X» rather than
+«إشارة واطية في دائرة X», which invented a signal the English never mentions; "Sensor/Switch" reads
+«حساس أو مفتاح» because the English names two possible parts and the old Arabic named a third thing.
+
+Fragments with no noun keep no noun: «أمامي أيسر صف ثاني مرحلة ١» says what the code says. Naming a
+part the code does not name is a guess wearing a sentence, and if the row is a belt pretensioner the
+guess is wrong in a way that costs someone money.
+
+### The guard that a bulk edit cannot give you
+`tests/termswap.mjs` compares every row against its committed state and asserts the only difference is
+the substitution asked for (`--old/--new`) or the rule asked for (`--pattern/--repl`), and that
+nothing else in the row moved. A count says how many rows changed; this says they changed correctly.
+Rule: if a rule ever needs an exception, the exception is a hand-written row, not a hole in the guard.
+
+The scar scan that went with it: «كهربائيةئي» was the one scar in the table, and it came from the
+electric swap eating the end of «كهربائي» — 661 rows, repaired. No older scar existed. Every «ئي» word
+in the table is «هوائية» (the airbag), which is why a naive scan has to be read before it is believed.
+
+### The page cutter dropped the colgroup
+`splitTable` in js/paper.js builds a fresh table for each continuation page and copied the rows and
+the header but not the `<colgroup>`. Every page after the first therefore laid the same rows out at
+browser default widths, which wrapped names onto two lines and cost the parts book a whole sheet. The
+cutter now carries the colgroup with the table.
+
+### The sheet's geometry, defined once
+`--frame-inset: 8mm`, `--frame-pad: 6mm`, and the stroke width subtracted because a border drawn inside
+the frame box eats the clearance the number promises. `tests/frame.mjs` measures the real gap on all
+four sides of every page of every printed document and fails under the pad; `--probe <doc>` shrinks one
+document to 2mm to prove the check fails there and only there. The first attempt put the variables
+inside `@media print`, so the screen layout that builds the paper got no inset and the frame collapsed
+onto its content — the measurement caught it in one run, which is the argument for measuring.

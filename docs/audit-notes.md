@@ -85,3 +85,25 @@ handover attempt captured before the trigger was fixed.
 ### One finding to keep an eye on
 The customer card and the emissions report print from a handler inside a modal, not from a button on
 the screen, so a person who never opens that modal never learns the sheet exists.
+
+## By-eye pass (legible captures, connected car)
+
+The full-page screenshots are 780 wide but 5000 to 7500 tall, so they are shown at a size where the
+copy cannot be read. Worse, every screen behind a connection rendered its «غير متصل» gate, because
+the sweep never seeded a session. Both are fixed for this pass: `tests/shot.mjs <route> <out.png>`
+captures the phone viewport at 2x (legible) with a connected car (`SAD.session` set) and the
+workshop's own details seeded.
+
+Read so far, with what was seen:
+- Home (ar): layout sound, badge «٣ أكواد» sits on the السجلات tile while the fault count also
+  shows on الأعطال in the nav. Check which tile owns the count.
+- Connect (ar): the title says «الاتصال بسيارة» while the whole app says «العربية» everywhere else.
+  Step 3 lists «(سماعة، ساعة، سيكر)»: «سيكر» is not a word a customer would recognise.
+- Diagnose (ar), offline: one gate card and a large empty area. Correct, just bare.
+- Live data (ar), connected: the battery chip reads «V 13.90» (unit before the number) while the
+  sentence under it reads «13.90 V». The card title uses Arabic-Indic («بطارية ١٢ فولت») and the
+  body uses Latin digits, in the same card. The chart axis prints 1.2 / 0.6 / 0.0 / -0.6 / -1.2 with
+  no unit and no axis label.
+- Fuel (ar): the car name prints «تويوتا كورولا ٢٠١٦» (the year fix holds on paper and on screen).
+  The three sensor tiles print a bare «-» where a reading is missing, which is the rule the owner
+  set: nothing that did not happen prints, no dashes.

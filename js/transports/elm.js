@@ -51,7 +51,8 @@
     async open() {
       this.step('link', 'wait', '');
       await this.t.open();
-      this.step('link', 'done', (this.t && (this.t.name || this.t.label)) || '');
+      const t0 = this.t || {};
+      this.step('link', 'done', [t0.name || t0.label || '', t0.addr || ''].filter(Boolean).join('\n'));
       this.step('adapter', 'wait', '');
       await this.send('ATZ', 6000).catch(() => []);
       await SAD.sleep(300);

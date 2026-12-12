@@ -13,6 +13,7 @@
       if (!navigator.bluetooth) throw new Error('Web Bluetooth is not available in this browser.');
       this.dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERVICES });
       this.label = 'Bluetooth LE: ' + (this.dev.name || this.dev.id);
+      this.name = this.dev.name || ''; this.addr = this.dev.id || '';
       const server = await this.dev.gatt.connect();
       /* Every service is inspected, not just the first: an adapter that keeps its serial
          service second would otherwise be reported as the wrong kind of adapter. */

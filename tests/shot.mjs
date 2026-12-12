@@ -7,7 +7,8 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const [route, outFile, lang = 'ar', top = '0', extra = ''] = process.argv.slice(2);
+const [route, outFile, lang = 'ar', top = '0', extra = '', wIn = '390', hIn = '844', scIn = '2'] = process.argv.slice(2);
+const VW = Number(wIn), VH = Number(hIn), VSC = Number(scIn);
 const ROOT = path.resolve('.');
 const PORT = 8707;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
@@ -22,7 +23,7 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(PORT, r));
 const sleep = (n) => new Promise((r) => setTimeout(r, n));
 const cport = 9487;
-const chrome = spawn('/usr/bin/google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${cport}`, `--user-data-dir=/tmp/shot-${Date.now()}`, '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn('/usr/bin/google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${cport}`, `--user-data-dir=/tmp/shot-${Date.now()}`, `--window-size=${wIn},${hIn}`, 'about:blank'], { stdio: 'ignore' });
 await sleep(4000);
 const tabs = await (await fetch(`http://localhost:${cport}/json/list`)).json();
 const ws = new WebSocket(tabs.find((t) => t.type === 'page').webSocketDebuggerUrl);
@@ -33,7 +34,7 @@ const call = (method, params = {}) => new Promise((res, rej) => { const i = ++id
 const ev = async (expr) => { const r = await call('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) return 'ERR ' + String(r.exceptionDetails.exception?.description || r.exceptionDetails.text).slice(0, 200); return r.result.value; };
 await call('Page.enable'); await call('Runtime.enable'); await call('Network.enable');
 await call('Network.setBlockedURLs', { urls: ['*supabase*'] });
-await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+await call('Emulation.setDeviceMetricsOverride', { width: VW, height: VH, deviceScaleFactor: VSC, mobile: VW < 900 });
 await call('Page.navigate', { url: `http://localhost:${PORT}/index.html` });
 await sleep(2800);
 await ev(`(() => {

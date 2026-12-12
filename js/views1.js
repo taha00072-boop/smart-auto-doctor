@@ -133,7 +133,7 @@
     return `<section class="card" id="cprog" hidden><h3>${T('Connecting', 'بوصّل')}</h3>
       <ol class="csteps">${ids.map((id) => {
         const l = STEP_LABELS[id] || [id, id];
-        return `<li class="cstep idle" data-step="${id}"><i class="cstep-i" aria-hidden="true"></i><span class="cstep-t">${T(l[0], l[1])}</span><span class="cstep-d"></span></li>`;
+        return `<li class="cstep idle" data-step="${id}"><i class="cstep-i" aria-hidden="true"></i><span class="cstep-t">${T(l[0], l[1])}</span><b class="cstep-s"></b><span class="cstep-d"></span></li>`;
       }).join('')}</ol>
       <div class="row wrap"><button class="btn" id="ccancel">${T('Stop the attempt', 'وقّف المحاولة')}</button></div>
       <p class="muted small">${T('The device list comes from your phone, so the first step can take a moment.', 'قايمة الأجهزة بتيجي من الموبايل، فالخطوة الأولى ممكن تاخد لحظة.')}</p></section>`;

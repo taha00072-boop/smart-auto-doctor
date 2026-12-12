@@ -1500,7 +1500,12 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 .cstep:last-child{border-bottom:0}
 .cstep-i{flex:0 0 auto;width:.62rem;height:.62rem;border-radius:50%;border:1px solid var(--line);background:transparent;transform:translateY(-.05rem)}
 .cstep-t{flex:1 1 auto}
-.cstep-d{flex:0 0 auto;opacity:.7;font-size:.85rem;max-width:45%;text-align:end;overflow-wrap:anywhere}
+.cstep-d{flex:0 1 auto;opacity:.7;font-size:.85rem;max-width:46%;text-align:end;overflow-wrap:anywhere;white-space:pre-line}
+.cstep-s{flex:0 0 auto;font-size:.8rem;font-weight:700;letter-spacing:.02em}
+.cstep.done .cstep-s{color:var(--good)}
+.cstep.fail .cstep-s{color:var(--warn)}
+.cstep.wait .cstep-s{color:var(--gold2)}
+.cstep.idle .cstep-s{display:none}
 .cstep.idle{opacity:.55}
 .cstep.wait .cstep-i{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(212,175,55,.18);animation:cstep-pulse 1.1s ease-in-out infinite}
 .cstep.done .cstep-i{background:var(--good);border-color:var(--good)}

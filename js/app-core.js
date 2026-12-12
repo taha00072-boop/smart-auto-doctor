@@ -92,6 +92,10 @@
       if (!row) return;
       const v = st[id] || { state: 'idle', detail: '' };
       row.className = 'cstep ' + v.state;
+      /* the state is a word as well as a colour: a dot alone is not readable for everyone, and it
+         does not say «done» or «failed» at a glance either */
+      const w = row.querySelector('.cstep-s');
+      if (w) w.textContent = v.state === 'done' ? T('done', 'تم') : v.state === 'fail' ? T('failed', 'فشل') : v.state === 'wait' ? T('working', 'بيحاول') : '';
       const d = row.querySelector('.cstep-d');
       if (d) d.textContent = v.detail || '';
     });

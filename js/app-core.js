@@ -45,27 +45,87 @@
     else r = pick('مش قادر أتصل بالوصلة. اتأكد إنها متوصلة ومشغولة، وجرّب تاني.', 'I cannot reach the adapter. Check it is plugged in and on, then try again.');
     return r;
   };
+  /* ----- connection steps -----
+     What the app is doing, named as it happens. The wait after the device picker is the longest
+     silence in the app: the adapter is woken, then the car is asked whether it is there at all, then
+     the chassis number and the codes. A screen that says nothing through that reads as broken, so
+     each step is reported from the code that actually does the work, never from a timer. */
+  SAD.STEPS = ['link', 'adapter', 'protocol', 'vin', 'codes'];
+  SAD.connectSteps = null;
+  SAD.stepsReset = function () {
+    SAD.connectSteps = {};
+    SAD.STEPS.forEach((id) => { SAD.connectSteps[id] = { state: 'idle', detail: '' }; });
+    SAD.stepsPaint();
+  };
+  SAD.stepsDone = function () { SAD.connectSteps = null; SAD.stepsPaint(); };
+  SAD.stepSet = function (id, state, detail) {
+    if (!SAD.connectSteps) SAD.connectSteps = {};
+    SAD.connectSteps[id] = { state: state, detail: detail == null ? '' : String(detail) };
+    if (state === 'fail') SAD.failedStep = id;
+    if (state === 'wait') SAD.nowStep = id;
+    SAD.stepsPaint();
+  };
+  /* Cancel: stops the attempt at the next boundary and closes the session that was opened, so no
+     socket and no GATT link is left hanging. The device picker belongs to the phone, not to us, so a
+     cancel pressed while it is open takes effect the moment the picker returns. */
+  SAD.cancelConnect = async function () {
+    if (!SAD.connectSteps) return;
+    SAD.connectCancelled = true;
+    SAD.stepSet(SAD.nowStep || 'link', 'fail', T('Stopped by you', 'انت وقفت المحاولة'));
+    const s = SAD.pendingSession;
+    SAD.pendingSession = null;
+    if (s) { try { await s.close(); } catch (e) { /* silent: cancelling a link that may already be down */ } }
+    SAD.session = null; SAD.setStatus('off');
+    SAD.toast(T('The attempt was stopped.', 'المحاولة اتوقفت.'), 'warn');
+  };
+  const cancelled = () => { const e = new Error('cancelled'); e.cancelled = true; return e; };
+  /* paints the panel in place: the connect view is not re-rendered mid-connection, so nothing flickers
+     and no input is lost. Absent panel means the user left the screen, and that is fine. */
+  SAD.stepsPaint = function () {
+    const box = document.getElementById('cprog');
+    if (!box) return;
+    const st = SAD.connectSteps;
+    box.hidden = !st;
+    if (!st) return;
+    SAD.STEPS.forEach((id) => {
+      const row = box.querySelector('[data-step="' + id + '"]');
+      if (!row) return;
+      const v = st[id] || { state: 'idle', detail: '' };
+      row.className = 'cstep ' + v.state;
+      const d = row.querySelector('.cstep-d');
+      if (d) d.textContent = v.detail || '';
+    });
+  };
   /* ----- connection ----- */
   SAD.connected = () => !!SAD.session;
   /* One silent retry before any error is shown: most first-connection failures are a timing
      problem, not a wrong adapter. */
   SAD.connect = async function (kind, opts) {
+    SAD.connectCancelled = false; SAD.failedStep = null;
     if (kind === 'emu') { SAD.toast(T('The emulator is gone. Connect a real adapter.', 'المحاكي اتشال. وصّل وصلة حقيقية.'), 'warn'); return false; }
     if (SAD.session) await SAD.disconnect(true);
     if (kind !== 'sim' && kind !== 'emu' && !SAD.license.can('realTransport')) { SAD.toast(T('A license is required for real adapters. Demo mode is free.', 'الاتصال بوصلة حقيقية يحتاج ترخيص. وضع التجربة مجاني.'), 'bad'); SAD.go('license'); return false; }
     let err = null;
     for (let attempt = 0; attempt < 2; attempt++) {
-      try { return await SAD.connectOnce(kind, opts); } catch (e) { err = e; if (attempt === 0) { await SAD.sleep(900); } }
+      try { return await SAD.connectOnce(kind, opts); } catch (e) {
+        err = e;
+        if (e && e.cancelled) { SAD.lastConnect = null; return false; }
+        if (attempt === 0) { await SAD.sleep(900); }
+      }
     }
-    const w = SAD.connectWhy(err); SAD.lastConnect = { ar: w.ar, en: w.en, kind: kind, at: Date.now() };
+    const w = SAD.connectWhy(err); SAD.lastConnect = { ar: w.ar, en: w.en, kind: kind, at: Date.now(), step: SAD.failedStep || '' };
     if (SAD.track) SAD.track.error('connect_fail', { kind: kind });
     return false;
   };
   SAD.connectOnce = async function (kind, opts) {
     let s = null;
     try {
-      s = SAD.createSession(kind, opts); SAD.setStatus('connecting');
-      await s.open(); const info = await s.identify();
+      SAD.stepsReset();
+      s = SAD.createSession(kind, opts); SAD.pendingSession = s; SAD.setStatus('connecting');
+      await s.open();
+      if (SAD.connectCancelled) throw cancelled();
+      const info = await s.identify();
+      if (SAD.connectCancelled) throw cancelled();
       SAD.session = s; s.info = info; SAD.lastConnect = null;
       if (!SAD.db.flags) SAD.db.flags = {};
       if (!SAD.db.flags.firstConnectDone) { SAD.db.flags.firstConnectDone = Date.now(); SAD.save(); }
@@ -84,11 +144,15 @@
       SAD.live.pids = SAD.readplan.core(s, v.fuel);
       if (!s.simulated || s.kind === 'emu') SAD.live.pids = SAD.live.pids.filter((p) => !p.startsWith('X'));
       SAD.live.buf = {}; SAD.live.last = {}; SAD.live.tick = 0;
-      await SAD.readCodes(true); SAD.startLive(); SAD.setStatus('on');
+      SAD.stepSet('codes', 'wait', '');
+      await SAD.readCodes(true);
+      SAD.stepSet('codes', 'done', '');
+      SAD.pendingSession = null;
+      SAD.startLive(); SAD.setStatus('on');
       if (!v.vin && !s.simulated && !(info.vin)) SAD.toast(T('The car did not send its chassis number. Type the car details yourself in Records.', 'العربية مش باعتة رقم الشاسيه. اكتب بيانات العربية بإيدك من السجلات.'));
       return true;
     } catch (e) {
-      console.warn(e); SAD.session = null; SAD.setStatus('off');
+      console.warn(e); SAD.session = null; SAD.pendingSession = null; SAD.setStatus('off');
       try { if (s) await s.close(); } catch (_) { /* silent: closing a session that already failed: the failure above is the one that matters */ }
       throw e;
     }

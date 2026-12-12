@@ -7,7 +7,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const [route, outFile, lang = 'ar', top = '0'] = process.argv.slice(2);
+const [route, outFile, lang = 'ar', top = '0', extra = ''] = process.argv.slice(2);
 const ROOT = path.resolve('.');
 const PORT = 8707;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
@@ -58,6 +58,8 @@ await ev(`(() => {
 await ev(`location.hash = '#/${route}'`);
 await sleep(700);
 if (Number(top)) { await ev(`window.scrollTo(0, ${Number(top)})`); await sleep(250); }
+/* an optional expression to put the screen in the state worth looking at (a half-finished connect, say) */
+if (extra) { await ev(extra); await sleep(400); }
 /* the wording, exactly: the screenshot shows the layout and the bidi order, this shows the strings
    the screen actually printed, so a single letter is never guessed from pixels */
 try {

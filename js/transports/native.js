@@ -25,6 +25,7 @@
       if (!dev) dev = await plugin.pickDevice();
       if (!dev || !dev.address) throw new Error('No paired classic adapter was chosen.');
       this.label = 'Bluetooth Classic: ' + (dev.name || dev.address);
+      this.name = dev.name || ''; this.addr = dev.address || '';
       plugin.addListener('data', (e) => { if (this.onData) this.onData(e.data); });
       plugin.addListener('disconnected', () => window.dispatchEvent(new CustomEvent('sad:transport-lost')));
       await plugin.connect({ address: dev.address });
@@ -47,6 +48,7 @@
       const dev = await blePlugin.pickDevice();
       if (!dev || !dev.address) throw new Error('No Bluetooth LE adapter was chosen.');
       this.label = 'Bluetooth LE: ' + (dev.name || dev.address);
+      this.name = dev.name || ''; this.addr = dev.address || '';
       blePlugin.addListener('data', (e) => { if (this.onData) this.onData(e.data); });
       blePlugin.addListener('disconnected', () => window.dispatchEvent(new CustomEvent('sad:transport-lost')));
       await blePlugin.connect({ address: dev.address });

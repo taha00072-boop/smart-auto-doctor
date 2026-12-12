@@ -444,3 +444,25 @@ device, ask the protocol, read the chassis number, read the codes) with waiting/
 and a cancel that closes the transport; then a plain connected block naming the transport type, the
 device name AND address, and one line for whether the car replied; Wi-Fi later as one more registered
 port plus a native socket plugin in the same step list.
+
+### Connection screen: built and proven (15:25)
+Parent confirmed items 1 and 2 as direct instructions from the owner, with five steps exactly.
+What was built:
+- `SAD.STEPS = ['link','adapter','protocol','vin','codes']` in js/app-core.js: opening the link, the
+  adapter answering, asking the car its protocol, reading the chassis number, reading the codes.
+- Every step is reported by the code that does the work, never a timer: js/transports/elm.js marks
+  link after the transport opens (with the device name and address), adapter after ATI, protocol after
+  the 0100 probe and ATDPN, vin after mode 09 02, codes around readCodes.
+- The panel (`#cprog`) paints in place and also repaints after a failed attempt re-renders the screen,
+  so the user sees which step failed and why.
+- Cancel: `SAD.cancelConnect` sets the flag, marks the running step as stopped, closes the pending
+  session (SAD.pendingSession), clears the status and toasts. `connectOnce` checks the flag after open
+  and after identify, and `connect` returns without a retry when the error is a cancel. A cancel
+  pressed while the phone's own device picker is open takes effect when the picker returns.
+- Connected block: a plain line «العربية ردّت: <protocol>» or «العربية مردّتش», a Device row with the
+  name AND the address as the phone gave them (native transports now keep both), the adapter string as
+  announced, and «الوصلة ما قالتش» instead of a dash when the adapter says nothing.
+- Button label: «اتصال بوصلة بلوتوث BLE» (it was «اتصال بوصلة بلوتوث» and does BLE only).
+- Verified the JS-to-Java contract: both plugins expose pickDevice, connect, write, isEnabled,
+  disconnect and notify "data" and "disconnected", which is exactly what js/transports/native.js calls.
+Gate after the change: checks green (6), corpus 17/17, baseline re-captured and "no differences".

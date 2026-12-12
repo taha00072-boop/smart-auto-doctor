@@ -46,8 +46,13 @@
       });
       const p = this.queue.then(run, run); this.queue = p.catch(() => {}); return p;
     }
+    /* one line to the progress panel, and never a reason to fail a connection */
+    step(id, state, detail) { try { if (SAD.stepSet) SAD.stepSet(id, state, detail); } catch (e) { /* silent: progress must never break a connect */ } }
     async open() {
+      this.step('link', 'wait', '');
       await this.t.open();
+      this.step('link', 'done', (this.t && (this.t.name || this.t.label)) || '');
+      this.step('adapter', 'wait', '');
       await this.send('ATZ', 6000).catch(() => []);
       await SAD.sleep(300);
       const slow = !!(SAD.db && SAD.db.settings && SAD.db.settings.slowAdapter);
@@ -55,6 +60,7 @@
         const r = await this.send(c, 3000);
         if (c === 'ATE0' && !r.some((l) => /OK/i.test(l))) { /* some adapters echo; tolerate */ }
       }
+      this.step('protocol', 'wait', '');
       const det = await this.send('0100', 12000);
       const txt = det.join(' ').toUpperCase();
       if (/UNABLE TO CONNECT|BUS INIT|CAN ERROR|ERROR/.test(txt) && !/41 ?00/.test(txt)) throw new Error('Adapter connected, but the vehicle did not answer (ignition on? protocol supported?). Reply: ' + det.join(' | '));
@@ -63,8 +69,11 @@
       this.canMode = /^[6-9A-C]$/i.test(this.proto);
       this.hdrChars = /^[79]$/.test(this.proto) ? 8 : this.canMode ? 3 : 6;
       const ati = (await this.send('ATI', 3000))[0] || 'ELM327';
+      this.step('adapter', 'done', ati);
       const rv = (await this.send('ATRV', 3000))[0] || '';
       this.adapter = ati; this.adapterVoltage = rv;
+      this.step('adapter', 'done', ati + (rv ? ' · ' + rv : ''));
+      this.step('protocol', 'done', 'ELM327 protocol #' + this.proto + (this.canMode ? ' (CAN)' : ''));
       this.supported = await this.supportedPIDs();
     }
     async close() { try { await this.t.close(); } catch (e) { /* silent: closing a transport that may already be closed */ } }
@@ -145,11 +154,13 @@
     }
     async identify() {
       let vin = '';
+      this.step('vin', 'wait', '');
       try {
         const r = await this.query('0902', 8000);
         const hit = r.find((x) => x.data[0] === 0x49 && x.data[1] === 0x02);
         if (hit) { const body = hit.data.slice(3); vin = body.filter((c) => c >= 32 && c < 127).map((c) => String.fromCharCode(c)).join('').slice(-17); }
       } catch (e) { /* silent: reading the VIN is optional: the scan continues without it */ }
+      this.step('vin', 'done', vin || '');
       const ecus = [];
       try { (await this.query('0100', 6000)).forEach((x) => ecus.push({ id: x.ecu, module: this.ecuName(x.ecu), simulated: false })); } catch (e) { /* silent: closing after a failed read: the read error is the one reported */ }
       let status = null; try { status = await this.status(); } catch (e) { /* silent: releasing a reader that may already be released */ }

@@ -1493,3 +1493,18 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 .mb-nums .mb-note{opacity:.6;margin-top:.2rem}
 .mb-owed{margin:.6rem 0;padding-top:.4rem;border-top:1px solid rgba(255,255,255,.08)}
 .mb-pay{align-items:flex-end}
+
+/* connection steps: idle, waiting, done, failed. The dot carries the state so the line stays readable */
+.csteps{list-style:none;margin:.5rem 0 .2rem;padding:0}
+.cstep{display:flex;align-items:baseline;gap:.55rem;padding:.3rem 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cstep:last-child{border-bottom:0}
+.cstep-i{flex:0 0 auto;width:.62rem;height:.62rem;border-radius:50%;border:1px solid var(--line);background:transparent;transform:translateY(-.05rem)}
+.cstep-t{flex:1 1 auto}
+.cstep-d{flex:0 0 auto;opacity:.7;font-size:.85rem;max-width:45%;text-align:end;overflow-wrap:anywhere}
+.cstep.idle{opacity:.55}
+.cstep.wait .cstep-i{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(212,175,55,.18);animation:cstep-pulse 1.1s ease-in-out infinite}
+.cstep.done .cstep-i{background:var(--good);border-color:var(--good)}
+.cstep.fail .cstep-i{background:var(--warn);border-color:var(--warn)}
+.cstep.fail .cstep-t{color:var(--warn)}
+@keyframes cstep-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.cstep.wait .cstep-i{animation:none}}

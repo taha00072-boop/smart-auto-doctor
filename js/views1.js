@@ -59,7 +59,8 @@
     const firstTime = !(SAD.db.flags && SAD.db.flags.firstConnectDone);
     const lastErr = SAD.lastConnect;
     root.innerHTML = `<h1>${T('Connect to a vehicle', 'الاتصال بسيارة')}</h1>
-    ${lastErr ? `<section class="card warn"><h3>${T('The last attempt', 'آخر محاولة')}</h3><p>${esc(T(lastErr.en, lastErr.ar))}</p></section>` : ''}
+    ${lastErr ? `<section class="card warn"><h3>${T('The last attempt', 'آخر محاولة')}</h3><p>${esc(T(lastErr.en, lastErr.ar))}</p>${lastErr.step && STEP_LABELS[lastErr.step] ? `<p class="muted small">${T('It stopped at', 'وقفت عند')}: ${T(STEP_LABELS[lastErr.step][0], STEP_LABELS[lastErr.step][1])}</p>` : ''}</section>` : ''}
+    ${stepsPanel()}
     ${firstTime ? `<section class="card"><h3>${T('First time: do these in order', 'أول مرة توصل — اعمل الحاجات دي بالترتيب')}</h3>
       <ol class="plain">
         <li>${T('The adapter goes in the OBD-II socket under the steering wheel, not the cigarette lighter.', 'الوصلة بتركب في فيشة <bdi dir="ltr">OBD-II</bdi> تحت الطارة، مش في ولاعة السجاير.')}</li>
@@ -94,13 +95,13 @@
       <ol class="plain">
         <li>${T('Plug it into the OBD-II socket under the steering wheel, not the cigarette lighter.', 'الوصلة بتركب في فيشة <bdi dir="ltr">OBD-II</bdi> تحت الطارة، مش في ولاعة السجاير.')}</li>
         <li>${T('Switch the ignition on. Leaving the engine off is fine for reading codes.', 'افتح الكونتاكت. المحرك مطفأ عادي لقراءة الأكواد.')}</li>
-        <li>${T('Press “Connect a Bluetooth adapter” and pick the adapter from the list the browser shows.', 'دوس «اتصال بوصلة بلوتوث» واختار الوصلة من الليستة اللي ' + (SAD.isNativeApp && SAD.isNativeApp() ? 'التطبيق' : 'المتصفح') + ' هيفتحها.')}</li>
+        <li>${T('Press “Connect a Bluetooth LE adapter” and pick the adapter from the list the browser shows.', 'دوس «اتصال بوصلة بلوتوث BLE» واختار الوصلة من الليستة اللي ' + (SAD.isNativeApp && SAD.isNativeApp() ? 'التطبيق' : 'المتصفح') + ' هيفتحها.')}</li>
       </ol></section>
     <section class="card" id="cdemo"><h3>${T('No adapter? Try the demo car', 'مفيش وصلة؟ جرّب عربية التجربة')}</h3>
       <p class="muted small">${T('A simulated car that answers live readings and faults, so you can see every screen without an adapter. Nothing here comes from a real car, and the app marks it as simulated everywhere.', 'عربية محاكاة بترد على القراءات الحية والأعطال، تشوف بيها كل الشاشات من غير وصلة. مفيش حاجة هنا من عربية حقيقية، والتطبيق بيعلّم عليها إنها محاكاة في كل مكان.')}</p>
       <div class="row wrap"><button class="btn" id="c-sim">${T('Start the demo car', 'شغّل عربية التجربة')}</button></div></section>
     <section class="card"><h3>${T('Real adapter', 'وصلة حقيقية')}</h3>
-      <div class="row wrap"><button class="btn primary" id="c-ble" ${capBle ? '' : 'disabled'}>${T('Connect a Bluetooth adapter', 'اتصال بوصلة بلوتوث')}</button>
+      <div class="row wrap"><button class="btn primary" id="c-ble" ${capBle ? '' : 'disabled'}>${T('Connect a Bluetooth LE adapter', 'اتصال بوصلة بلوتوث BLE')}</button>
       <button class="btn" id="c-ser" ${capSer ? '' : 'disabled'}>${T('Connect over a USB cable', 'اتصال بكابل <bdi dir="ltr">USB</bdi>')}</button>
       ${capSpp ? `<button class="btn" id="c-spp">${T('Connect a classic Bluetooth adapter', 'اتصال بوصلة بلوتوث كلاسيك')}</button>` : ''}</div>
       ${capSpp ? `<p class="muted small">${T('Classic Bluetooth works in the installed app only. Pair the adapter in the phone\'s Bluetooth settings first, then press the button.', 'البلوتوث الكلاسيك بيشتغل في التطبيق المثبت بس. اقترن الوصلة من إعدادات البلوتوث في الموبايل الأول، وبعدين دوس الزرار.')}</p>` : ''}
@@ -113,12 +114,35 @@
     const se = $('#c-ser', root); if (se) se.addEventListener('click', async () => { if (await SAD.connect('serial', { baud: +$('#baud', root).value })) SAD.go('diagnose'); else SAD.render(); });
     const sp = $('#c-spp', root); if (sp) sp.addEventListener('click', async () => { if (await SAD.connect('spp')) SAD.go('diagnose'); else SAD.render(); });
     const si = $('#c-sim', root); if (si) si.addEventListener('click', async () => { if (await SAD.connect('sim', { def: { simId: 'demo', make: 'Fiat', model: '128', year: 2019, engine: '1100', trans: 'manual', fuel: 'petrol', odo: 120000 } })) SAD.go('diagnose'); else SAD.render(); });
+    if (SAD.stepsPaint) SAD.stepsPaint();
+    const cc = $('#ccancel', root); if (cc) cc.addEventListener('click', () => SAD.cancelConnect());
     bindDemoPanel(root);
   };
+  /* The steps the connection actually goes through, in order. Each one is reported by the code that
+     does the work (js/transports/elm.js), so nothing here ticks on a timer: a step that has not
+     happened yet says so. */
+  const STEP_LABELS = {
+    link: ['Opening the link', 'بفتح الوصلة'],
+    adapter: ['The adapter answering', 'الوصلة بترد'],
+    protocol: ['Asking the car its protocol', 'بسأل العربية عن البروتوكول'],
+    vin: ['Reading the chassis number', 'بقرا رقم الشاسيه'],
+    codes: ['Reading the codes', 'بقرا الأكواد']
+  };
+  function stepsPanel() {
+    const ids = SAD.STEPS || Object.keys(STEP_LABELS);
+    return `<section class="card" id="cprog" hidden><h3>${T('Connecting', 'بوصّل')}</h3>
+      <ol class="csteps">${ids.map((id) => {
+        const l = STEP_LABELS[id] || [id, id];
+        return `<li class="cstep idle" data-step="${id}"><i class="cstep-i" aria-hidden="true"></i><span class="cstep-t">${T(l[0], l[1])}</span><span class="cstep-d"></span></li>`;
+      }).join('')}</ol>
+      <div class="row wrap"><button class="btn" id="ccancel">${T('Stop the attempt', 'وقّف المحاولة')}</button></div>
+      <p class="muted small">${T('The device list comes from your phone, so the first step can take a moment.', 'قايمة الأجهزة بتيجي من الموبايل، فالخطوة الأولى ممكن تاخد لحظة.')}</p></section>`;
+  }
   function connectedCard(s) {
     const i = s.info || {}, v = SAD.vehicle();
     return `<section class="card ${s.simulated ? '' : 'good'}"><div class="row between"><h3>${T('Connected', 'متصل')}: ${esc(SAD.vehicleLabel(v))} ${s.simulated ? SAD.tagSim() : ''}</h3><button class="btn" id="disc">${T('Disconnect', 'قطع الاتصال')}</button></div>
-    <dl class="kv"><dt>${T('Transport', 'وسيلة الاتصال')}</dt><dd>${esc(s.label)}</dd><dt>${T('Adapter', 'الوصلة')}</dt><dd>${esc(i.adapter || '-')}</dd><dt>${T('Protocol', 'البروتوكول')}</dt><dd>${esc(i.protocol || '-')}</dd><dt>VIN</dt><dd>${esc(i.vin || T('not reported', 'غير مُبلّغ'))}</dd><dt>${T('Supported live PIDs', 'القراءات الحية المدعومة')}</dt><dd>${(i.supported || []).length}</dd></dl>
+    <p class="${i.protocol ? 'good' : 'warn'} small"><b>${i.protocol ? '✔' : '✖'}</b> ${i.protocol ? T('The car replied: ' + (i.protocol || ''), 'العربية ردّت: ' + (i.protocol || '')) : T('The car did not reply.', 'العربية مردّتش.')}</p>
+    <dl class="kv"><dt>${T('Transport', 'وسيلة الاتصال')}</dt><dd>${esc(s.label)}</dd>${(s.name || s.addr) ? `<dt>${T('Device', 'الجهاز')}</dt><dd>${s.name ? `<bdi dir="ltr">${esc(s.name)}</bdi>` : ''}${s.name && s.addr ? ' · ' : ''}${s.addr ? `<bdi dir="ltr">${esc(s.addr)}</bdi>` : ''}</dd>` : ''}<dt>${T('Adapter', 'الوصلة')}</dt><dd>${esc(i.adapter || T('the adapter did not say', 'الوصلة ما قالتش'))}</dd><dt>${T('Protocol', 'البروتوكول')}</dt><dd>${esc(i.protocol || '-')}</dd><dt>VIN</dt><dd>${esc(i.vin || T('not reported', 'غير مُبلّغ'))}</dd><dt>${T('Supported live PIDs', 'القراءات الحية المدعومة')}</dt><dd>${(i.supported || []).length}</dd></dl>
     <h4>${T('Modules', 'الوحدات')}</h4><div class="chips">${(i.ecus || []).map((e) => `<span class="chip">${esc(e.module)}${e.simulated ? ' *' : ''}</span>`).join('')}</div>${s.simulated ? `<p class="note">* ${T('demo module. With a real adapter you will usually see only the engine and gearbox.', 'وحدة تجريبية. مع وصلة حقيقية غالباً هتشوف المحرك والقير بس.')}</p>` : ''}
     ${s.kind === 'sim' ? `<div class="demo-panel" id="demo-panel"><div class="row" style="align-items:center;gap:.5rem">${SAD.mascot ? SAD.mascot(44) : ''}<h4 style="margin:0">${T('Demo controls', 'تحكم التجربة')}</h4></div>
       <div class="row wrap"><span>${T('Driving', 'القيادة')}:</span>${['idle', 'city', 'highway'].map((m) => `<button class="btn sm ${s.car.mode === m ? 'primary' : ''}" data-mode="${m}">${T({ idle: 'Idle (stopped)', city: 'City', highway: 'Highway' }[m], { idle: 'واقفة (دوران هادئ)', city: 'مدينة', highway: 'سريع' }[m])}</button>`).join('')}

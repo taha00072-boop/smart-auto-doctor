@@ -7,10 +7,22 @@ A native plugin (`WifiElm327Plugin.java`), modelled on `BluetoothSppPlugin.java`
 read, write, close, and hand bytes to the same JS transport layer the BLE and SPP paths use. It is the
 third transport behind the existing interface, and nothing above it knows which one it is on.
 
-Why not from the WebView: the app's origin is `https` (`capacitor.config.json`,
-`androidScheme: "https"`, `allowMixedContent: false`) and the adapter serves plain `http`. The
-mixed-content rule blocks it, and turning that off for the whole app would be a security change far
-bigger than this feature.
+Why not from the WebView, corrected after research: the first reason given here was mixed content, and
+that was wrong. Chrome 142 (stable 28 Oct 2025, Android 30 Oct 2025) and Safari both ship Local Network
+Access: a site reaching a private address gets one permission prompt, and if it is granted, mixed
+content is relaxed for private IP literals (MDN, 2026-08-12; WebKit bug 295047, enabled by default
+2025-06-26). So an https page can reach `http://192.168.0.10` with one tap.
+
+The real reason is that the adapters speak raw TCP on port 35000 and nothing else. The manual for the
+common WiFi clone states the default address and port (manuals.plus, WIFI V1.5 PIC18F25K80); the
+Hackaday teardown describes the firmware as looping the CAN bus "to an TCP port"; and a developer who
+tried it reports "My ELM327 Wi-Fi device does not support websockets" (stackoverflow.com/q/26671189).
+No browser API opens a raw TCP socket, so the socket has to be opened by something native.
+
+That is also why the browser and the iPhone do not get Wi-Fi from this work: Bluefy is Web Bluetooth
+only (bluefy.app/guide.html), and the iPhone path today is BLE through Bluefy, which already works.
+The bridge pattern that does work from a page is WebSocketGaugeServer or ZoeWeb's bundled WebSocket
+bridge, and both are a process on a machine, not a page.
 
 What that costs, said plainly: Wi-Fi works in the installed Android app and not in the browser, so the
 Wi-Fi option is hidden on the web build rather than offered and failing. It does nothing for the

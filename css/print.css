@@ -183,3 +183,6 @@ html[data-printhead="logo"] .paperwrap .pband .whead{justify-content:center!impo
 html[data-printhead="logo"] .paperwrap .pband .whead img{max-height:18px!important}
 html[data-printhead="name"] .paperwrap .pband .whead img{display:none!important}
 html[data-printhead="logo"] .paperwrap .pband .rep-shop,html[data-printhead="name"] .paperwrap .pband .rep-shop{font-size:calc(10pt * var(--psz))}
+
+/* the workshop initial in a circle is a mark on screen; on paper it prints as a stray letter */
+html.printing .rep-av,html.printing.paperizing .rep-av{display:none!important}

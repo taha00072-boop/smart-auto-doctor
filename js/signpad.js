@@ -94,7 +94,9 @@
       return `<div class="sig"><img class="sigimg" data-sigimg="${who}" alt="" src="${src ? esc(src) : ''}"${src ? '' : ' hidden'}><span>${label}</span>${under ? `<small class="sigunder">${under}</small>` : ''}</div>`;
     };
     const nm = (nameOf(vid, kind, 'cust') || opt.custName || '').trim();
-    const under = [nm ? esc(nm) : '', opt.custDate ? esc(opt.custDate) : ''].filter(Boolean).join(' · ');
+    /* a name and a date under a signature line read as a signature. Nothing that did not happen prints:
+       with no signature image the line stays bare. */
+    const under = c ? [nm ? esc(nm) : '', opt.custDate ? esc(opt.custDate) : ''].filter(Boolean).join(' · ') : '';
     return `<div class="sign">${line('tech', t && t.png, T('Technician signature', 'توقيع الفني'))}${showCust ? line('cust', c && c.png, T('Customer signature', 'توقيع العميل'), under) : ''}</div>`;
   }
 

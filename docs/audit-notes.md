@@ -370,3 +370,20 @@ Open question for the parent: the wording that replaces «أداء غير طبي
   an English screen.
 - Vehicle records: the car name prints in Arabic because it was typed in Arabic; the parent ruled that
   stays as the owner wrote it.
+
+### iPhone claim sweep (15:15)
+The parent settled it: the APK is the product, iPhone is parked. Every customer-facing page was read
+for iPhone, iOS or "works on all phones" claims.
+- Nothing outside the app claims iPhone. `download.html` (served at /download) is «تطبيق أندرويد» with
+  «أندرويد 6 أو أحدث», and the live page has zero matches for iphone/ios. `index.html`, `license.html`
+  and `privacy.html` do not mention it. `vercel.json` publishes only those pages, and there is no store
+  listing text in the repo.
+- Inside the app, five places tell an iPhone user how to make it work, all through Bluefy:
+  js/views1.js:34, js/views1.js:52, js/app-core.js:29, js/views1.js:73 ("works on any phone"), and the
+  whole iOS install path in js/install.js (lines 3, 13, 16, 22, 25, 40, 62, 86). The same strings exist
+  in the www/js copies.
+- README.md:41, :53 and :137 present iOS as a supported platform (install steps, a compatibility row,
+  and "iOS cannot connect at all").
+- None of it can render inside the APK; it only shows when the site is opened on an iPhone, and the
+  deployed JS still serves the Bluefy instructions today.
+Nothing changed. The copy decision is with the parent for the sweep.

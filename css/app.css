@@ -1523,3 +1523,10 @@ html[lang="ar"] .mchev{transform:scaleX(-1)}
 .cstep.fail .cstep-t{color:var(--warn)}
 @keyframes cstep-pulse{0%,100%{opacity:.45}50%{opacity:1}}
 @media (prefers-reduced-motion: reduce){.cstep.wait .cstep-i{animation:none}}
+
+/* what runs where: a short list of three lines, each one a bold device and a plain sentence under it */
+.runs{list-style:none;margin:.2rem 0 0;padding:0}
+.runs li{display:flex;flex-direction:column;gap:.15rem;padding:.55rem 0;border-top:1px solid var(--line)}
+.runs li:first-child{border-top:0;padding-top:.1rem}
+.runs li b{font-size:.95rem}
+.runs li span{color:var(--muted);font-size:.88rem;line-height:1.6;max-width:64ch}

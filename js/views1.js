@@ -74,8 +74,9 @@
       <li class="ok"><b>✔</b> ${T('Demo mode: works on any phone, without an adapter.', 'وضع التجربة: شغال على أي موبايل من غير وصلة.')}</li>
       ${capRow(T('Bluetooth LE adapter', 'وصلة بلوتوث <bdi dir="ltr">BLE</bdi>'), capBle, cap.why.ble, whereBt)}${capRow(T('USB cable', 'كابل <bdi dir="ltr">USB</bdi>'), serOk, isPhone ? 'phone' : cap.why.serial, T('works on a computer with Chrome or Edge, not on a phone', 'بيشتغل على كمبيوتر بكروم أو إيدج، مش على الموبايل'))}</ul>
       <p class="note">${T('Classic Bluetooth 2.0/3.0 adapters and Wi-Fi adapters do not connect through a web browser at all.', 'وصلات البلوتوث الكلاسيك 2.0/3.0 ووصلات الواي فاي مش بتتصل من المتصفح خالص.')}</p></section>
+    ${runsCard(cap)}
     <section class="card" id="cguide"><h3>${T('Connection guide', 'دليل التوصيل')}</h3>
-      <p class="muted small">${T('The adapter that works with this app from a browser: OBD-II Bluetooth BLE 4.0 or newer, with a genuine chip.', 'الوصلة اللي بتشتغل مع التطبيق من المتصفح: <bdi dir="ltr">OBD-II</bdi> بلوتوث <bdi dir="ltr">BLE 4.0</bdi> أو أحدث، بشريحة أصلية.')}</p>
+      <p class="muted small">${T('What decides it is the chip inside, not the name on the box: OBD-II Bluetooth BLE 4.0 or newer, and the chip is the part that lasts.', 'اللي بيحدد إن الوصلة تشتغل هو الشريحة اللي جواها، مش الاسم اللي على العلبة: <bdi dir="ltr">OBD-II</bdi> بلوتوث <bdi dir="ltr">BLE 4.0</bdi> أو أحدث، والشريحة هي اللي بتفرق.')}</p>
       <p class="small ${capBle ? 'good' : 'warn'}"><b>${capBle ? '✔' : '✖'}</b> ${capBle && !cap.ble ? T('The installed app talks to a Bluetooth LE adapter directly.', 'التطبيق المثبت بيتكلم مع وصلة البلوتوث <bdi dir="ltr">LE</bdi> مباشرة.') : statusLine(cap)}</p>
       <p class="small"><b>${T('The kinds of adapter', 'أنواع الوصلات')}</b></p>
       <div class="bguide">
@@ -83,7 +84,7 @@
         <ol class="bg-list">
           <li><span class="bg-n">${T('1', '١')}</span><b>${T('A Bluetooth BLE 4.0 adapter, or newer', 'وصلة بلوتوث <bdi dir="ltr">BLE 4.0</bdi> أو أحدث')}</b><span class="bg-tag"><bdi dir="ltr">BLE 4.0</bdi></span></li>
           <li><span class="bg-n">${T('2', '٢')}</span><b>${T('A USB cable adapter, on a computer', 'وصلة كابل <bdi dir="ltr">USB</bdi> على كمبيوتر')}</b><span class="bg-tag"><bdi dir="ltr">USB</bdi></span></li>
-          <li><span class="bg-n">${T('3', '٣')}</span><b>${T('A clone with the PIC18F25K80 chip', 'كلون بشريحة <bdi dir="ltr">PIC18F25K80</bdi>')}</b><span class="bg-tag">${T('clone', 'كلون')}</span></li>
+          <li><span class="bg-n">${T('3', '٣')}</span><b>${T('A clone with the PIC18F25K80 chip, if it is BLE 4.0 or newer', 'كلون بشريحة <bdi dir="ltr">PIC18F25K80</bdi>، لو كان <bdi dir="ltr">BLE 4.0</bdi> أو أحدث')}</b><span class="bg-tag">${T('works', 'بيشتغل')}</span></li>
           <li><span class="bg-n">${T('4', '٤')}</span><b>${T('Classic Bluetooth 2.0/3.0, or Wi-Fi', 'بلوتوث كلاسيك <bdi dir="ltr">2.0/3.0</bdi>، أو واي فاي')}</b><span class="bg-tag">${T('no browser', 'مش بيتصل')}</span></li>
         </ol>
         <div class="bg-f"><b><bdi dir="ltr">OBD-II BLE 4.0+</bdi></b><span>·</span><span>${T('16-pin port', 'فيشة ١٦ طرف')}</span></div>
@@ -128,6 +129,23 @@
     vin: ['Reading the chassis number', 'بقرا رقم الشاسيه'],
     codes: ['Reading the codes', 'بقرا الأكواد']
   };
+  /* What runs where. One card, three lines, no brands and no promises: a person deciding which
+     device to use should not have to work it out from the capability ticks above. */
+  function runsCard(cap) {
+    const desktop = !cap.android && !cap.ios;
+    const row = (title, body) => `<li><b>${title}</b><span>${body}</span></li>`;
+    return `<section class="card" id="cruns"><h3>${T('What runs where', 'إيه اللي بيشتغل فين')}</h3>
+      <ul class="runs">
+        ${row(T('Android phone or tablet, with the installed app', 'موبايل أو تابلت أندرويد، بالتطبيق المثبت'),
+          T('The full path: live diagnosis at the car over classic, BLE and Wi-Fi Bluetooth, with workshop management and reports.', 'المسار الكامل: تشخيص مباشر عند العربية ببلوتوث كلاسيك و<bdi dir="ltr">BLE</bdi> وواي فاي، ومعاه إدارة الورشة والتقارير.'))}
+        ${row(T('Laptop or computer, in a browser', 'لابتوب أو كمبيوتر، من المتصفح'),
+          T('Workshop management, records, printing and sharing reports and invoices, and a quick try. No classic Bluetooth, and no iPhone adapters, since the iPhone is a trial only and not supported. Only what the browser allows.', 'إدارة الورشة والسجلات، وطباعة التقارير والفواتير ومشاركتها، وتجربة سريعة. مفيش بلوتوث كلاسيك، ومفيش وصلات آيفون، لأن الآيفون تجربة بس ومش مدعوم. وبس اللي المتصفح بيسمح بيه.'))}
+        ${row(T('iPhone or iPad', 'آيفون أو آيباد'),
+          T('Trial only, not supported, and it may not connect at all.', 'تجربة بس، مش مدعوم، وممكن ميتوصلش خالص.'))}
+      </ul>
+      ${desktop ? `<p class="note">${T('You are on a computer browser: managing and printing are ready here, and the full diagnosis runs on the Android app.', 'انت فاتح التطبيق من متصفح على كمبيوتر. إدارة الشغل والطباعة جاهزين هنا، والتشخيص الكامل بيشتغل من تطبيق أندرويد.')}</p>` : ''}
+    </section>`;
+  }
   function stepsPanel() {
     const ids = SAD.STEPS || Object.keys(STEP_LABELS);
     return `<section class="card" id="cprog" hidden><h3>${T('Connecting', 'بوصّل')}</h3>

@@ -551,3 +551,20 @@ Findings:
    The earlier claim that one of them was backwards was my misreading of the two captures. No defect.
 3. FIXED (732ffc0): the shop avatar printed as a lone «و» in a circle. css/print.css now hides .rep-av under
    the printing and paperizing classes, so it stays on screen and off the page.
+
+## Guidance card, and the guide's own contradiction (commit pending)
+
+Built the "what runs where" card (`#cruns`, `runsCard()` in js/views1.js): Android app = the full path,
+browser on a computer = management, records, printing and sharing plus a quick try, iPhone = trial only.
+On a computer browser the card adds one calm line: managing and printing are ready here, and the full
+diagnosis runs on the Android app. No emulator line anywhere.
+
+Then the parent's three points on the guide itself:
+1. The guide contradicted itself: the intro demanded a genuine chip, the paragraph under it said a clone
+   with the PIC18F25K80 is fine. The intro now says the chip inside decides, not the name on the box.
+2. Row three did not answer whether it connects. It now reads «كلون بشريحة PIC18F25K80، لو كان BLE 4.0 أو
+   أحدث» with the badge «بيشتغل», so all four rows answer the question the list exists for.
+3. Bottom clearance measured, not assumed: with the page scrolled to its end the gap between the last
+   card and the floating pill is 105px at 390, 41px at 834 and 124px at 1440. Nothing is trapped under
+   the pill at rest. The cut in the screenshot was the card scrolled to the top of a viewport shorter
+   than the card, which is what a fixed bar does to anything it passes over.

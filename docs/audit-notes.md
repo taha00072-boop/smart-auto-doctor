@@ -388,29 +388,18 @@ for iPhone, iOS or "works on all phones" claims.
   deployed JS still serves the Bluefy instructions today.
 Nothing changed. The copy decision is with the parent for the sweep.
 
-### Sweep item: remove the iPhone path (parent decision, 15:15)
-iPhone is parked. The Bluefy promise is untested against a real adapter and must not be softened into
-"may work": either it is supported or it is not. Copy only; no Android behaviour changes.
-1. js/views1.js:34 — replace the iOS reason with «آيفون / آيباد: النسخة دي محتاجة أندرويد. وضع التجربة
-   شغال على أي موبايل من غير وصلة.» and the English equivalent. No Bluefy, no App Store.
-2. js/views1.js:52 — same replacement.
-3. js/app-core.js:29 — the Arabic status line loses Bluefy: «المتصفح ده (سفاري على آيفون) مش بيدعم
-   الاتصال بالوصلة. النسخة دي محتاجة أندرويد. وضع التجربة شغال من غير وصلة.»
-4. js/views1.js:73 — keep the demo line, but make it clearly demo and not a connection: «وضع التجربة:
-   بيوريك التطبيق شغال، من غير وصلة ومن غير اتصال.»
-5. js/install.js — the iOS branches go: the header comment (line 3), the iOS note in the inApp comment
-   (13-22), the Safari browser name (25), «Open in Safari» (40), and the Safari install steps (62, 86).
-   On iOS the sheet shows the one honest line instead of steps.
-6. README.md:41, :53, :137 — the iOS install steps, the «Safari / any browser on iOS» row and the
-   "iOS cannot connect at all" line become one sentence: this version is Android only, and demo mode
-   works on any phone without an adapter.
-7. The same strings exist in www/js; both copies change together.
-8. New check: no customer-facing string may mention iPhone, iOS, Bluefy or the App Store, so the
-   promise cannot come back in a later edit.
-9. js/views1.js:91 — the ArCoon seller quote about Android and iPhone comes out of the app. Parent's
-   reasoning: inside an Android-only app, a seller quote about iPhone reads as our own promise by
-   association, and an Android buyer has no use for it. If the fact matters it belongs in the owner's
-   own buying decision or on the download page, not on a connection screen.
+### Sweep item: iPhone becomes a labelled trial, not a deleted path (SUPERSEDED 15:17)
+The 15:15 decision to remove the iPhone path is REVERSED. The owner sent a spec that supersedes it:
+keep the iPhone route as trial-only, do not delete its foundation and do not sideline it, so it stays
+preserved and ready to develop later without distracting from getting Android adapters working.
+What the sweep does instead:
+1. Keep the install.js iOS branch, the iPhone strings in views1.js and app-core.js, and the README iOS
+   section. The code path stays.
+2. Reword them: iPhone is a trial, not supported, and it may not connect at all. The Bluefy
+   instructions may stay, but under that label, with the hedge explicit and in front, never a footnote.
+3. The new permanent check keeps its place with the meaning flipped: no customer-facing string may
+   present iPhone as supported; it must present it as a trial.
+4. The ArCoon seller quote still comes out of the app (js/views1.js:91).
 
 ### By-eye findings, fourth English batch (connect, fuel, o2, dash)
 - Fuel, English: missing values print a bare «-» in the sensor block (short trim, long trim, MAF), in

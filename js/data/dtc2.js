@@ -50,7 +50,7 @@
 ["B0019",3,"srs","Center Frontal Stage 2 Deployment Control","أمامي وسط مرحلة ٢","airbag"],
 ["B001A",3,"srs","Center Frontal Stage 3 Deployment Control","أمامي وسط مرحلة ٣","airbag"],
 ["B0020",3,"bcm","Left Side Airbag Deployment Control","وسادة هوائية جانبية يسرى","gen"],
-["B0021",3,"srs","Left Curtain Deployment Control 1","ستارة شمال ١","airbag"],
+["B0021",3,"srs","Left Curtain Deployment Control 1","ستارة يسرى ١","airbag"],
 ["B0022",3,"bcm","Driver Front Airbag Deployment Loop Open","لوب تفجير وسادة هوائية أمامي سواق مفتوح","gen"],
 ["B0028",3,"srs","Right Side Airbag Deployment Control","وسادة هوائية جانبية يمنى","airbag"],
 ["B0029",3,"srs","Right Curtain Deployment Control 1","ستارة يمين ١","airbag"],

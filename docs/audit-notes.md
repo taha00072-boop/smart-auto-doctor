@@ -415,3 +415,32 @@ What the sweep does instead:
 - Good news, and it sharpens the records-screen fix: the Connect screen already says «VIN: not
   reported» in words, so the vehicle records screen's «VIN: -» is the odd one out, not the house style.
 - Clean: o2 and catalyst, dashboards. Both honest about what they cannot do.
+
+### Connection review (15:20), before any change
+What exists:
+- BLE in two forms. Browser: Web Bluetooth in js/transports/ble.js (asks for any device, inspects every
+  service, fails with the services it saw when none is usable). APK: native GATT in
+  BluetoothLePlugin.java, real scan, runtime permission requests, registered in MainActivity. Manifest
+  carries BLUETOOTH, BLUETOOTH_ADMIN (old Android), BLUETOOTH_SCAN, BLUETOOTH_CONNECT.
+- Classic SPP, APK only: BluetoothSppPlugin.java lists paired devices and opens RFCOMM. The chosen
+  adapter is remembered in settings (js/views2.js:541) with a reset to automatic.
+- USB/serial: Web Serial, desktop Chrome/Edge only. No USB path in the APK at all, which download.html
+  says correctly.
+- Demo car and an ELM327 emulator as ports. Everything funnels into js/transports/elm.js, and the only
+  facts come from the adapter's own answers: ATI for the adapter string, ATDP for the protocol, mode
+  09 02 for the VIN, a 01 00 scan for the modules. No invented model names anywhere.
+What is missing:
+1. Wi-Fi: nothing. No transport, no plugin, no screen.
+2. Nothing visible while connecting. SAD.connectOnce (js/app-core.js:64) sets one «connecting» status,
+   opens the link, then identify() runs VIN (8 s timeout), module scan (6 s), status (5 s) and
+   calibration: up to ~19 s with a frozen screen before it jumps to Diagnose or shows the error.
+3. After connecting the card shows transport, adapter, protocol, VIN, readings and modules, but nothing
+   says plainly that the car replied, and empty fields print a dash.
+4. The device address is dropped whenever the OS supplies a name (label is name OR address).
+5. The main button says «Connect a Bluetooth adapter» but does BLE only; classic is a separate button
+   that exists only in the app.
+Plan put to the parent: a step list driven by real events (open link and picker, link up naming the
+device, ask the protocol, read the chassis number, read the codes) with waiting/done/failed per step
+and a cancel that closes the transport; then a plain connected block naming the transport type, the
+device name AND address, and one line for whether the car replied; Wi-Fi later as one more registered
+port plus a native socket plugin in the same step list.

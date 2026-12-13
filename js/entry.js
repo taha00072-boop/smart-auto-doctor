@@ -125,6 +125,7 @@
       <div class="row wrap"><a class="btn browse-in" id="browse-in" href="#/home">${T('Browse', 'تصفح')}</a></div></section>
 
     ${SAD.push ? SAD.push.card(T, esc) : ''}
+    ${SAD.reminders ? SAD.reminders.card(T, esc) : ''}
 
     <section class="card"><h3>${T('What you get', 'إيه اللي هتاخده')}</h3><div class="featgrid">${FEATURES.map(featCard).join('')}</div></section>
 
@@ -134,6 +135,7 @@
 
     if (SAD.codeSuggest) SAD.codeSuggest.bind(root);
     if (SAD.push) SAD.push.bind(root);
+    if (SAD.reminders) SAD.reminders.bind(root);
 
     const form = $('#actf', root);
     form.addEventListener('submit', async (e) => {

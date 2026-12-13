@@ -114,7 +114,7 @@
     if (!P.configured()) return '';
     const st = P.state();
     const line = st === 'apk'
-      ? T('Notices from the workshop cannot reach inside this app: the installed app has no push channel. What does reach you is the notice inside the app, the first time you open it.', 'إشعارات الورشة مش بتوصل جوه التطبيق ده: نسخة الموبايل مالهاش قناة إشعارات. اللي بيوصلك: التنبيه اللي جوه التطبيق أول ما تفتحه.')
+      ? T('Notices from the workshop cannot reach inside this app: the installed app has no push channel. What does reach you is the notice inside the app, the first time you open it, and the reminders this app sets for itself.', 'إشعارات الورشة مش بتوصل جوه التطبيق ده: نسخة الموبايل مالهاش قناة إشعارات. اللي بيوصلك: التنبيه اللي جوه التطبيق أول ما تفتحه، والتذكيرات اللي التطبيق بيحددها لنفسه.')
       : st === 'unsupported'
       ? T('This browser cannot show notifications. Open the app in Chrome, or add it to the Home Screen, and try again.', 'المتصفح ده مش بيعرض إشعارات. افتح التطبيق في كروم، أو ضيفه للشاشة الرئيسية، وجرب تاني.')
       : st === 'needs-install'

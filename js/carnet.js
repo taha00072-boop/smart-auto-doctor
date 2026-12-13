@@ -1,7 +1,8 @@
 /* The car's notebook: licence, insurance, inspection, VIN and model year, each date with a
    reminder the owner sets himself (one day, two, three, a week, or any number he types).
-   Everything is on this phone. The reminder fires while the app is open: without a server
-   nothing can wake the phone when the app is closed, and the screen says so. */
+   Everything is on this phone. In a browser the reminder fires while the app is open, and the screen
+   says so. In the installed app the phone's own scheduler wakes it with the app closed
+   (js/reminders.js), and the screen says that instead. */
 (function () {
   const SAD = window.SAD, T = SAD.T, $ = SAD.$, esc = SAD.esc, V = SAD.views;
   const vid = () => (SAD.vehicle() ? SAD.vehicle().id : 'none');
@@ -79,7 +80,9 @@
       </section>
       <section class="card"><h4>${T('Dates and reminders', 'المواعيد والتنبيهات')}</h4>${rows}</section>
       <section class="card"><h4>${T('The reminder on the phone', 'التنبيه على التليفون')}</h4>
-        <p class="muted small">${T('The reminder appears while the app is open, and on the phone if you allow notifications. With no server, nothing can wake the phone while the app is closed: the app never promises that.', 'التنبيه بيظهر والتطبيق مفتوح، وعلى التليفون لو سمحت بالإشعارات. من غير سيرفر مفيش حاجة تصحّي التليفون والتطبيق مقفول: والتطبيق مش بيوعد بحاجة زي دي.')}</p>
+        <p class="muted small">${SAD.reminders && SAD.reminders.native()
+          ? T('In the installed app the phone wakes itself on the day, with the app closed, once you allow notifications. The dates are yours; nothing is sent anywhere.', 'جوه التطبيق المتسطّب الموبايل بيصحّي نفسه في اليوم، والتطبيق مقفول، بعد ما تسمح بالإشعارات. المواعيد بتاعتك، ومفيش حاجة بتتبعت لأي مكان.')
+          : T('The reminder appears while the app is open, and on the phone if you allow notifications. In a browser nothing can wake the phone while the app is closed, and the app never promises that.', 'التنبيه بيظهر والتطبيق مفتوح، وعلى التليفون لو سمحت بالإشعارات. في المتصفح مفيش حاجة تصحّي التليفون والتطبيق مقفول، والتطبيق مش بيوعد بحاجة زي دي.')}</p>
         ${perm === 'granted' ? `<p class="muted small">${T('Notifications are allowed.', 'الإشعارات مسموحة.')}</p>` : `<div class="row wrap"><button class="btn" id="cnperm">${T('Allow notifications', 'اسمح بالإشعارات')}</button></div>`}
       </section>`;
     $('#cnvin').addEventListener('change', (e) => { rec().vin = e.target.value.trim().toUpperCase(); SAD.save(); });

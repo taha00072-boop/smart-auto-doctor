@@ -75,7 +75,7 @@ returns boolean language sql security definer set search_path = public stable as
         or (l.expires_at is not null and l.expires_at < now())
     from public.licenses l
     where l.key = upper(regexp_replace(coalesce(p_key, ''), '\s', '', 'g'))
-  ), true);   -- a key that is not in licenses at all is not a licence to be messaging: treat it as stopped
+  ), true)
 $$;
 revoke all on function public.push_key_is_stopped(text, text) from public, anon, authenticated;
 grant  execute on function public.push_key_is_stopped(text, text) to service_role;

@@ -29,7 +29,12 @@
 
   /* 09:00 on the day a document comes due, and never in the past: a reminder for a moment that has
      already gone is not a reminder, so it moves to tomorrow morning instead. */
-  const at9 = (ms) => { const d = new Date(ms); d.setHours(9, 0, 0, 0); return d.getTime() > Date.now() + 60000 ? d : new Date(new Date().setDate(new Date().getDate() + 1)).setHours(9, 0, 0, 0); };
+  const at9 = (ms) => {
+    const d = new Date(ms); d.setHours(9, 0, 0, 0);
+    if (d.getTime() > Date.now() + 60000) return d.getTime();
+    const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(9, 0, 0, 0);
+    return t.getTime();
+  };
 
   function plan() {
     const out = [];
@@ -37,7 +42,10 @@
     let due = [];
     try { due = (SAD.carnet && SAD.carnet.due) ? SAD.carnet.due() : []; } catch (e) { due = []; }
     due.slice(0, 5).forEach((x) => {
-      const when = new Date(x.date + 'T09:00:00').getTime();
+      /* the day the notebook itself promises: the date minus the lead time he set, not the date
+         itself. Firing on the due date would be a reminder that arrives when it is too late. */
+      const lead = Number(x.lead) || 7;
+      const when = new Date(x.date + 'T09:00:00').getTime() - lead * DAY;
       out.push({
         title: T('A date in the car notebook', 'ميعاد في دفتر العربية'),
         body: x.n < 0
@@ -165,6 +173,12 @@
   /* at start, inside the app only: read the phone's answer, then re-plan quietly. Nothing is asked. */
   setTimeout(async () => {
     if (!R.native()) return;
-    try { R.savedState = await R.state(); if (R.savedState === 'granted') await R.sync(); } catch (e) { /* silent: a re-plan is a convenience, never a promise */ }
+    try {
+      R.savedState = await R.state();
+      if (R.savedState === 'granted') await R.sync();
+      /* and look for a newer build once, quietly: the third reminder only exists after this copy has
+         actually seen one, so the check is what makes it honest rather than a guess */
+      await R.checkUpdate();
+    } catch (e) { /* silent: a re-plan is a convenience, never a promise */ }
   }, 5000);
 })();

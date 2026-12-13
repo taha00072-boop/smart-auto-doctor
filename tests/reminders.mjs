@@ -27,8 +27,8 @@ function boot(opts) {
   };
   const ctx = {
     console, Date, JSON, Math, Promise, setTimeout, clearTimeout,
-    navigator: { onLine: false },
-    fetch: async () => ({ ok: false, text: async () => '' })
+    navigator: { onLine: true },
+    fetch: async () => (o.page ? { ok: true, text: async () => o.page } : { ok: false, text: async () => '' })
   };
   if (o.native) ctx.Capacitor = { Plugins: { LocalNotifications: plugin } };
   ctx.window = ctx; ctx.self = ctx;
@@ -43,7 +43,7 @@ function boot(opts) {
   return { R: SAD.reminders, SAD, calls };
 }
 
-const DOC = { vid: 'v1', key: 'insurance', name: 'Insurance', date: '2030-01-10', n: 20 };
+const DOC = { vid: 'v1', key: 'insurance', name: 'Insurance', date: '2030-01-10', n: 20, lead: 7 };
 
 /* 1. a browser has no scheduler at all, and says so instead of pretending */
 {
@@ -84,6 +84,9 @@ const DOC = { vid: 'v1', key: 'insurance', name: 'Insurance', date: '2030-01-10'
   ok(/Insurance/.test(got[0].title + '') || /A date/.test(got[0].title + ''), 'the first reminder must be the document, got ' + got[0].title);
   ok(/Finish activating/.test(got[1].title), 'the second must be the unfinished activation, got ' + got[1].title);
   ok(got[0].at > Date.now(), 'a reminder must be in the future');
+  /* the notebook promises "N days before", so the phone must wake on that day, not on the due date */
+  const want = new Date('2030-01-10T09:00:00').getTime() - 7 * 86400000;
+  ok(Math.abs(got[0].at - want) < 1000, 'the reminder must fire on the lead day the notebook promises, got ' + new Date(got[0].at).toISOString() + ' wanted ' + new Date(want).toISOString());
 }
 
 /* 4. nothing to say means nothing scheduled: an activated phone with no dates and no update */
@@ -131,6 +134,30 @@ const DOC = { vid: 'v1', key: 'insurance', name: 'Insurance', date: '2030-01-10'
   const s = await R.sync();
   ok(s.scheduled === 1, 'only what the phone took may be claimed, got ' + JSON.stringify(s));
   ok((SAD.db.reminders.ids || []).length === 1, 'one id, not two, when the phone took one');
+}
+
+/* 9. the newer version is only claimed once this copy has actually seen one on the download page */
+{
+  const { R, SAD, calls } = boot({ permission: 'granted', page: '<a href="apk/smart-auto-doctor-1.6.340.apk">x</a>' });
+  SAD.db.license = { key: 'SAD-AAAA-BBBB-CCCC' };
+  const v = await R.checkUpdate();
+  ok(v === '1.6.340', 'a newer build on the page must be seen as newer, got ' + v);
+  ok(SAD.db.newerVersion === '1.6.340', 'the seen version must be recorded');
+  ok((calls.schedule[0] || []).length === 1, 'the seen version must schedule exactly one reminder, got ' + JSON.stringify(calls.schedule));
+}
+{
+  const { R, SAD, calls } = boot({ permission: 'granted', page: '<a href="apk/smart-auto-doctor-1.6.332.apk">x</a>' });
+  SAD.db.license = { key: 'SAD-AAAA-BBBB-CCCC' };
+  const v = await R.checkUpdate();
+  ok(v === null && !SAD.db.newerVersion, 'the same version must not be called newer, got ' + v);
+  ok((calls.schedule[0] || []).length === 0, 'the same version must schedule nothing');
+}
+{
+  const { R, SAD } = boot({ permission: 'granted', page: '<a href="apk/smart-auto-doctor-1.6.332.apk">x</a>' });
+  SAD.db.license = { key: 'SAD-AAAA-BBBB-CCCC' };
+  SAD.db.newerVersion = '1.6.340';
+  const v = await R.checkUpdate();
+  ok(v === null && !SAD.db.newerVersion, 'a version that is no longer newer must be forgotten, got ' + v);
 }
 
 console.log(`${passes} assertions pass, ${fails.length} fail`);

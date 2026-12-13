@@ -28,7 +28,7 @@
         const d = r.docs[k]; if (!d || !d.date) return;
         const n = days(d.date); if (n == null) return;
         const lead = Number(d.lead) || 7;
-        if (n <= lead) out.push({ vid: v, key: k, name: T(en, ar), date: d.date, n });
+        if (n <= lead) out.push({ vid: v, key: k, name: T(en, ar), date: d.date, n, lead });
       });
     });
     return out.sort((a, b) => a.n - b.n);

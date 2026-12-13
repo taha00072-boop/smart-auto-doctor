@@ -19,6 +19,9 @@
   R.native = () => !!plugin();
   const T = (en, ar) => (SAD.T ? SAD.T(en, ar) : en);
   const store = () => (SAD.db.reminders = SAD.db.reminders || { ids: [] });
+  /* A target that was set once stays put. Re-planning on every start must not push the same reminder
+     further into the future for ever - a phone opened every day would never be reminded at all. */
+  const keep = (k, ms) => { const p = (store().plan = store().plan || {}); if (!p[k]) p[k] = ms; return p[k]; };
 
   /* 'browser' (no scheduler at all) | 'prompt' | 'granted' | 'denied' */
   R.state = async function () {
@@ -47,6 +50,7 @@
       const lead = Number(x.lead) || 7;
       const when = new Date(x.date + 'T09:00:00').getTime() - lead * DAY;
       out.push({
+        route: 'carnet',
         title: T('A date in the car notebook', 'ميعاد في دفتر العربية'),
         body: x.n < 0
           ? T(x.name + ' is ' + Math.abs(x.n) + ' day(s) late.', x.name + ' فات ' + Math.abs(x.n) + ' يوم.')
@@ -57,9 +61,10 @@
     /* 2. an activation started and not finished */
     if (!(SAD.db && SAD.db.license)) {
       out.push({
+        route: 'license',
         title: T('Finish activating', 'خلّص التفعيل'),
         body: T('The app is installed and the code is not in yet. Everything works once it is.', 'التطبيق متسطّب والكود لسه ما اتكتبش. كل حاجة بتشتغل أول ما تكتبه.'),
-        at: at9(Date.now() + 3 * DAY)
+        at: at9(keep('actAt', Date.now() + 3 * DAY))
       });
     }
     /* 3. a newer version, once this copy has seen one */
@@ -68,7 +73,7 @@
       out.push({
         title: T('A newer version is out', 'فيه نسخة أحدث'),
         body: T('Version ' + newer + ' is on the download page. This copy is ' + ((SAD.build) || '?') + '.', 'النسخة ' + newer + ' موجودة على صفحة التحميل. النسخة اللي معاك ' + ((SAD.build) || '?') + '.'),
-        at: at9(Date.now() + DAY)
+        at: at9(keep('verAt', Date.now() + DAY))
       });
     }
     return out;
@@ -87,7 +92,7 @@
       if (old.length) await p.cancel({ notifications: old.map((id) => ({ id })) });
       store().ids = [];
       if (!items.length) { SAD.save && SAD.save(); return { scheduled: 0, why: 'nothing' }; }
-      const notes = items.map((x, i) => ({ id: 1001 + i, title: x.title, body: x.body, schedule: { at: new Date(x.at), allowWhileIdle: true }, smallIcon: 'ic_stat_icon', iconColor: '#E8B33A' }));
+      const notes = items.map((x, i) => ({ id: 1001 + i, title: x.title, body: x.body, schedule: { at: new Date(x.at), allowWhileIdle: true }, smallIcon: 'ic_stat_icon', iconColor: '#E8B33A', extra: { route: x.route || null } }));
       const res = await p.schedule({ notifications: notes });
       const got = (res && res.notifications ? res.notifications.length : 0);
       /* the phone tells us what it took: what it did not take is not claimed */
@@ -179,6 +184,14 @@
       /* and look for a newer build once, quietly: the third reminder only exists after this copy has
          actually seen one, so the check is what makes it honest rather than a guess */
       await R.checkUpdate();
+      /* a reminder that opens to nothing is a reminder half done: tapping it goes to the screen it is
+         about. The version reminder has no screen of its own, so it opens where it was left. */
+      try {
+        plugin().addListener('localNotificationActionPerformed', (ev) => {
+          const r = ev && ev.notification && ev.notification.extra && ev.notification.extra.route;
+          if (r && typeof location !== 'undefined') location.hash = '#/' + r;
+        });
+      } catch (e) { /* silent: the tap is a convenience; the app still opens */ }
     } catch (e) { /* silent: a re-plan is a convenience, never a promise */ }
   }, 5000);
 })();

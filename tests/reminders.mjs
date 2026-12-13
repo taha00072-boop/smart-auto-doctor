@@ -22,7 +22,8 @@ function boot(opts) {
   const plugin = {
     checkPermissions: async () => { calls.check++; return { display: o.permission }; },
     requestPermissions: async () => { calls.request++; o.permission = o.request; return { display: o.request }; },
-    schedule: async ({ notifications }) => { if (o.throwOnSchedule) throw new Error('nope'); calls.schedule.push(notifications.map((n) => ({ id: n.id, title: n.title, at: n.schedule.at.getTime() }))); return { notifications: o.take == null ? notifications.map((n) => ({ id: n.id })) : notifications.slice(0, o.take).map((n) => ({ id: n.id })) }; },
+    addListener: async () => ({ remove() {} }),
+    schedule: async ({ notifications }) => { if (o.throwOnSchedule) throw new Error('nope'); calls.schedule.push(notifications.map((n) => ({ id: n.id, title: n.title, at: n.schedule.at.getTime(), route: n.extra && n.extra.route }))); return { notifications: o.take == null ? notifications.map((n) => ({ id: n.id })) : notifications.slice(0, o.take).map((n) => ({ id: n.id })) }; },
     cancel: async ({ notifications }) => { calls.cancel.push(notifications.map((n) => n.id)); return {}; }
   };
   const ctx = {
@@ -134,6 +135,26 @@ const DOC = { vid: 'v1', key: 'insurance', name: 'Insurance', date: '2030-01-10'
   const s = await R.sync();
   ok(s.scheduled === 1, 'only what the phone took may be claimed, got ' + JSON.stringify(s));
   ok((SAD.db.reminders.ids || []).length === 1, 'one id, not two, when the phone took one');
+}
+
+/* 8b. a target set once does not slide when the app is opened again */
+{
+  const { R, SAD, calls } = boot({ permission: 'granted' });
+  SAD.carnet = { due: () => [DOC] };
+  await R.sync();
+  const first = calls.schedule[0][1].at;
+  SAD.db.reminders.plan.actAt = first;   /* as it would be after the first run */
+  await R.sync();
+  ok(calls.schedule[1][1].at === first, 'the activation reminder must keep its day, not slide forward on every open: ' + calls.schedule[1][1].at + ' vs ' + first);
+}
+
+/* 8c. the tap knows which screen the reminder is about */
+{
+  const { R, SAD, calls } = boot({ permission: 'granted' });
+  SAD.carnet = { due: () => [DOC] };
+  SAD.db.license = { key: 'SAD-AAAA-BBBB-CCCC' };
+  await R.sync();
+  ok(calls.schedule[0][0].route === 'carnet', 'the document reminder must carry the notebook route, got ' + JSON.stringify(calls.schedule[0][0]));
 }
 
 /* 9. the newer version is only claimed once this copy has actually seen one on the download page */

@@ -4,7 +4,7 @@
    NEVER put the service_role / secret key or the database password here: this file is public.
    Leave both empty to run without a server (local development keys only). Setup: docs/supabase.sql and README section 6. */
 window.SAD = window.SAD || {};
-window.SAD.config = { supabase: { url: 'https://jvthqihadfvjsovtqffv.supabase.co', anonKey: 'sb_publishable_Kku3WE0I6iINfqIpv6pHBw_9i2n2eGU' } };
+window.SAD.config = { push: { vapidPublicKey: '' }, supabase: { url: 'https://jvthqihadfvjsovtqffv.supabase.co', anonKey: 'sb_publishable_Kku3WE0I6iINfqIpv6pHBw_9i2n2eGU' } };
 
 /* The build number this copy is. It is shown in Settings so the owner can always say which build
    he is on. Keep it equal to VERSION in sw.js and versionName in android/app/build.gradle.

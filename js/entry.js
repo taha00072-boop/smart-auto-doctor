@@ -124,6 +124,8 @@
       <p class="muted small" style="margin:.85rem 0 .35rem">${T('Want to look around first? Browsing is open, and nothing is saved or computed until the code is in.', 'عايز تتفرج الأول؟ التصفح مفتوح، ومفيش أي حفظ أو حساب قبل الكود.')}</p>
       <div class="row wrap"><a class="btn browse-in" id="browse-in" href="#/home">${T('Browse', 'تصفح')}</a></div></section>
 
+    ${SAD.push ? SAD.push.card(T, esc) : ''}
+
     <section class="card"><h3>${T('What you get', 'إيه اللي هتاخده')}</h3><div class="featgrid">${FEATURES.map(featCard).join('')}</div></section>
 
     <section class="card"><h3>${T('Clear answers before you activate', 'إجابات واضحة قبل التفعيل')}</h3><div class="grid2">${ANSWERS.map(ansCard).join('')}</div></section>
@@ -131,6 +133,7 @@
     ${SAD.codeSuggest ? SAD.codeSuggest.html((() => { const v = SAD.vehicle && SAD.vehicle(); return v ? { make: v.make, model: v.model, year: v.year } : {}; })()) : ''}`;
 
     if (SAD.codeSuggest) SAD.codeSuggest.bind(root);
+    if (SAD.push) SAD.push.bind(root);
 
     const form = $('#actf', root);
     form.addEventListener('submit', async (e) => {

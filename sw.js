@@ -125,6 +125,7 @@ const ASSETS = [
  "./js/egcauses.js",
  "./js/postclear.js",
  "./js/voice-local.js",
+ "./js/push.js",
  "./manifest.json"
 ];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
@@ -149,4 +150,34 @@ self.addEventListener('fetch', (e) => {
     const m = /\/([A-Za-z0-9_-]+)\/?$/.exec(path);
     return (m ? caches.match('./' + m[1] + '.html') : Promise.resolve(null)).then((h) => h || caches.match('./index.html'));
   })));
+});
+
+/* Web Push. A push with no usable title and body shows nothing: no blank notification. Only a
+   «critical» push keeps the screen on; everything else is an ordinary notice the person can swipe. */
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
+  const title = typeof d.title === 'string' ? d.title.slice(0, 120) : '';
+  const body = typeof d.body === 'string' ? d.body.slice(0, 300) : '';
+  if (!title && !body) return; /* nothing to say: do not show a blank notification */
+  const opts = {
+    body: body,
+    lang: d.lang === 'en' ? 'en' : 'ar',
+    dir: d.lang === 'en' ? 'ltr' : 'rtl',
+    icon: './icons/icon-192.png',
+    badge: './icons/icon-192.png',
+    tag: typeof d.tag === 'string' ? d.tag : 'sad',
+    requireInteraction: d.level === 'critical',
+    data: { url: typeof d.url === 'string' && d.url.startsWith('/') ? d.url : '/' }
+  };
+  e.waitUntil(self.registration.showNotification(title || 'Smart Auto Doctor', opts));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+    for (const c of cs) { if ('focus' in c) { c.navigate(url); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });

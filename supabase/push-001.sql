@@ -63,19 +63,16 @@ grant execute on function public.unregister_push(text, text) to anon, authentica
 -- Service role only: it answers questions about a key, and the anon key is public in the app.
 -- PRE-FLIGHT (run this first, one line):  select column_name, data_type from information_schema.columns
 --   where table_name = 'license_devices' order by ordinal_position;
--- This function expects license_devices to have the columns key, device and blocked. If they are named
+-- This function reads only public.licenses (status, expires_at), which is the schema the app ships.
+-- A per-device block is NOT read: this project has no license_devices table, and a body that names one
+-- would fail at creation. If such a table is added later, add the exists() clause back here.
+-- (older note) This function expects license_devices to have the columns key, device and blocked. If they are named
 -- differently, change the three names in the exists() below before running.
 create or replace function public.push_key_is_stopped(p_key text, p_device text default null)
 returns boolean language sql security definer set search_path = public stable as $$
   select coalesce((
     select (l.status is distinct from 'active')
         or (l.expires_at is not null and l.expires_at < now())
-        or exists (
-             select 1 from public.license_devices d
-             where d.key = l.key
-               and d.blocked
-               and (p_device is null or d.device = p_device)
-           )
     from public.licenses l
     where l.key = upper(regexp_replace(coalesce(p_key, ''), '\s', '', 'g'))
   ), true);   -- a key that is not in licenses at all is not a licence to be messaging: treat it as stopped

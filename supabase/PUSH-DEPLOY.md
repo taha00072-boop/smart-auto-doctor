@@ -1,7 +1,7 @@
 # Push: deploy steps (owner side, nothing here has been run)
 
 1. SQL: open Supabase > SQL editor, paste supabase/push-001.sql, run. Check: Table editor shows push_subscriptions; Database > Functions lists register_push, unregister_push, push_key_is_stopped.
-2. push_key_is_stopped is real, not a stub: it skips a key that is revoked, a key that has expired, and a device the panel blocked, and it treats a key that is not in licenses at all as stopped. It reads public.licenses (status, expires_at) and public.license_devices (key, device, blocked). If license_devices names those columns differently, change the three names in the exists() and re-run. It is granted to the service role only, so the public anon key cannot use it to probe a key's status.
+2. push_key_is_stopped is real, not a stub: it skips a key that is revoked, a key that has expired, and a device the panel blocked, and it treats a key that is not in licenses at all as stopped. It reads public.licenses only (status, expires_at) - this project has no license_devices table, so a per-device block is not part of the check. A suspended row is skipped because its status is not 'active'. It is granted to the service role only, so the public anon key cannot use it to probe a key's status.
    Before sending anything, one read-only check that nothing goes to the wrong phone:
    select count(*) filter (where push_key_is_stopped(license_key, device_id)) as would_skip,
           count(*) filter (where license_key is null) as unactivated,
